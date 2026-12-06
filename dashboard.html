@@ -232,7 +232,7 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
 /* Authenticated dashboard only: carry the actual landing page's visual hierarchy,
    paper, gold, sage, blue and navy into a spacious, everyday workspace. */
 body.workspace-polish.study-desk {
-  --canvas:#fbfaf6; --paper:#fff; --side:#efeee9; --sidebar:var(--side);
+  --canvas:var(--dashboard-canvas); --paper:#fff; --side:#efeee9; --sidebar:var(--side);
   --ink:#191b18; --muted:#555c54; --soft:#62695f; --line:rgba(32,36,30,.10);
   --line-strong:rgba(32,36,30,.27); --strong:var(--line-strong);
   --gold:#81601b; --gold-soft:#eee3c4; --sage:#365c49; --sage-soft:#e5eee8;
@@ -247,7 +247,7 @@ body.workspace-polish.study-desk {
   color:var(--ink);background:radial-gradient(ellipse at 50% -80px,var(--workspace-glow),transparent 580px),var(--canvas);
 }
 html[data-theme="dark"] body.workspace-polish.study-desk {
-  --canvas:#101622; --paper:#192232; --side:#141d2d; --sidebar:var(--side);
+  --canvas:var(--dashboard-canvas); --paper:#192232; --side:#141d2d; --sidebar:var(--side);
   --ink:#f2f5fc; --muted:#b3bfd2; --soft:#9caec7; --line:rgba(189,207,238,.15);
   --line-strong:rgba(189,207,238,.30); --strong:var(--line-strong);
   --gold:#edd091; --gold-soft:#393324; --sage:#a0d5be; --sage-soft:#203d34;
@@ -451,8 +451,18 @@ html[data-text-size="large"] body.workspace-polish.study-desk #overview .workspa
 @media(prefers-reduced-motion:reduce) {body.workspace-polish.study-desk :is(.sidebar,.workspace-shortcuts>button,.focus-shortcut,.top-button) {transition:none!important;animation:none!important}}
 
 /* Dashboard document canvas and legacy surface closure. Shared styles remain unchanged. */
-html {--canvas:#fbfaf6;--paper:#fff;--side:#efeee9;--sidebar:var(--side);--ink:#191b18;background-color:var(--canvas)}
-html[data-theme="dark"] {--canvas:#101622;--paper:#192232;--side:#141d2d;--sidebar:var(--side);--ink:#f2f5fc}
+/* Root paint must beat the shared :root rules in BOTH directions.
+   Use explicit paint values so a system theme change cannot retain the old canvas.
+   Body and document share the same dashboard canvas token. */
+:root,
+:root[data-theme="light"] {
+  --dashboard-canvas:#fbfaf6;--canvas:var(--dashboard-canvas);--paper:#fff;--side:#efeee9;--sidebar:var(--side);--ink:#191b18;
+  background:#fbfaf6;transition:none;
+}
+:root[data-theme="dark"] {
+  --dashboard-canvas:#101622;--canvas:var(--dashboard-canvas);--paper:#192232;--side:#141d2d;--sidebar:var(--side);--ink:#f2f5fc;
+  background:#101622;transition:none;
+}
 body.workspace-polish.study-desk {
   --surface:var(--paper);--text:var(--ink);--header-surface:var(--paper);
   --user-surface:var(--accent-soft);--user-ink:var(--ink);
@@ -476,7 +486,7 @@ body.workspace-polish.study-desk .planner-list .empty {background:var(--paper)}
 body.workspace-polish.study-desk #overview .empty {background:transparent}
 body.workspace-polish.study-desk :is(.toast,.workspace-status) {background:var(--paper);color:var(--ink);border:1px solid var(--line-strong)}
 body.workspace-polish.study-desk :is(.dw-primary,.dw-primary:hover) {background:var(--primary-surface);color:var(--primary-text);border-color:var(--primary-surface)}
-body.workspace-polish.study-desk :is(.scrim.show,dialog::backdrop) {background:rgba(16,22,34,.42)}
+body.workspace-polish.study-desk .scrim.show {background:rgba(16,22,34,.42)}
 body.workspace-polish.study-desk dialog::backdrop {background:rgba(16,22,34,.42)}
 @media(min-width:781px) {
   body.workspace-polish.study-desk .nav {overflow:visible;flex:0 1 auto}

@@ -35,9 +35,23 @@ module.exports=async function reviewUI(page,width,base){
   const surfaces=await page.evaluate(()=>['.workspace-header','.today-layout','.today-plan','.focus-card'].map(s=>getComputedStyle(document.querySelector(s)).backgroundColor));
   const paper=theme==='dark'?'rgb(25, 34, 50)':'rgb(255, 255, 255)';
   assert.deepEqual(surfaces,[paper,paper,'rgba(0, 0, 0, 0)','rgba(0, 0, 0, 0)'],'One paper daily section, no isolated focus or plan boxes');
-  const painted=await page.evaluate(()=>Object.fromEntries(['html','body','.shell','.main','.content','.workspace-header','.topbar','.hero-panel.workspace-hero','.focus-card','.today-layout','.today-plan','.today-reminder','.today-conversation'].map(selector=>{const css=getComputedStyle(document.querySelector(selector));return [selector,{color:css.backgroundColor,image:css.backgroundImage}]})));
+  // Force a synchronous style read of root and body in one browser task.
+  // No retries or sleep waiting for the expected paint: a stale canvas is a failure.
+  const snapshot=await page.evaluate(()=>{
+   const painted=Object.fromEntries(['html','body','.shell','.main','.content','.workspace-header','.topbar','.hero-panel.workspace-hero','.focus-card','.today-layout','.today-plan','.today-reminder','.today-conversation'].map(selector=>{
+    const css=getComputedStyle(document.querySelector(selector));return [selector,{color:css.backgroundColor,image:css.backgroundImage,canvas:css.getPropertyValue('--canvas').trim(),transition:css.transitionProperty}];
+   }));
+   return {theme:document.documentElement.dataset.theme,painted};
+  });
+  const painted=snapshot.painted;
   const canvas=theme==='dark'?'rgb(16, 22, 34)':'rgb(251, 250, 246)',clear='rgba(0, 0, 0, 0)';
-  for(const selector of ['html','body'])assert.equal(painted[selector].color,canvas,selector+' actual canvas');
+  assert.equal(snapshot.theme,theme,'Theme and canvas read in the same task');
+  for(const selector of ['html','body']){
+   assert.equal(painted[selector].canvas,expected[0],selector+' resolved canvas token '+JSON.stringify(snapshot));
+   assert.equal(painted[selector].color,canvas,selector+' actual canvas '+JSON.stringify(snapshot));
+  }
+  assert.equal(painted.html.image,'none','Root has no legacy image');
+  assert.equal(painted.html.transition,'none','Root paint never animates between themes');
   assert.ok(painted.body.image.includes(theme==='dark'?'rgba(100, 126, 216, 0.12)':'rgba(223, 204, 150, 0.2)'),theme+' landing glow');
   for(const selector of ['.shell','.main','.content','.topbar','.hero-panel.workspace-hero','.focus-card','.today-plan','.today-reminder','.today-conversation']){
    assert.equal(painted[selector].color,clear,selector+' blends into the landing canvas/sheet');
@@ -60,6 +74,11 @@ module.exports=async function reviewUI(page,width,base){
  await assertAppearance('dark');
  await page.emulateMedia({colorScheme:'light',reducedMotion:'reduce'});
  await assertAppearance('light');
+ await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});
+ await assertAppearance('dark');
+ await page.emulateMedia({colorScheme:'light',reducedMotion:'reduce'});
+ await assertAppearance('light');
+ assert.equal(await page.evaluate(()=>localStorage.getItem('saathi-theme')),null,'System changes do not create an explicit choice');
  await page.locator('#themeButton').focus();
  await page.keyboard.press('Enter');
  await assertAppearance('dark');
@@ -147,6 +166,7 @@ module.exports=async function reviewUI(page,width,base){
   assert.ok(await page.locator('.topbar').evaluate(el=>el.inert));
   assert.ok(await page.locator('.workspace-bottom-nav').evaluate(el=>el.inert));
   assert.equal(await page.locator('#sidebar').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(239, 238, 233)');
+  assert.equal(await page.locator('#scrim').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(16, 22, 34, 0.42)','Mobile drawer overlay uses navy, not charcoal');
   await page.keyboard.press('Escape');
   assert.ok(await page.locator('#sidebar').evaluate(el=>el.inert));
   assert.ok(await page.locator('.topbar').evaluate(el=>!el.inert));
@@ -267,6 +287,8 @@ module.exports=async function reviewUI(page,width,base){
    await page.locator('.hub-dialog[open] select').first().waitFor();
    await fits(language+'/'+theme+'/focus-dialog');
    assert.equal(await page.locator('.hub-dialog[open]').evaluate(el=>getComputedStyle(el).backgroundColor),theme==='dark'?'rgb(25, 34, 50)':'rgb(255, 255, 255)');
+   assert.equal(await page.locator('.hub-dialog[open]').evaluate(el=>getComputedStyle(el,'::backdrop').backgroundColor),'rgba(16, 22, 34, 0.42)','Focus dialog overlay uses navy');
+   assert.equal(await page.locator('.hub-dialog[open] select').first().evaluate(el=>getComputedStyle(el).backgroundColor),theme==='dark'?'rgb(16, 22, 34)':'rgb(251, 250, 246)','Dialog input uses the actual canvas');
    await assertPaintedPalette(theme,'.hub-dialog[open], .hub-dialog[open] *');
    assert.ok(await contrast('.hub-dialog[open] select')>=4.5,language+'/'+theme+' dialog input contrast');
    await page.keyboard.press('Escape');
