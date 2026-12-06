@@ -587,7 +587,7 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    await inlineMap.getByRole('button',{name:'Close',exact:true}).click();
    const composerDraft=await page.locator('#chatInput').inputValue();
    await page.locator('#chatInput').fill('Search');
-   for(const [lang,tools,map,topic,close,inputLabel,sendLabel] of [['gu','અભ્યાસ સાધનો','માઇન્ડમેપ','વિષય','બંધ કરો','Saathiને સંદેશ લખો','સંદેશ મોકલો'],['hi','पढ़ाई के साधन','माइंडमैप','विषय','बंद करें','साथी को संदेश भेजें','संदेश भेजें']]){
+   for(const [lang,tools,map,topic,close,inputLabel,sendLabel] of [['gu','અભ્યાસ સાધનો','માઇન્ડમેપ','વિષય','બંધ કરો','Swasthiને સંદેશ લખો','સંદેશ મોકલો'],['hi','पढ़ाई के साधन','माइंडमैप','विषय','बंद करें','Swasthi को संदेश भेजें','संदेश भेजें']]){
     await page.evaluate(lang=>SaathiI18n.setLanguage(lang),lang);
     assert.equal(await page.locator('#chatInput').getAttribute('aria-label'),inputLabel);
     assert.equal(await page.locator('#chatInput').inputValue(),'Search','Language changes cannot translate the student draft');
@@ -700,15 +700,15 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
     assert.equal(await page.locator('#heroLogin').getAttribute('href'),'/account?tab=login');
    }
    await page.locator('[data-lang="gu"]').click();
-   await page.waitForFunction(()=>document.getElementById('navCta').textContent==='Saathi ખોલો →');
+   await page.waitForFunction(()=>document.getElementById('navCta').textContent==='Swasthi ખોલો →');
    assert.equal(await page.locator('#how h2').textContent(),'પહેલી મિનિટથી ઉપયોગી.');assert.equal(await page.locator('#pricing .section-head h2').textContent(),'મફતમાં શરૂ કરો. વધારાનાં સાધનો ઉપલબ્ધ થાય ત્યારે upgrade કરો.');
    assert.ok((await page.locator('#heroLogin').textContent()).includes('લૉગ'));
-   assert.match(await page.locator('#heroH1').textContent(),/થોડી સ્પષ્ટતા/);assert.equal(await page.locator('.hero-stage').getAttribute('aria-label'),'Saathiનું ડેશબોર્ડ અને reminderનું પૂર્વાવલોકન');assert.match(await page.locator('[data-theme-toggle]').first().getAttribute('aria-label'),/દેખાવ/);
+   assert.match(await page.locator('#heroH1').textContent(),/રોજની મહત્વની બાબતોમાં/);assert.equal(await page.locator('.hero-stage').getAttribute('aria-label'),'Swasthiનું ડેશબોર્ડ અને reminderનું પૂર્વાવલોકન');assert.match(await page.locator('[data-theme-toggle]').first().getAttribute('aria-label'),/દેખાવ/);
    await page.locator('[data-lang="hi"]').click();
-   assert.equal(await page.locator('#navCta').textContent(),'Saathi खोलें →');
+   assert.equal(await page.locator('#navCta').textContent(),'Swasthi खोलें →');
    assert.equal(await page.locator('#how h2').textContent(),'पहले मिनट से उपयोगी।');
    assert.ok((await page.locator('#heroLogin').textContent()).includes('लॉग'));
-   assert.match(await page.locator('#heroH1').textContent(),/थोड़ी स्पष्टता/);assert.equal(await page.locator('.hero-stage').getAttribute('aria-label'),'Saathi डैशबोर्ड और रिमाइंडर का पूर्वावलोकन');
+   assert.match(await page.locator('#heroH1').textContent(),/हर दिन की ज़रूरी बातों में/);assert.equal(await page.locator('.hero-stage').getAttribute('aria-label'),'Swasthi डैशबोर्ड और रिमाइंडर का पूर्वावलोकन');
    await page.emulateMedia({reducedMotion:'reduce'});
    assert.equal(await page.locator('.reveal').first().evaluate(el=>getComputedStyle(el).opacity),'1','Reduced motion keeps marketing content visible');
    assert.deepEqual(errors,[],'No uncaught errors in real pages');

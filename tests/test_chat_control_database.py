@@ -178,7 +178,7 @@ def test_referral_bonus_label_does_not_claim_a_paid_plus_subscription(db_app):
     assert c.get('/api/me').json['user']['plan_label']=='Study bonus'
     with connect() as conn:
         with conn.cursor() as cur:billing.grant_access(cur,1,'payment:fixture','plus',7)
-    assert c.get('/api/me').json['user']['plan_label']=='Saathi Plus'
+    assert c.get('/api/me').json['user']['plan_label']=='Swasthi Plus'
 
 
 def test_clarification_answers_execute_without_repeating_the_command(db_app,monkeypatch):
