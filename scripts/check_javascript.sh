@@ -20,6 +20,7 @@ node tests/voice_call.cjs
 
 node tests/workspace_behavior.cjs
 node tests/workspace_extras.cjs
+node tests/reminder_active_retry.cjs
 
 node tests/daily_workspace.cjs
 node tests/recovery.cjs

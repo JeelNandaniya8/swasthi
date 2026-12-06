@@ -3756,6 +3756,7 @@ def reminder_to_dict(row):
         "next_run_at": row["next_run_at"].isoformat(),
         "recurrence": row["recurrence"],
         "active": row["active"],
+        **({"active_revision": row["active_revision"]} if row.get("kind") == "general" else {}),
         "email_enabled": row.get("email_enabled", False),
         "created_at": row["created_at"].isoformat(),
     }
@@ -3918,6 +3919,25 @@ def reminder_detail(reminder_id):
         cur.execute(
             "UPDATE reminders SET active = NOT active WHERE id = %s AND user_id = %s RETURNING *",
             (reminder_id, user_id),
+        )
+    elif action == "set_active":
+        desired = data.get("active")
+        expected = data.get("active_revision")
+        if (reminder.get("kind") != "general" or type(desired) is not bool
+                or type(expected) is not int or expected < 0):
+            cur.close();conn.close()
+            return jsonify({"error": "Choose a valid repeat and active setting."}), 400
+        revision = reminder["active_revision"]
+        if revision != expected:
+            cur.close();conn.close()
+            # An immediately repeated intent can read its result without writing.
+            # Any intervening state intent makes an older request stale.
+            if revision == expected + 1 and reminder["active"] == desired:
+                return jsonify(reminder=reminder_to_dict(reminder))
+            return jsonify(error="The reminder change could not be read back. Reload to check its state.", code="REMINDER_STATE_CONFLICT"), 409
+        cur.execute(
+            "UPDATE reminders SET active = %s WHERE id = %s AND user_id = %s RETURNING *",
+            (desired, reminder_id, user_id),
         )
     elif action == "snooze":
         if not reminder['active'] or reminder['next_run_at'] > datetime.now(timezone.utc):
@@ -5213,7 +5233,7 @@ def export_data():
             for row in attachment_rows
         ],
         "study_progress": [clean(row) for row in study_progress_rows],
-        "reminders": [clean(row) for row in reminder_rows],
+        "reminders": [clean(row, ("active_revision",)) for row in reminder_rows],
         "reminder_deliveries": [clean(row) for row in reminder_delivery_rows],
         "tasks": [clean(row) for row in task_rows],
         "check_ins": [clean(row) for row in check_in_rows],
