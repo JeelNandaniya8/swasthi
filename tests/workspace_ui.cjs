@@ -35,7 +35,23 @@ module.exports=async function reviewUI(page,width,base){
   const surfaces=await page.evaluate(()=>['.workspace-header','.today-layout','.today-plan','.focus-card'].map(s=>getComputedStyle(document.querySelector(s)).backgroundColor));
   const paper=theme==='dark'?'rgb(25, 34, 50)':'rgb(255, 255, 255)';
   assert.deepEqual(surfaces,[paper,paper,'rgba(0, 0, 0, 0)','rgba(0, 0, 0, 0)'],'One paper daily section, no isolated focus or plan boxes');
+  const painted=await page.evaluate(()=>Object.fromEntries(['html','body','.shell','.main','.content','.workspace-header','.topbar','.hero-panel.workspace-hero','.focus-card','.today-layout','.today-plan','.today-reminder','.today-conversation'].map(selector=>{const css=getComputedStyle(document.querySelector(selector));return [selector,{color:css.backgroundColor,image:css.backgroundImage}]})));
+  const canvas=theme==='dark'?'rgb(16, 22, 34)':'rgb(251, 250, 246)',clear='rgba(0, 0, 0, 0)';
+  for(const selector of ['html','body'])assert.equal(painted[selector].color,canvas,selector+' actual canvas');
+  assert.ok(painted.body.image.includes(theme==='dark'?'rgba(100, 126, 216, 0.12)':'rgba(223, 204, 150, 0.2)'),theme+' landing glow');
+  for(const selector of ['.shell','.main','.content','.topbar','.hero-panel.workspace-hero','.focus-card','.today-plan','.today-reminder','.today-conversation']){
+   assert.equal(painted[selector].color,clear,selector+' blends into the landing canvas/sheet');
+   assert.equal(painted[selector].image,'none',selector+' has no legacy gradient');
+  }
+  for(const selector of ['.workspace-header','.today-layout'])assert.equal(painted[selector].color,paper,selector+' actual paper');
   await fits(theme+' actual dashboard');
+ }
+ async function assertPaintedPalette(theme,scope){
+  const bad=await page.evaluate(({theme,scope})=>{
+   const legacy=new Set(['rgb(21, 23, 19)','rgb(29, 32, 27)','rgb(17, 19, 15)','rgb(32, 34, 31)','rgb(41, 44, 39)','rgb(27, 30, 26)','rgb(50, 54, 47)','rgb(43, 43, 43)','rgb(28, 32, 27)','rgb(37, 42, 35)','rgb(25, 29, 24)','rgb(32, 36, 31)']);
+   return [...document.querySelectorAll(scope)].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility==='visible').flatMap(el=>{const css=getComputedStyle(el);const colors=[css.backgroundColor,...(css.backgroundImage.match(/rgb\([^)]*\)/g)||[])];return colors.some(color=>legacy.has(color))?[{element:el.id||String(el.className),background:css.backgroundColor,image:css.backgroundImage}]:[]});
+  },{theme,scope});
+  assert.deepEqual(bad,[],theme+' visible legacy charcoal surfaces');
  }
  await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});
  await page.goto(base+'/dashboard');
@@ -87,11 +103,17 @@ module.exports=async function reviewUI(page,width,base){
     await page.waitForFunction(theme=>document.documentElement.dataset.theme===theme,theme);
     await page.evaluate(()=>document.fonts.ready);
     await fits('homepage '+theme);
+    const homePaint=await page.evaluate(()=>{const body=getComputedStyle(document.body),nav=getComputedStyle(document.querySelector('.nav'));return {canvas:body.backgroundColor,glow:body.backgroundImage,nav:nav.backgroundColor}});
     await capture('homepage-v3-'+theme);
     await page.goto(base+'/dashboard');
     await page.waitForFunction(()=>document.querySelector('#todayFocusTitle')?.textContent==='Prepare bag');
     await page.waitForFunction(()=>document.querySelector('#workspaceStatus').hidden);
     await assertAppearance(theme);
+    const dashPaint=await page.evaluate(()=>{const body=getComputedStyle(document.body),nav=getComputedStyle(document.querySelector('.workspace-header'));return {canvas:body.backgroundColor,glow:body.backgroundImage,nav:nav.backgroundColor}});
+    assert.equal(dashPaint.canvas,homePaint.canvas,'Homepage and dashboard actual canvas match');
+    assert.equal(dashPaint.glow,homePaint.glow,'Homepage and dashboard actual glow match');
+    if(theme==='dark')assert.equal(dashPaint.nav,homePaint.nav,'Dark navigation matches homepage');
+    await assertPaintedPalette(theme,'body, .shell, .main, .workspace-header, .topbar, .view.active, .view.active *');
     await page.evaluate(()=>document.fonts.ready);
     const focus=await page.locator('#todayFocusStart').boundingBox(),greeting=await page.locator('#greeting').boundingBox(),sheet=await page.locator('.today-layout').boundingBox();
     assert.ok(focus&&focus.y+focus.height<=900,'Primary next action visible in initial viewport');
@@ -122,8 +144,13 @@ module.exports=async function reviewUI(page,width,base){
   await page.locator('#menuButton').click();
   assert.ok(await page.locator('#sidebar').evaluate(el=>el.classList.contains('open')&&!el.inert));
   assert.ok(await page.locator('main').evaluate(el=>el.inert));
+  assert.ok(await page.locator('.topbar').evaluate(el=>el.inert));
+  assert.ok(await page.locator('.workspace-bottom-nav').evaluate(el=>el.inert));
+  assert.equal(await page.locator('#sidebar').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(239, 238, 233)');
   await page.keyboard.press('Escape');
   assert.ok(await page.locator('#sidebar').evaluate(el=>el.inert));
+  assert.ok(await page.locator('.topbar').evaluate(el=>!el.inert));
+  assert.ok(await page.locator('.workspace-bottom-nav').evaluate(el=>!el.inert));
   assert.ok(await page.locator('#menuButton').evaluate(el=>document.activeElement===el));
   await page.locator('.workspace-bottom-nav [data-open="tasks"]').click();
   await page.locator('#tasks.active').waitFor();
@@ -171,6 +198,8 @@ module.exports=async function reviewUI(page,width,base){
    await page.evaluate(view=>openView(view),view);
    await page.waitForFunction(()=>!state.sectionRequests?.size&&!state.failedTool);
    await fits(`${theme}/${view}`);
+   await assertPaintedPalette(theme,'.workspace-header, .view.active, .view.active *');
+   if(view==='account')assert.equal(await page.locator('.plan-card').evaluate(el=>getComputedStyle(el).backgroundColor),theme==='dark'?'rgb(25, 34, 50)':'rgb(255, 255, 255)');
    if(view==='overview'){
     assert.ok(await contrast('#todayFocusStart')>=4.5,`${theme} focus action remains readable`);
     const complete=await page.locator('.hub-task-complete').first().boundingBox();
@@ -193,6 +222,8 @@ module.exports=async function reviewUI(page,width,base){
   await notes.locator('[data-qn="content"]').fill('Electric potential is energy per unit charge. V = U / q.');
   await notes.locator('[data-qn="save"]').click();
   await page.waitForFunction(()=>document.querySelector('[data-qn="status"]').textContent==='Saved to your account.');
+  assert.equal(await notes.evaluate(el=>getComputedStyle(el).backgroundColor),theme==='dark'?'rgb(25, 34, 50)':'rgb(255, 255, 255)');
+  await assertPaintedPalette(theme,'.quick-notes-dialog[open], .quick-notes-dialog[open] *');
   await capture(`${theme}-notes`);
   const bounds=await notes.evaluate(node=>{const r=node.getBoundingClientRect();return {left:r.left,right:r.right,bottom:r.bottom,width:innerWidth,height:innerHeight}});
   assert.ok(bounds.left>=0&&bounds.right<=bounds.width+1&&bounds.bottom<=bounds.height+1,`${theme} notes stays inside the viewport`);
@@ -235,6 +266,8 @@ module.exports=async function reviewUI(page,width,base){
    await page.locator('#todayFocusStart').click();
    await page.locator('.hub-dialog[open] select').first().waitFor();
    await fits(language+'/'+theme+'/focus-dialog');
+   assert.equal(await page.locator('.hub-dialog[open]').evaluate(el=>getComputedStyle(el).backgroundColor),theme==='dark'?'rgb(25, 34, 50)':'rgb(255, 255, 255)');
+   await assertPaintedPalette(theme,'.hub-dialog[open], .hub-dialog[open] *');
    assert.ok(await contrast('.hub-dialog[open] select')>=4.5,language+'/'+theme+' dialog input contrast');
    await page.keyboard.press('Escape');
    await page.locator('.hub-dialog[open]').waitFor({state:'detached'});
