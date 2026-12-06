@@ -228,6 +228,139 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
 <link rel="stylesheet" href="/daily-workspace.css?v=20260927c">
 <link rel="stylesheet" href="/workspace-hub.css?v=20261021a">
 <link rel="stylesheet" href="/study-desk.css?v=20261102a">
+<style id="signed-in-landing-polish">
+/* Authenticated dashboard only. Palette and hierarchy derived from saathi.html. */
+body.workspace-polish.study-desk {
+  --canvas:#fbfaf6; --paper:#fff; --side:#f2f0e9; --sidebar:var(--side);
+  --ink:#191b18; --muted:#555c54; --soft:#62695f;
+  --line:rgba(32,36,30,.12); --line-strong:rgba(32,36,30,.24); --strong:var(--line-strong);
+  --gold:#81601b; --gold-soft:#eee3c4; --sage:#365c49; --sage-soft:#e5eee8;
+  --accent:#0866c9; --accent-deep:#0759b4; --accent-soft:#e5edf8; --action-ink:#fff;
+  --lavender:#eee3c4; --composer-surface:#efeee8; --surface-glass:var(--paper);
+  --shadow:0 1px 2px rgba(35,39,33,.035),0 8px 25px rgba(35,39,33,.055);
+  --shadow-lift:0 12px 32px rgba(35,39,33,.09);
+  --focus-surface:#e5eee8; --focus-border:#c5d8ca;
+  --focus-ink:#23392d; --focus-muted:#40594a;
+  --header-surface:#fbfaf6;
+}
+[data-theme="dark"] body.workspace-polish.study-desk {
+  --canvas:#101622; --paper:#192232; --side:#141d2d;
+  --ink:#f2f5fc; --muted:#b3bfd2; --soft:#b3bfd2;
+  --line:rgba(189,207,238,.15); --line-strong:rgba(189,207,238,.30);
+  --gold:#edd091; --gold-soft:#393324; --sage:#a0d5be; --sage-soft:#203d34;
+  --accent:#94baff; --accent-deep:#b1ceff; --accent-soft:#273c56; --action-ink:#142239;
+  --lavender:#393324; --composer-surface:#25334a;
+  --shadow:0 8px 24px rgba(0,0,0,.17); --shadow-lift:0 12px 32px rgba(0,0,0,.26);
+  --focus-surface:#203d34; --focus-border:#426958;
+  --focus-ink:#edf8f0; --focus-muted:#bbd8c8; --header-surface:#101622;
+}
+/* Preserve drawer, desktop grid, native disclosure and existing event targets. */
+body.workspace-polish.study-desk .sidebar {background:var(--side);box-shadow:none;padding-top:28px}
+body.workspace-polish.study-desk .brand {font-size:24px;font-weight:730;letter-spacing:normal;gap:10px}
+body.workspace-polish.study-desk .nav {margin-top:26px;gap:5px;padding:4px}
+body.workspace-polish.study-desk .nav :is(button,a) {min-height:46px;border-radius:12px;font-size:14px;font-weight:600;line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+body.workspace-polish.study-desk .nav :is(button,a).active {background:var(--paper);color:var(--accent-deep);box-shadow:inset 3px 0 0 var(--accent),var(--shadow)}
+body.workspace-polish.study-desk .nav .nav-group>summary {font-size:13px;min-height:44px;line-height:1.45}
+body.workspace-polish.study-desk .nav .nav-group button {font-size:13px}
+body.workspace-polish.study-desk .nav .chat-link {background:transparent;color:var(--ink);box-shadow:none;border:0;margin-top:0}
+body.workspace-polish.study-desk .account-chip {margin-top:auto;border:1px solid var(--line);border-radius:16px;background:var(--paper);padding:12px;box-shadow:var(--shadow)}
+body.workspace-polish.study-desk .account-chip .avatar {background:var(--gold-soft);color:var(--gold)}
+body.workspace-polish.study-desk .account-chip b {font-size:14px;overflow-wrap:anywhere}
+body.workspace-polish.study-desk .account-chip>div>span {font-size:12px}
+body.workspace-polish.study-desk .main {background:var(--canvas)}
+body.workspace-polish.study-desk .topbar {min-height:64px;height:auto;gap:8px;padding-block:8px;background:var(--header-surface);border-bottom:1px solid var(--line)}
+body.workspace-polish.study-desk .top-status {font-size:13px;color:var(--muted)}
+body.workspace-polish.study-desk .top-status i {background:var(--sage);box-shadow:none}
+body.workspace-polish.study-desk .top-actions {gap:8px;min-width:0;flex-wrap:wrap;justify-content:flex-end}
+body.workspace-polish.study-desk .topbar :is(.top-button,.icon-button) {min-height:44px;border-radius:999px;font-size:13px;line-height:1.4}
+body.workspace-polish.study-desk .topbar .icon-button {min-width:44px}
+body.workspace-polish.study-desk .topbar .chat-cta {background:var(--accent-deep);color:var(--action-ink);border:1px solid transparent;font-weight:650}
+body.workspace-polish.study-desk .content {padding-top:28px}
+body.workspace-polish.study-desk .hero-panel.workspace-hero {min-height:0;background:none;box-shadow:none;border:0;padding:0;margin-bottom:24px;gap:16px;color:var(--ink)}
+body.workspace-polish.study-desk .workspace-hero::before {display:none}
+body.workspace-polish.study-desk .workspace-hero>div {min-width:0}
+body.workspace-polish.study-desk .workspace-hero .eyebrow {color:var(--gold);font-size:12px;font-weight:700;letter-spacing:.035em}
+body.workspace-polish.study-desk .workspace-hero h1 {font-size:clamp(30px,3.7vw,46px);font-weight:650;letter-spacing:normal;line-height:1.15;margin:8px 0;overflow-wrap:anywhere}
+body.workspace-polish.study-desk .workspace-hero p {font-size:15px;color:var(--muted);line-height:1.55}
+body.workspace-polish.study-desk .workspace-hero .workspace-date {font-size:13px;color:var(--muted);max-width:200px;line-height:1.5}
+/* First useful action: the landing page's sage surface, not a decorative banner. */
+body.workspace-polish.study-desk #overview .focus-card {background:var(--focus-surface);border:1px solid var(--focus-border);border-radius:24px;box-shadow:none;gap:20px;padding:24px;margin-bottom:20px;color:var(--focus-ink)}
+body.workspace-polish.study-desk #overview .focus-card-top {flex-wrap:wrap;color:var(--focus-ink);gap:8px}
+body.workspace-polish.study-desk #overview .focus-symbol {color:var(--sage);width:24px;height:24px}
+body.workspace-polish.study-desk #overview .focus-card-top h2 {font-size:14px;font-weight:700}
+body.workspace-polish.study-desk #overview .focus-duration {margin-left:4px;border-radius:999px;background:var(--paper);color:var(--focus-muted);font-size:12px;white-space:normal}
+body.workspace-polish.study-desk #overview .focus-card h3 {font-size:clamp(24px,2.6vw,32px);font-weight:620;line-height:1.3;letter-spacing:normal;margin:12px 0 6px;color:var(--focus-ink)}
+body.workspace-polish.study-desk #overview .focus-card .helper {font-size:14px;color:var(--focus-muted);line-height:1.6}
+body.workspace-polish.study-desk #overview .focus-card-footer .primary {border-radius:999px;min-height:48px;font-weight:650;padding-inline:22px}
+body.workspace-polish.study-desk #overview .today-layout {gap:18px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+body.workspace-polish.study-desk #overview :is(.today-main,.today-aside) {gap:18px}
+body.workspace-polish.study-desk #overview .today-layout .panel {min-width:0;border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+body.workspace-polish.study-desk #overview .panel-head {flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:12px}
+body.workspace-polish.study-desk #overview .panel-head h2 {font-size:20px;font-weight:650;line-height:1.35;letter-spacing:normal;margin:0}
+body.workspace-polish.study-desk #overview .today-layout .eyebrow {font-size:12px;color:var(--gold);font-weight:650}
+body.workspace-polish.study-desk #overview .panel-head .quiet {font-size:13px;min-height:44px;color:var(--accent-deep);font-weight:650}
+body.workspace-polish.study-desk #overview .today-plan .hub-task {padding-block:12px;gap:8px}
+body.workspace-polish.study-desk #overview .today-plan .hub-task-title {font-size:16px;font-weight:600;overflow-wrap:anywhere}
+body.workspace-polish.study-desk #overview .today-plan .hub-task small {font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+body.workspace-polish.study-desk #overview .today-plan .hub-task .secondary {font-size:13px;min-height:44px;color:var(--accent-deep)}
+body.workspace-polish.study-desk #overview .today-reminder .quick-row b {font-size:16px;font-weight:600;overflow-wrap:anywhere}
+body.workspace-polish.study-desk #overview .today-reminder .quick-row small {font-size:13px;overflow-wrap:anywhere}
+body.workspace-polish.study-desk #overview .today-reminder .quick-row i {background:var(--gold);box-shadow:0 0 0 4px var(--gold-soft);flex:none}
+body.workspace-polish.study-desk #overview .today-support {border:1px solid var(--line);border-radius:20px;padding:14px 18px;background:var(--paper);box-shadow:var(--shadow)}
+body.workspace-polish.study-desk #overview .today-support .revision-strip {flex-wrap:wrap;padding:0 0 10px}
+body.workspace-polish.study-desk #overview .today-support .focus-shortcut {padding:12px 0 2px;border-top:0}
+body.workspace-polish.study-desk #overview .focus-shortcut b {font-size:14px}
+body.workspace-polish.study-desk #overview .focus-shortcut small {font-size:13px}
+body.workspace-polish.study-desk #overview .workspace-shortcuts {gap:10px}
+body.workspace-polish.study-desk #overview .workspace-shortcuts>button {display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-width:0;min-height:92px;gap:8px;padding:14px;border-radius:18px;background:var(--paper);box-shadow:var(--shadow)}
+body.workspace-polish.study-desk #overview .workspace-shortcuts .surface-symbol {width:32px;height:32px;border-radius:10px;flex:none}
+body.workspace-polish.study-desk #overview .workspace-shortcuts b {font-size:14px;font-weight:650;line-height:1.4;overflow-wrap:anywhere}
+body.workspace-polish.study-desk #overview .workspace-shortcuts small {display:block;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+body.workspace-polish.study-desk #overview .workspace-shortcuts .shortcut-arrow {display:none}
+body.workspace-polish.study-desk :is(.section-head h1,.planning-head h1) {font-weight:620;letter-spacing:normal;line-height:1.25}
+body.workspace-polish.study-desk :is(button,a,input,textarea,select,summary):focus-visible {outline:3px solid var(--accent);outline-offset:2px}
+/* Retain all original capabilities and ordering; no new disclosure is introduced. */
+@media (max-width:1100px) and (min-width:781px) {
+  body.workspace-polish.study-desk #overview .today-layout {grid-template-columns:minmax(0,1fr)}
+  body.workspace-polish.study-desk #overview .today-aside {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.workspace-polish.study-desk #overview .today-support {grid-column:1/-1}
+}
+@media (max-width:780px) {
+  body.workspace-polish.study-desk .topbar {padding:8px 12px;gap:4px}
+  body.workspace-polish.study-desk .top-actions {gap:4px}
+  body.workspace-polish.study-desk .topbar .top-button {padding-inline:10px;font-size:12px}
+  body.workspace-polish.study-desk .content {width:calc(100% - 28px);padding-top:20px;padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+  body.workspace-polish.study-desk .hero-panel.workspace-hero {align-items:flex-start;gap:5px;margin-bottom:18px}
+  body.workspace-polish.study-desk .workspace-hero h1 {font-size:clamp(28px,8vw,35px);line-height:1.2}
+  body.workspace-polish.study-desk .workspace-hero .workspace-date {max-width:none;text-align:left}
+  body.workspace-polish.study-desk #overview .focus-card {grid-template-columns:minmax(0,1fr);padding:18px;gap:14px;border-radius:22px;margin-bottom:16px}
+  body.workspace-polish.study-desk #overview .focus-card-footer {padding:0;justify-content:stretch}
+  body.workspace-polish.study-desk #overview .focus-card-footer .primary {width:100%}
+  body.workspace-polish.study-desk #overview .today-layout {grid-template-columns:minmax(0,1fr);gap:16px}
+  body.workspace-polish.study-desk #overview :is(.today-main,.today-aside) {gap:16px}
+  body.workspace-polish.study-desk #overview .today-layout .panel {padding:18px}
+  body.workspace-polish.study-desk #overview .workspace-shortcuts {grid-template-columns:minmax(0,1fr)}
+  body.workspace-polish.study-desk #overview .workspace-shortcuts>button {flex-direction:row;align-items:center;justify-content:flex-start;min-height:64px;padding:12px;gap:12px}
+  body.workspace-polish.study-desk #overview .workspace-shortcuts .shortcut-arrow {display:block;color:var(--muted)}
+  body.workspace-polish.study-desk .workspace-bottom-nav {background:var(--paper);padding:8px 10px max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--line);box-shadow:0 -5px 24px rgba(35,39,33,.06)}
+  body.workspace-polish.study-desk .workspace-bottom-nav :is(button,a) {min-height:52px;font-size:12px;font-weight:600;overflow-wrap:anywhere;text-align:center}
+}
+@media(max-width:380px) {
+  body.workspace-polish.study-desk .topbar .top-status {font-size:11px}
+  body.workspace-polish.study-desk .topbar .top-button {padding-inline:8px}
+  body.workspace-polish.study-desk .topbar {padding-inline:8px}
+  body.workspace-polish.study-desk #overview .today-plan .hub-task {grid-template-columns:44px minmax(0,1fr);gap:4px}
+  body.workspace-polish.study-desk #overview .today-plan .hub-task>.secondary {grid-column:2;justify-self:start}
+}
+html:is([lang="gu"],[lang="hi"]) body.workspace-polish.study-desk :is(.workspace-hero h1,.focus-card h3,.section-head h1) {letter-spacing:normal;line-height:1.45}
+html[data-text-size="large"] body.workspace-polish.study-desk #overview :is(.eyebrow,.focus-duration,.workspace-date,.workspace-shortcuts small,.hub-task small,.quick-row small,.focus-shortcut small) {font-size:16px;line-height:1.6}
+html[data-text-size="large"] body.workspace-polish.study-desk :is(.nav button,.nav a,.topbar .top-button,.workspace-bottom-nav button,.workspace-bottom-nav a) {font-size:16px;line-height:1.5}
+html[data-text-size="large"] body.workspace-polish.study-desk .topbar {flex-wrap:wrap}
+html[data-text-size="large"] body.workspace-polish.study-desk #overview .workspace-shortcuts {grid-template-columns:minmax(0,1fr)}
+@media(prefers-reduced-motion:reduce) {
+  body.workspace-polish.study-desk :is(.sidebar,.workspace-shortcuts>button,.focus-shortcut,.top-button) {transition:none!important;animation:none!important}
+}
+</style>
 </head>
 <body class="workspace-polish study-desk">
 <a class="skip-link" href="#overview" id="skipWorkspace">Skip to workspace</a>
