@@ -102,7 +102,7 @@ function workspaceEnvironment(api,storage=null){
   const worker={location:{origin:'https://saathi.test'},addEventListener:(name,fn)=>handlers[name]=fn,registration:{showNotification:async(title,options)=>notified.push({title,options})},clients:{matchAll:async()=>windows,openWindow:async url=>opened.push(url)}};
   const workerCtx={self:worker,URL};vm.createContext(workerCtx);vm.runInContext(fs.readFileSync('service-worker.js','utf8'),workerCtx);
   let work;handlers.push({data:{json:()=>({title:'Private title',body:'Private note',url:'https://evil.test',tag:'bad'})},waitUntil:p=>work=p});await work;
-  assert.equal(notified[0].title,'Saathi reminder');assert.ok(!JSON.stringify(notified).includes('Private'));assert.equal(notified[0].options.data.url,'/dashboard#reminders');
+  assert.equal(notified[0].title,'Swasthi reminder');assert.ok(!JSON.stringify(notified).includes('Private'));assert.equal(notified[0].options.data.url,'/dashboard#reminders');
   const notification={data:{url:'https://evil.test'},close(){}};handlers.notificationclick({notification,waitUntil:p=>work=p});await work;assert.deepEqual(opened,['/dashboard#reminders']);
   windows=[{url:'https://saathi.test/dashboard#reminders',focus:async()=>focused++}];handlers.notificationclick({notification,waitUntil:p=>work=p});await work;assert.equal(focused,1);assert.equal(opened.length,1);
   // Reload restores unsaved note text and its original conflict version.
