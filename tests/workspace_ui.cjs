@@ -122,6 +122,10 @@ module.exports=async function reviewUI(page,width,base){
     await page.waitForFunction(theme=>document.documentElement.dataset.theme===theme,theme);
     await page.evaluate(()=>document.fonts.ready);
     await fits('homepage '+theme);
+    // Compare the unchanged homepage after its own theme animation has painted.
+    // The dashboard canvas itself must still pass the immediate checks above.
+    const homepageCanvas=theme==='dark'?'rgb(16, 22, 34)':'rgb(251, 250, 246)';
+    await page.waitForFunction(color=>getComputedStyle(document.body).backgroundColor===color,homepageCanvas,{timeout:2000});
     const homePaint=await page.evaluate(()=>{const body=getComputedStyle(document.body),nav=getComputedStyle(document.querySelector('.nav'));return {canvas:body.backgroundColor,glow:body.backgroundImage,nav:nav.backgroundColor}});
     await capture('homepage-v3-'+theme);
     await page.goto(base+'/dashboard');
@@ -134,6 +138,11 @@ module.exports=async function reviewUI(page,width,base){
     if(theme==='dark')assert.equal(dashPaint.nav,homePaint.nav,'Dark navigation matches homepage');
     await assertPaintedPalette(theme,'body, .shell, .main, .workspace-header, .topbar, .view.active, .view.active *');
     await page.evaluate(()=>document.fonts.ready);
+    if(width===1280){
+     const primaryNav=await page.locator('.sidebar .nav > button, .sidebar .nav > a, .sidebar .nav-more > summary').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return {x:r.left,y:r.top+r.height/2}}));
+     assert.equal(primaryNav.length,5,'All desktop primary actions are available');
+     assert.ok(primaryNav.every((item,index)=>Math.abs(item.y-primaryNav[0].y)<=3&&(!index||item.x>primaryNav[index-1].x)),'Desktop nav is one horizontal row');
+    }
     const focus=await page.locator('#todayFocusStart').boundingBox(),greeting=await page.locator('#greeting').boundingBox(),sheet=await page.locator('.today-layout').boundingBox();
     assert.ok(focus&&focus.y+focus.height<=900,'Primary next action visible in initial viewport');
     assert.ok(greeting.y<focus.y&&focus.y+focus.height<=sheet.y,'Welcome, action, then daily section');
