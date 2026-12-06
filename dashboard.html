@@ -468,6 +468,8 @@ body.workspace-polish.study-desk {
   --user-surface:var(--accent-soft);--user-ink:var(--ink);
   --page-glow:radial-gradient(circle at 50% -10%,rgba(223,204,150,.20),transparent 30%);
   background:var(--page-glow),var(--canvas);
+  /* Paint the theme canvas with the root so the two never show different modes. */
+  transition:none;
 }
 html[data-theme="dark"] body.workspace-polish.study-desk {
   --page-glow:radial-gradient(circle at 55% -10%,rgba(100,126,216,.12),transparent 35%);
