@@ -5,7 +5,7 @@ module.exports=async function reviewUI(page,width,base){
  const artifacts=process.env.SAATHI_UI_ARTIFACTS;
  if(artifacts)fs.mkdirSync(artifacts,{recursive:true});
  await page.emulateMedia({reducedMotion:'reduce'});
- async function capture(name){if(artifacts&&[1280,360].includes(width)){await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0)});await page.screenshot({path:path.join(artifacts,`${width}-${name}.png`),fullPage:!name.includes('notes'),animations:'disabled'})}}
+ async function capture(name){if(artifacts&&([1280,360].includes(width)||(/dashboard-v2/.test(name)&&[768,390,320].includes(width)))){await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0)});await page.screenshot({path:path.join(artifacts,`${width}-${name}.png`),fullPage:!name.includes('notes'),animations:'disabled'})}}
  async function fits(name){
   const size=await page.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth}));
   assert.ok(size.scroll<=size.viewport+1,`${name} fits ${width}px: ${JSON.stringify(size)}`);
@@ -21,8 +21,48 @@ module.exports=async function reviewUI(page,width,base){
    const a=light(style.color),b=light(background);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
   });
  }
+
+ // Actual dashboard entrypoint: OS preference, real controls and same-origin landing choice.
+ async function assertAppearance(theme){
+  await page.waitForFunction(theme=>document.documentElement.dataset.theme===theme,theme);
+  const expected=theme==='dark'?['#101622','#192232','#141d2d','#f2f5fc']:['#fbfaf6','#fff','#efeee9','#191b18'];
+  const actual=await page.evaluate(()=>{const s=getComputedStyle(document.body);return ['--canvas','--paper','--side','--ink'].map(k=>s.getPropertyValue(k).trim())});
+  assert.deepEqual(actual,expected,'Dashboard uses the landing palette in '+theme);
+  assert.equal(await page.locator('#themeButton').getAttribute('aria-pressed'),String(theme==='dark'));
+  assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).colorScheme),theme);
+  assert.ok(await page.locator('#themeButton .theme-'+(theme==='dark'?'sun':'moon')).isVisible(),'Appearance action has a distinct visible icon');
+  assert.ok(!await page.locator('#themeButton .theme-'+(theme==='dark'?'moon':'sun')).isVisible());
+  const surfaces=await page.evaluate(()=>['.sidebar','.topbar','.today-plan'].map(s=>getComputedStyle(document.querySelector(s)).backgroundColor));
+  assert.deepEqual(surfaces,theme==='dark'?['rgb(20, 29, 45)','rgb(25, 34, 50)','rgb(25, 34, 50)']:['rgb(239, 238, 233)','rgb(255, 255, 255)','rgb(255, 255, 255)']);
+  await fits(theme+' actual dashboard');
+ }
+ await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});
  await page.goto(base+'/dashboard');
  await page.locator('#todayTasks .hub-task-title').waitFor();
+ assert.equal(await page.evaluate(()=>localStorage.getItem('saathi-theme')),null,'Fresh context starts with system preference');
+ await assertAppearance('dark');
+ await page.emulateMedia({colorScheme:'light',reducedMotion:'reduce'});
+ await assertAppearance('light');
+ await page.locator('#themeButton').focus();
+ await page.keyboard.press('Enter');
+ await assertAppearance('dark');
+ assert.equal(await page.evaluate(()=>localStorage.getItem('saathi-theme')),'dark');
+ await page.reload();
+ await page.locator('#todayTasks .hub-task-title').waitFor();
+ await assertAppearance('dark');
+ await page.evaluate(()=>openView('account'));
+ await page.locator('#accountThemeButton').click();
+ await page.waitForFunction(()=>document.documentElement.dataset.theme==='light');
+ assert.equal(await page.evaluate(()=>localStorage.getItem('saathi-theme')),'light');
+ await page.goto(base+'/');
+ await page.locator('[data-theme-action]').first().click();
+ assert.equal(await page.evaluate(()=>localStorage.getItem('saathi-theme')),'dark','Public theme choice uses the same key');
+ await page.goto(base+'/dashboard');
+ await page.locator('#todayTasks .hub-task-title').waitFor();
+ await assertAppearance('dark');
+ await page.locator('#themeButton').click();
+ await assertAppearance('light');
+ console.log('PASS: actual dashboard system theme, keyboard toggle, reload, Account toggle, shared landing preference '+width+'px');
  assert.equal(await page.locator('#sidebar .brand img').getAttribute('src'),'/saathi-icon.svg','Dashboard retains the existing Saathi logo');
  assert.equal(await page.locator('#todayFocusTitle').textContent(),'Search','Focus uses the actual returned task');
  if(width>780){
@@ -111,6 +151,26 @@ module.exports=async function reviewUI(page,width,base){
   await page.goto(base+'/dashboard');
   await page.locator('#todayFocusStart:not([disabled])').waitFor();
   if(language!=='en')assert.notEqual(await page.locator('#focusHeading').textContent(),'Today’s focus','New dashboard labels follow the saved language');
+
+  // Exercise both modes through the actual visible dashboard control in each saved language.
+  for(const theme of ['light','dark']){
+   if(await page.locator('html').getAttribute('data-theme')!==theme)await page.locator('#themeButton').click();
+   await assertAppearance(theme);
+   await fits(language+'/'+theme+'/dashboard');
+   assert.ok(await contrast('#todayFocusStart')>=4.5,language+'/'+theme+' focus action contrast');
+   await capture('dashboard-v2-'+language+'-'+theme);
+   await page.evaluate(()=>openView('tasks'));
+   await page.locator('#tasks .planning-head button').click();
+   await fits(language+'/'+theme+'/planner');
+   assert.ok(await contrast('#taskTitle')>=4.5,language+'/'+theme+' input contrast');
+   await page.evaluate(()=>openView('overview'));
+   await page.locator('#todayFocusStart').click();
+   await page.locator('.hub-dialog[open] select').first().waitFor();
+   await fits(language+'/'+theme+'/focus-dialog');
+   assert.ok(await contrast('.hub-dialog[open] select')>=4.5,language+'/'+theme+' dialog input contrast');
+   await page.keyboard.press('Escape');
+   await page.locator('.hub-dialog[open]').waitFor({state:'detached'});
+  }
   await page.evaluate(()=>SaathiWorkspace.openNotes());
   assert.notEqual(await page.evaluate(()=>document.activeElement.tagName),'TEXTAREA','Opening Notes does not request a typing keyboard');
   if(language!=='en')assert.notEqual(await page.locator('#quickNotesTitle').textContent(),'Your notes','Notes heading follows the saved language');
