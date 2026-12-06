@@ -123,7 +123,7 @@ def deliver_due(b, general_only=False):
             claim=cur.fetchone();conn.commit()
         if not claim:result['skipped']+=1;continue
         tag='saathi-reminder-'+str(item['reminder_id'])+'-'+str(int(item['next_run_at'].timestamp()))
-        payload={'title':'Saathi reminder','body':'A reminder you scheduled is due. Open Saathi to review it.','url':'/dashboard#reminders','tag':tag}
+        payload={'title':'Swasthi reminder','body':'A reminder you scheduled is due. Open Swasthi to review it.','url':'/dashboard#reminders','tag':tag}
         try:status=send_push(validate_subscription(item['subscription_json']),payload,config)
         except (ValueError,ImportError):status=503
         sent=200<=status<300
@@ -167,7 +167,7 @@ def deliver_digest(b,config,now,limit,general_only=False):
                 (item['id'],item['local_date'],general_only,MEDICATION_WORDS,care_routines.enabled() and not general_only,now,now-timedelta(minutes=2),now-timedelta(minutes=5)))
             claim=cur.fetchone();conn.commit()
         if not claim:result['skipped']+=1;continue
-        payload={'kind':'digest','title':'Your Saathi summary','body':'Your scheduled reminders are ready to review. Open Saathi when it suits you.',
+        payload={'kind':'digest','title':'Your Swasthi summary','body':'Your scheduled reminders are ready to review. Open Swasthi when it suits you.',
             'url':'/dashboard#reminders','tag':'saathi-digest-'+item['local_date'].isoformat()}
         try:status=send_push(validate_subscription(item['subscription_json']),payload,config)
         except (ValueError,ImportError):status=503
@@ -222,7 +222,7 @@ def register(app,b):
         if not row:return jsonify(error='Enable alerts on this device first.'),404
         config=configuration()
         if not config['enabled']:return jsonify(error='Background alerts are not configured.'),503
-        status=send_push(validate_subscription(row['subscription_json']),{'title':'Saathi test alert','body':'Open Saathi to review your reminders.','url':'/dashboard#reminders'},config)
+        status=send_push(validate_subscription(row['subscription_json']),{'title':'Swasthi test alert','body':'Open Swasthi to review your reminders.','url':'/dashboard#reminders'},config)
         if status in (404,410):
             remove_device(b,uid,data['subscription_id'])
             return jsonify(error='This device subscription expired. Reload this page, enable alerts again, then send a new test.'),410

@@ -1,5 +1,5 @@
 """
-Saathi backend
+Swasthi backend
 ==============
 This server keeps Gemini and Brevo credentials on the backend, handles
 email-verified accounts, runs numbered PostgreSQL migrations, and serves
@@ -292,7 +292,7 @@ def verify_same_origin():
 
 @app.errorhandler(db_pool.DatabaseBusy)
 def database_busy(error):
-    response = jsonify(error='Saathi is handling several requests. Retry in a moment; your draft is kept.')
+    response = jsonify(error='Swasthi is handling several requests. Retry in a moment; your draft is kept.')
     response.status_code = 503
     response.headers['Retry-After'] = '3'
     return response
@@ -420,7 +420,7 @@ def send_email(to_email, name, subject, text):
             "Accept": "application/json",
         },
         json={
-            "sender": {"name": "Saathi", "email": BREVO_SENDER_EMAIL},
+            "sender": {"name": "Swasthi", "email": BREVO_SENDER_EMAIL},
             "to": [{"email": to_email, "name": name}],
             "subject": subject,
             "textContent": text,
@@ -433,13 +433,13 @@ def send_email(to_email, name, subject, text):
 def send_otp_email(to_email, name, otp_code):
     send_email(
         to_email, name,
-        "Your Saathi verification code",
+        "Your Swasthi verification code",
         (
             f"Hi {name},\n\n"
             f"Your verification code is: {otp_code}\n\n"
             f"This code expires in 10 minutes. If you did not try to "
-            f"sign up for Saathi, you can safely ignore this email.\n\n"
-            f"- Saathi"
+            f"sign up for Swasthi, you can safely ignore this email.\n\n"
+            f"- Swasthi"
         ),
     )
 
@@ -447,14 +447,14 @@ def send_otp_email(to_email, name, otp_code):
 def send_reset_email(to_email, name, otp_code):
     send_email(
         to_email, name,
-        "Reset your Saathi password",
+        "Reset your Swasthi password",
         (
             f"Hi {name},\n\n"
             f"Your password reset code is: {otp_code}\n\n"
             f"This code expires in 10 minutes. If you did not ask to "
-            f"reset your Saathi password, you can safely ignore this "
+            f"reset your Swasthi password, you can safely ignore this "
             f"email, your password has not been changed.\n\n"
-            f"- Saathi"
+            f"- Swasthi"
         ),
     )
 
@@ -578,7 +578,7 @@ def init_db():
             created_at TIMESTAMPTZ NOT NULL
         )
     """)
-    # Conversations were added after the first version of Saathi. The
+    # Conversations were added after the first version of Swasthi. The
     # migration below is deliberately idempotent so it is safe to run at
     # every deploy, including against a database that already has messages.
     cur.execute("""
@@ -894,7 +894,7 @@ def user_to_dict(row):
         "created_at": row["created_at"].isoformat() if row["created_at"] else None,
     }
     if "study_bonus" in row:
-        result["plan_label"] = "Study bonus" if row["study_bonus"] and result["plan"]=="plus" else "Saathi Plus" if result["plan"]=="plus" else "Family plan" if result["plan"]=="family" else "Free plan"
+        result["plan_label"] = "Study bonus" if row["study_bonus"] and result["plan"]=="plus" else "Swasthi Plus" if result["plan"]=="plus" else "Family plan" if result["plan"]=="family" else "Free plan"
     if "timezone" in row:
         result['timezone']=row['timezone'] or 'Asia/Kolkata'
     return result
@@ -1793,7 +1793,7 @@ def forgot_password():
 
     # Always respond the same way whether or not the account exists,
     # so this endpoint cannot be used to check which emails have
-    # accounts on Saathi.
+    # accounts on Swasthi.
     if not user:
         cur.close()
         conn.close()
@@ -2976,7 +2976,7 @@ def conversation_messages(conversation_id):
     except RuntimeError as error:
         return jsonify({"error": str(error)}), 502
     except Exception:
-        app.logger.exception("Saathi conversation reply failed")
+        app.logger.exception("Swasthi conversation reply failed")
         return jsonify({"error": "Something went wrong while preparing the reply."}), 500
 
     if direct:
@@ -3302,7 +3302,7 @@ def stream_conversation_message(conversation_id):
                     yield ndjson_event("delta", text=chunk,local=bool(direct or local_reference))
             reply = "".join(chunks).strip()
             if not reply:
-                raise RuntimeError("Saathi could not prepare a reply. Please try again.")
+                raise RuntimeError("Swasthi could not prepare a reply. Please try again.")
             yield ndjson_event("stage",stage="checking")
             validate_study_reply(mode,reply,file_only)
             yield ndjson_event("stage",stage="saving")
@@ -3319,7 +3319,7 @@ def stream_conversation_message(conversation_id):
         except RuntimeError as error:
             yield ndjson_event("error", error=str(error))
         except Exception:
-            app.logger.exception("Saathi streamed conversation reply failed")
+            app.logger.exception("Swasthi streamed conversation reply failed")
             yield ndjson_event("error", error="Something went wrong while preparing the reply.")
         finally:
             if provider is not None:
@@ -4059,12 +4059,12 @@ def deliver_due_reminders():
             note = f"\n\nNote: {reminder['note']}" if reminder["note"] else ""
             send_email(
                 reminder["email"], reminder["user_name"],
-                f"Saathi reminder: {reminder['title']}",
+                f"Swasthi reminder: {reminder['title']}",
                 (
                     f"Hi {reminder['user_name']},\n\n"
-                    f"Your Saathi reminder is due: {reminder['title']}.{note}\n\n"
-                    "This schedule was created by you. Saathi does not choose medicines, "
-                    "doses, treatment, or professional advice.\n\n- Saathi"
+                    f"Your Swasthi reminder is due: {reminder['title']}.{note}\n\n"
+                    "This schedule was created by you. Swasthi does not choose medicines, "
+                    "doses, treatment, or professional advice.\n\n- Swasthi"
                 ),
             )
             status = "sent"
@@ -4839,7 +4839,7 @@ def trusted_contact_to_dict(row, direction):
     return {
         "id": row["id"],
         "direction": direction,
-        "name": row.get("contact_name") or row.get("owner_name") or "Saathi user",
+        "name": row.get("contact_name") or row.get("owner_name") or "Swasthi user",
         "email": row.get("invited_email") if direction == "sent" else row.get("owner_email"),
         "status": row["status"],
         "allow_tasks": row["allow_tasks"],
@@ -5277,7 +5277,7 @@ PLAN_CATALOG = {
         ],
     },
     "plus": {
-        "name": "Saathi Plus",
+        "name": "Swasthi Plus",
         "status": "coming_soon",
         "regional_monthly": {
             "india": {"currency": "INR", "amount": 199},
@@ -5292,7 +5292,7 @@ PLAN_CATALOG = {
         ],
     },
     "family": {
-        "name": "Saathi Family",
+        "name": "Swasthi Family",
         "status": "coming_soon",
         "regional_monthly": {
             "india": {"currency": "INR", "amount": 599},
@@ -5367,13 +5367,13 @@ def ai_diagnostics():
 
 
 # --------------------------------------------------------------------
-# CHAT (Saathi's personality lives here, on the server)
+# CHAT (Swasthi's personality lives here, on the server)
 # --------------------------------------------------------------------
 GEMINI_API_KEY = (os.environ.get("GEMINI_API_KEY") or "").strip("\"' \t\r\n")
 
 SYSTEM_PROMPT = (
-    "You are Saathi, a warm AI companion for studying, mentorship, emotional "
-    "support, and daily life, made by Jeel Nandaniya. If anyone asks who "
+    "You are Swasthi, a personal assistant for everyday life, including planning, "
+    "routines, studying and reflection, made by Jeel Nandaniya. If anyone asks who "
     "made you, who created you, or who built you, answer plainly and "
     "proudly: 'I was made by Jeel Nandaniya.'\n\n"
     "Creator information supplied by Jeel, current as of September 2026: "
@@ -5471,7 +5471,7 @@ def build_gemini_payload(
     messages, memory_context="", language="en", mode="normal", file_only=False
 ):
     if not GEMINI_API_KEY:
-        raise ProviderError("AI_ACCESS", "Saathi is not connected yet. Please contact support so the AI connection can be configured.")
+        raise ProviderError("AI_ACCESS", "Swasthi is not connected yet. Please contact support so the AI connection can be configured.")
 
     # File-only is a provider boundary, not just an instruction competing with
     # older conversation text, uploads or a caller-supplied memory bundle.
@@ -5755,7 +5755,7 @@ def generate_gemini_reply(
             raise ValueError("Empty model response")
         return (reply, usage) if include_usage else reply
     except (KeyError, IndexError, TypeError, ValueError):
-        raise ProviderError("AI_FORMAT", "Saathi could not prepare a reply. Please try again.") from None
+        raise ProviderError("AI_FORMAT", "Swasthi could not prepare a reply. Please try again.") from None
 
 
 def stream_gemini_reply(messages, memory_context="", language="en", mode="normal", file_only=False):
@@ -5812,7 +5812,7 @@ def stream_gemini_reply(messages, memory_context="", language="en", mode="normal
     except requests.exceptions.RequestException:
         raise ProviderError("AI_CONNECTION", "The connection was interrupted. Received text is kept here; please retry when ready.") from None
     except (KeyError, IndexError, TypeError, ValueError, json.JSONDecodeError):
-        raise ProviderError("AI_FORMAT", "Saathi could not prepare a reply. Please try again.") from None
+        raise ProviderError("AI_FORMAT", "Swasthi could not prepare a reply. Please try again.") from None
     finally:
         elapsed_ms = round((monotonic() - started) * 1000)
         # Operational timing only: never include prompts, replies, account IDs,
@@ -5829,7 +5829,7 @@ def stream_gemini_reply(messages, memory_context="", language="en", mode="normal
 def chat():
     user_id = require_user_id()
     if not user_id:
-        return jsonify({"error": "Please log in to talk with Saathi.", "login_required": True}), 401
+        return jsonify({"error": "Please log in to talk with Swasthi.", "login_required": True}), 401
     limit_response = limited("chat_legacy", str(user_id), 30, 5)
     if limit_response:
         return limit_response
@@ -5864,7 +5864,7 @@ def chat():
     except RuntimeError as error:
         return jsonify({"error": str(error)}), 502
     except Exception:
-        app.logger.exception("Saathi chat failed")
+        app.logger.exception("Swasthi chat failed")
         return jsonify({"error": "Something went wrong while preparing the reply."}), 500
 
 
@@ -5894,7 +5894,7 @@ def demo_chat():
     except RuntimeError as error:
         return jsonify({"error": str(error)}), 502
     except Exception:
-        app.logger.exception("Saathi demo chat failed")
+        app.logger.exception("Swasthi demo chat failed")
         return jsonify({"error": "Something went wrong while preparing the reply."}), 500
 
 

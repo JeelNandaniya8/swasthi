@@ -224,7 +224,7 @@ def test_conversation_exports_keep_text_and_add_safe_branded_print_layout():
         "window.open('about:blank','_blank')",
         "preview.opener=null",
         ".print-message.user{justify-content:flex-end}",
-        "message.role==='user'?'You':'Saathi'",
+        "message.role==='user'?'You':'Swasthi'",
         "renderMarkdown(rendered,copy)",
         "paragraph.textContent=copy",
         "preview.print()",

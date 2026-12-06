@@ -1,8 +1,10 @@
-# Saathi
+# Swasthi
 
-Saathi is a responsive Flask and PostgreSQL workspace for AI conversations, study planning, reminders, habits, private writing and everyday reflection. Google Gemini is the only AI reply provider. Gemini and Brevo keys stay on the server.
+A little help with what matters every day.
 
-Saathi is not a doctor, therapist, emergency service or monitoring system. AI replies and reminder delivery can be wrong or fail, so important information and schedules need an independent check.
+Swasthi is a personal assistant designed for everyday life. It brings AI conversations, task planning, reminders, habits, private writing, study tools and reflection into a responsive Flask and PostgreSQL workspace. Google Gemini is the only AI reply provider. Gemini and Brevo keys stay on the server.
+
+Swasthi is not a doctor, therapist, emergency service or monitoring system. AI replies and reminder delivery can be wrong or fail, so important information and schedules need an independent check.
 
 ## What works
 
@@ -117,7 +119,7 @@ Optional Web Push requires `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SU
 
 Schedule an authenticated `POST /api/cron/reminders` with `X-Cron-Secret` every minute using your server-side scheduler. Email and Web Push use this same endpoint. Web Push works without Brevo, but still requires the scheduler. Use an awake production server for timely delivery; a sleeping free instance can delay reminders. Browser and operating-system delivery is best effort. Do not use it for emergencies.
 
-Users enable alerts in Dashboard → Account → Background reminder alerts. Permission is requested only from their click. Supported browsers receive a generic alert even with the Saathi tab closed; the private reminder title and note stay in the app. On iPhone/iPad, open an installed Home Screen web app on a supported OS. Disabling alerts or signing out stops that device's subscription; all-device logout and password reset invalidate existing subscriptions through the account session version. Delivery records prevent repeat sends, retry temporary failures up to five times, and remove expired subscriptions.
+Users enable alerts in Dashboard → Account → Background reminder alerts. Permission is requested only from their click. Supported browsers receive a generic alert even with the Swasthi tab closed; the private reminder title and note stay in the app. On iPhone/iPad, open an installed Home Screen web app on a supported OS. Disabling alerts or signing out stops that device's subscription; all-device logout and password reset invalidate existing subscriptions through the account session version. Delivery records prevent repeat sends, retry temporary failures up to five times, and remove expired subscriptions.
 
 Quick notes are private account records, available from the chat and dashboard sidebars. They support up to 100 notes of 10,000 characters, explicit Save, search, edit, deletion, retry-safe creation and conflict detection. They are included in account export and deleted with the account. Notes are not automatically sent to the AI or shared through Family Bridge. Google profile photos are accepted only from a verified Google credential; missing or unavailable photos fall back to initials. Appearance follows the device preference until a user chooses light/dark mode, and the choice carries across public, account and workspace pages.
 
@@ -282,7 +284,7 @@ Forward fixes are safer than hand-written destructive rollback SQL for additive 
 - Family Bridge currently records invitations and consent boundaries; it does not expose or deliver another user's private data
 - translations cover the most important workspace navigation and AI reply preference, not every sentence on every page
 - automated tests do not replace a staging test against the configured PostgreSQL, Gemini and Brevo services
-- Saathi can make mistakes and cannot replace qualified professional or emergency help
+- Swasthi can make mistakes and cannot replace qualified professional or emergency help
 
 ## Troubleshooting
 

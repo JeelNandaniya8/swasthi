@@ -1,4 +1,4 @@
-const CACHE_NAME = "saathi-shell-v18";
+const CACHE_NAME = "saathi-shell-v19";
 const APP_SHELL = [
   "/", "/privacy", "/terms",
   "/limitations", "/support", "/offline.html", "/manifest.webmanifest",
@@ -19,8 +19,8 @@ self.addEventListener('push', event => {
   try{payload=event.data?.json()||{}}catch(_){}
   const digest=payload.kind==='digest';
   const tag=/^(?:saathi-reminder-\d+-\d+|saathi-digest-\d{4}-\d{2}-\d{2})$/.test(payload.tag||'')?payload.tag:'saathi-reminder';
-  event.waitUntil(self.registration.showNotification(digest?'Your Saathi summary':'Saathi reminder',{
-    body:digest?'Your scheduled reminders are ready to review. Open Saathi when it suits you.':'A reminder you scheduled is due. Open Saathi to review it.',
+  event.waitUntil(self.registration.showNotification(digest?'Your Swasthi summary':'Swasthi reminder',{
+    body:digest?'Your scheduled reminders are ready to review. Open Swasthi when it suits you.':'A reminder you scheduled is due. Open Swasthi to review it.',
     icon:'/saathi-icon.svg',tag,renotify:false,data:{url:'/dashboard#reminders'}
   }));
 });
