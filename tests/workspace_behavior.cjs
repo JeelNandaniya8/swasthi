@@ -14,11 +14,12 @@ class Element {
 const elements=new Map(),heading=new Map(ids.map(id=>[id,new Element(id+'-heading')]));
 const $=id=>{if(!elements.has(id))elements.set(id,new Element(id));return elements.get(id)};
 const views=ids.map($),buttons=ids.map(id=>{const el=new Element(id+'-button');el.dataset.view=id;return el});
-const main=new Element('main'),body=new Element('body'),events={},media={matches:false,addEventListener(k,fn){this.onchange=fn}};
+const main=new Element('main'),topbar=new Element('topbar'),bottomNav=new Element('bottom-nav'),more=new Element('nav-more'),body=new Element('body'),events={},media={matches:false,addEventListener(k,fn){this.onchange=fn}};
+more.open=false;
 let entries=['/account','/dashboard'],index=1;
 const location={hash:'',replace(url){entries[index]=url;this.hash=url.includes('#')?'#'+url.split('#')[1]:''}};
 const history={pushState(data,title,url){entries=entries.slice(0,index+1);entries.push('/dashboard'+url);index++;location.hash=url},replaceState(data,title,url){entries[index]='/dashboard'+url;location.hash=url},back(){index--;location.hash=entries[index].split('#')[1]?'#'+entries[index].split('#')[1]:'';events.popstate()},forward(){index++;location.hash=entries[index].split('#')[1]?'#'+entries[index].split('#')[1]:'';events.popstate()}};
-const document={body,title:'',querySelectorAll(sel){if(sel==='.view')return views;if(sel==='.nav button[data-view]')return buttons;throw Error(sel)},querySelector(sel){if(sel==='main')return main;if(sel==='.nav button.active')return buttons.find(b=>b.classes.has('active'));throw Error(sel)},createElement(){return new Element('created')}};
+const document={body,title:'',querySelectorAll(sel){if(sel==='.view')return views;if(sel==='.nav button[data-view]')return buttons;throw Error(sel)},querySelector(sel){if(sel==='main')return main;if(sel==='.topbar')return topbar;if(sel==='.workspace-bottom-nav')return bottomNav;if(sel==='.nav-more')return more;if(sel==='.nav button.active')return buttons.find(b=>b.classes.has('active'));throw Error(sel)},createElement(){return new Element('created')}};
 const state={currentView:null,loadingSections:false,loadFailures:[],reminders:[],notified:new Set()};
 const ctx={state,document,$,history,location,matchMedia:()=>media,scrollTo(){},window:{addEventListener:(name,fn)=>events[name]=fn},console,Date,Set};vm.createContext(ctx);
 vm.runInContext(source.slice(source.indexOf('const workspaceViews='),source.indexOf('function applyTheme(theme)')),ctx);
@@ -32,8 +33,22 @@ for(const id of ['tasks','reminders','memory']){
 }
 location.hash='#memory';ctx.syncWorkspaceHistory(false);assert.equal(state.currentView,'memory','Refresh/deep link must restore section');
 location.hash='#unknown';ctx.syncWorkspaceHistory();assert.equal(state.currentView,'overview');assert.equal(location.hash,'#overview');
-media.matches=true;ctx.setNavigation(false);assert.equal($('sidebar').inert,true);ctx.setNavigation(true);assert.equal(main.inert,true);assert.equal($('sidebar').inert,false);ctx.openView('tasks');assert.equal(main.inert,false);assert.equal($('sidebar').inert,true);
-media.matches=false;media.onchange();assert.equal($('sidebar').inert,false);
+function assertDrawer(open,mobile){
+ const visible=mobile&&open;
+ assert.equal($('sidebar').inert,mobile&&!visible);
+ assert.equal($('sidebar').classList.contains('open'),visible);
+ for(const el of [main,topbar,bottomNav,$('skipWorkspace')])assert.equal(el.inert,visible,el.id+' is inert exactly while the mobile drawer is open');
+ assert.equal($('scrim').classList.contains('show'),visible);
+ assert.equal($('menuButton').attrs['aria-expanded'],String(visible));
+ assert.equal(body.classList.contains('navigation-open'),visible);
+}
+media.matches=true;ctx.setNavigation(false);assertDrawer(false,true);
+ctx.setNavigation(true);assertDrawer(true,true);assert.equal(focusTarget,'overview-button');
+ctx.openView('tasks');assertDrawer(false,true);
+ctx.setNavigation(true);assertDrawer(true,true);assert.equal(focusTarget,'tasks-button');
+more.open=true;media.matches=false;media.onchange();assertDrawer(false,false);assert.equal(more.open,false,'Resize to desktop closes secondary navigation');
+more.open=true;ctx.openView('memory');assertDrawer(false,false);assert.equal(more.open,false,'Desktop view change closes secondary menu');
+ctx.setNavigation(true);assertDrawer(false,false);
 vm.runInContext(fs.readFileSync('workspace.js','utf8'),ctx);ctx.SaathiWorkspace=ctx.window.SaathiWorkspace;
 vm.runInContext(source.slice(source.indexOf('function checkDueReminders()'),source.indexOf('async function installApp()')),ctx);
 assert.doesNotThrow(()=>ctx.checkDueReminders(),'Missing Notification API must not crash dashboard');

@@ -139,13 +139,13 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    assert.equal(await page.locator('#moreNavigation [data-view="study"],#moreNavigation [data-view="healer"]').count(),2,'Study and Care remain reachable');
    assert.equal(await page.locator('.nav-group').count(),3,'Secondary tools are grouped instead of one long list');
    await page.getByText('Owned upcoming exam · 2 days left',{exact:true}).waitFor();
-   assert.ok(await page.locator('.hero-panel').evaluate(node=>node.getBoundingClientRect().height<190),'Today greeting leaves the next action in view');
+   assert.ok(await page.locator('#todayFocusStart').evaluate(node=>node.getBoundingClientRect().bottom<=innerHeight),'Today welcome leaves the actual next action in view');
    assert.ok(await page.evaluate(()=>{const before=document.documentElement.dataset.theme;document.documentElement.dataset.theme='light';const light=getComputedStyle(document.body).getPropertyValue('--paper').trim();document.documentElement.dataset.theme='dark';const dark=getComputedStyle(document.body).getPropertyValue('--paper').trim();if(before)document.documentElement.dataset.theme=before;else delete document.documentElement.dataset.theme;return Boolean(light&&dark&&light!==dark)}),'Light and dark workspace surfaces are distinct');
    assert.ok(!requests.some(url=>/dashboard-(study|care|mindmaps)\.js/.test(url)),'Heavy tools must not load on Today');
    assert.ok(!requests.includes('/locale-gu.js'),'English must not download Gujarati catalog');
    assert.equal(await page.locator('#account .referral-banner').count(),1);
    await page.evaluate(()=>openView('account'));
-   assert.equal(await page.evaluate(()=>{const active=document.querySelector('.nav button.active');return active.closest('.nav-group').open&&active.closest('.nav-more').open}),true,'Deep navigation reveals both parent groups');
+   assert.equal(await page.evaluate(()=>{const active=document.querySelector('.nav button.active');return active.closest('.nav-group').open&&active.closest('.nav-more').open===matchMedia('(max-width:780px)').matches}),true,'Deep navigation expands the active group while desktop More stays closed until requested');
    await page.locator('[data-large-text]').click();
    assert.equal(await page.locator('html').getAttribute('data-text-size'),'large');
    assert.equal(await page.locator('[data-large-text]').getAttribute('aria-pressed'),'true');
