@@ -5,7 +5,7 @@ module.exports=async function reviewUI(page,width,base){
  const artifacts=process.env.SAATHI_UI_ARTIFACTS;
  if(artifacts)fs.mkdirSync(artifacts,{recursive:true});
  await page.emulateMedia({reducedMotion:'reduce'});
- async function capture(name){if(artifacts&&([1280,360].includes(width)||(/dashboard-v2/.test(name)&&[768,390,320].includes(width)))){await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0)});await page.screenshot({path:path.join(artifacts,`${width}-${name}.png`),fullPage:!name.includes('notes'),animations:'disabled'})}}
+ async function capture(name){if(artifacts&&([1280,360].includes(width)||(/(?:homepage|dashboard)-v3/.test(name)&&[768,390,320].includes(width)))){await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0)});await page.screenshot({path:path.join(artifacts,`${width}-${name}.png`),fullPage:!name.includes('notes')&&!/(?:homepage|dashboard)-v3/.test(name),animations:'disabled'})}}
  async function fits(name){
   const size=await page.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth}));
   assert.ok(size.scroll<=size.viewport+1,`${name} fits ${width}px: ${JSON.stringify(size)}`);
@@ -32,8 +32,9 @@ module.exports=async function reviewUI(page,width,base){
   assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).colorScheme),theme);
   assert.ok(await page.locator('#themeButton .theme-'+(theme==='dark'?'sun':'moon')).isVisible(),'Appearance action has a distinct visible icon');
   assert.ok(!await page.locator('#themeButton .theme-'+(theme==='dark'?'moon':'sun')).isVisible());
-  const surfaces=await page.evaluate(()=>['.sidebar','.topbar','.today-plan'].map(s=>getComputedStyle(document.querySelector(s)).backgroundColor));
-  assert.deepEqual(surfaces,theme==='dark'?['rgb(20, 29, 45)','rgb(25, 34, 50)','rgb(25, 34, 50)']:['rgb(239, 238, 233)','rgb(255, 255, 255)','rgb(255, 255, 255)']);
+  const surfaces=await page.evaluate(()=>['.workspace-header','.today-layout','.today-plan','.focus-card'].map(s=>getComputedStyle(document.querySelector(s)).backgroundColor));
+  const paper=theme==='dark'?'rgb(25, 34, 50)':'rgb(255, 255, 255)';
+  assert.deepEqual(surfaces,[paper,paper,'rgba(0, 0, 0, 0)','rgba(0, 0, 0, 0)'],'One paper daily section, no isolated focus or plan boxes');
   await fits(theme+' actual dashboard');
  }
  await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});
@@ -63,6 +64,72 @@ module.exports=async function reviewUI(page,width,base){
  await page.locator('#themeButton').click();
  await assertAppearance('light');
  console.log('PASS: actual dashboard system theme, keyboard toggle, reload, Account toggle, shared landing preference '+width+'px');
+
+ // The exact public homepage and signed-in dashboard are captured at the same viewport.
+ // Only synthetic ordinary task/reminder and bootstrap responses are substituted for these images.
+ if(artifacts){
+  const tasks=[{id:1,title:'Prepare bag',details:'',priority:'medium',completed:false,due_at:null},{id:2,title:'Plan the weekend',details:'',priority:'low',completed:false,due_at:null}];
+  const reminder={id:1,title:'Water plants',note:'',active:true,recurrence:'daily',next_run_at:'2027-01-02T12:00:00Z',email_enabled:false};
+  const sample={
+   '/api/me':{user:{id:1,name:'Alex Morgan',username:'fixture',email:'fixture@example.test',plan:'free',timezone:'Asia/Kolkata',language:'en'},csrf_token:'fixture'},
+   '/api/workspace/today':{tasks,revision_due:0,recent_chat:{id:7,title:'Weekend plans'}},
+   '/api/overview':{pending_tasks:2,conversations:1,active_reminders:1,active_memories:0,next_reminder:reminder},
+   '/api/tasks':{tasks},'/api/reminders':{reminders:[reminder]}
+  };
+  const routePattern=/\/api\/(me|workspace\/today|overview|tasks|reminders)(\?.*)?$/;
+  const fixtureRoute=async route=>{assert.equal(route.request().method(),'GET','Comparison is read-only');const url=new URL(route.request().url());assert.equal(url.origin,base,'Comparison stays on the synthetic origin');const pathname=url.pathname;return route.fulfill({contentType:'application/json',body:JSON.stringify(sample[pathname])})};
+  await page.route(routePattern,fixtureRoute);
+  try{
+   for(const theme of ['light','dark']){
+    await page.goto(base+'/');
+    await page.locator('#heroH1').waitFor();
+    if(await page.locator('html').getAttribute('data-theme')!==theme)await page.locator('[data-theme-action]').first().click();
+    await page.waitForFunction(theme=>document.documentElement.dataset.theme===theme,theme);
+    await page.evaluate(()=>document.fonts.ready);
+    await fits('homepage '+theme);
+    await capture('homepage-v3-'+theme);
+    await page.goto(base+'/dashboard');
+    await page.waitForFunction(()=>document.querySelector('#todayFocusTitle')?.textContent==='Prepare bag');
+    await page.waitForFunction(()=>document.querySelector('#workspaceStatus').hidden);
+    await assertAppearance(theme);
+    await page.evaluate(()=>document.fonts.ready);
+    const focus=await page.locator('#todayFocusStart').boundingBox(),greeting=await page.locator('#greeting').boundingBox(),sheet=await page.locator('.today-layout').boundingBox();
+    assert.ok(focus&&focus.y+focus.height<=900,'Primary next action visible in initial viewport');
+    assert.ok(greeting.y<focus.y&&focus.y+focus.height<=sheet.y,'Welcome, action, then daily section');
+    assert.ok(await contrast('#todayFocusStart')>=4.5,'Primary contrast');
+    await capture('dashboard-v3-comparison-'+theme);
+   }
+  }finally{await page.unroute(routePattern,fixtureRoute)}
+  await page.goto(base+'/dashboard');await page.locator('#todayTasks .hub-task-title').waitFor();
+  if(await page.locator('html').getAttribute('data-theme')!=='light')await page.locator('#themeButton').click();
+  await assertAppearance('light');
+  console.log('PASS: actual homepage and dashboard comparison '+width+'px light/dark');
+ }
+ // Check actual navigation: desktop primary buttons directly in header; mobile retains drawer and bottom nav.
+ if(width>780){
+  const geometry=await page.evaluate(()=>{const h=document.querySelector('.workspace-header').getBoundingClientRect(),s=document.querySelector('#sidebar').getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();return {headerBottom:h.bottom,navBottom:s.bottom,mainTop:m.top,position:getComputedStyle(document.querySelector('#sidebar')).position}});
+  assert.equal(geometry.position,'static','No persistent desktop rail');
+  assert.ok(geometry.navBottom<=geometry.headerBottom+1&&geometry.mainTop>=geometry.headerBottom-1,'Header and content are separate');
+  await page.locator('.nav-more>summary').focus();await page.keyboard.press('Enter');
+  assert.ok(await page.locator('#moreNavigation').isVisible());
+  await page.keyboard.press('Escape');
+  assert.ok(!await page.locator('#moreNavigation').isVisible(),'Escape closes secondary menu');
+  assert.ok(await page.locator('.nav-more>summary').evaluate(el=>document.activeElement===el));
+  await page.locator('.nav > button[data-view="tasks"]').click();
+  await page.locator('#tasks.active').waitFor();
+  await page.locator('.nav > button[data-view="overview"]').click();
+ }else{
+  await page.locator('#menuButton').click();
+  assert.ok(await page.locator('#sidebar').evaluate(el=>el.classList.contains('open')&&!el.inert));
+  assert.ok(await page.locator('main').evaluate(el=>el.inert));
+  await page.keyboard.press('Escape');
+  assert.ok(await page.locator('#sidebar').evaluate(el=>el.inert));
+  assert.ok(await page.locator('#menuButton').evaluate(el=>document.activeElement===el));
+  await page.locator('.workspace-bottom-nav [data-open="tasks"]').click();
+  await page.locator('#tasks.active').waitFor();
+  await page.locator('.workspace-bottom-nav [data-open="overview"]').click();
+ }
+ await page.locator('#todayTasks .hub-task-title').waitFor();
  assert.equal(await page.locator('#sidebar .brand img').getAttribute('src'),'/saathi-icon.svg','Dashboard retains the existing Saathi logo');
  assert.equal(await page.locator('#todayFocusTitle').textContent(),'Search','Focus uses the actual returned task');
  if(width>780){
@@ -157,8 +224,9 @@ module.exports=async function reviewUI(page,width,base){
    if(await page.locator('html').getAttribute('data-theme')!==theme)await page.locator('#themeButton').click();
    await assertAppearance(theme);
    await fits(language+'/'+theme+'/dashboard');
+   assert.ok(await contrast('#greeting')>=4.5,language+'/'+theme+' welcome contrast');
    assert.ok(await contrast('#todayFocusStart')>=4.5,language+'/'+theme+' focus action contrast');
-   await capture('dashboard-v2-'+language+'-'+theme);
+   await capture('dashboard-v3-'+language+'-'+theme);
    await page.evaluate(()=>openView('tasks'));
    await page.locator('#tasks .planning-head button').click();
    await fits(language+'/'+theme+'/planner');
