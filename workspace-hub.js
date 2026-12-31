@@ -90,7 +90,47 @@
     row.append(done,copy,button('Focus',()=>focus(task.id),'secondary hub-task-focus'));
     return row;
   }
+  // The brand orb is the sun: it sits at the current time on the student's own day.
+  const dayPoint=at=>{const [h,m]=window.SaathiClock.input(at).slice(11).split(':').map(Number),x=(h*60+m)/1440;return {x,top:86-68*Math.sin(Math.PI*x)}};
+  function place(el,at){const p=dayPoint(at);el.style.left=p.x*100+'%';el.style.top=p.top+'%'}
+  function dayTick(){
+    const sky=document.getElementById('daySky'),sun=document.getElementById('daySun');if(!sky||!sun)return;
+    const hour=window.SaathiClock.hour();sky.dataset.phase=hour<5||hour>=20?'night':hour<8?'dawn':hour<17?'day':'dusk';
+    place(sun,new Date());
+  }
+  function dayTime(at,options){return new Intl.DateTimeFormat(document.documentElement.lang||'en',{timeZone:window.SaathiClock.zone(),hour:'numeric',...options}).format(new Date(at))}
+  let dayTimer=null;
+  function renderDay(moments=[]){
+    const arc=document.getElementById('dayArc'),list=document.getElementById('dayMoments');if(!arc||!list||!window.SaathiClock)return;
+    const points=Array.from({length:49},(_,i)=>`${i/48*100},${86-68*Math.sin(Math.PI*i/48)}`).join(' ');
+    arc.innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${points}"/></svg>`;
+    for(const hour of [6,12,18]){const mark=node('span',new Intl.DateTimeFormat(document.documentElement.lang||'en',{timeZone:'UTC',hour:'numeric'}).format(Date.UTC(2026,0,1,hour)),'day-hour');mark.style.left=hour/24*100+'%';arc.append(mark)}
+    for(const item of moments){const dot=node('i',null,'day-dot '+item.kind);place(dot,item.at);arc.append(dot)}
+    const sun=node('i',null,'day-sun');sun.id='daySun';arc.append(sun);dayTick();
+    list.replaceChildren();
+    if(!moments.length)list.append(node('p',t('Nothing timed today. Add a task or reminder and it appears here.'),'day-empty'));
+    // Upcoming moments first: earlier ones already show in the planner as overdue.
+    const later=moments.filter(item=>Date.parse(item.at)>=Date.now()),shown=(later.length?later:moments).slice(0,3);
+    for(const item of shown){
+      const row=node('button',null,'day-moment '+item.kind),title=node('b',item.title);row.type='button';title.setAttribute('data-user-content','');
+      row.append(node('time',dayTime(item.at,{minute:'2-digit'})),title);
+      row.onclick=()=>item.kind==='task'?openItem({kind:'task',id:item.id}):state.openView('reminders');list.append(row);
+    }
+    if(!dayTimer)dayTimer=setInterval(()=>{if(!document.hidden)dayTick()},60000);
+  }
+  function renderAreas(data){
+    const set=(id,text,count)=>{const el=document.getElementById('life-'+id);if(el){el.textContent=t(text).replace('{count}',count);el.toggleAttribute('data-user-content',count!==undefined)}};
+    if(data.next_exam)set('study','Exam in {count} days',data.next_exam.days_left);
+    else if(data.revision_due>0)set('study','{count} to revise',data.revision_due);
+    else set('study','Plan and practise');
+    if(data.open_tasks>0)set('work','{count} open',data.open_tasks);else set('work','Open your planner');
+  }
+  // Words built from counts and dates need another pass once a language file arrives.
+  let latestToday=null;
+  function relabel(){if(latestToday)renderToday(latestToday)}
   function renderToday(data){
+    latestToday=data;
+    renderDay(data.day);renderAreas(data);
     renderFocus(data);
     const box=document.getElementById('todayTasks');if(!box)return;box.removeAttribute('aria-label');box.setAttribute('aria-busy','false');box.replaceChildren();if(data.next_exam){const c=({gu:['નજીકની પરીક્ષા','દિવસ બાકી'],hi:['आने वाली परीक्षा','दिन बाकी']}[document.documentElement.lang]||['Upcoming exam','days left']);const exam=node('p',undefined,'helper'),link=node('a',data.next_exam.title+' · '+data.next_exam.days_left+' '+c[1]);link.setAttribute('data-user-content','');link.href='/dashboard#study';exam.append(node('span',c[0]+': '),link);box.append(exam)}
     if(!data.tasks.length){box.append(node('p',t('Your next tasks will appear here.'),'helper'));}
@@ -105,8 +145,8 @@
       if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
     });
   }
-  function connect(options){Object.assign(state,options);document.querySelectorAll('[data-workspace-search]').forEach(el=>el.onclick=search);document.querySelectorAll('[data-focus-session]').forEach(el=>el.onclick=()=>focus());}
+  function connect(options){Object.assign(state,options);document.querySelectorAll('[data-workspace-search]').forEach(el=>el.onclick=search);document.querySelectorAll('[data-focus-session]').forEach(el=>el.onclick=()=>focus());document.querySelectorAll('[data-life-reminder]').forEach(el=>el.onclick=()=>{state.openView('reminders');window.openWorkspaceEditor?.('reminderEditor','reminderTitle');const title=document.getElementById('reminderTitle');if(title)title.placeholder=t(el.dataset.lifeReminder)});}
   document.addEventListener('keydown',event=>{if(!document.getElementById('chatInput')&&(event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){event.preventDefault();search()}});
-  window.SaathiHub={connect,search,focus,renderToday,viewChanged};
+  window.SaathiHub={connect,search,focus,renderToday,relabel,viewChanged};
 })();
 

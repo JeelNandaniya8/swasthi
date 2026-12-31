@@ -4,6 +4,8 @@ Dashboard, Chat, Notes and Planner retain the existing Flask pages and vanilla J
 
 `study-desk.css` owns the reference-based composition and semantic light/dark colours. `workspace-hub.css` retains the shared tool controls. The signed-in pages load a versioned stylesheet URL. Theme selection continues through the existing appearance preference.
 
+Today opens on the day itself: `#daySky` changes with local time, the brand orb marks the current time as its sun, and dots mark today's own timed tasks and reminders. Medication schedules are deliberately left out. Six life areas (study, work, bills, meetings, health, mind) follow; each opens an existing tool. Bills and Meetings currently open the reminder editor.
+
 Dashboard uses a full-width focus section above the returned plan, a reminder/conversation rail and compact tool shortcuts. Task completion retains a separate 44px control and the existing pending/error states. Focus is derived from returned account data; no progress or saved object is invented.
 
 Dashboard and Chat use the existing `saathi-icon.svg` brand asset. Chat history and its toggle are on the right; the mobile drawer opens from that same edge.
