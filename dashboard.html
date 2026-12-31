@@ -209,8 +209,8 @@ body.navigation-open{overflow:hidden}.skip-link{position:fixed;z-index:100;left:
 .list-skeleton{min-height:8rem}.load-failed .list-skeleton{display:none}
 
 /* Explicit larger-text mode; no age or health information is inferred. */
-html[data-text-size="large"] body :is(p,li,label,input,textarea,select,.item-copy,.item-copy b,.message-content,.message-content p,.message-content li,.qn-editor,.qn-list){font-size:18px!important;line-height:1.6}
-html[data-text-size="large"] body :is(button,.primary,.secondary,.quiet,.nav a){min-height:44px;font-size:16px}
+html[data-text-size="large"] body :is(p,li,label,input,textarea,select,.item-copy,.item-copy b,.message-content,.message-content p,.message-content li,.qn-editor,.qn-list){font-size:20px;line-height:1.6}
+html[data-text-size="large"] body :is(button,.primary,.secondary,.quiet,.nav a){min-height:44px;font-size:19px}
 html[data-text-size="large"] body :is(.setting-row,.item,.qn-toolbar){flex-wrap:wrap}
 html[data-text-size="large"] body :is(.item-copy,.setting-row>div){min-width:0;overflow-wrap:anywhere}
 html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
@@ -782,6 +782,8 @@ async function openLinkedRecord(kind,items=[]){
  if(row){row.tabIndex=-1;row.style.outline='2px solid var(--gold)';requestAnimationFrame(()=>{row.scrollIntoView({block:'center'});row.focus({preventScroll:true})})}
 }
 function openView(id,{historyMode='push',focus=true}={}){
+  // Going somewhere else, with Back or a link, puts an open sheet away and keeps what was typed.
+  document.querySelectorAll('dialog.sky-sheet[open]').forEach(sheet=>{if(sheet.closest('.view')?.id!==id)sheet.close()});
   if(!workspaceViews.includes(id))id='overview';
   const changed=state.currentView!==id;
   if(historyMode==='push'&&changed)history.pushState({view:id},'','#'+id);
@@ -965,7 +967,7 @@ async function loadWorkspaceSections(sections=workspaceSections){
     state.loadingSections=state.sectionRequests.size>0;
     if(state.failedTool)return;
     $('workspaceStatus').hidden=!state.loadFailures.length;
-    $('workspaceStatusText').textContent=state.loadingSections?'Loading this section…':state.loadFailures.length?'Some sections could not load: '+state.loadFailures.map(item=>item.label).join(', ')+'.':'Your workspace is ready.';
+    const say=word=>window.SaathiSky?.t?.(word)||word;$('workspaceStatusText').textContent=state.loadingSections?'Loading this section…':state.loadFailures.length?say('Some sections could not load:')+' '+state.loadFailures.map(item=>say(item.label)).join(', ')+'.':'Your workspace is ready.';
     $('retryWorkspace').disabled=state.loadingSections;
   }
   const requests=sections.map(section=>{

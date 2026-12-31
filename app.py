@@ -987,6 +987,11 @@ def home():
     return Response(page, mimetype="text/html")
 
 
+@app.get("/landing-<any(morning,study,bills,people,night):shot>-<any(en,gu,hi):language>.webp")
+def landing_screen(shot, language):
+    return send_from_directory(".", f"landing-{shot}-{language}.webp", mimetype="image/webp", max_age=86400)
+
+
 @app.post("/api/waitlist")
 def join_waitlist():
     data = request.get_json(silent=True)
@@ -1425,7 +1430,9 @@ def verify_otp():
         conn.close()
         return jsonify({"error": "That email or username was just taken. Please try again."}), 400
 
-    cur.execute("UPDATE users SET email_verified_at=%s, referred_by_id=%s WHERE id=%s", (datetime.now(timezone.utc), pending.get("referred_by_id"), user["id"]))
+    # Someone who signs up in Gujarati or Hindi should find the workspace in the same language.
+    language = data.get("language") if data.get("language") in ("gu", "hi") else "en"
+    cur.execute("UPDATE users SET email_verified_at=%s, referred_by_id=%s, language=%s WHERE id=%s", (datetime.now(timezone.utc), pending.get("referred_by_id"), language, user["id"]))
     cur.execute("DELETE FROM pending_verifications WHERE email = %s", (email,))
     conn.commit()
     cur.close()

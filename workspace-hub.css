@@ -443,6 +443,7 @@ body:is(.workspace-polish,.chat-polish) .qn-status { line-height: 1.7; }
   .workspace-polish .content { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
   .workspace-bottom-nav { position: fixed; inset: auto 0 0; z-index: 40; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; padding: 8px 12px max(8px,env(safe-area-inset-bottom)); background: var(--surface-glass); backdrop-filter: blur(18px); border-top: 1px solid var(--line); }
   .workspace-bottom-nav :is(button,a) { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; min-height: 52px; padding: 6px 4px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: 11px; line-height: 1.4; text-decoration: none; }
+  html[data-text-size="large"] .workspace-bottom-nav :is(button,a) { font-size: 15px; }
   .workspace-bottom-nav svg { width: 20px; height: 20px; flex: none; }
   .workspace-bottom-nav .active { color: var(--accent-deep); background: var(--accent-soft); }
   .workspace-polish .hero-panel.workspace-hero { align-items: flex-start; flex-direction: column; gap: 8px; margin-bottom: 24px; }

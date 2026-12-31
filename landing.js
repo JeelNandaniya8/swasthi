@@ -1,48 +1,44 @@
-/* Small illustrative previews: no recordings, requests or tracking. */
+/* The landing page: the sun that follows the reader, screens in the chosen language, and one small form. */
 (() => {
   const copy = {
-    en: {start:'Start free →',demo:'Try Live Chat',join:'Join Waitlist',title:'Join the waitlist',email:'Email',close:'Close',privacy:'We store your email only to let you know when this plan is ready. No payment is taken.',success:'You’re on the list. We’ll email you when the plan is ready.',error:'We couldn’t save your email. Please try again.',busy:'Saving…',limit:'Please try again in an hour.',preview:'Illustrative preview',labels:['Question 2 · 04:59','One topic, clear connections','A gentle breathing break','Your notes stay private','Share by choice','Page → summary → practice','Review · choose · remove']},
-    gu: {start:'મફતમાં શરૂ કરો →',demo:'લાઇવ ચેટ અજમાવો',join:'પ્રતીક્ષા યાદીમાં જોડાઓ',title:'પ્રતીક્ષા યાદીમાં જોડાઓ',email:'ઈમેલ',close:'બંધ કરો',privacy:'આ પ્લાન તૈયાર થાય ત્યારે જણાવવા માટે જ તમારો ઈમેલ સાચવીએ છીએ. કોઈ ચુકવણી લેવામાં આવતી નથી.',success:'તમે યાદીમાં જોડાઈ ગયા છો. પ્લાન તૈયાર થશે ત્યારે ઈમેલ કરીશું.',error:'ઈમેલ સાચવી શકાયો નહીં. ફરી પ્રયાસ કરો.',busy:'સાચવી રહ્યા છીએ…',limit:'એક કલાક પછી ફરી પ્રયાસ કરો.',preview:'ઉદાહરણરૂપ ઝલક',labels:['પ્રશ્ન ૨ · ૦૪:૫૯','એક વિષય, સ્પષ્ટ જોડાણો','શાંતિથી શ્વાસ લો','તમારી નોંધો ખાનગી રહે છે','તમારી પસંદગીથી શેર કરો','પાનું → સારાંશ → અભ્યાસ','જુઓ · પસંદ કરો · દૂર કરો']},
-    hi: {start:'मुफ़्त शुरू करें →',demo:'लाइव चैट आज़माएं',join:'प्रतीक्षा सूची में जुड़ें',title:'प्रतीक्षा सूची में जुड़ें',email:'ईमेल',close:'बंद करें',privacy:'प्लान तैयार होने पर बताने के लिए ही आपका ईमेल सहेजते हैं। कोई भुगतान नहीं लिया जाता।',success:'आप सूची में जुड़ गए हैं। प्लान तैयार होने पर ईमेल करेंगे।',error:'ईमेल सहेजा नहीं जा सका। फिर कोशिश करें।',busy:'सहेज रहे हैं…',limit:'एक घंटे बाद फिर कोशिश करें।',preview:'उदाहरण की झलक',labels:['प्रश्न २ · ०४:५९','एक विषय, स्पष्ट संबंध','सुकून से सांस लें','आपके नोट्स निजी रहते हैं','अपनी इच्छा से साझा करें','पन्ना → सारांश → अभ्यास','देखें · चुनें · हटाएं']}
+    en: {title:'Tell me',email:'Email',privacy:'We keep your email only to tell you when a paid plan is ready. Nothing is charged.',success:'Thank you. We will write to you when it is ready.',error:'We could not save your email. Please try again.',busy:'Saving…',limit:'Please try again in an hour.'},
+    gu: {title:'મને જણાવજો',email:'ઇમેઇલ',privacy:'પૈસાવાળો પ્લાન તૈયાર થાય ત્યારે જણાવવા માટે જ તમારો ઇમેઇલ રાખીએ છીએ. કોઈ પૈસા લેવાતા નથી.',success:'આભાર. તૈયાર થશે ત્યારે લખીશું.',error:'ઇમેઇલ સાચવી શકાયો નહીં. ફરી પ્રયત્ન કરો.',busy:'સાચવીએ છીએ…',limit:'એક કલાક પછી ફરી પ્રયત્ન કરો.'},
+    hi: {title:'मुझे बताएँ',email:'ईमेल',privacy:'पैसे वाला प्लान तैयार होने पर बताने के लिए ही आपका ईमेल रखते हैं। कोई पैसा नहीं लिया जाता।',success:'धन्यवाद। तैयार होने पर लिखेंगे।',error:'ईमेल सहेजा नहीं जा सका। फिर कोशिश करें।',busy:'सहेज रहे हैं…',limit:'एक घंटे बाद फिर कोशिश करें।'}
   };
-  let lang='en',plan='plus',busy=false,metadata={"en":{"title":"Swasthi · Your everyday personal assistant","description":"Organize your day, manage tasks, set reminders and build routines with Swasthi. Designed for everyday life in English, Gujarati and Hindi.","locale":"en_IN"},"gu":{"title":"Swasthi · રોજિંદા જીવનમાં તમારો સહાયક","description":"Swasthi સાથે તમારો દિવસ ગોઠવો, કાર્યોનું આયોજન કરો, યાદ અપાવવાના સમય નક્કી કરો અને દિનચર્યા બનાવો. અંગ્રેજી, ગુજરાતી અને હિન્દીમાં.","locale":"gu_IN"},"hi":{"title":"Swasthi · रोज़मर्रा की ज़िंदगी में आपका सहायक","description":"Swasthi के साथ अपना दिन व्यवस्थित करें, कामों का ध्यान रखें, रिमाइंडर लगाएँ और दिनचर्या बनाएँ। अंग्रेज़ी, गुजराती और हिन्दी में।","locale":"hi_IN"}};
-  const dialog=document.getElementById('waitlistDialog'),form=document.getElementById('waitlistForm'),status=document.getElementById('waitlistStatus'),submit=document.getElementById('waitlistSubmit');
-  const diagrams=[
-    '<b>02 / 10</b><div class="demo-options"><i></i><i></i><i></i></div>',
-    '<div class="demo-map"><b>●</b><span>┌────┴────┐</span><div>○　　　○</div></div>',
-    '<div class="demo-breath">○</div>',
-    '<div class="demo-paper"><i></i><i></i><i></i><b>✓</b></div>',
-    '<div class="demo-share">○ <span>→</span> ○</div>',
-    '<div class="demo-paper"><b>∑</b><i></i><i></i><i></i></div>',
-    '<div class="demo-options"><i></i><i></i><i></i></div>'
-  ];
-  document.querySelectorAll('.feature').forEach((card,index)=>{
-    const visual=document.createElement('figure');visual.className='feature-demo';
-    visual.innerHTML='<div class="demo-scene" aria-hidden="true">'+diagrams[index]+'</div><figcaption><span></span><small></small></figcaption>';
-    card.querySelector('h3').before(visual);
-  });
-  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>entry.target.classList.toggle('playing',entry.isIntersecting&&!document.hidden)));
-  document.querySelectorAll('.feature-demo').forEach(el=>observer.observe(el));
-  document.addEventListener('visibilitychange',()=>{document.querySelectorAll('.feature-demo').forEach(el=>{if(document.hidden)el.classList.remove('playing');else{observer.unobserve(el);observer.observe(el)}})});
+  const metadata={"en": {"title": "Swasthi · One calm place for a whole life", "description": "Your day, bills, studies, the people you love and how you are, one thing at a time. Free, in English, Gujarati and Hindi.", "locale": "en_IN"}, "gu": {"title": "Swasthi · આખી જિંદગી માટે એક શાંત જગ્યા", "description": "તમારો દિવસ, બિલ, ભણવાનું, વહાલાં લોકો અને તમે પોતે, એક વખતે એક વાત. મફત, અંગ્રેજી, ગુજરાતી અને હિન્દીમાં.", "locale": "gu_IN"}, "hi": {"title": "Swasthi · पूरी ज़िंदगी के लिए एक शांत जगह", "description": "आपका दिन, बिल, पढ़ाई, अपने लोग और आप खुद, एक बार में एक बात। मुफ़्त, अंग्रेज़ी, गुजराती और हिन्दी में।", "locale": "hi_IN"}};
+  const $=id=>document.getElementById(id),dialog=$('waitlistDialog'),form=$('waitlistForm'),status=$('waitlistStatus'),submit=$('waitlistSubmit');
+  let lang='en',plan='plus',busy=false;
+
+  // Where the sun stands when each part of the day is in the middle of the screen: across and down, in screen shares.
+  const wide=[['.opening',.76,.84],['#morning',.93,.46],['#study',.62,.14],['#bills',.93,.6],['.horizon',.8,.9],['#people',.8,1.4]];
+  const narrow=[['.opening',.76,.85],['#morning',.86,.3],['#study',.84,.13],['#bills',.86,.5],['.horizon',.76,.8],['#people',.76,1.4]];
+  const sun=$('sun');let waiting=false;
+  function moveSun(){
+    waiting=false;const middle=scrollY+innerHeight/2,path=innerWidth>820?wide:narrow;
+    const points=path.map(([selector,x,y],index)=>{const box=document.querySelector(selector).getBoundingClientRect(),top=box.top+scrollY;return[index?top+Math.min(box.height,innerHeight)/2:innerHeight/2,x,y]});
+    let next=points.findIndex(point=>point[0]>middle);if(next<0)next=points.length;
+    const from=points[Math.max(0,next-1)],to=points[Math.min(points.length-1,next)],share=to[0]>from[0]?Math.min(1,Math.max(0,(middle-from[0])/(to[0]-from[0]))):0,at=index=>from[index]+(to[index]-from[index])*share;
+    sun.style.transform=`translate(${at(1)*innerWidth}px,${at(2)*innerHeight}px)`;
+  }
+  const follow=()=>{if(!waiting){waiting=true;requestAnimationFrame(moveSun)}};
+  addEventListener('scroll',follow,{passive:true});addEventListener('resize',follow);addEventListener('load',follow);moveSun();
+
   function update(value){
-    lang=copy[value]?value:'en';const c=copy[lang];document.documentElement.lang=lang;
-    document.getElementById('heroCta').textContent=c.start;
-    document.getElementById('heroDemo').textContent=c.demo;
-    document.querySelectorAll('[data-waitlist]').forEach(el=>el.textContent=c.join);
-    document.getElementById('waitlistTitle').textContent=c.title+' · Swasthi '+(plan==='plus'?'Plus':'Family');
-    document.getElementById('waitlistLabel').textContent=c.email;
-    document.getElementById('waitlistClose').setAttribute('aria-label',c.close);
-    document.getElementById('waitlistPrivacy').textContent=c.privacy;
-    submit.textContent=busy?c.busy:c.join;
-    document.querySelectorAll('.feature-demo').forEach((el,index)=>{el.querySelector('figcaption span').textContent=c.labels[index];el.querySelector('small').textContent=c.preview;});
+    lang=copy[value]?value:'en';const words=copy[lang];document.documentElement.lang=lang;
+    $('waitlistTitle').textContent=words.title;$('waitlistLabel').textContent=words.email;$('waitlistPrivacy').textContent=words.privacy;submit.textContent=busy?words.busy:words.title;
+    document.querySelectorAll('[data-shot]').forEach(image=>{const next=`/landing-${image.dataset.shot}-${lang}.webp`;if(image.getAttribute('src')!==next)image.src=next});
     const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);
-    if(metadata){const m=metadata[lang];document.title=m.title;document.querySelector('meta[name="description"]').content=m.description;for(const key of ['title','description','locale'])document.querySelector(`meta[property="og:${key}"]`).content=m[key];document.querySelector('meta[property="og:url"]').content=url.origin+'/?lang='+lang;document.querySelector('link[rel="canonical"]').href=url.origin+'/?lang='+lang;}
+    const meta=metadata[lang];document.title=meta.title;document.querySelector('meta[name="description"]').content=meta.description;
+    for(const key of ['title','description','locale'])document.querySelector(`meta[property="og:${key}"]`).content=meta[key];
+    document.querySelector('meta[property="og:url"]').content=document.querySelector('link[rel="canonical"]').href=url.origin+'/?lang='+lang;
+    follow();
   }
   window.updateLandingLanguage=update;
-  update(document.documentElement.lang==='en'?(new URLSearchParams(location.search).get('lang')||localStorage.getItem('saathi-language')||'en'):document.documentElement.lang);
+  let saved='';try{saved=localStorage.getItem('saathi-language')}catch(_){}
+  update(new URLSearchParams(location.search).get('lang')||saved||document.documentElement.lang);
 
-  document.querySelectorAll('[data-waitlist]').forEach(button=>button.addEventListener('click',()=>{if(busy)return;plan=button.dataset.waitlist;form.reset();status.textContent='';update(lang);dialog.showModal();document.getElementById('waitlistEmail').focus();}));
-  document.getElementById('waitlistClose').addEventListener('click',()=>dialog.close());
+  document.querySelectorAll('[data-waitlist]').forEach(button=>button.addEventListener('click',()=>{if(busy)return;plan=button.dataset.waitlist;form.reset();status.textContent='';update(lang);dialog.showModal();$('waitlistEmail').focus()}));
+  $('waitlistClose').addEventListener('click',()=>dialog.close());
   form.addEventListener('submit',async event=>{
     event.preventDefault();if(busy)return;busy=true;submit.disabled=true;update(lang);status.textContent='';
     const payload={email:form.email.value.trim(),plan,language:lang};
