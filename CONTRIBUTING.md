@@ -27,3 +27,5 @@ SAATHI_UI_REVIEW=1 node tests/workspace_browser.cjs   # needs Playwright, see .g
 ```
 
 In the pull request, say what a person can now do, what you tested, and what you did not.
+
+Swasthi is under the [GNU AGPL, version 3](LICENSE). By opening a pull request you agree to share your change under the same licence.

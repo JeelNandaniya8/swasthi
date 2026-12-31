@@ -97,4 +97,8 @@ Next come money, body and home, a simpler mode for elders, and a way for a famil
 
 Found something wrong, or something unkind? [Open an issue](https://github.com/JeelNandaniya8/swasthi/issues/new/choose). For a security problem, read [SECURITY.md](SECURITY.md) first. To help build it, start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Licence
+
+Copyright © 2026 Jeel Nandaniya. Swasthi is free software under the [GNU AGPL, version 3](LICENSE). You may use, study, change and share it. If you run a changed version for other people, offer them its source under the same licence. The bundled font and KaTeX files keep their own licences, found beside them in `vendor/`.
+
 Made in India by [Jeel Nandaniya](https://github.com/JeelNandaniya8).
