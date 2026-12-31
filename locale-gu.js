@@ -1435,5 +1435,14 @@ window.SaathiI18n.register({
   "Use this device’s clock": "આ ઉપકરણનો સમય વાપરો",
   "Emails keep the time you chose for each reminder.": "ઈમેલ દરેક રિમાઇન્ડર માટે તમે પસંદ કરેલા સમયે જ આવશે.",
   "Alerts": "ચેતવણી",
-  "Quiet hours": "શાંત સમય"
+  "Quiet hours": "શાંત સમય",
+  "one thing": "એક કામ",
+  "One thing at a time.": "એક સમયે એક જ કામ.",
+  "One candle, one thing.": "એક મીણબત્તી, એક કામ.",
+  "That is enough. Rest your eyes.": "આટલું પૂરતું છે. આંખોને આરામ આપો.",
+  "Stay with {task} for {length}.": "{length} માટે {task} સાથે રહો.",
+  "You can put it out at any time. It keeps burning if you close this.": "ગમે ત્યારે ઓલવી શકો. આ બંધ કરો તો પણ તે બળતી રહે છે.",
+  "The candle is out. Light it again when you are ready.": "મીણબત્તી ઓલવાઈ છે. તૈયાર હો ત્યારે ફરી પ્રગટાવો.",
+  "One minute left.": "એક મિનિટ બાકી.",
+  "{count} minutes left.": "{count} મિનિટ બાકી."
 });

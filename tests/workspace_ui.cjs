@@ -44,9 +44,9 @@ module.exports=async function reviewUI(page,width,base){
  await page.evaluate(()=>{document.activeElement.blur();window.scrollTo(0,0)});
  assert.equal(await page.locator('#todayNext').textContent(),'If you do one thing');assert.equal(await page.locator('.today-next .lead').count(),1,'One task leads, the rest wait');
  await page.locator('#todayFocusStart').click();
- const focusDialog=page.locator('.hub-dialog[open]');
+ const focusDialog=page.locator('.candle-room[open]');
  await focusDialog.locator('select').first().waitFor();
- await page.waitForFunction(()=>document.querySelector('.hub-dialog select')?.value==='1');
+ await page.waitForFunction(()=>document.querySelector('.candle-room select')?.value==='1');
  await page.keyboard.press('Escape');
  await focusDialog.waitFor({state:'detached'});
  let releaseCompletion;
@@ -203,6 +203,11 @@ module.exports=async function reviewUI(page,width,base){
  assert.deepEqual([rhythm.notification_mode,rhythm.digest_time,rhythm.quiet_enabled,rhythm.timezone],['digest','18:30',true,'Asia/Kolkata']);assert.match(await page.locator('#dailyPreferenceSummary').textContent(),/Once a day at 18:30/);
  await page.locator('#personaliseWorkspace').click();const begin=page.locator('dialog[open]');await fits('first words');assert.doesNotMatch(await begin.textContent(),/undefined|\{/);await begin.locator('select').first().selectOption('gu');assert.match(await begin.textContent(),/મારી સાથે/);await begin.locator('select').first().selectOption('en');await page.keyboard.press('Escape');
  await page.unroute('**/api/workspace/preferences');await page.locator('#selfBack').click();await page.evaluate(()=>openView('overview'));
+ // Focus: the candle burns with the server's time, goes out on a pause, and shows no running clock.
+ let burning=null;await page.route('**/api/focus**',route=>{const method=route.request().method();if(method==='POST')burning={id:5,task_id:1,status:'running',version:1,duration_seconds:1500,remaining_seconds:750};if(method==='PATCH')burning={...burning,status:route.request().postDataJSON().action==='pause'?'paused':'cancelled',version:2};return route.fulfill({contentType:'application/json',body:JSON.stringify({session:burning})})});
+ await page.evaluate(()=>SaathiHub.focus(1));const room=page.locator('.candle-room');await room.getByRole('button',{name:'Start focus'}).click();await room.getByText('13 minutes left.').waitFor();await fits('candle');
+ assert.ok(await page.locator('.candle.lit').count());const wax=await page.locator('.candle').evaluate(node=>Number(node.style.getPropertyValue('--left')));assert.ok(wax>.48&&wax<=.5,'Half the time leaves half the candle');assert.doesNotMatch(await room.textContent(),/\d:\d/);
+ await room.getByRole('button',{name:'Pause'}).click();await room.getByText('The candle is out.').waitFor();assert.equal(await page.locator('.candle.lit').count(),0);await room.getByRole('button',{name:'End session'}).click();await room.getByRole('button',{name:'Start focus'}).waitFor();await page.keyboard.press('Escape');await page.unroute('**/api/focus**');
  // People are lights: far ones waited longer, names never overlap, and Swasthi never records a talk by itself.
  await page.evaluate(()=>openView('people'));await page.locator('#peopleList .light').first().waitFor();await fits('people');
  assert.equal(await page.locator('#peopleTitle').textContent(),'Hear Ba’s voice today?');

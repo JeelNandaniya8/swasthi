@@ -31,25 +31,34 @@
     input.onkeydown=event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();d.close();return}if(event.key==='Enter'){event.preventDefault();clearTimeout(timeout);run()}};
     d.addEventListener('close',()=>{sequence++;clearTimeout(timeout);controller?.abort()});d.showModal();input.focus();
   }
+  /** One candle. It burns down with the time, and it can be put out and lit again. No running digits to watch. */
   async function focus(taskId=null){
-    const d=dialog('Focus session'),form=node('form'),label=node('label',t('Choose a task')),tasks=node('select'),lengthLabel=node('label',t('Session length')),length=node('select'),clock=node('p','25:00','hub-clock'),status=node('p',t('Loading…'),'helper'),actions=node('div',null,'care-actions');
-    tasks.setAttribute('aria-label',t('Choose a task'));length.setAttribute('aria-label',t('Session length'));
+    const sky=window.SaathiSky,d=node('dialog',null,'candle-room'),form=node('form'),title=node('h1'),sentence=node('p',null,'sky-sentence'),status=node('p'),actions=node('div',null,'sky-acts'),tasks=node('select'),length=node('select'),candle=node('div',null,'candle'),wax=node('i'),flame=node('b');
+    title.id='candleTitle';title.tabIndex=-1;d.setAttribute('aria-labelledby',title.id);status.setAttribute('role','status');candle.setAttribute('aria-hidden','true');candle.append(flame,wax);tasks.setAttribute('aria-label',t('Choose a task'));length.setAttribute('aria-label',t('Session length'));
     for(const minutes of [25,50]){const option=node('option',minutes+' '+t('minutes'));option.value=String(minutes);length.append(option)}
-    label.append(tasks);lengthLabel.append(length);form.append(label,lengthLabel);d.append(form,clock,status,actions);d.showModal();
-    let current=null,remaining=0,measured=Date.now(),interval,busy=false,settling=false,clientId=crypto.randomUUID();
-    function tick(){const seconds=Math.max(0,remaining-(current?.status==='running'?Math.floor((Date.now()-measured)/1000):0));clock.textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');if(!seconds&&current?.status==='running'&&!settling){settling=true;refresh().catch(error=>showError(status,error))}}
-    function render(session){current=session;remaining=session?.remaining_seconds??Number(length.value||25)*60;measured=Date.now();settling=false;const active=['running','paused'].includes(session?.status);tasks.disabled=length.disabled=active;
-      status.textContent=t({running:'One task at a time. Your timer continues if this panel closes.',paused:'Paused. Continue when you are ready.',completed:'Session complete. Take a short break.',cancelled:'Session ended. Start again when you are ready.'}[session?.status]||'Choose one manageable task.');
-      actions.replaceChildren();if(active){actions.append(button(session.status==='running'?'Pause':'Resume',()=>change(session.status==='running'?'pause':'resume')),button('End session',()=>change('end')))}else actions.append(button('Start focus',start,'primary'));
-      actions.append(button('Refresh',()=>refresh().catch(error=>showError(status,error))));tick();clearInterval(interval);interval=setInterval(tick,1000);
+    form.append(title,sentence,status,actions);d.append(form,candle);document.body.append(d);d.addEventListener('close',()=>d.remove());
+    let current=null,remaining=0,total=1500,measured=Date.now(),interval,busy=false,settling=false,clientId=crypto.randomUUID();
+    const active=()=>['running','paused'].includes(current?.status),close=()=>button('Close',()=>d.close(),'sky-link');
+    function tick(){
+      const seconds=Math.max(0,remaining-(current?.status==='running'?Math.floor((Date.now()-measured)/1000):0)),minutes=Math.ceil(seconds/60);candle.style.setProperty('--left',(active()?seconds/total:current?.status==='completed'?0:1).toFixed(4));
+      if(active()){const line=current.status==='paused'?t('The candle is out. Light it again when you are ready.'):t(minutes===1?'One minute left.':'{count} minutes left.').replace('{count}',minutes);if(status.textContent!==line)status.textContent=line}
+      if(!seconds&&current?.status==='running'&&!settling){settling=true;refresh().catch(error=>showError(status,error))}
+    }
+    function render(session){
+      const before=current?.status;current=session;settling=false;measured=Date.now();remaining=session?.remaining_seconds??Number(length.value||25)*60;total=session?.duration_seconds||remaining||1500;status.removeAttribute('data-user-content');
+      const chosen=active()&&[...tasks.options].find(option=>option.value===String(session.task_id||''));sentence.hidden=active();title.removeAttribute('data-user-content');
+      title.textContent=active()?(chosen?.value?chosen.textContent:t('One thing at a time.')):t(session?.status==='completed'&&before==='running'?'That is enough. Rest your eyes.':'One candle, one thing.');if(chosen?.value)title.setAttribute('data-user-content','');
+      candle.className='candle '+(session?.status==='running'?'lit':'');sky.sentence(sentence,'Stay with {task} for {length}.',{task:tasks,length});if(!active())status.textContent=t('You can put it out at any time. It keeps burning if you close this.');
+      actions.replaceChildren(...(active()?[button(session.status==='running'?'Pause':'Resume',()=>change(session.status==='running'?'pause':'resume'),'sky-primary'),button('End session',()=>change('end'),'sky-link'),close()]:[button('Start focus',start,'sky-primary'),close()]));tick();clearInterval(interval);interval=setInterval(tick,1000);
     }
     async function refresh(){const data=await state.api('/api/focus');if(d.open)render(data.session)}
-    async function operate(action){if(busy)return;busy=true;actions.querySelectorAll('button').forEach(el=>el.disabled=true);try{await action()}catch(error){showError(status,error)}finally{busy=false;actions.querySelectorAll('button').forEach(el=>el.disabled=false)}}
+    async function operate(action){if(busy)return;busy=true;actions.querySelectorAll('button').forEach(el=>el.disabled=true);try{await action();title.focus({preventScroll:true})}catch(error){showError(status,error)}finally{busy=false;actions.querySelectorAll('button').forEach(el=>el.disabled=false)}}
     function start(){return operate(async()=>{const data=await state.api('/api/focus',{method:'POST',body:JSON.stringify({minutes:Number(length.value),task_id:tasks.value?Number(tasks.value):null,client_id:clientId})});clientId=crypto.randomUUID();if(d.open)render(data.session)})}
     function change(action){return operate(async()=>{const data=await state.api('/api/focus/'+current.id,{method:'PATCH',body:JSON.stringify({action,version:current.version})});if(d.open)render(data.session)})}
-    form.onsubmit=event=>{event.preventDefault();if(!current||!['running','paused'].includes(current.status))start()};length.onchange=()=>{remaining=Number(length.value)*60;tick()};
+    form.onsubmit=event=>{event.preventDefault();if(!active())start()};
     const visible=()=>{if(!document.hidden&&d.open)refresh().catch(error=>showError(status,error))};document.addEventListener('visibilitychange',visible);d.addEventListener('close',()=>{clearInterval(interval);document.removeEventListener('visibilitychange',visible)});
-    try{const [saved,planner]=await Promise.all([state.api('/api/focus'),state.api('/api/tasks')]);if(!d.open)return;const none=node('option',t('No task selected'));none.value='';tasks.append(none);for(const task of planner.tasks.filter(task=>!task.completed)){const option=node('option',task.title);option.value=task.id;option.setAttribute('data-user-content','');tasks.append(option)}tasks.value=String(saved.session?.task_id||taskId||'');render(saved.session)}catch(error){showError(status,error);actions.append(button('Retry',()=>{d.close();focus(taskId)}))}
+    status.textContent=t('Loading…');actions.append(close());d.showModal();
+    try{const [saved,planner]=await Promise.all([state.api('/api/focus'),state.api('/api/tasks')]);if(!d.open)return;const none=node('option',t('one thing'));none.value='';tasks.append(none);for(const task of planner.tasks.filter(task=>!task.completed)){const option=node('option',task.title);option.value=task.id;option.setAttribute('data-user-content','');tasks.append(option)}tasks.value=String(saved.session?.task_id||taskId||'');if(!tasks.value)tasks.value='';if(taskId&&!['running','paused'].includes(saved.session?.status))tasks.value=String(taskId);render(saved.session);title.focus({preventScroll:true})}catch(error){showError(status,error);actions.replaceChildren(button('Retry',()=>{d.close();focus(taskId)},'sky-primary'),close())}
   }
   // Today needs only the time; other days add the date. The account timezone applies to both.
   function shortTime(at){
