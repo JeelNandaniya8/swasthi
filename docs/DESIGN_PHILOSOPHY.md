@@ -36,10 +36,11 @@ A meeting has two halves: arriving on time, and remembering what was decided. Sw
 
 ## Every page is a place in one sky
 
-Your people, Bills and Meetings are places, not forms. Each one has a single idea, and position always carries meaning.
+Your people, Money, Bills and Meetings are places, not forms. Each one has a single idea, and position always carries meaning.
 
 - **Your people**: lights over the horizon. A light comes closer when you have talked.
 - **Bills**: lanterns over water. The nearer the date, the nearer to the sun. A paid one is let go into the sky.
+- **Money**: a lake. The land behind is what each day took, the level water ahead is what every coming day gets, and the sun sinks as today's share is spent. One number, never a verdict on what was bought.
 - **Meetings**: lamps along a road. The next one stands closest.
 - **Today**: say it in one box, do one thing, then see the whole life as lights. A light is warm when something waits.
 - **Planner and Reminders**: time runs down the page, from today's light into night. Late items are "Still open", never a count of failures.

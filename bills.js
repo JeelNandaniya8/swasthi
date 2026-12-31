@@ -14,11 +14,11 @@
     const lantern=[...$('billList').querySelectorAll('.light')].find(node=>node.dataset.key===String(item.id));
     await api('/api/bills/'+(item.bill_id||item.id)+'/payment',{method:'POST',body:JSON.stringify({due_date:item.due_date,paid})});
     if(paid&&lantern&&!calm.matches){lantern.classList.add('released');await new Promise(done=>setTimeout(done,900));lantern.closest('li').remove()}
-    settled=paid?{...item,bill_id:item.id}:null;chosen=null;open=false;await reload('bills');$('billsTotal').focus();
+    settled=paid?{...item,bill_id:item.id}:null;chosen=null;open=false;await reload('bills','money');$('billsTotal').focus();
   }
   async function remove(item){
     if(!await confirmAction({title:t('Delete this bill?'),message:t('Its payment history will be deleted too.'),confirmLabel:t('Delete')}))return;
-    await api('/api/bills/'+item.id,{method:'DELETE'});chosen=null;await reload('bills');$('billsTotal').focus();
+    await api('/api/bills/'+item.id,{method:'DELETE'});chosen=null;await reload('bills','money');$('billsTotal').focus();
   }
   function total(){
     const month=data.today.slice(0,7),due=data.bills.filter(item=>item.due_date.slice(0,7)<=month),sum=due.reduce((all,item)=>all+Number(item.amount||0),0);
@@ -73,7 +73,7 @@
   sheet({dialog:$('billSheet'),form:$('billForm'),error:$('billError'),close:$('billClose'),back:$('billAdd'),save:async()=>{
     clientId??=crypto.randomUUID();const bill={title:title.value,amount:amount.value||null,due_date:due.value,repeats:repeats.value,remind_days:alert.value===''?null:Number(alert.value)};
     const saved=await api(editing?'/api/bills/'+editing:'/api/bills',{method:editing?'PATCH':'POST',body:JSON.stringify(editing?bill:{...bill,client_id:clientId})});
-    chosen=saved.bill?.id??null;settled=null;open=false;$('billSheet').close();await reload('bills');$('billsTotal').focus();
+    chosen=saved.bill?.id??null;settled=null;open=false;$('billSheet').close();await reload('bills','money');$('billsTotal').focus();
   }});
   watch($('billsSky'),$('billStage'),()=>render());
   window.SaathiBills={render};

@@ -1,7 +1,7 @@
 // Visual regressions use the same isolated API fixtures as the core browser suite.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 module.exports=async function reviewUI(page,width,base){
- const views=['overview','tasks','bills','people','meetings','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
+ const views=['overview','tasks','money','bills','people','meetings','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
  const artifacts=process.env.SAATHI_UI_ARTIFACTS;
  if(artifacts)fs.mkdirSync(artifacts,{recursive:true});
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -26,7 +26,7 @@ module.exports=async function reviewUI(page,width,base){
  assert.equal(await page.locator('#sidebar .brand img').getAttribute('src'),'/saathi-icon.svg','Dashboard retains the existing Saathi logo');
  assert.equal(await page.locator('#todayFocusTitle').textContent(),'Search','Focus uses the actual returned task');
  assert.equal(await page.locator('.day-moment b').first().textContent(),'Timed fixture','The day shows only returned moments');
- assert.equal(await page.locator('.life-area').count(),8);assert.match(await page.locator('#life-work').textContent(),/3/);assert.match(await page.locator('#life-study').textContent(),/2/);
+ assert.equal(await page.locator('.life-area').count(),9);assert.match(await page.locator('#life-work').textContent(),/3/);assert.match(await page.locator('#life-study').textContent(),/2/);
  for(const phase of ['dawn','day','dusk','night']){
   await page.evaluate(value=>document.querySelector('.main').dataset.phase=value,phase);
   await page.waitForTimeout(20);
@@ -73,6 +73,17 @@ module.exports=async function reviewUI(page,width,base){
  await page.getByRole('button',{name:'Mark paid: Electricity'}).click();await page.waitForFunction(()=>document.activeElement?.id==='billsTotal');
  assert.deepEqual(payment,{due_date:'2027-01-05',paid:true});assert.match(await page.locator('#billsTotal').textContent(),/Electricity is off your mind/);
  await page.unroute('**/api/bills/1/payment');await page.evaluate(()=>openView('overview'));
+ // Money is one number for today. An entry can be taken back, and a new count starts from what is left.
+ assert.equal(await page.locator('#life-money').textContent(),'₹228 for today');
+ await page.evaluate(()=>openView('money'));await page.locator('.money-sun').waitFor();await fits('money');
+ assert.equal(await page.locator('#moneyTitle').textContent(),'₹228 for today.');assert.match(await page.locator('#moneyFoot').textContent(),/₹7,400 in all. ₹1,240.50 of it is kept aside for bills. Some bills have no amount yet/);
+ let entry=null;await page.route('**/api/money/entries',route=>{entry=route.request().postDataJSON();return route.fulfill({status:201,contentType:'application/json',body:'{"id":4}'})});
+ await page.getByRole('button',{name:'I spent something'}).click();assert.equal(await page.evaluate(()=>document.activeElement.id),'moneyAmount');await fits('money sentence');
+ await page.locator('#moneyAmount').fill('40');await page.locator('#moneyNote').fill('Bus');await page.locator('#moneyWhen').selectOption('-1');await page.locator('#moneySave').click();
+ await page.waitForFunction(()=>document.activeElement?.id==='moneyTitle');delete entry.client_id;assert.deepEqual(entry,{kind:'spent',amount:'40',note:'Bus',day:'2027-01-04'});
+ assert.ok(await page.locator('#moneyActs').getByRole('button',{name:'Undo'}).isVisible());await page.unroute('**/api/money/entries');
+ await page.locator('#moneyMore').click();await page.getByRole('button',{name:'Count again'}).click();assert.equal(await page.locator('#moneyAmount').inputValue(),'7400');assert.equal(await page.locator('#moneyUntil').inputValue(),'2027-01-31');await page.keyboard.press('Escape');
+ await page.evaluate(()=>openView('overview'));
  // People are lights: far ones waited longer, names never overlap, and Swasthi never records a talk by itself.
  await page.evaluate(()=>openView('people'));await page.locator('#peopleList .light').first().waitFor();await fits('people');
  assert.equal(await page.locator('#peopleTitle').textContent(),'Hear Ba’s voice today?');
