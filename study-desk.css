@@ -1073,3 +1073,19 @@ html[data-view="simple"] .workspace-polish.study-desk .back-to-today:not([hidden
 .workspace-polish.study-desk .hub-dialog { width: min(720px,calc(100vw - 24px)); padding: clamp(24px,4vw,40px); } .workspace-polish.study-desk .hub-dialog h2 { font-size: calc(19px*var(--text,1)); font-weight: 500; color: #cfdfe7; } .workspace-polish.study-desk .hub-dialog header button { min-height: 48px; padding: 0; border: 0; background: transparent; color: #dbe8ee; font-size: calc(18px*var(--text,1)); }
 .workspace-polish.study-desk .hub-dialog input { width: 100%; min-height: 64px; padding: 4px 0; border: 0; border-bottom: 2px solid #f6cf7a; border-radius: 0; background: transparent; box-shadow: none; color: #f6cf7a; font-size: clamp(24px,3.4vw,32px); } .workspace-polish.study-desk .hub-dialog input::placeholder { color: #9db6c3; } .workspace-polish.study-desk .hub-dialog input:focus-visible { outline: 0; border-bottom-width: 4px; } .workspace-polish.study-desk .hub-dialog .helper { color: #b9ced9; font-size: calc(17px*var(--text,1)); }
 .workspace-polish.study-desk .hub-result { border: 0; border-top: 1px solid rgb(255 255 255/.12); border-radius: 0; background: transparent; color: #f2f7f9; } .workspace-polish.study-desk .hub-result strong { font-size: calc(20px*var(--text,1)); font-weight: 500; } .workspace-polish.study-desk .hub-result :is(small,span) { color: #b9ced9; font-size: calc(16px*var(--text,1)); } .workspace-polish.study-desk .hub-result:is(:hover,:focus-visible) { background: rgb(255 255 255/.05); }
+
+/* Urgent help: a lighthouse. The brightest thing is the one to press. */
+.sky-page[data-scene="urgent"] { background: linear-gradient(180deg,#030a11 0%,#091926 52%,#12303f 82%,#1c3f4d); }
+.sky-page[data-scene="urgent"]::after { box-shadow: none; }
+.lighthouse { position: absolute; z-index: 0; right: clamp(0px,7vw,150px); bottom: 60px; width: min(46vw,640px); height: min(82%,760px); overflow: visible; pointer-events: none; }
+.lighthouse .beam { animation: beam 7s ease-in-out infinite; }
+@keyframes beam { 50% { opacity: .45; } }
+.workspace-polish.study-desk .urgent-call { min-height: 76px; padding: 0 44px; border-radius: 38px; font-size: calc(27px*var(--text,1)); }
+.sky-acts#urgentPeople { margin-top: 18px; }
+.sky-ground.urgent-where { display: block; } .workspace-polish.study-desk .urgent-where>p { max-width: 44ch; margin: 0; outline: 0; color: #e6eff3; font-size: calc(19px*var(--text,1)); }
+.workspace-polish.study-desk #urgent .sky-page .sky-secondary { background: #213b49; } .workspace-polish.study-desk #urgent .sky-page .sky-secondary:hover { background: #2d4d5e; }
+.urgent-where .sky-acts { margin-top: 14px; } .workspace-polish.study-desk .urgent-below h2 { padding-top: 40px; }
+.workspace-polish.study-desk .urgent-below h2 { margin: 0; font-size: calc(26px*var(--text,1)); font-weight: 600; } #urgentFacts { margin: 0; } #urgentFacts dt { margin-top: 18px; color: #b9ced9; font-size: calc(18px*var(--text,1)); } #urgentFacts dd { margin: 0; font-size: calc(28px*var(--text,1)); line-height: 1.35; overflow-wrap: anywhere; }
+.workspace-polish.study-desk .urgent-below p { max-width: 44ch; color: #cfdfe7; font-size: calc(18px*var(--text,1)); }
+@media (max-width:780px) { .lighthouse { right: -34%; bottom: 190px; width: 120%; height: 62%; opacity: .6; } .sky-ground.urgent-where { margin-top: 34px; } }
+@media (prefers-reduced-motion:reduce) { .lighthouse .beam { animation: none; } }

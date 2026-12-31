@@ -1,7 +1,7 @@
 // Visual regressions use the same isolated API fixtures as the core browser suite.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 module.exports=async function reviewUI(page,width,base){
- const views=['overview','tasks','calendar','week','money','body','home','bills','people','meetings','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
+ const views=['overview','tasks','calendar','week','money','body','home','bills','people','urgent','meetings','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
  const artifacts=process.env.SAATHI_UI_ARTIFACTS;
  if(artifacts)fs.mkdirSync(artifacts,{recursive:true});
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -94,6 +94,17 @@ module.exports=async function reviewUI(page,width,base){
  await page.locator('#bodyValue').fill('126');await page.locator('#bodySecond').fill('80');await page.locator('#bodySave').click();await page.waitForFunction(()=>document.activeElement?.id==='bodyTitle');
  delete measured.client_id;assert.deepEqual(measured,{kind:'pressure',value:'126',second:'80',meal:''});await page.unroute('**/api/body/readings');
  await page.getByRole('button',{name:'Show the doctor'}).click();assert.match(await page.locator('#bodyCardList').textContent(),/B\+.*A deliberately long medicine name.*130\/85.*142.5 mg\/dL, after food/);await fits('doctor card');await page.locator('#bodyCardClose').click();
+ await page.evaluate(()=>openView('overview'));
+ // Urgent help: the calls are plain links, the place never leaves the phone by itself, and a copy is kept only when asked.
+ await page.evaluate(()=>openView('urgent'));await page.locator('#urgentFacts dd').first().waitFor();await fits('urgent help');
+ assert.deepEqual(await page.locator('#urgentSky .sky-words a').evaluateAll(nodes=>nodes.slice(0,2).map(node=>node.getAttribute('href'))),['tel:112','tel:108']);
+ assert.ok((await page.locator('#urgentPeople a').first().getAttribute('href')).startsWith('tel:'));assert.equal(await page.evaluate(()=>localStorage.getItem('swasthi-urgent')),null);
+ await page.evaluate(()=>{Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition:ok=>ok({coords:{latitude:23.0225,longitude:72.5714,accuracy:12.4}})}})});
+ await page.getByRole('button',{name:'Find where I am'}).click();assert.equal(await page.locator('#urgentPlace').textContent(),'Found, to within 12 metres.');
+ assert.match(decodeURIComponent(await page.locator('#urgentSend a').first().getAttribute('href')),/^sms:\+?\d+\?&body=I need help\. This is where I am: https:\/\/maps\.google\.com\/\?q=23\.02250,72\.57140$/);await fits('urgent place');
+ await page.evaluate(()=>{Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition:(ok,no)=>no({code:1})}})});await page.getByRole('button',{name:'Look again'}).click();assert.match(await page.locator('#urgentPlace').textContent(),/could not find/);
+ await page.locator('#urgentKeep').click();const copy=await page.evaluate(()=>JSON.parse(localStorage.getItem('swasthi-urgent')));assert.ok(copy.people.length&&copy.facts.length);
+ await page.locator('#urgentKeep').click();assert.equal(await page.evaluate(()=>localStorage.getItem('swasthi-urgent')),null);
  await page.evaluate(()=>openView('overview'));
  // Care: a breath with no score, then one sense at a time. Leaving the page ends the breath.
  await page.evaluate(()=>openView('healer'));await page.locator('#careActs .sky-primary').waitFor();await fits('care');

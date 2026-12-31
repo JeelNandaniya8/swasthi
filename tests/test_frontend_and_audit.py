@@ -379,3 +379,14 @@ def test_app_icons_exist_for_phones_and_nothing_else_is_served():
     assert client.get("/icon-badge.png").status_code == 200
     assert client.get("/icon-other.png").status_code == 404
     assert {"any", "maskable"} <= {icon["purpose"] for icon in manifest["icons"]}
+
+
+def test_place_is_available_only_where_urgent_help_lives():
+    from app import app
+    client = app.test_client()
+    with client.session_transaction() as signed_in:
+        signed_in["user_id"] = 1
+    assert "geolocation=(self)" in client.get("/dashboard").headers["Permissions-Policy"]
+    for path in ("/", "/privacy", "/offline.html"):
+        assert "geolocation=()" in client.get(path).headers["Permissions-Policy"], path
+    assert "removeItem('swasthi-urgent')" in (ROOT / "recovery.js").read_text(encoding="utf-8")

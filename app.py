@@ -336,7 +336,7 @@ def add_security_headers(response):
     if request.path.startswith("/api/attachments/") and request.path.endswith("/view"):
         response.headers["Content-Security-Policy"] = "sandbox; default-src 'none'; frame-ancestors 'none'"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    response.headers["Permissions-Policy"] = "camera=(), microphone=" + ("(self)" if request.path in ("/chat", "/dashboard") else "()") + ", geolocation=()"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=" + ("(self)" if request.path in ("/chat", "/dashboard") else "()") + ", geolocation=" + ("(self)" if request.path == "/dashboard" else "()")
     response.headers.setdefault("Content-Security-Policy", (
         "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; "
         "img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://accounts.google.com; "
@@ -1036,7 +1036,7 @@ def join_waitlist():
 def account_page():
     if session.get("user_id") and require_user_id():
         destination = request.args.get("next", "/dashboard")
-        if not re.fullmatch(r"/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|calendar|week|money|body|home|bills|people|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
+        if not re.fullmatch(r"/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|calendar|week|money|body|home|bills|people|urgent|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
             destination = "/dashboard"
         return redirect(destination)
     return send_from_directory(".", "account.html")
@@ -1131,6 +1131,7 @@ def public_styles():
 @app.get("/home.js")
 @app.get("/family.js")
 @app.get("/people.js")
+@app.get("/urgent.js")
 @app.get("/capture.js")
 @app.get("/sky.js")
 @app.get("/plans.js")
