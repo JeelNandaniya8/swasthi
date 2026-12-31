@@ -1097,6 +1097,7 @@ def public_styles():
 @app.get("/bills.js")
 @app.get("/people.js")
 @app.get("/capture.js")
+@app.get("/sky.js")
 @app.get("/meetings.js")
 @app.get("/workspace-hub.js")
 @app.get("/chat-viewport.js")

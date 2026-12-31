@@ -1,0 +1,50 @@
+/* Shared pieces of the sky pages: words on one side, lights on the other, and forms that read as one sentence. */
+(function(){
+  'use strict';
+  const t=value=>window.SaathiI18n?.t(value)||value,calm=matchMedia('(prefers-reduced-motion: reduce)');
+  function el(tag,text,cls){const node=document.createElement(tag);if(text!=null)node.textContent=text;if(cls)node.className=cls;return node}
+  function own(node){node.setAttribute('data-user-content','');return node}
+  function action(label,run,cls='sky-link'){const node=el('button',t(label),cls);node.type='button';node.onclick=async()=>{node.disabled=true;try{await run()}catch(error){toast(t(error.message),'error')}finally{node.disabled=false}};return node}
+  /** Put {placeholders} of a translated sentence in place: text values are kept exactly as the person wrote them, nodes are used as they are. */
+  function say(node,template,values={}){
+    node.replaceChildren(...t(template).split(/(\{\w+\})/).filter(Boolean).map(part=>{const value=values[part.slice(1,-1)];if(!/^\{\w+\}$/.test(part)||value===undefined)return document.createTextNode(part);return value instanceof Node?value:own(el('span',value))}));
+  }
+  /** Edit and other rare choices stay behind three dots. */
+  function more(id,label,open,toggle,choices){
+    const button=action('More',()=>{toggle();document.getElementById(id)?.focus()},'sky-link sky-dots');button.id=id;button.textContent='···';button.setAttribute('aria-label',t('More')+': '+label);button.setAttribute('aria-expanded',String(open));
+    if(!open)return [button];const box=el('div',null,'sky-more');box.append(...choices);return [button,box];
+  }
+  /** One light: a button holding a glow, a name and a short line. Existing lights move; they are never rebuilt. */
+  function lights(list,items,choose){
+    const known=new Map([...list.children].map(item=>[item.firstChild.dataset.key,item])),kept=new Set(items.map(item=>String(item.key)));
+    for(const [key,item] of known)if(!kept.has(key))item.remove();
+    for(const spot of items){
+      let item=known.get(String(spot.key));
+      if(!item){item=el('li');const button=el('button',null,'light');button.type='button';button.dataset.key=spot.key;button.append(el('i'),own(el('b')),own(el('small')));item.append(button)}
+      const button=item.firstChild;button.onclick=()=>choose(spot.key);button.children[1].textContent=spot.name;button.children[2].textContent=spot.line;
+      button.className='light '+(spot.cls||'')+(spot.chosen?' chosen':'');button.setAttribute('aria-pressed',String(Boolean(spot.chosen)));button.style.width=spot.w+'px';
+      for(const [name,value] of Object.entries(spot.vars||{}))button.style.setProperty(name,value);
+      button.style.transform=`translate(${(spot.x-spot.w/2).toFixed(1)}px,${(spot.y-22).toFixed(1)}px)`;list.append(item);
+    }
+  }
+  /** Fields inside a sentence. The order of the words belongs to each language. */
+  function sentence(line,template,parts){const said=t(template);if(line.dataset.said===said)return;line.dataset.said=said;say(line,template,parts)}
+  function field(tag,id,options={}){return Object.assign(el(tag),{id,...options})}
+  function choices(select,values,label){for(const value of values)if(![...select.options].some(option=>option.value===String(value))){const option=el('option');option.value=value;select.append(option)}for(const option of select.options)option.textContent=label(option.value)}
+  /** One sheet: opens on a sentence, keeps what was typed when saving fails, and returns focus. */
+  function sheet({dialog,form,error,close,save,back}){
+    close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>{if(!back.hidden)back.focus()});
+    form.onsubmit=async event=>{event.preventDefault();const button=event.submitter||form.querySelector('[type=submit]');if(button.disabled)return;button.disabled=true;error.textContent='';try{await save()}catch(problem){error.textContent=t(problem.message)}finally{button.disabled=false}};
+  }
+  // Faint far stars give the sky depth. They carry no meaning and never move.
+  function dust(canvas){
+    const width=canvas.clientWidth,height=canvas.clientHeight,scale=Math.min(2,devicePixelRatio||1);if(!width)return;
+    canvas.width=width*scale;canvas.height=height*scale;const pen=canvas.getContext('2d'),spread=value=>{const x=Math.sin(value)*43758.5453;return x-Math.floor(x)};pen.scale(scale,scale);
+    for(let i=1;i<Math.min(260,width*height/5200);i++){pen.globalAlpha=.12+.4*spread(i*3.7)**3;pen.fillStyle='#dcebf4';pen.beginPath();pen.arc(width*spread(i*12.9898),height*.7*spread(i*78.233),.5+.8*spread(i*37.7),0,7);pen.fill()}
+  }
+  function watch(sky,stage,render){if('ResizeObserver'in window)new ResizeObserver(()=>{const canvas=sky.querySelector('canvas');if(canvas)dust(canvas);render()}).observe(stage)}
+  const small=()=>matchMedia('(max-width:780px)').matches;
+  function focus(title,sky){if(small())sky.scrollIntoView({behavior:calm.matches?'auto':'smooth'});title.focus({preventScroll:true})}
+  async function reload(key,...stale){for(const name of ['today',...stale])state.loadedSections?.delete(name);await loadWorkspaceSections(workspaceSections.filter(item=>item.key===key))}
+  window.SaathiSky={t,el,own,action,say,more,lights,sentence,field,choices,sheet,watch,small,focus,reload,calm};
+})();

@@ -33,3 +33,16 @@ Swasthi can ask after the people someone chooses. It asks about one person a day
 ## Meetings
 
 A meeting has two halves: arriving on time, and remembering what was decided. Swasthi asks "What was decided?" for two days after it, then stops. A next step becomes one task. Overlaps are shown, never blocked.
+
+## Every page is a place in one sky
+
+Your people, Bills and Meetings are places, not forms. Each one has a single idea, and position always carries meaning.
+
+- **Your people**: lights over the horizon. A light comes closer when you have talked.
+- **Bills**: lanterns over water. The nearer the date, the nearer to the sun. A paid one is let go into the sky.
+- **Meetings**: lamps along a road. The next one stands closest.
+- One sentence speaks at a time, with one main action. Edit, delete and other rare choices sit behind three dots.
+- Adding something is one sentence with blanks, in the word order of each language. There is no form panel beside a list.
+- Things further away and things already done rest below the scene, closed.
+- `sky.js` holds the shared pieces. Lights are real buttons in a list, so the page also works by keyboard and screen reader.
+- The menu is a drawer at every width.

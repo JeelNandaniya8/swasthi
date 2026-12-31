@@ -67,31 +67,39 @@ module.exports=async function reviewUI(page,width,base){
  await page.unroute('**/api/tasks/1');
  await page.waitForFunction(()=>!document.getElementById('toast')?.classList.contains('show'));
  // Bills state the month, then one tap records a payment for exactly the period shown.
- await page.evaluate(()=>openView('bills'));await page.locator('.bill-row').first().waitFor();await fits('bills');
- assert.match(await page.locator('#billsTotal').textContent(),/At least ₹1,240.50 to pay this month/);
- assert.match(await page.locator('.bill-row').nth(1).textContent(),/2 days late, every month/);
+ await page.evaluate(()=>openView('bills'));await page.locator('#billList .light').first().waitFor();await fits('bills');
+ assert.match(await page.locator('#billsFoot').textContent(),/At least ₹1,240.50 to pay this month/);
+ await page.locator('#billList .light').nth(1).click();assert.match(await page.locator('#billsSay').textContent(),/2 days late, every month/);await page.locator('#billList .light').first().click();
+ await page.locator('#billsMore').click();assert.ok(await page.locator('#billsActs').getByRole('button',{name:'Delete'}).isVisible(),'Rare choices open from the three dots');await page.locator('#billsMore').click();
+ await page.locator('#billAdd').click();assert.equal(await page.evaluate(()=>document.activeElement.id),'billTitle');await fits('bill sentence');await page.keyboard.press('Escape');
  let payment=null;await page.route('**/api/bills/1/payment',route=>{payment=route.request().postDataJSON();return route.fulfill({contentType:'application/json',body:'{"ok":true}'})});
- await page.locator('.bill-pay').first().click();await page.waitForFunction(()=>document.activeElement?.id==='billsTotal');
- assert.deepEqual(payment,{due_date:'2027-01-05',paid:true});
+ await page.getByRole('button',{name:'Mark paid: Electricity'}).click();await page.waitForFunction(()=>document.activeElement?.id==='billsTotal');
+ assert.deepEqual(payment,{due_date:'2027-01-05',paid:true});assert.match(await page.locator('#billsTotal').textContent(),/Electricity is off your mind/);
  await page.unroute('**/api/bills/1/payment');await page.evaluate(()=>openView('overview'));
- // Swasthi asks after a call; it never records one by itself.
- await page.evaluate(()=>openView('people'));await page.locator('.person-row').first().waitFor();await fits('people');
- assert.equal(await page.locator('#peopleTitle').textContent(),'Talk to Ba today?');
- assert.equal(await page.locator('.person-call').first().getAttribute('href'),'tel:+919800000000');
+ // People are lights: far ones waited longer, names never overlap, and Swasthi never records a talk by itself.
+ await page.evaluate(()=>openView('people'));await page.locator('#peopleList .light').first().waitFor();await fits('people');
+ assert.equal(await page.locator('#peopleTitle').textContent(),'Hear Ba’s voice today?');
+ assert.equal(await page.locator('#peopleActs a').getAttribute('href'),'tel:+919800000000');
+ const crowd=Array.from({length:20},(_,n)=>({id:n+1,name:n%3?'Person '+n:'A rather long family name '+n,phone:'',every_days:7,since:'2026-12-20',last:'2026-12-24',days:n,due:n>7,due_on:'2026-12-31',paused:n===5,talked_today:!n}));
+ const covered=await page.evaluate(people=>{SaathiPeople.render({today:'2027-01-05',people});const boxes=[...document.querySelectorAll('#peopleList .light')].map(node=>{const at=new DOMMatrix(node.style.transform);return {x:at.e+node.offsetWidth/2,y:at.f,w:node.offsetWidth}}),bad=[];boxes.forEach((a,i)=>boxes.slice(i+1).forEach(b=>{if(Math.abs(a.x-b.x)<(a.w+b.w)/2-4&&Math.abs(a.y-b.y)<66)bad.push([a,b])}));return bad.length},crowd);
+ assert.equal(covered,0,'20 lights keep their names readable at '+width);await fits('twenty people');
+ await page.evaluate(()=>loadViewSections('people',true));await page.waitForFunction(()=>document.querySelectorAll('#peopleList .light').length===2);
  let talk=null;await page.route('**/api/people/1/talk',route=>{talk=route.request().postDataJSON();return route.fulfill({contentType:'application/json',body:'{"person":{}}'})});
- await page.evaluate(()=>{const call=document.querySelector('.person-call'),saved=call.onclick;call.onclick=event=>{event?.preventDefault();saved()};call.click()});
+ await page.evaluate(()=>{const call=document.querySelector('#peopleActs a'),saved=call.onclick;call.onclick=event=>{event?.preventDefault();saved()};call.click()});
  await page.getByText('Did you talk to').waitFor();assert.equal(talk,null);
  await page.getByRole('button',{name:'Yes, we talked'}).click();await page.waitForFunction(()=>document.activeElement?.id==='peopleTitle');
  assert.deepEqual(talk,{answer:'talked'});await page.unroute('**/api/people/1/talk');
+ await page.locator('#peopleAdd').click();assert.equal(await page.evaluate(()=>document.activeElement.id),'personName');await fits('person sentence');await page.keyboard.press('Escape');
  // A meeting shows its link and its clash, and a decision is saved with its next step.
  await page.evaluate(()=>openView('meetings'));await page.locator('.meeting-note').waitFor();await fits('meetings');
- assert.equal(await page.getByRole('link',{name:/^Join/}).getAttribute('href'),'https://meet.example.com/abc');
- assert.match(await page.locator('#meetingList').textContent(),/At the same time as Doctor/);
  let decided=null;await page.route('**/api/meetings/3/note',route=>{decided=route.request().postDataJSON();return route.fulfill({contentType:'application/json',body:'{"ok":true,"task_added":true}'})});
  await page.getByLabel('What was decided?').fill('Topic is water.');await page.getByLabel(/Your next step/).fill('Send the outline');
  await page.evaluate(()=>window.SaathiHub.relabel());assert.equal(await page.getByLabel('What was decided?').inputValue(),'Topic is water.');
  await page.locator('.meeting-note button[type=submit]').click();await page.waitForFunction(()=>document.activeElement?.id==='meetingsTitle');
  assert.deepEqual(decided,{held_at:'2026-12-30T10:00:00Z',note:'Topic is water.',next_step:'Send the outline'});await page.unroute('**/api/meetings/3/note');
+ await page.locator('#meetingList .light').first().click();assert.equal(await page.getByRole('link',{name:/^Join/}).getAttribute('href'),'https://meet.example.com/abc');
+ assert.match(await page.locator('#meetingsClash').textContent(),/At the same time as Doctor/);await fits('one meeting');
+ await page.locator('#meetingAdd').click();assert.equal(await page.evaluate(()=>document.activeElement.id),'meetingTitle');await fits('meeting sentence');await page.keyboard.press('Escape');
  // One box: the guess is shown, can be changed, and nothing is saved before Save.
  await page.evaluate(()=>openView('overview'));let kept=null;
  await page.route('**/api/meetings',route=>{if(route.request().method()!=='POST')return route.fallback();kept=route.request().postDataJSON();return route.fulfill({status:201,contentType:'application/json',body:'{"meeting":{}}'})});
