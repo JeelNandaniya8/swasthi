@@ -1125,7 +1125,7 @@ window.SaathiI18n.register({
   "Someone you want close": "જેને તમે નજીક રાખવા માંગો છો",
   "Add to my sky": "મારા આકાશમાં ઉમેરો",
   "if you want": "ઇચ્છો તો",
-  "I want to talk to {name} {every}. We last talked on {since}. Their number is {phone}.": "મારે {name} સાથે {every} વાત કરવી છે. છેલ્લી વાત {since} ના રોજ થઈ. તેમનો નંબર {phone} છે.",
+  "I want to talk to {name} {every}. We last talked on {since}. Their number is {phone}. Their birthday is {day} {month}.": "મારે {name} સાથે {every} વાત કરવી છે. છેલ્લી વાત {since} ના રોજ થઈ. તેમનો નંબર {phone} છે. તેમનો જન્મદિવસ {day} {month}.",
   "The number is only for the Call button. Swasthi never calls or messages them.": "નંબર ફક્ત ફોન બટન માટે છે. Swasthi તેમને કદી ફોન કે મેસેજ કરતું નથી.",
   "{title} is off your mind.": "{title} નો ભાર હવે મન પર નથી.",
   "Add your first bill. You pay it yourself, wherever you usually pay.": "પહેલું બિલ ઉમેરો. ચુકવણી તમે જાતે કરો, જ્યાં હંમેશા કરો છો ત્યાં.",
@@ -1308,5 +1308,14 @@ window.SaathiI18n.register({
   "Referrals": "મિત્રોને આમંત્રણ",
   "Write it the way you would say it, or share a message here from another app.": "જેમ બોલો તેમ લખો, અથવા બીજી ઍપમાંથી મેસેજ અહીં શેર કરો.",
   "Swasthi was still getting ready. Please share it once more.": "Swasthi હજી તૈયાર થતું હતું. ફરી એક વાર શેર કરશો?",
-  "That was long, so only the first part is here.": "મેસેજ લાંબો હતો, એટલે શરૂઆતનો ભાગ જ અહીં છે."
+  "That was long, so only the first part is here.": "મેસેજ લાંબો હતો, એટલે શરૂઆતનો ભાગ જ અહીં છે.",
+  "It is {title}’s birthday today.": "{title}નો આજે જન્મદિવસ છે.",
+  "It is {name}’s birthday today.": "{name}નો આજે જન્મદિવસ છે.",
+  "A birthday today": "આજે એક જન્મદિવસ",
+  "Birthday tomorrow": "કાલે જન્મદિવસ",
+  "Birthday in {count} days": "{count} દિવસમાં જન્મદિવસ",
+  "Birthday": "જન્મદિવસ",
+  "Month of their birthday": "જન્મદિવસનો મહિનો",
+  "Day of their birthday": "જન્મદિવસની તારીખ",
+  "Check the day and month of the birthday.": "જન્મદિવસની તારીખ અને મહિનો ફરી જોઈ લો."
 });

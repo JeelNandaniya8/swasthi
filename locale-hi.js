@@ -1125,7 +1125,7 @@ window.SaathiI18n.register({
   "Someone you want close": "जिसे आप करीब रखना चाहते हैं",
   "Add to my sky": "मेरे आसमान में जोड़ें",
   "if you want": "चाहें तो",
-  "I want to talk to {name} {every}. We last talked on {since}. Their number is {phone}.": "मुझे {name} से {every} बात करनी है। पिछली बात {since} को हुई। उनका नंबर {phone} है।",
+  "I want to talk to {name} {every}. We last talked on {since}. Their number is {phone}. Their birthday is {day} {month}.": "मुझे {name} से {every} बात करनी है। पिछली बात {since} को हुई। उनका नंबर {phone} है। उनका जन्मदिन {day} {month}।",
   "The number is only for the Call button. Swasthi never calls or messages them.": "नंबर सिर्फ़ फ़ोन बटन के लिए है। Swasthi उन्हें कभी फ़ोन या मैसेज नहीं करता।",
   "{title} is off your mind.": "{title} का बोझ अब मन पर नहीं।",
   "Add your first bill. You pay it yourself, wherever you usually pay.": "पहला बिल जोड़ें। भुगतान आप खुद करते हैं, जहाँ हमेशा करते हैं।",
@@ -1308,5 +1308,14 @@ window.SaathiI18n.register({
   "Referrals": "दोस्तों को न्योता",
   "Write it the way you would say it, or share a message here from another app.": "जैसे बोलते हैं वैसे लिखें, या दूसरे ऐप से मैसेज यहाँ शेयर करें।",
   "Swasthi was still getting ready. Please share it once more.": "Swasthi अभी तैयार हो रहा था। एक बार फिर शेयर कीजिए।",
-  "That was long, so only the first part is here.": "मैसेज लंबा था, इसलिए शुरू का हिस्सा ही यहाँ है।"
+  "That was long, so only the first part is here.": "मैसेज लंबा था, इसलिए शुरू का हिस्सा ही यहाँ है।",
+  "It is {title}’s birthday today.": "आज {title} का जन्मदिन है।",
+  "It is {name}’s birthday today.": "आज {name} का जन्मदिन है।",
+  "A birthday today": "आज एक जन्मदिन",
+  "Birthday tomorrow": "कल जन्मदिन",
+  "Birthday in {count} days": "{count} दिन में जन्मदिन",
+  "Birthday": "जन्मदिन",
+  "Month of their birthday": "जन्मदिन का महीना",
+  "Day of their birthday": "जन्मदिन की तारीख",
+  "Check the day and month of the birthday.": "जन्मदिन की तारीख और महीना फिर देख लें।"
 },'hi');

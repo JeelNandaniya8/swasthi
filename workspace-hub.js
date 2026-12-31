@@ -161,7 +161,7 @@
     if(owed.length>1){const line=briefLine('{count} bills need paying.',{kind:'bill'},{count:owed.length});line.setAttribute('data-user-content','');lines.push(line)}
     else if(owed.length)lines.push(briefLine(owed[0].days<0?'{title} is past its due date.':'{title} is due today.',{...owed[0],kind:'bill'}));
     const close=(data.people||[]).find(person=>person.due);
-    if(looking===null&&close&&minute>=480&&minute<1290)lines.push(briefLine('Talk to {title} today?',{id:close.id,title:close.name,kind:'person'}));
+    if(looking===null&&close&&minute>=(close.birthday?360:480)&&minute<1290)lines.push(briefLine(close.birthday?'It is {title}’s birthday today.':'Talk to {title} today?',{id:close.id,title:close.name,kind:'person'}));
     if(looking===null&&data.next_exam){const days=data.next_exam.days_left;lines.push(briefLine(days>1?'Your exam is in {count} days.':days===1?'Your exam is tomorrow.':'Your exam is today.',null,{count:days}))}
     // A morning is easier to begin when its end is in sight.
     const free=Math.max(...ahead.map(item=>minutesOf(item.at)+(item.minutes||0)));
@@ -225,7 +225,7 @@
     if(!bill)set('bills','Add a due date');else if(bill.days<0)set('bills','Past the due date',undefined,true);else if(bill.days<2)set('bills',bill.days?'Due tomorrow':'Due today',undefined,!bill.days);else set('bills','Next in {count} days',bill.days);
     const meeting=data.meeting;
     if(!meeting)set('meetings','Add a time');else if(meeting.days<1)set('meetings','One today',undefined,true);else if(meeting.days===1)set('meetings','One tomorrow');else set('meetings','Next in {count} days',meeting.days);
-    const call=data.people?.some(person=>person.due);set('people',call?'Someone to call':'Stay close',undefined,call);
+    const call=data.people?.some(person=>person.due),born=data.people?.some(person=>person.due&&person.birthday);set('people',born?'A birthday today':call?'Someone to call':'Stay close',undefined,call);
     if(data.open_tasks>0)set('work','{count} open',data.open_tasks,unfinished().length);else set('work','Open your planner');
   }
   // Words built from counts and dates need another pass once a language file arrives.
