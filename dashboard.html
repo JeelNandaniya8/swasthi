@@ -227,7 +227,7 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
 <link rel="stylesheet" href="/workspace.css?v=20261031a">
 <link rel="stylesheet" href="/daily-workspace.css?v=20260927c">
 <link rel="stylesheet" href="/workspace-hub.css?v=20261021a">
-<link rel="stylesheet" href="/study-desk.css?v=20261231a">
+<link rel="stylesheet" href="/study-desk.css?v=20261231b">
 </head>
 <body class="workspace-polish study-desk">
 <a class="skip-link" href="#overview" id="skipWorkspace">Skip to workspace</a>
@@ -239,25 +239,25 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
 <button data-view="tasks"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18"/></svg></span><span data-i18n="planner">Planner</span></button>
 <details class="nav-more"><summary><span class="nav-icon" aria-hidden="true">···</span><span data-i18n="more">More</span></summary><div class="secondary-navigation" id="moreNavigation"><button data-view="study"><span class="nav-icon" aria-hidden="true">◈</span><span data-i18n="study">Study</span></button><button data-view="healer"><span class="nav-icon" aria-hidden="true">◍</span><span data-i18n="healer">Care</span></button><details class="nav-group"><summary data-i18n="dailyTools">Daily tools</summary><div><button data-view="reminders"><span class="nav-icon" aria-hidden="true">◇</span><span data-i18n="reminders">Reminders</span></button><button data-view="habits"><span class="nav-icon" aria-hidden="true">✓</span><span data-i18n="habits">Habits</span></button><button data-view="journal"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/></svg></span><span data-i18n="journal">Journal</span></button><button data-view="checkins"><span class="nav-icon" aria-hidden="true">○</span><span data-i18n="checkins">Check-ins</span></button></div></details><details class="nav-group"><summary data-i18n="studyTools">Study tools</summary><div><button data-view="mocktests"><span class="nav-icon" aria-hidden="true">◈</span><span data-i18n="mocktests">Mock Tests</span></button><button data-view="mindmaps"><span class="nav-icon" aria-hidden="true">⬡</span><span data-i18n="mindmaps">Mindmaps</span></button></div></details><details class="nav-group"><summary data-i18n="privateTools">Account and privacy</summary><div><button data-view="memory"><span class="nav-icon" aria-hidden="true">✦</span><span data-i18n="memory">Memory</span></button><button data-view="family"><span class="nav-icon" aria-hidden="true">◎</span><span data-i18n="family">Family Bridge</span></button><button data-view="account"><span class="nav-icon" aria-hidden="true">◌</span><span data-i18n="account">Account</span></button></div></details></div></details>
 </nav><div class="account-chip"><span class="avatar" id="sideAvatar">S</span><div><b id="sideName">Loading</b><span id="sidePlan">Free plan</span></div></div></aside><button class="scrim" id="scrim" aria-label="Close navigation"></button>
-<main class="main"><header class="topbar"><div><button class="icon-button menu-button" id="menuButton" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰</button><span class="top-status"><i></i><span id="currentViewLabel">Today</span></span></div><div class="top-actions"><button class="top-button" type="button" data-workspace-search aria-keyshortcuts="Control+k Meta+k">Search</button><button class="top-button" id="installButton" hidden>Install app</button><a class="top-button chat-cta" href="/chat" aria-label="Talk to Swasthi"><span class="chat-cta-label" data-ui-text>Talk to Swasthi</span><span class="chat-cta-short" aria-hidden="true">Swasthi</span><i aria-hidden="true">→</i></a><button class="icon-button" id="themeButton" data-theme-toggle aria-label="Change appearance">◐</button></div></header>
+<main class="main"><header class="topbar"><div><button class="icon-button menu-button" id="menuButton" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰</button><span class="top-status"><i></i><span id="currentViewLabel">Today</span></span></div><div class="top-actions"><button class="top-button" type="button" data-workspace-search aria-keyshortcuts="Control+k Meta+k">Search</button><button class="top-button" id="installButton" hidden>Install app</button><a class="top-button chat-cta" href="/chat" aria-label="Talk to Swasthi"><span class="chat-cta-label" data-ui-text>Talk to Swasthi</span><span class="chat-cta-short" aria-hidden="true">Swasthi</span></a><button class="icon-button" id="themeButton" data-theme-toggle aria-label="Change appearance">◐</button></div></header>
 <div class="content" id="workspaceContent" tabindex="-1">
 <div class="workspace-status" id="workspaceStatus" role="status" aria-live="polite"><span id="workspaceStatusText">Loading your workspace…</span><button class="secondary" id="retryWorkspace" type="button" disabled>Retry</button></div>
 <button class="back-to-today" id="backToToday" type="button" hidden>← <span data-i18n="today">Today</span></button>
 <section class="view active" id="overview">
 
-<header class="hero-panel workspace-hero day-sky" id="daySky" data-phase="day">
-  <div class="day-heading"><div><h1 id="greeting" aria-busy="true"><span class="greeting-skeleton" aria-hidden="true"></span></h1><p data-i18n="todayHint">One clear next step. The rest can wait.</p></div>
-  <p class="workspace-date" id="todayDate" data-user-content></p></div>
-  <div class="day-arc" id="dayArc" aria-hidden="true"></div>
-  <div class="day-moments" id="dayMoments" role="group" aria-label="Your day"></div>
+<header class="hero-panel workspace-hero day-sky" id="daySky">
+  <div class="day-heading"><h1 id="greeting" aria-busy="true"><span class="greeting-skeleton" aria-hidden="true"></span></h1><p class="workspace-date" id="todayDate" data-user-content></p></div>
+  <div class="day-brief" id="dayBrief" role="group" aria-label="Your day"></div>
+  <div class="day-arc" id="dayArc"><div id="dayPath" aria-hidden="true"></div><input class="day-scrub" id="dayScrub" type="range" min="0" max="1439" step="5" value="720" aria-label="Look through your day"></div>
+  <div class="day-looking"><span id="dayLooking" data-user-content></span><button type="button" id="dayReset" hidden>Back to now</button></div>
 </header>
 <nav class="life-areas" aria-label="Your life, in one place">
-  <button type="button" class="life-tile" data-area="study" data-open="study"><span class="life-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5Z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 21H20v-3"/></svg></span><b data-ui-text>Study</b><small id="life-study" data-ui-text>Plan and practise</small></button>
-  <button type="button" class="life-tile" data-area="work" data-open="tasks"><span class="life-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12h18"/></svg></span><b data-ui-text>Work and tasks</b><small id="life-work" data-ui-text>Open your planner</small></button>
-  <button type="button" class="life-tile" data-area="bills" data-life-reminder="Electricity bill"><span class="life-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2Z"/><path d="M9 8h6m-6 4h6"/></svg></span><b data-ui-text>Bills</b><small id="life-bills" data-ui-text>Add a due date</small></button>
-  <button type="button" class="life-tile" data-area="meetings" data-life-reminder="Meeting with my teacher"><span class="life-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18.500 14.300A6.500 6.500 0 0 1 21.500 20"/></svg></span><b data-ui-text>Meetings</b><small id="life-meetings" data-ui-text>Add a time</small></button>
-  <button type="button" class="life-tile" data-area="health" data-open="healer"><span class="life-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20S3.500 15 3.500 8.800A4.600 4.600 0 0 1 12 6.300a4.600 4.600 0 0 1 8.500 2.500C20.500 15 12 20 12 20Z"/></svg></span><b data-ui-text>Health</b><small id="life-health" data-ui-text>Care and routines</small></button>
-  <button type="button" class="life-tile" data-area="mind" data-open="checkins"><span class="life-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8M12 13c0-4 3-6.500 8-6.500 0 4.500-3 6.500-8 6.500ZM12 16c0-3-2.500-5-7-5 0 3.500 2.500 5 7 5Z"/></svg></span><b data-ui-text>Mind</b><small id="life-mind" data-ui-text>Check in with yourself</small></button>
+  <button type="button" class="life-area" data-area="study" data-open="study"><b data-ui-text>Study</b><small id="life-study" data-ui-text>Plan and practise</small></button>
+  <button type="button" class="life-area" data-area="work" data-open="tasks"><b data-ui-text>Work and tasks</b><small id="life-work" data-ui-text>Open your planner</small></button>
+  <button type="button" class="life-area" data-area="bills" data-life-reminder="Electricity bill"><b data-ui-text>Bills</b><small id="life-bills" data-ui-text>Add a due date</small></button>
+  <button type="button" class="life-area" data-area="meetings" data-life-reminder="Meeting with my teacher"><b data-ui-text>Meetings</b><small id="life-meetings" data-ui-text>Add a time</small></button>
+  <button type="button" class="life-area" data-area="health" data-open="healer"><b data-ui-text>Health</b><small id="life-health" data-ui-text>Care and routines</small></button>
+  <button type="button" class="life-area" data-area="mind" data-open="checkins"><b data-ui-text>Mind</b><small id="life-mind" data-ui-text>Check in with yourself</small></button>
 </nav>
     <article class="focus-card" aria-labelledby="focusHeading">
       <div class="focus-card-copy">
@@ -265,12 +265,12 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
       <h3 id="todayFocusTitle" data-user-content><span class="today-skeleton" aria-hidden="true"><i></i><i></i></span></h3>
       <p class="helper" id="todayFocusDetail" data-ui-text>Choose one manageable task. Give it your full attention.</p>
       </div>
-      <div class="focus-card-footer"><span class="focus-caption" data-ui-text>One task. A little more clarity.</span><button class="primary" id="todayFocusStart" type="button" disabled>Start focus <span aria-hidden="true">→</span></button></div>
+      <div class="focus-card-footer"><span class="focus-caption" data-ui-text>One task. A little more clarity.</span><button class="primary" id="todayFocusStart" type="button" disabled>Start focus</button></div>
     </article>
 <div class="today-layout hub-today">
   <div class="today-main">
 
-    <article class="panel today-plan"><div class="panel-head"><div><span class="eyebrow">Your plan</span><h2>Next up</h2></div><button class="quiet" type="button" data-open="tasks">View planner <span aria-hidden="true">↗</span></button></div><div id="todayTasks" aria-busy="true" aria-label="Loading your next steps"><span class="today-skeleton" aria-hidden="true"><i></i><i></i><i></i></span><span class="loading-caption" data-ui-text>Loading your next steps…</span></div></article>
+    <article class="panel today-plan"><div class="panel-head"><div><span class="eyebrow">Your plan</span><h2>Next up</h2></div><button class="quiet" type="button" data-open="tasks">View planner</button></div><div id="todayTasks" aria-busy="true" aria-label="Loading your next steps"><span class="today-skeleton" aria-hidden="true"><i></i><i></i><i></i></span><span class="loading-caption" data-ui-text>Loading your next steps…</span></div></article>
 <nav class="workspace-shortcuts" aria-label="Your study tools">
   <button type="button" data-quick-notes aria-haspopup="dialog"><span class="surface-symbol blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/></svg></span><span><b data-ui-text>Notes</b><small data-ui-text>A place for what clicks.</small></span><span class="shortcut-arrow" aria-hidden="true">↗</span></button>
   <button type="button" data-open="mindmaps"><span class="surface-symbol lavender" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="6" height="6" rx="1.5"/><path d="M12 9V5m0 10v4M9 12H5m10 0h4"/><circle cx="12" cy="3" r="2"/><circle cx="12" cy="21" r="2"/><circle cx="3" cy="12" r="2"/><circle cx="21" cy="12" r="2"/></svg></span><span><b data-ui-text>Mindmaps</b><small data-ui-text>See how ideas connect.</small></span><span class="shortcut-arrow" aria-hidden="true">↗</span></button>
@@ -278,7 +278,7 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
 </nav>
   </div>
   <aside class="today-aside" aria-label="Your day at a glance">
-    <article class="panel today-reminder"><div class="panel-head"><h2>Coming up</h2><button class="quiet" data-open="reminders">Manage <span aria-hidden="true">↗</span></button></div><div id="overviewReminder" aria-busy="true" aria-label="Loading your next reminder"><span class="today-skeleton" aria-hidden="true"><i></i><i></i></span><span class="loading-caption" data-ui-text>Loading…</span></div></article>
+    <article class="panel today-reminder"><div class="panel-head"><h2>Coming up</h2><button class="quiet" data-open="reminders">Manage</button></div><div id="overviewReminder" aria-busy="true" aria-label="Loading your next reminder"><span class="today-skeleton" aria-hidden="true"><i></i><i></i></span><span class="loading-caption" data-ui-text>Loading…</span></div></article>
     <article class="panel today-conversation"><div class="panel-head"><h2>Continue a conversation</h2><span class="surface-symbol lavender" aria-hidden="true">↗</span></div><div id="todayResume" aria-busy="true" aria-label="Loading your conversation"><span class="today-skeleton" aria-hidden="true"><i></i><i></i></span></div></article>
     <div class="today-support">
     <article class="revision-strip" id="todayRevisionCard" hidden><h2 id="todayRevision">Revision ready</h2><button class="secondary" data-open="study" type="button">Review now</button></article>
@@ -383,12 +383,12 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
 <div id="mockTestRunnerBox" style="display:none">
 <div class="runner-bar">
 <div style="min-width:0"><span class="eyebrow" id="runnerDifficultyBadge">Medium Exam</span><div class="runner-topic" id="runnerTopicTitle">Mock Test Topic</div></div>
-<div style="display:flex;align-items:center;gap:12px;flex-shrink:0"><div class="runner-timer" id="runnerTimerDisplay">⏱️ 10:00</div><button class="primary" id="runnerSubmitBtn" type="button" onclick="confirmSubmitTest()">Finish & Submit</button></div>
+<div style="display:flex;align-items:center;gap:12px;flex-shrink:0"><div class="runner-timer" id="runnerTimerDisplay">10:00</div><button class="primary" id="runnerSubmitBtn" type="button" onclick="confirmSubmitTest()">Finish & Submit</button></div>
 </div>
 
 <div class="runner-grid">
 <div class="question-box">
-<div class="q-meta"><span class="q-number" id="qNumberDisplay">Question 1 of 10</span><button class="mini-button" id="qFlagBtn" type="button" onclick="toggleFlagCurrentQuestion()">🚩 Mark for review</button></div>
+<div class="q-meta"><span class="q-number" id="qNumberDisplay">Question 1 of 10</span><button class="mini-button" id="qFlagBtn" type="button" onclick="toggleFlagCurrentQuestion()">Mark for review</button></div>
 <div class="q-text" id="qTextDisplay">Question loading...</div>
 <div class="options-wrap" id="qOptionsWrap"></div>
 <div class="q-nav-actions"><button class="secondary" id="qPrevBtn" type="button" onclick="navQuestion(-1)">← Previous</button><span class="helper" id="qStatusHelper">Unanswered</span><button class="primary" id="qNextBtn" type="button" onclick="navQuestion(1)">Next →</button></div>
@@ -425,10 +425,9 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
 <div style="font-size:12px;color:#d0d8d2;margin-bottom:4px" id="previewCandidateName">Candidate: Student</div>
 <h3 style="margin:4px 0 16px;font-size:20px;font-weight:700" id="previewTopicName">Class 12 Physics</h3>
 <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:14px"><span style="font-size:38px;font-weight:800;color:#f1d97f" id="previewScoreNum">8 / 10</span><span style="font-size:16px;color:#d0d8d2" id="previewScorePct">(80% Accuracy)</span></div>
-<div style="font-size:11px;color:#bac3ba;display:flex;gap:16px;flex-wrap:wrap" id="previewMetaRow"><span>⏱️ Time: 6m 45s</span><span>📅 Today</span><span>⚡ Level: Medium</span></div>
+<div style="font-size:11px;color:#bac3ba;display:flex;gap:16px;flex-wrap:wrap" id="previewMetaRow"><span>Time: 6m 45s</span><span>Today</span><span>Level: Medium</span></div>
 </div>
 <div class="panel" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px">
-<span style="font-size:36px;margin-bottom:8px">🏆</span>
 <h3 style="margin:0 0 6px;font-size:17px">Keep your study summary</h3>
 <p style="margin:0 0 16px;font-size:13px;color:var(--muted)">Download your scorecard for revision. Sharing is optional; your name stays private unless you include it.</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
@@ -532,13 +531,13 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
     </p>
     <div style="display:flex;gap:12px;flex-wrap:wrap">
       <button type="button" class="secondary" onclick="scrollHealerTo('zenBreathingSection')">Breathing break</button>
-      <button type="button" class="secondary" onclick="scrollHealerTo('ambientSoundSection')">🎧 Background sounds</button>
+      <button type="button" class="secondary" onclick="scrollHealerTo('ambientSoundSection')">Background sounds</button>
     </div>
   </article>
 
   <!-- Doctor Disclaimer Notice -->
   <div class="doctor-disclaimer-card" role="note">
-    <div class="doctor-disclaimer-icon" aria-hidden="true">🛡️</div>
+    
     <div class="doctor-disclaimer-content">
       <b>Your support, your choice</b>
       <p>
@@ -558,12 +557,12 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
     </div>
 
     <div class="symptom-chips">
-      <button type="button" class="symptom-chip" onclick="quickSelectSymptom('Headache & Eye Strain from screen studying')">🤕 Headache & Eye Strain</button>
-      <button type="button" class="symptom-chip" onclick="quickSelectSymptom('Severe acidity, burning chest, and stomach ache')">🤢 Acidity & Gas</button>
-      <button type="button" class="symptom-chip" onclick="quickSelectSymptom('Mild fever, body ache, cold and sore throat')">🌡️ Fever & Cold</button>
-      <button type="button" class="symptom-chip" onclick="quickSelectSymptom('Intense exam anxiety, racing heart, and panic')">😰 Exam Panic & Stress</button>
-      <button type="button" class="symptom-chip" onclick="quickSelectSymptom('Insomnia, overthinking at night, inability to sleep')">😴 Insomnia & Restlessness</button>
-      <button type="button" class="symptom-chip" onclick="quickSelectSymptom('Brain fog, exhaustion, mental fatigue, low energy')">🥱 Brain Fog & Fatigue</button>
+      <button type="button" class="symptom-chip" onclick="quickSelectSymptom('Headache & Eye Strain from screen studying')">Headache & Eye Strain</button>
+      <button type="button" class="symptom-chip" onclick="quickSelectSymptom('Severe acidity, burning chest, and stomach ache')">Acidity & Gas</button>
+      <button type="button" class="symptom-chip" onclick="quickSelectSymptom('Mild fever, body ache, cold and sore throat')">Fever & Cold</button>
+      <button type="button" class="symptom-chip" onclick="quickSelectSymptom('Intense exam anxiety, racing heart, and panic')">Exam Panic & Stress</button>
+      <button type="button" class="symptom-chip" onclick="quickSelectSymptom('Insomnia, overthinking at night, inability to sleep')">Insomnia & Restlessness</button>
+      <button type="button" class="symptom-chip" onclick="quickSelectSymptom('Brain fog, exhaustion, mental fatigue, low energy')">Brain Fog & Fatigue</button>
     </div>
 
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
@@ -584,7 +583,7 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
   <div class="healer-grid">
     <!-- Optional paced breathing -->
     <article class="healer-card" id="zenBreathingSection">
-      <h3><span>🫁</span> A gentle breathing pause</h3>
+      <h3>A gentle breathing pause</h3>
       <p style="font-size:13px;color:var(--muted);margin-bottom:16px">
         Follow a comfortable pace. Stop if you feel dizzy or uncomfortable. This is optional, not a treatment.
       </p>
@@ -605,19 +604,19 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
 
     <!-- Background sounds & 5-4-3-2-1 SOS Grounding -->
     <article class="healer-card" id="ambientSoundSection">
-      <h3><span>🎧</span> Background sounds</h3>
+      <h3>Background sounds</h3>
       <p style="font-size:13px;color:var(--muted);margin-bottom:12px">
         Choose a background sound if it helps you settle. Keep the volume comfortable.
       </p>
 
       <div class="sound-bar">
-        <button type="button" class="sound-btn" id="sndRain" onclick="toggleAmbientSound('rain')">🌧️ Gentle Rain</button>
-        <button type="button" class="sound-btn" id="sndDrone" onclick="toggleAmbientSound('om')">🕉️ Soft tone</button>
-        <button type="button" class="sound-btn" id="sndWaves" onclick="toggleAmbientSound('ocean')">🌊 Deep Ocean Waves</button>
+        <button type="button" class="sound-btn" id="sndRain" onclick="toggleAmbientSound('rain')">Gentle Rain</button>
+        <button type="button" class="sound-btn" id="sndDrone" onclick="toggleAmbientSound('om')">Soft tone</button>
+        <button type="button" class="sound-btn" id="sndWaves" onclick="toggleAmbientSound('ocean')">Deep Ocean Waves</button>
       </div>
 
       <div style="margin-top:24px;border-top:1px solid var(--line);padding-top:18px">
-        <h3 style="font-size:15px;margin-bottom:8px"><span>🧘</span> Notice your surroundings</h3>
+        <h3 style="font-size:15px;margin-bottom:8px">Notice your surroundings</h3>
         <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Feeling overwhelming panic or dizziness? Anchor your mind right now:</p>
         <div style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--ink)">
           <div class="remedy-item" style="padding:8px 12px"><b style="width:22px;color:var(--accent)">5</b> Name 5 things you can see right now</div>
@@ -652,7 +651,7 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
 <div class="plan-save">30 days · One payment</div>
 </button>
 <button type="button" aria-pressed="false" class="plan-option" data-price-key="plus_yearly" onclick="selectPlan('plus_yearly',this)">
-<div class="plan-name">Yearly ⭐ Best deal</div>
+<div class="plan-name">Yearly, best deal</div>
 <div class="plan-price">₹1,499<span style="font-size:13px;font-weight:500;color:var(--muted)">/yr</span></div>
 <div class="plan-save">365 days · One payment</div>
 </button>
@@ -680,9 +679,9 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
 </nav>
 <canvas id="confettiCanvas"></canvas>
 
-<script src="/i18n.js?v=20261022save"></script>
-<script src="/lazy-tools.js?v=20261020b"></script>
-<script src="/workspace-hub.js?v=20261231a"></script>
+<script src="/i18n.js?v=20261231b"></script>
+<script src="/lazy-tools.js?v=20261231b"></script>
+<script src="/workspace-hub.js?v=20261231b"></script>
 <script src="/recovery.js?v=20261019a"></script>
 <script src="/account-clock.js?v=20261014a"></script>
 <script src="/vendor/katex-0.19.0.min.js" defer></script>
@@ -771,7 +770,7 @@ navigationMedia.addEventListener('change',()=>setNavigation(false));
 function applyTheme(theme){SaathiTheme.apply(theme)}
 function toggleTheme(){SaathiTheme.toggle()}
 function localInputToIso(value){return window.SaathiClock?SaathiClock.fromInput(value):value?new Date(value).toISOString():null}function isoToLocalInput(value){if(!value)return'';if(window.SaathiClock)return SaathiClock.input(value);const date=new Date(value),offset=date.getTimezoneOffset();return new Date(date.getTime()-offset*60000).toISOString().slice(0,16)}function localDate(){if(window.SaathiClock)return SaathiClock.date();const date=new Date(),offset=date.getTimezoneOffset();return new Date(date.getTime()-offset*60000).toISOString().slice(0,10)}function formatDate(value){if(!value)return'No due date';if(window.SaathiClock)return SaathiClock.format(value);const date=new Date(value);return date.toLocaleString([],{dateStyle:'medium',timeStyle:'short'})}function average(values){if(!values.length)return'—';return(values.reduce((a,b)=>a+b,0)/values.length).toFixed(1)}
-function emptyNode(text){const node=document.createElement('div');node.className='empty';node.textContent=text;return node}
+function emptyNode(text){const node=document.createElement('div');node.className='empty';node.setAttribute('data-ui-text','');node.textContent=text;return node}
 function quickRow(title,detail){const row=document.createElement('div');row.className='quick-row';const dot=document.createElement('i'),copy=document.createElement('div'),b=document.createElement('b'),small=document.createElement('small');b.textContent=title;small.textContent=detail;copy.append(b,small);row.append(dot,copy);return row}
 function setUser(user){
   if(user.timezone)window.SaathiClock?.setZone(user.timezone);
@@ -788,7 +787,7 @@ function setUser(user){
   applyLanguage(user.language||'en');
 }
 
-function renderOverview(){if(!state.overviewReady)return;const o=state.overview;$('metricTasks').textContent=o.pending_tasks||0;$('metricReminders').textContent=o.active_reminders||0;$('metricChats').textContent=o.conversations||0;$('metricMemory').textContent=o.active_memories||0;let hasMetrics=false;for(const id of ['metricTasks','metricReminders','metricChats','metricMemory']){const metric=$(id);const empty=Number(metric.textContent)===0;metric.closest('article').hidden=empty;if(!empty)hasMetrics=true}$('todayStats').hidden=!hasMetrics;const taskBox=$('overviewTasks');taskBox.replaceChildren();const openTasks=state.tasks.filter(task=>!task.completed).slice(0,3);if(!openTasks.length)taskBox.append(emptyNode('No open tasks. Add one when there is something worth tracking.'));else openTasks.forEach(task=>taskBox.append(quickRow(task.title,task.due_at?formatDate(task.due_at):task.priority+' priority')));const reminderBox=$('overviewReminder');reminderBox.removeAttribute('aria-label');reminderBox.setAttribute('aria-busy','false');reminderBox.replaceChildren();if(!o.next_reminder)reminderBox.append(emptyNode('Nothing scheduled. Your day is clear.'));else reminderBox.append(quickRow(o.next_reminder.title,formatDate(o.next_reminder.next_run_at)));}
+function renderOverview(){if(!state.overviewReady)return;const o=state.overview;$('metricTasks').textContent=o.pending_tasks||0;$('metricReminders').textContent=o.active_reminders||0;$('metricChats').textContent=o.conversations||0;$('metricMemory').textContent=o.active_memories||0;let hasMetrics=false;for(const id of ['metricTasks','metricReminders','metricChats','metricMemory']){const metric=$(id);const empty=Number(metric.textContent)===0;metric.closest('article').hidden=empty;if(!empty)hasMetrics=true}$('todayStats').hidden=!hasMetrics;const taskBox=$('overviewTasks');taskBox.replaceChildren();const openTasks=state.tasks.filter(task=>!task.completed).slice(0,3);if(!openTasks.length)taskBox.append(emptyNode('No open tasks. Add one when there is something worth tracking.'));else openTasks.forEach(task=>taskBox.append(quickRow(task.title,task.due_at?formatDate(task.due_at):task.priority+' priority')));const reminderBox=$('overviewReminder');reminderBox.removeAttribute('aria-label');reminderBox.setAttribute('aria-busy','false');reminderBox.replaceChildren();if(!o.next_reminder)reminderBox.append(emptyNode('Nothing scheduled. Your day is clear.'));else reminderBox.append(quickRow(o.next_reminder.title,window.SaathiHub?.shortTime?.(o.next_reminder.next_run_at)||formatDate(o.next_reminder.next_run_at)));}
 function taskItem(task){const row=document.createElement('article');row.dataset.recordKind='task';row.dataset.recordId=String(task.id);row.className='item'+(task.completed?' done':'');const check=document.createElement('button');check.className='item-check';check.type='button';check.textContent='✓';check.setAttribute('aria-label',task.completed?'Mark task open':'Mark task complete');check.onclick=()=>toggleTask(task);const copy=document.createElement('div');copy.className='item-copy';const title=document.createElement('b');title.textContent=task.title;const badge=document.createElement('span');badge.className='priority '+task.priority;badge.textContent=task.priority;title.append(badge);const details=document.createElement('p');details.textContent=task.details||'No additional details.';const due=document.createElement('small');due.textContent=task.due_at?((!task.completed&&new Date(task.due_at)<new Date()?'Overdue':'Due')+' · '+formatDate(task.due_at)):'No due date';copy.append(title,details,due);const actions=document.createElement('div');actions.className='item-actions';const edit=document.createElement('button');edit.className='mini-button';edit.type='button';edit.textContent='Edit';edit.onclick=()=>editTask(task);const remove=document.createElement('button');remove.className='mini-button danger';remove.type='button';remove.textContent='Delete';remove.onclick=()=>deleteTask(task.id);actions.append(edit,remove);row.append(check,copy,actions);return row}
 function renderTasks(){const box=$('taskList');box.replaceChildren();let tasks=state.tasks;if(state.taskFilter==='open')tasks=tasks.filter(task=>!task.completed);if(state.taskFilter==='done')tasks=tasks.filter(task=>task.completed);if(!tasks.length)box.append(emptyNode(state.taskFilter==='done'?'No completed tasks yet.':'No tasks in this view.'));else tasks.forEach(task=>box.append(taskItem(task)));renderOverview()}
 async function toggleTask(task){try{const data=await api('/api/tasks/'+task.id,{method:'PATCH',body:JSON.stringify({completed:!task.completed})});state.tasks=state.tasks.map(item=>item.id===task.id?data.task:item);state.overview.pending_tasks=state.tasks.filter(item=>!item.completed).length;renderTasks();if(!task.completed){toast('Task completed.','success')}}catch(error){toast(error.message)}}
@@ -1126,7 +1125,7 @@ function copyReferralLink(){
   const url=state.referrals?.referral_url||$('overviewRefInput')?.value;
   if(!url)return;
   navigator.clipboard.writeText(url).then(()=>{
-    toast('Referral link copied! Share with friends 🚀','success');
+    toast('Referral link copied! Share with friends ','success');
   }).catch(()=>{
     $('overviewRefInput').focus();$('overviewRefInput').select();toast('Copy is unavailable. Select and copy the link above.','info');
   });

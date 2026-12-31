@@ -25,15 +25,21 @@ module.exports=async function reviewUI(page,width,base){
  await page.locator('#todayTasks .hub-task-title').waitFor();
  assert.equal(await page.locator('#sidebar .brand img').getAttribute('src'),'/saathi-icon.svg','Dashboard retains the existing Saathi logo');
  assert.equal(await page.locator('#todayFocusTitle').textContent(),'Search','Focus uses the actual returned task');
- assert.equal(await page.locator('.day-moment b').textContent(),'Timed fixture','The day shows only returned moments');
- assert.equal(await page.locator('.life-tile').count(),6);assert.match(await page.locator('#life-work').textContent(),/3/);assert.match(await page.locator('#life-study').textContent(),/2/);
+ assert.equal(await page.locator('.day-moment b').first().textContent(),'Timed fixture','The day shows only returned moments');
+ assert.equal(await page.locator('.life-area').count(),6);assert.match(await page.locator('#life-work').textContent(),/3/);assert.match(await page.locator('#life-study').textContent(),/2/);
  for(const phase of ['dawn','day','dusk','night']){
-  await page.evaluate(value=>document.getElementById('daySky').dataset.phase=value,phase);
+  await page.evaluate(value=>document.querySelector('.main').dataset.phase=value,phase);
+  await page.waitForTimeout(20);
   const ratio=await page.evaluate(()=>{const lum=c=>{const v=c.map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return v[0]*.2126+v[1]*.7152+v[2]*.0722},rgb=s=>s.match(/\d+(\.\d+)?/g).slice(0,3).map(Number);
    const sky=document.getElementById('daySky'),ink=lum(rgb(getComputedStyle(sky.querySelector('.day-hour')).color)),stops=getComputedStyle(sky).backgroundImage.match(/rgb\([^)]+\)/g).map(s=>lum(rgb(s)));
    return Math.min(...stops.map(s=>(Math.max(s,ink)+.05)/(Math.min(s,ink)+.05)))});
   assert.ok(ratio>=4.5,`${phase} sky text contrast ${ratio.toFixed(2)}`);
  }
+ await page.locator('#dayScrub').focus();await page.keyboard.press('End');
+ assert.equal(await page.locator('.main').getAttribute('data-phase'),'night','The keyboard can look through the day');
+ assert.match(await page.locator('#dayBrief').textContent(),/Nothing else is timed today/);
+ await page.locator('#dayReset').click();assert.equal(await page.locator('#dayReset').isVisible(),false,'Back to now restores the live day');
+ await page.evaluate(()=>{document.activeElement.blur();window.scrollTo(0,0)});
  if(width>780){
   const focus=await page.locator('.focus-card').boundingBox(),plan=await page.locator('.today-layout').boundingBox();
   assert.ok(Math.abs(focus.width-plan.width)<2&&focus.y+focus.height<=plan.y,'Dashboard focus spans the desk above the returned plan');
