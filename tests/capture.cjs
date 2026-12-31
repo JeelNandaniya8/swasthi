@@ -25,5 +25,22 @@ check('medicine tonight at 11',{kind:'reminder',day:'2027-01-05',clock:'23:00'})
 for(const text of ['I want to die','mare jivvu nathi','મારે જીવવું નથી','मैं मरना चाहता हूँ'])assert.equal(parse(text,now).danger,true,text);
 assert.equal(parse('Finish the diet plan',now).danger,false);
 assert.equal(ready('meeting',parse('Doctor tomorrow',now)),false);assert.equal(ready('bill',parse('Rent 8500',now)),false);assert.equal(ready('task',parse('Doctor tomorrow',now)),true);
+check('[5:30 pm, 12/01/2026] Ravi: Your electricity bill of Rs. 1,240 is due on 10 January',{kind:'bill',amount:'1240',day:'2027-01-10'});
+check('[12/01/26, 17:30:05] Priya Shah: Meeting tomorrow at 5 pm',{kind:'meeting',title:'Meeting',day:'2027-01-06',clock:'17:00',text:'[12/01/26, 17:30:05] Priya Shah: Meeting tomorrow at 5 pm'});
+check('Dear students, the maths exam form is due by 12 January. Please submit it in the office before 4 pm.',{title:'The maths exam form is due by 12 January',day:'2027-01-12',long:true});
+check('Your electricity bill of Rs. 1,240 is due on 10 January. Pay online to avoid a late fee.',{kind:'bill',title:'Electricity bill',amount:'1240',day:'2027-01-10'});
+check('[draft] call: Ba',{title:'[draft] call: Ba'});
 for(const odd of ['','   ','at','tomorrow','99:99','5'.repeat(300),'₹'])assert.equal(typeof parse(odd,now).title,'string');
 console.log('PASS capture box: bills, meetings, people, reminders, tasks, notes and care in English, Gujarati and Hindi');
+
+// A share from another app is read on the device and never put where a server could see it.
+(async()=>{
+  const fs=require('node:fs'),source=fs.readFileSync('service-worker.js','utf8'),start=source.indexOf('async function receiveShare');
+  const receive=new Function('Response',source.slice(start,source.indexOf('self.addEventListener("fetch"',start))+';return receiveShare')({redirect:(url,status)=>({url,status})});
+  const share=parts=>receive({formData:async()=>new Map(Object.entries(parts))});
+  const full=await share({title:'Fees',text:'Pay 500 & more #1',url:'https://example.com/?a=1'});
+  assert.equal(full.status,303);const [path,words]=full.url.split('#share=');assert.equal(path,'/dashboard');assert.equal(decodeURIComponent(words),'Fees\nPay 500 & more #1\nhttps://example.com/?a=1');
+  assert.equal((await share({title:'',text:'  '})).url,'/dashboard#share-again');
+  assert.equal((await receive({formData:async()=>{throw Error('broken')}})).url,'/dashboard#share-again');
+  console.log('PASS sharing from another app stays on the device');
+})().catch(error=>{console.error(error);process.exitCode=1});

@@ -6,6 +6,7 @@
   let data=null,chosen=null,calling=null,returned=null,editing=null,clientId=null,open=false;
   const rhythm=days=>t({3:'every 3 days',7:'every week',14:'every 2 weeks',30:'every month',90:'every 3 months'}[days]||'every {count} days').replace('{count}',days);
   const lastTalk=person=>person.days<1?t('You talked today'):person.days===1?t('Last talk yesterday'):t('Last talk {count} days ago').replace('{count}',person.days);
+  const born=person=>person.birthday_in===0&&!person.paused,soon=person=>person.paused||!(person.birthday_in>0&&person.birthday_in<8)?'':person.birthday_in===1?t('Birthday tomorrow'):t('Birthday in {count} days').replace('{count}',person.birthday_in);
   const find=id=>data.people.find(person=>person.id===id);
   async function answer(person,value){
     await api('/api/people/'+person.id+'/talk',{method:'POST',body:JSON.stringify({answer:value})});
@@ -51,8 +52,8 @@
     const stage=$('peopleStage'),width=stage.clientWidth,height=stage.clientHeight;if(!width)return;
     const {you,spots}=places(width,height);
     lights($('peopleList'),data.people.map(person=>{
-      const spot=spots.get(person.id),near=person.paused?0:Math.max(0,1-(spot.far-.3)/.6);
-      return {...spot,key:person.id,name:person.name,line:person.paused?t('Not asking'):person.days<1?t('Today'):t(person.days===1?'1 day':'{count} days').replace('{count}',person.days),chosen:person.id===selected?.id,cls:(person.paused?'resting':'')+(person.due?' waiting':''),vars:{'--near':near.toFixed(2)}};
+      const spot=spots.get(person.id),near=person.paused?0:born(person)?1:Math.max(0,1-(spot.far-.3)/.6);
+      return {...spot,key:person.id,name:person.name,line:person.paused?t('Not asking'):born(person)?t('Birthday'):person.days<1?t('Today'):t(person.days===1?'1 day':'{count} days').replace('{count}',person.days),chosen:person.id===selected?.id,cls:(person.paused?'resting':'')+(person.due?' waiting':''),vars:{'--near':near.toFixed(2)}};
     }),id=>{chosen=Number(id);returned=null;calling=null;open=false;render();focus($('peopleTitle'),$('peopleSky'))});
     const sky=$('peopleSky'),edge=sky.getBoundingClientRect(),box=stage.getBoundingClientRect();sky.style.setProperty('--you',(box.left-edge.left+you.x).toFixed(1)+'px');
     // One thread joins you to the person in question.
@@ -68,8 +69,8 @@
       say(title,'Did you talk to {name}?',{name});line.textContent=t('Only you know. Swasthi just remembers.');
       acts.append(action('Yes, we talked',()=>answer(person,'talked'),'sky-primary'),action('Not yet',()=>{calling=null;render()},'sky-secondary'));return;
     }
-    if(returned===person.id)say(title,'{name} is close again.',{name});else if(person.due)say(title,'Hear {name}’s voice today?',{name});else title.replaceChildren(own(el('span',name)));
-    own(line).textContent=person.paused?t('Not asking about them'):lastTalk(person)+', '+rhythm(person.every_days);
+    if(returned===person.id)say(title,'{name} is close again.',{name});else if(born(person))say(title,'It is {name}’s birthday today.',{name});else if(person.due)say(title,'Hear {name}’s voice today?',{name});else title.replaceChildren(own(el('span',name)));
+    own(line).textContent=person.paused?t('Not asking about them'):[soon(person),lastTalk(person),rhythm(person.every_days)].filter(Boolean).join(', ');
     if(person.phone&&returned!==person.id){const call=el('a',t('Call'),'sky-primary');call.href='tel:'+person.phone;call.setAttribute('aria-label',t('Call')+': '+name);call.onclick=()=>{calling=person.id;setTimeout(render,800)};acts.append(call)}
     if(!person.talked_today)acts.append(action('We talked',()=>answer(person,'talked'),person.phone?'sky-secondary':'sky-primary'));else acts.append(action('Undo',()=>answer(person,'undo')));
     if(person.due)acts.append(action('Not today',()=>answer(person,'later')));
@@ -83,19 +84,28 @@
   }
 
   /* Adding someone is one sentence, said the way a person would say it. */
-  const name=field('input','personName',{maxLength:80,required:true,autocomplete:'off'}),every=field('select','personEvery'),since=field('input','personSince',{type:'date',required:true}),phone=field('input','personPhone',{type:'tel',maxLength:24,autocomplete:'off'});
+  const name=field('input','personName',{maxLength:80,required:true,autocomplete:'off'}),every=field('select','personEvery'),since=field('input','personSince',{type:'date',required:true}),phone=field('input','personPhone',{type:'tel',maxLength:24,autocomplete:'off'}),month=field('select','personMonth'),date=field('select','personDay');
+  const pad=value=>String(value).padStart(2,'0'),monthName=value=>new Intl.DateTimeFormat((document.documentElement.lang||'en')+'-IN',{month:'long',timeZone:'UTC'}).format(Date.UTC(2024,value-1,1));
+  // Only a day and a month. The day appears once there is a month to hold it.
+  function calendar(value){
+    const wanted=value===undefined?[month.value,date.value]:value?value.split('-'):['',''];
+    month.replaceChildren(new Option(t('if you want'),''),...Array.from({length:12},(_,index)=>new Option(monthName(index+1),pad(index+1))));month.value=wanted[0];
+    const last=month.value?new Date(Date.UTC(2024,Number(month.value),0)).getUTCDate():0;date.hidden=!last;
+    date.replaceChildren(...Array.from({length:last},(_,index)=>new Option(index+1,pad(index+1))));if(last)date.value=pad(Math.min(Number(wanted[1])||1,last));
+  }
+  month.onchange=()=>calendar();
   function phrase(){
     name.placeholder=t('Grandmother');phone.placeholder=t('if you want');choices(every,[3,7,14,30,90],value=>rhythm(Number(value)));
-    for(const [node,label] of [[name,'Name'],[every,'How often do you want to talk?'],[since,'When did you last talk?'],[phone,'Phone number']])node.setAttribute('aria-label',t(label));
-    sentence($('personSentence'),'I want to talk to {name} {every}. We last talked on {since}. Their number is {phone}.',{name,every,since,phone});
+    for(const [node,label] of [[name,'Name'],[every,'How often do you want to talk?'],[since,'When did you last talk?'],[phone,'Phone number'],[month,'Month of their birthday'],[date,'Day of their birthday']])node.setAttribute('aria-label',t(label));
+    sentence($('personSentence'),'I want to talk to {name} {every}. We last talked on {since}. Their number is {phone}. Their birthday is {day} {month}.',{name,every,since,phone,day:date,month});if(!$('personSheet').open)calendar(null);else calendar();
   }
   function write(person){
     editing=person?.id??null;clientId=null;$('personError').textContent='';name.value=person?.name||'';phone.value=person?.phone||'';phrase();choices(every,[person?.every_days||7],value=>rhythm(Number(value)));
-    every.value=person?.every_days||7;since.max=data.today;since.value=person?.since||data.today;$('personSave').textContent=t(person?'Save changes':'Add to my sky');$('personSheet').showModal();name.focus();
+    every.value=person?.every_days||7;since.max=data.today;since.value=person?.since||data.today;calendar(person?.birthday||null);$('personSave').textContent=t(person?'Save changes':'Add to my sky');$('personSheet').showModal();name.focus();
   }
   $('peopleAdd').onclick=()=>write(null);
   sheet({dialog:$('personSheet'),form:$('personForm'),error:$('personError'),close:$('personClose'),back:$('peopleAdd'),save:async()=>{
-    clientId??=crypto.randomUUID();const person={name:name.value,phone:phone.value,every_days:Number(every.value),since:since.value};
+    clientId??=crypto.randomUUID();const person={name:name.value,phone:phone.value,every_days:Number(every.value),since:since.value,birthday:month.value?month.value+'-'+date.value:null};
     const saved=await api(editing?'/api/people/'+editing:'/api/people',{method:editing?'PATCH':'POST',body:JSON.stringify(editing?person:{...person,client_id:clientId})});
     chosen=saved.person?.id??null;returned=null;open=false;$('personSheet').close();await reload('people');$('peopleTitle').focus();
   }});

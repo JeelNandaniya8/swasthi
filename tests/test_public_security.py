@@ -99,3 +99,11 @@ def test_attachment_download_requires_login(client):
     assert response.status_code == 401
     assert response.get_json()["login_required"] is True
     assert response.headers["Cache-Control"] == "no-store"
+
+
+def test_shared_words_are_never_read_or_kept_by_the_server(client):
+    response = client.post("/share", data={"text": "a private message"}, headers={"Origin": "null"})
+    assert response.status_code == 303
+    assert response.headers["Location"].endswith("/dashboard#share-again")
+    assert b"private message" not in response.data
+    assert client.get("/share").status_code in (404, 405)

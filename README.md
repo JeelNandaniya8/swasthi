@@ -14,7 +14,7 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/people.webp" alt="Your people. Five lights above a horizon; the furthest is Ba, last spoken to twelve days ago."><br><b>Your people.</b> The people who matter are lights. The longer you go without talking, the further one drifts. One press calls them.</td>
+<td width="50%"><img src="docs/images/people.webp" alt="Your people. Five lights above a horizon; the furthest is Ba, last spoken to twelve days ago."><br><b>Your people.</b> The people who matter are lights. The longer you go without talking, the further one drifts. One press calls them. Birthdays are remembered by day and month only.</td>
 <td width="50%"><img src="docs/images/bills.webp" alt="Bills. Lanterns hang over water at sunset; the nearest is Electricity, 1,240 rupees, due today."><br><b>Bills.</b> Each bill is a lantern over water, nearer as its day comes. Pay it and the next month takes its place.</td>
 </tr>
 <tr>

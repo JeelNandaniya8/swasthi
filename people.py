@@ -4,12 +4,40 @@ from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone
 from functools import wraps
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from flask import jsonify, request
 
 import alerts
 
-LIMIT, HOUR = 20, 18
+LIMIT, HOUR, BIRTHDAY_HOUR = 20, 18, 9
+
+
+def next_birthday(birthday, start):
+    """The first one on or after start. Someone born on 29 February is remembered on the 28th in other years."""
+    month, day = int(birthday[:2]), int(birthday[3:])
+    for year in (start.year, start.year + 1):
+        try:
+            found = date(year, month, day)
+        except ValueError:
+            found = date(year, 2, 28)
+        if found >= start:
+            return found
+
+
+def birthday_moment(birthday, zone, now):
+    at = alerts.moment(next_birthday(birthday, now.astimezone(zone).date()), BIRTHDAY_HOUR, zone)
+    return at if at > now else alerts.moment(next_birthday(birthday, now.astimezone(zone).date() + timedelta(days=1)), BIRTHDAY_HOUR, zone)
+
+
+def next_year(cur, now):
+    """Move birthday alerts that have had their day to the next one."""
+    cur.execute('''SELECT r.id,r.next_run_at,p.birthday,COALESCE(w.timezone,'Asia/Kolkata') AS zone FROM reminders r JOIN people p ON p.id=r.source_id
+        LEFT JOIN workspace_preferences w ON w.user_id=p.user_id
+        WHERE r.kind='birthday' AND r.active AND r.next_run_at<%s AND p.birthday IS NOT NULL LIMIT 200''', (now - timedelta(days=1),))
+    for row in cur.fetchall():
+        cur.execute('UPDATE reminders SET next_run_at=%s WHERE id=%s AND next_run_at=%s',
+                    (birthday_moment(row['birthday'], ZoneInfo(row['zone']), now), row['id'], row['next_run_at']))
 
 
 def clean(data, today):
@@ -30,15 +58,26 @@ def clean(data, today):
         raise ValueError('Choose when you last talked.') from None
     if since > today or since.year < 1950:
         raise ValueError('Choose when you last talked.')
-    return name, phone, every, since
+    birthday = data.get('birthday') or None
+    if birthday is not None:
+        try:
+            if not re.fullmatch(r'[0-9]{2}-[0-9]{2}', birthday):
+                raise ValueError
+            date.fromisoformat('2024-' + birthday)
+        except (TypeError, ValueError):
+            raise ValueError('Check the day and month of the birthday.') from None
+    return name, phone, every, since, birthday
 
 
 def person_dict(row, today):
     last = max(row['since'], row['talked'] or row['since'])
     due = max(last + timedelta(days=row['every_days']), row['quiet_until'] or last)
+    birthday_in = (next_birthday(row['birthday'], today) - today).days if row['birthday'] else None
+    if birthday_in == 0 and row['talked'] != today and not (row['quiet_until'] and row['quiet_until'] > today):
+        due = min(due, today)
     return {'id': row['id'], 'name': row['name'], 'phone': row['phone'], 'every_days': row['every_days'], 'since': row['since'].isoformat(),
             'last': last.isoformat(), 'days': (today - last).days, 'due': not row['paused'] and due <= today, 'due_on': due.isoformat(),
-            'paused': row['paused'], 'talked_today': row['talked'] == today}
+            'paused': row['paused'], 'birthday': row['birthday'], 'birthday_in': birthday_in, 'talked_today': row['talked'] == today}
 
 
 ROWS = '''SELECT p.*,(SELECT MAX(talked_on) FROM person_talks t WHERE t.person_id=p.id) AS talked FROM people p WHERE p.user_id=%s'''
@@ -46,7 +85,7 @@ ROWS = '''SELECT p.*,(SELECT MAX(talked_on) FROM person_talks t WHERE t.person_i
 
 def load(cur, uid, today):
     cur.execute(ROWS + ' ORDER BY p.paused,p.id', (uid,))
-    return sorted((person_dict(row, today) for row in cur.fetchall()), key=lambda p: (p['paused'], p['due_on'], p['id']))
+    return sorted((person_dict(row, today) for row in cur.fetchall()), key=lambda p: (p['paused'], not (p['due'] and p['birthday_in'] == 0), p['due_on'], p['id']))
 
 
 def register(app, b):
@@ -99,6 +138,8 @@ def register(app, b):
             first = max(date.fromisoformat(person['due_on']), today)
             at = alerts.moment(alerts.free_day(cur, uid, person['id'], first, HOUR, zone), HOUR, zone)
         alerts.put(cur, uid, 'person', person['id'], person['name'], at)
+        remember = person['birthday'] and not person['paused']
+        alerts.put(cur, uid, 'birthday', person['id'], person['name'], birthday_moment(person['birthday'], zone, datetime.now(timezone.utc)) if remember else None)
 
     @app.route('/api/people', methods=['GET', 'POST'])
     @private
@@ -108,7 +149,7 @@ def register(app, b):
             if request.method == 'GET':
                 return jsonify(people=load(cur, uid, today), today=today.isoformat())
             data = body()
-            name, phone, every, since = clean(data, today)
+            name, phone, every, since, birthday = clean(data, today)
             try:
                 client_id = str(UUID(str(data.get('client_id'))))
             except ValueError:
@@ -120,8 +161,8 @@ def register(app, b):
                 cur.execute('SELECT COUNT(*) AS n FROM people WHERE user_id=%s', (uid,))
                 if cur.fetchone()['n'] >= LIMIT:
                     raise ValueError('Keep this list to the people closest to you. It holds 20.')
-                cur.execute('INSERT INTO people(user_id,client_id,name,phone,every_days,since) VALUES(%s,%s,%s,%s,%s,%s) RETURNING id',
-                            (uid, client_id, name, phone, every, since))
+                cur.execute('INSERT INTO people(user_id,client_id,name,phone,every_days,since,birthday) VALUES(%s,%s,%s,%s,%s,%s,%s) RETURNING id',
+                            (uid, client_id, name, phone, every, since, birthday))
                 row = cur.fetchone()
                 schedule(cur, uid, owned(cur, uid, row['id'], today), zone, today)
             person = owned(cur, uid, row['id'], today)
@@ -138,16 +179,17 @@ def register(app, b):
             if not current:
                 return jsonify(error='This person is no longer on your list.'), 404
             if request.method == 'DELETE':
-                alerts.put(cur, uid, 'person', person_id, '', None)
+                for kind in ('person', 'birthday'):
+                    alerts.put(cur, uid, kind, person_id, '', None)
                 cur.execute('DELETE FROM people WHERE id=%s AND user_id=%s', (person_id, uid))
                 conn.commit()
                 return jsonify(ok=True)
             data = {**current, **body()}
-            name, phone, every, since = clean(data, today)
+            name, phone, every, since, birthday = clean(data, today)
             if type(data['paused']) is not bool:
                 raise ValueError('Check these details.')
-            cur.execute('UPDATE people SET name=%s,phone=%s,every_days=%s,since=%s,paused=%s,quiet_until=NULL,updated_at=NOW() WHERE id=%s',
-                        (name, phone, every, since, data['paused'], person_id))
+            cur.execute('UPDATE people SET name=%s,phone=%s,every_days=%s,since=%s,birthday=%s,paused=%s,quiet_until=NULL,updated_at=NOW() WHERE id=%s',
+                        (name, phone, every, since, birthday, data['paused'], person_id))
             current = owned(cur, uid, person_id, today)
             schedule(cur, uid, current, zone, today)
             conn.commit()

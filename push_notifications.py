@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 
 import requests
 import care_routines
+import people
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from flask import jsonify,request,session
@@ -98,6 +99,7 @@ def deliver_due(b, general_only=False):
     with database(b) as (conn,cur):
         # Someone still waiting for a call is suggested again a week later, not every day.
         cur.execute("UPDATE reminders SET next_run_at=next_run_at+INTERVAL '7 days' WHERE kind='person' AND active AND next_run_at<%s",(now-timedelta(days=1),))
+        people.next_year(cur,now)
         # An alert never arrives after its meeting has begun. A weekly one moves to next week at the same local time.
         cur.execute('''UPDATE reminders r SET active=(m.repeats='weekly'),next_run_at=CASE WHEN m.repeats='weekly'
                 THEN (r.next_run_at AT TIME ZONE z.name+INTERVAL '7 days') AT TIME ZONE z.name ELSE r.next_run_at END
@@ -109,7 +111,7 @@ def deliver_due(b, general_only=False):
             JOIN workspace_alert_windows w ON w.user_id=s.user_id AND w.allowed AND w.notification_mode='immediate'
             JOIN reminders r ON r.user_id=s.user_id
             LEFT JOIN push_deliveries d ON d.subscription_id=s.id AND d.reminder_id=r.id AND d.scheduled_for=r.next_run_at
-            WHERE r.active=TRUE AND (NOT %s OR r.source_id IS NOT NULL OR concat_ws(' ',r.title,r.note) !~* %s) AND (r.kind IN ('general','bill','person','meeting') OR (r.kind='medication' AND %s)) AND r.next_run_at<=%s AND r.next_run_at>=%s
+            WHERE r.active=TRUE AND (NOT %s OR r.source_id IS NOT NULL OR concat_ws(' ',r.title,r.note) !~* %s) AND (r.kind IN ('general','bill','person','meeting','birthday') OR (r.kind='medication' AND %s)) AND r.next_run_at<=%s AND r.next_run_at>=%s
             AND (d.id IS NULL OR (d.status='failed' AND d.attempt_count<5 AND d.updated_at<%s)
                  OR (d.status='processing' AND d.attempt_count<5 AND d.updated_at<%s))
             ORDER BY r.next_run_at,s.id LIMIT 10''',(general_only,MEDICATION_WORDS,care_routines.enabled() and not general_only,now,now-timedelta(days=1),now-timedelta(minutes=2),now-timedelta(minutes=5)))
@@ -122,7 +124,7 @@ def deliver_due(b, general_only=False):
                 JOIN users u ON u.id=s.user_id AND u.session_version=s.session_version
                 JOIN workspace_alert_windows w ON w.user_id=s.user_id AND w.allowed AND w.notification_mode='immediate'
                 JOIN reminders r ON r.user_id=s.user_id
-                WHERE s.id=%s AND r.id=%s AND r.active=TRUE AND (NOT %s OR r.source_id IS NOT NULL OR concat_ws(' ',r.title,r.note) !~* %s) AND (r.kind IN ('general','bill','person','meeting') OR (r.kind='medication' AND %s)) AND r.next_run_at=%s
+                WHERE s.id=%s AND r.id=%s AND r.active=TRUE AND (NOT %s OR r.source_id IS NOT NULL OR concat_ws(' ',r.title,r.note) !~* %s) AND (r.kind IN ('general','bill','person','meeting','birthday') OR (r.kind='medication' AND %s)) AND r.next_run_at=%s
                 ON CONFLICT(subscription_id,reminder_id,scheduled_for) DO UPDATE SET status='processing',attempt_count=push_deliveries.attempt_count+1,updated_at=NOW()
                 WHERE push_deliveries.attempt_count<5 AND
                 ((push_deliveries.status='failed' AND push_deliveries.updated_at<%s)
@@ -133,7 +135,7 @@ def deliver_due(b, general_only=False):
         tag='saathi-reminder-'+str(item['reminder_id'])+'-'+str(int(item['next_run_at'].timestamp()))
         payload={'title':'Swasthi reminder','body':'A reminder you scheduled is due. Open Swasthi to review it.','url':'/dashboard#reminders','tag':tag}
         # The service worker owns the words for these kinds; names and amounts never leave the account.
-        if item['kind'] in ('bill','person','meeting'):payload.update(kind=item['kind'],lang=item['language'])
+        if item['kind'] in ('bill','person','meeting','birthday'):payload.update(kind=item['kind'],lang=item['language'])
         try:status=send_push(validate_subscription(item['subscription_json']),payload,config)
         except (ValueError,ImportError):status=503
         sent=200<=status<300
@@ -158,7 +160,7 @@ def deliver_digest(b,config,now,limit,general_only=False):
             JOIN users u ON u.id=s.user_id AND u.session_version=s.session_version
             JOIN workspace_alert_windows w ON w.user_id=s.user_id AND w.allowed AND w.notification_mode='digest' AND w.digest_due
             LEFT JOIN push_digest_deliveries d ON d.subscription_id=s.id AND d.local_date=w.local_date
-            WHERE EXISTS(SELECT 1 FROM reminders r WHERE r.user_id=s.user_id AND r.active AND (NOT %s OR r.source_id IS NOT NULL OR concat_ws(' ',r.title,r.note) !~* %s) AND (r.kind='general' OR (r.kind IN ('bill','person','meeting') AND r.next_run_at>NOW()-INTERVAL '1 day') OR (r.kind='medication' AND %s)) AND r.next_run_at<=%s)
+            WHERE EXISTS(SELECT 1 FROM reminders r WHERE r.user_id=s.user_id AND r.active AND (NOT %s OR r.source_id IS NOT NULL OR concat_ws(' ',r.title,r.note) !~* %s) AND (r.kind='general' OR (r.kind IN ('bill','person','meeting','birthday') AND r.next_run_at>NOW()-INTERVAL '1 day') OR (r.kind='medication' AND %s)) AND r.next_run_at<=%s)
             AND (d.id IS NULL OR (d.attempt_count<5 AND
                 ((d.status='failed' AND d.updated_at<%s) OR (d.status='processing' AND d.updated_at<%s))))
             ORDER BY s.id LIMIT %s''',(general_only,MEDICATION_WORDS,care_routines.enabled() and not general_only,now,now-timedelta(minutes=2),now-timedelta(minutes=5),limit));due=cur.fetchall()
@@ -169,7 +171,7 @@ def deliver_digest(b,config,now,limit,general_only=False):
                 JOIN users u ON u.id=s.user_id AND u.session_version=s.session_version
                 JOIN workspace_alert_windows w ON w.user_id=s.user_id AND w.allowed AND w.notification_mode='digest' AND w.digest_due
                 WHERE s.id=%s AND w.local_date=%s
-                AND EXISTS(SELECT 1 FROM reminders r WHERE r.user_id=s.user_id AND r.active AND (NOT %s OR r.source_id IS NOT NULL OR concat_ws(' ',r.title,r.note) !~* %s) AND (r.kind='general' OR (r.kind IN ('bill','person','meeting') AND r.next_run_at>NOW()-INTERVAL '1 day') OR (r.kind='medication' AND %s)) AND r.next_run_at<=%s)
+                AND EXISTS(SELECT 1 FROM reminders r WHERE r.user_id=s.user_id AND r.active AND (NOT %s OR r.source_id IS NOT NULL OR concat_ws(' ',r.title,r.note) !~* %s) AND (r.kind='general' OR (r.kind IN ('bill','person','meeting','birthday') AND r.next_run_at>NOW()-INTERVAL '1 day') OR (r.kind='medication' AND %s)) AND r.next_run_at<=%s)
                 ON CONFLICT(subscription_id,local_date) DO UPDATE SET status='processing',attempt_count=push_digest_deliveries.attempt_count+1,updated_at=NOW()
                 WHERE push_digest_deliveries.attempt_count<5 AND
                     ((push_digest_deliveries.status='failed' AND push_digest_deliveries.updated_at<%s)

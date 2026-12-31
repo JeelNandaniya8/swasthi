@@ -17,6 +17,7 @@ self.addEventListener("install", event => {
 const CARE_ALERTS={
   bill:{url:'/dashboard#bills',en:'A bill needs your attention. Open Swasthi to see it.',gu:'એક બિલ ભરવાનું યાદ રાખજો. જોવા માટે Swasthi ખોલો.',hi:'एक बिल भरना याद रखें। देखने के लिए Swasthi खोलें।'},
   meeting:{url:'/dashboard#meetings',en:'A meeting is coming up. Open Swasthi to see it.',gu:'તમારી એક મુલાકાત આવી રહી છે. જોવા માટે Swasthi ખોલો.',hi:'आपकी एक मुलाकात आने वाली है। देखने के लिए Swasthi खोलें।'},
+  birthday:{url:'/dashboard#people',en:'Someone close to you has a birthday today. Open Swasthi to see who.',gu:'આજે તમારા એક પોતાના માણસનો જન્મદિવસ છે. કોનો, એ જોવા Swasthi ખોલો.',hi:'आज आपके किसी अपने का जन्मदिन है। किसका, यह देखने के लिए Swasthi खोलें।'},
   person:{url:'/dashboard#people',en:'Is there a moment today to call someone close, just to ask how they are?',gu:'આજે તમારા એક પોતાના માણસને ખાલી હાલચાલ પૂછવા ફોન કરશો?',hi:'आज अपने किसी करीबी को बस हालचाल पूछने के लिए फ़ोन करेंगे?'}
 };
 
@@ -51,9 +52,18 @@ self.addEventListener("activate", event => {
   self.clients.claim();
 });
 
+// Words shared from another app stay on the device. They travel in the part of the address that is never sent to a server.
+async function receiveShare(request){
+  let words='';
+  try{const form=await request.formData();for(const name of ['title','text','url']){const part=String(form.get(name)||'').trim();if(part&&!words.includes(part))words+=(words?'\n':'')+part}}catch(_){}
+  return Response.redirect('/dashboard'+(words?'#share='+encodeURIComponent(words.slice(0,4000)):'#share-again'),303);
+}
+
 self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
+
+  if (request.method === "POST" && url.origin === self.location.origin && url.pathname === "/share") return event.respondWith(receiveShare(request));
 
   // Never intercept non-GET, cross-origin, or API requests
   if (request.method !== "GET" || url.origin !== self.location.origin) return;

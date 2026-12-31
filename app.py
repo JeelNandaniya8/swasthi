@@ -283,6 +283,8 @@ def start_request_timing():
 def verify_same_origin():
     if request.method not in ("POST", "PUT", "PATCH", "DELETE"):
         return None
+    if request.path == "/share":  # Changes nothing, and a share from another app has no origin of ours.
+        return None
     origin = request.headers.get("Origin")
     if origin and origin.rstrip("/") != request.host_url.rstrip("/"):
         return jsonify({"error": "This request was blocked for your security."}), 403
@@ -1032,6 +1034,12 @@ def account_page():
             destination = "/dashboard"
         return redirect(destination)
     return send_from_directory(".", "account.html")
+
+
+@app.route("/share", methods=["POST"])
+def share_page():
+    """Shared words are read by the service worker on the device. Without it, they are dropped unread."""
+    return redirect("/dashboard#share-again", code=303)
 
 
 @app.route("/dashboard")
