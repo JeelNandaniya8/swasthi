@@ -155,13 +155,7 @@ body:is(.workspace-polish,.chat-polish) :is(button,summary):disabled{cursor:not-
 .workspace-polish .setting-row:last-child{border-bottom:0}
 .workspace-polish .danger-zone{border-color:color-mix(in srgb,var(--danger) 35%,var(--line))}
 .workspace-polish .danger-zone .danger-button{border-color:var(--danger);background:var(--danger-soft);color:var(--danger)}
-.workspace-polish :is(.mindmap-toolbar,.runner-bar){border-radius:16px;box-shadow:none}
-.workspace-polish .mindmap-toolbar{gap:8px;padding:8px}
-.workspace-polish .mindmap-toolbar button{min-height:44px;border-radius:10px}
-.workspace-polish :is(.mindmap-viewport-wrapper,.question-box,.palette-card,.healer-card){box-shadow:none;border-radius:20px;border-color:var(--line)}
-.workspace-polish .option-btn{min-height:52px;font-weight:400}
-.workspace-polish .option-btn.selected{font-weight:600;box-shadow:inset 0 0 0 1px var(--accent)}
-.workspace-polish .runner-topic{white-space:normal;overflow-wrap:anywhere}
+.workspace-polish .healer-card{box-shadow:none;border-radius:20px;border-color:var(--line)}
 .workspace-polish #journal textarea{min-height:190px}
 /* Native scripts need their own line height; tracking belongs to Latin headings. */
 html:is([lang="gu"],[lang="hi"]) body:is(.workspace-polish,.chat-polish) :is(h1,h2,h3,.eyebrow,.group-title){font-family:var(--sans);letter-spacing:normal;line-height:1.5;text-transform:none}
@@ -176,8 +170,6 @@ html:is([lang="gu"],[lang="hi"]) body:is(.workspace-polish,.chat-polish) :is(h1,
 @media(max-width:400px){
  .workspace-polish .hero-panel h1{font-size:32px}
  .workspace-polish .section-head h1{font-size:28px;line-height:1.35}
- .workspace-polish .mindmap-toolbar{width:calc(100% - 24px);justify-content:flex-start;border-radius:14px}
- .workspace-polish .mindmap-toolbar button{flex:1;justify-content:center}
 }
 
 /* Chat layout shares workspace tokens and controls. */

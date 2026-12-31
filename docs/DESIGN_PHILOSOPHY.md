@@ -36,7 +36,7 @@ A meeting has two halves: arriving on time, and remembering what was decided. Sw
 
 ## Every page is a place in one sky
 
-Your people, Calendar, Your week, Memory, Study, Family, Money, Health, Home, Bills and Meetings are places, not forms. Each one has a single idea, and position always carries meaning.
+Your people, Calendar, Your week, Memory, Study, Mock tests, Mind maps, Family, Money, Health, Home, Bills and Meetings are places, not forms. Each one has a single idea, and position always carries meaning.
 
 - **Your people**: lights over the horizon. A light comes closer when you have talked.
 - **Bills**: lanterns over water. The nearer the date, the nearer to the sun. A paid one is let go into the sky.
@@ -45,6 +45,8 @@ Your people, Calendar, Your week, Memory, Study, Family, Money, Health, Home, Bi
 - **Your week**: every finished thing is a star, placed by its day and hour and joined to its nearest neighbour. It is a figure and never a graph: no goal, no percentage, no comparison with another week, and no mark where nothing happened. Something written down later for an earlier day claims no hour.
 - **Memory**: fireflies over a night meadow. Each is one thing the person told Swasthi. It can glow, sleep, or be let go, and nobody is asked to invent a title: the first words become its name.
 - **Study**: a lamp-lit path up a night mountain. The more a subject holds, the higher its lamp stands. What is slipping away comes back one question at a time, and stopping is always one press away.
+- **Mock tests**: a ring of stars, one for every question. A star is lit for what is already known and dim for what is not known yet. There is no percentage, no rank and no confetti, and the picture someone may share holds the topic and the stars, never a name.
+- **Mind maps**: a tree for every map, the newest on the nearest hill. Opened, it is the same night read close up: branches of light that grow thinner away from the trunk.
 - **Family**: homes on dark hills. Only the person inside can light a window, so it is a gift and never a report. A dark window means only that nobody pressed. A refusal is never shown to the one who asked, and a kind thought is sent at most once a day.
 - **Home**: a house at dusk. Each thing is a window, dim while nothing is needed and lit when its day comes. A place alone is enough; a date is optional.
 - **Health**: a constellation in the shape of a person. A star lights when its answer is known. A number is kept as measured and never called good or bad; the doctor does that. One screen hands everything over.

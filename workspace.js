@@ -106,7 +106,7 @@
   function exportCurrentNotePdf(){
     if(!ui.content.value.trim()){status('Note is empty.',true);return;}
     const escapeHtml=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-    const title = escapeHtml(ui.title.value.trim() || 'Saathi Note');
+    const title = escapeHtml(ui.title.value.trim() || 'Swasthi Note');
     const content = escapeHtml(ui.content.value.trim());
     // Using a new window to print text nicely as PDF
     const win = window.open('','_blank');
@@ -125,7 +125,7 @@
       </head>
       <body>
         <h1>${title}</h1>
-        <div class="meta">Exported from Saathi on ${new Date().toLocaleDateString()}</div>
+        <div class="meta">Exported from Swasthi on ${new Date().toLocaleDateString()}</div>
         <div>${content}</div>
         <script>window.onload=()=>setTimeout(()=>{window.print();window.close();},500);<\/script>
       </body>
@@ -136,11 +136,11 @@
   function pushSupported(){return window.isSecureContext&&'Notification'in window&&'PushManager'in window&&'serviceWorker'in navigator}
   function renderPush(){
     let label='Enable alerts',message='Receive a private reminder alert on this device, even when this tab is closed.',disabled=false,note='Get alerts on this device, even when Swasthi is closed.';
-    if(!pushSupported()){label='Not supported';note='This browser cannot show alerts. On iPhone, add Swasthi to your Home Screen and open it there.';message='This browser cannot receive background alerts here. On iPhone, add Saathi to your Home Screen and open it there.';disabled=true}
+    if(!pushSupported()){label='Not supported';note='This browser cannot show alerts. On iPhone, add Swasthi to your Home Screen and open it there.';message='This browser cannot receive background alerts here. On iPhone, add Swasthi to your Home Screen and open it there.';disabled=true}
     else if(state.pushConfig===null){label='Retry setup check';note='Could not check alerts. Try again when you are online.';message='Could not check background alerts. Retry when your connection is ready.'}
-    else if(!state.pushConfig.enabled){label='Not set up yet';note='Alerts are not ready yet. Your list still works here.';message='Background alerts are not set up on this server. Reminders remain available in Saathi.';disabled=true}
+    else if(!state.pushConfig.enabled){label='Not set up yet';note='Alerts are not ready yet. Your list still works here.';message='Background alerts are not set up on this server. Reminders remain available in Swasthi.';disabled=true}
     else if(Notification.permission==='denied'){label='Permission blocked';note='Alerts are blocked. Allow notifications in your browser settings, then reload.';message='Allow notifications in your browser’s site settings, then reload this page.';disabled=true}
-    else if(state.pushId){label='Disable on this device';note='Alerts are on for this device.';message='Background reminder alerts are enabled on this device. Private reminder details stay inside Saathi.'}
+    else if(state.pushId){label='Disable on this device';note='Alerts are on for this device.';message='Background reminder alerts are enabled on this device. Private reminder details stay inside Swasthi.'}
     if(state.pushConfig?.enabled){const last=state.pushConfig.scheduler?.last_run;if(!last||Date.now()-new Date(last).getTime()>45*60000)message+=' Scheduled delivery is not recently verified; in-app reminders still work.';else message+=' Background delivery is best-effort. The scheduler runs about every 30 minutes in the day, but alerts can arrive later; use a separate alarm for time-critical reminders.';const device=state.pushConfig.subscriptions?.find(row=>row.id===state.pushId);if(device?.delivery_status==='failed')message+=({gu:' આ ઉપકરણ માટે છેલ્લો alert મોકલી શકાયો નહીં. Alerts ફરી ચાલુ કરીને test કરો.',hi:' इस उपकरण का पिछला alert नहीं भेजा गया। Alerts फिर चालू करके test करें।'}[document.documentElement.lang]||' The latest alert for this device failed. Re-enable alerts and send a test.');else if(device?.delivery_status==='sent')message+=({gu:' Push serviceએ છેલ્લો alert સ્વીકાર્યો; ફોન પર દેખાયો કે નહીં તે અહીંથી ખાતરી થતી નથી.',hi:' Push service ने पिछला alert स्वीकार किया; फोन पर दिखने की पुष्टि यहाँ नहीं होती।'}[document.documentElement.lang]||' The push service accepted the latest alert; receipt on this device is not confirmed.');}
     document.querySelectorAll('[data-push-test]').forEach(button=>{button.disabled=!state.pushId||state.pushBusy;button.onclick=async()=>{button.disabled=true;try{const result=await state.api('/api/push/test',{method:'POST',body:JSON.stringify({subscription_id:state.pushId})});state.notify(result.message)}catch(error){state.notify(error.message,'error')}finally{button.disabled=!state.pushId}}});
     document.querySelectorAll('[data-push-toggle]').forEach(button=>{button.textContent=state.pushBusy?'Please wait…':label;button.disabled=disabled||state.pushBusy;button.setAttribute('aria-pressed',String(Boolean(state.pushId)))});

@@ -8,10 +8,10 @@ COPY = {
     'en': {
         'title':'Make space for yourself',
         'message':'You can take this one step at a time. Record what you have noticed and choose the support you need.',
-        'explanation':'Symptoms can have many causes. Saathi cannot determine the cause, diagnose a condition or decide which treatment you need.',
+        'explanation':'Symptoms can have many causes. Swasthi cannot determine the cause, diagnose a condition or decide which treatment you need.',
         'steps': [('Write it down','Note when it started, what changed and how it affects your day.'),('Ask for support','Consider talking to someone you trust or a qualified health professional.'),('Prepare your questions','What should I watch for? What support is appropriate for me? When should I seek further help?')],
         'urgent':'If you think this is urgent or symptoms are severe or sudden, contact local emergency services or seek urgent medical care now.',
-        'disclaimer':'These are general planning prompts, not an AI diagnosis or medical treatment. Follow your clinician’s advice. Saathi does not monitor emergencies.',
+        'disclaimer':'These are general planning prompts, not an AI diagnosis or medical treatment. Follow your clinician’s advice. Swasthi does not monitor emergencies.',
         'reminder':'Your scheduled reminder','scheduled':'You scheduled this reminder. Follow your saved instructions and any guidance from your clinician.',
         'ack':'Mark reminder complete','focus':'One next step','task':'A task you saved is ready when you are: ','planner':'Open planner',
         'hello':'A moment for you','checkin':'How is your day feeling? You can check in, write privately or talk things through.','chat':'Talk it through',

@@ -34,7 +34,7 @@ def validate_field(category, field, data):
     if type(data.get('version')) is not int or data['version'] < 0:
         raise ValueError('Refresh this field before saving.')
     if type(data.get('use_in_ai')) is not bool:
-        raise ValueError('Choose whether Saathi may use this field in AI replies.')
+        raise ValueError('Choose whether Swasthi may use this field in AI replies.')
     return value.strip()
 
 

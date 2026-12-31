@@ -175,6 +175,25 @@ module.exports=async function reviewUI(page,width,base){
  await page.route('**/api/subject-spaces/1/items',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({space:subjects[0],items:[{id:5,kind:'note',resource_id:3,title:'Lenses'}]})}));await page.route('**/api/subject-resources**',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({resources:[{id:4,title:'Mirrors'}],has_more:false})}));
  await page.locator('.beacon[data-key="1"]').click();await page.locator('#studyThings').getByText('Lenses').waitFor();await fits('subject');await page.getByRole('button',{name:'Keep something here'}).click();await page.locator('#studyFound').getByText('Mirrors').waitFor();await fits('study find');await page.getByRole('button',{name:'Done'}).click();await page.waitForFunction(()=>document.activeElement?.id==='studyTitle');
  await page.unroute('**/api/revision**');await page.unroute('**/api/subject-spaces/1/items');await page.unroute('**/api/subject-resources**');await page.evaluate(()=>openView('overview'));
+ // Mock tests: a ring of stars for each test, never a percentage; one question at a time, and finishing early asks first.
+ let handed=null;const exam=Array.from({length:5},(_,n)=>({id:n+1,question:'A deliberately long question about how light behaves inside a glass prism, number '+(n+1),options:{A:'It bends',B:'It stops',C:'It turns green',D:'It sings'}}));
+ await page.route('**/api/mock-tests/**',route=>{const request=route.request(),path=new URL(request.url()).pathname,json=body=>route.fulfill({contentType:'application/json',body:JSON.stringify(body)}),now=new Date().toISOString();
+  if(path.endsWith('/history'))return json({tests:Array.from({length:14},(_,n)=>({id:70+n,topic:n?'Topic '+n:'A deliberately long topic name for the final year',question_count:n%2?20:5,graded_count:n%2?20:5,score:n?n:null,time_limit_minutes:10,difficulty:'medium',created_at:now,attempted_at:n?now:null}))});
+  if(path.endsWith('/submit')){handed=request.postDataJSON();return json({attempt:{score:1,total_questions:5,excluded_questions:0},review:exam.map((item,n)=>({...item,user_answer:n?null:'A',correct_answer:'A',accepted_answers:['A'],graded:true,answer_verified:true,is_correct:!n,explanation:'Glass slows light.'}))})}
+  if(path.endsWith('/70'))return json({test:{id:70,topic:'Light',time_limit_minutes:10,expires_at:new Date(Date.now()+600000).toISOString(),questions:exam}});return route.fallback()});
+ await page.evaluate(()=>{state.loadedSections.delete('mocktests');openView('mocktests')});await page.locator('.ring').first().waitFor();await page.waitForTimeout(1600);await fits('mock tests');
+ const apart=async(selector,what)=>{const boxes=await page.locator(selector).evaluateAll(nodes=>nodes.map(node=>{const box=node.getBoundingClientRect();return [box.left,box.top,box.right,box.bottom]}));assert.ok(boxes.length>=2,what);boxes.forEach((a,n)=>boxes.slice(n+1).forEach(b=>assert.ok(a[2]<=b[0]+1||b[2]<=a[0]+1||a[3]<=b[1]+1||b[3]<=a[1]+1,what+' never overlap')))};await apart('.ring','Tests');
+ await page.locator('.ring[data-key="70"]').click();assert.match(await page.locator('#testSay').textContent(),/waiting for you/);await page.getByRole('button',{name:'Go on with it'}).click();await page.locator('#mockTestRunnerBox').waitFor();await fits('test question');
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'qTextDisplay');await page.locator('#qOptionsWrap').getByText('It bends').click();await page.locator('#qNextBtn').click();assert.match(await page.locator('#qNumberDisplay').textContent(),/2 of 5/);
+ await page.locator('#runnerSubmitBtn').click();assert.equal(handed,null,'Finishing early asks first');await page.locator('dialog[open] button').last().click();await page.locator('#mockTestResultsBox').waitFor();assert.deepEqual(handed.answers,{1:'A'});
+ assert.equal(await page.locator('#resHeroTitle').textContent(),'You knew 1 of 5.');assert.doesNotMatch(await page.locator('#mocktests').innerText(),/%|beat/i);assert.equal(await page.locator('#resultStars circle.lit').count(),1);await fits('test answers');
+ await page.getByRole('button',{name:'Back to your tests'}).click();await page.getByRole('button',{name:/^(All of them|Ask me questions)$/}).first().click();await page.evaluate(()=>{state.mockChosen=null;renderMockTestHistory(false);if(!testSheet.open)openTestSheet()});await fits('test sentence');await page.keyboard.press('Escape');
+ await page.unroute('**/api/mock-tests/**');
+ // Mind maps: a tree for each map, standing on its own hill, and an open map keeps to the same night.
+ await page.evaluate(()=>{state.loadedSections.delete('mindmaps');openView('mindmaps')});await page.getByRole('button',{name:'Grow a new map'}).waitFor();await fits('no maps');
+ await page.evaluate(()=>{state.mindmaps=Array.from({length:14},(_,n)=>({id:62+n,topic:n?'Map '+n:'A deliberately long name for a map of everything',created_at:new Date().toISOString()}));SaathiMaps.render()});await page.waitForTimeout(1600);await fits('mind maps');await apart('.tree','Trees');
+ await page.getByRole('button',{name:'Grow a new map'}).click();await fits('map sentence');await page.keyboard.press('Escape');await page.locator('.tree[data-key="62"]').click();await page.locator('#mindmapActiveTitle').getByText('Exact linked map').waitFor();await fits('open map');
+ await page.getByRole('button',{name:'Back to your maps'}).click();assert.equal(await page.evaluate(()=>document.activeElement.id),'mapTitle');await page.evaluate(()=>{state.mindmaps=[];openView('overview')});
  // People are lights: far ones waited longer, names never overlap, and Swasthi never records a talk by itself.
  await page.evaluate(()=>openView('people'));await page.locator('#peopleList .light').first().waitFor();await fits('people');
  assert.equal(await page.locator('#peopleTitle').textContent(),'Hear Ba’s voice today?');
@@ -278,8 +297,7 @@ module.exports=async function reviewUI(page,width,base){
   assert.ok(mapContrast>=4.5,`${theme} mindmap controls have readable contrast: ${mapContrast.toFixed(2)}:1`);
   const titleContrast=await contrast('.mm-node:not(.root) .mm-title');
   assert.ok(titleContrast>=4.5,`${theme} map branch text remains readable: ${titleContrast.toFixed(2)}:1`);
-  assert.ok(await contrast('#mindmapViewerWrap button.primary')>=4.5,`${theme} export action remains readable`);
-  assert.ok(await page.locator('#mindmapsHistoryList .empty').count(),'Empty map history uses a full-width reading surface');
+  assert.ok(await contrast('#mindmapViewerWrap .sky-primary')>=4.5,`${theme} way back remains readable`);
   if(width===1280)console.log(`Map contrast ${theme}: controls ${mapContrast.toFixed(2)}:1; branch ${titleContrast.toFixed(2)}:1`);
  }
  for(const language of ['en','gu','hi']){
