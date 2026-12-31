@@ -18,3 +18,44 @@
 6. **Beauty must mean something.** Every colour, light and movement stands for something true about the person's day. If it does not, remove it.
 
 The research supports the direction of these rules. It does not prove that these exact screens work; that needs watching real people use them.
+
+## Your people
+
+Swasthi can ask after the people someone chooses. It asks about one person a day at most, on the rhythm the user set.
+
+- It says only what the user has noted. It never claims that they have not spoken, because it cannot know.
+- After a call it asks whether they talked. It does not record a talk by itself.
+- "Not today" waits two days. "Stop asking" ends it for that person.
+- A talk becomes a star. A missed one leaves no mark.
+- Names and numbers never appear in a notification. The number is used only for the Call button.
+- Tele-MANAS (14416), the free Indian mental health helpline, stays one tap away on the Care pages.
+
+## Meetings
+
+A meeting has two halves: arriving on time, and remembering what was decided. Swasthi asks "What was decided?" for two days after it, then stops. A next step becomes one task. Overlaps are shown, never blocked.
+
+## Every page is a place in one sky
+
+Your people, Bills and Meetings are places, not forms. Each one has a single idea, and position always carries meaning.
+
+- **Your people**: lights over the horizon. A light comes closer when you have talked.
+- **Bills**: lanterns over water. The nearer the date, the nearer to the sun. A paid one is let go into the sky.
+- **Meetings**: lamps along a road. The next one stands closest.
+- **Today**: say it in one box, do one thing, then see the whole life as lights. A light is warm when something waits.
+- **Planner and Reminders**: time runs down the page, from today's light into night. Late items are "Still open", never a count of failures.
+- **Habits**: every circle is a day. A missed day is an empty ring and is not counted.
+- **Check-in**: the height of the sun is the answer. There is no average and no verdict.
+- **Journal**: a lamp and a page. The writing comes first, the title later.
+- Every other page opens under the same sky, and its content rests on open ground instead of cards.
+- One sentence speaks at a time, with one main action. Edit, delete and other rare choices sit behind three dots.
+- Adding something is one sentence with blanks, in the word order of each language. There is no form panel beside a list.
+- Things further away and things already done rest below the scene, closed.
+- `sky.js` holds the shared pieces. Lights are real buttons in a list, so the page also works by keyboard and screen reader.
+- The menu is a drawer at every width.
+
+### Chat, Notes and the morning
+
+- A new conversation opens under the same night sky with one question. Once words begin, the sky steps back to a band and the reading gets the page.
+- Notes share the journal's lamp: the title and the writing are large, the list is quiet.
+- A morning shows where it ends: "After 5 pm, the day is yours." It is computed from timed items, never by AI, and is left out when the day runs past 9 pm.
+- "Hear my day" reads the same lines aloud with the device's own voice. It appears only when the device has a voice for the chosen language.

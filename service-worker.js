@@ -13,12 +13,22 @@ self.addEventListener("install", event => {
   self.skipWaiting();
 });
 
+// Fixed words only: a lock screen never shows a name or an amount.
+const CARE_ALERTS={
+  bill:{url:'/dashboard#bills',en:'A bill needs your attention. Open Swasthi to see it.',gu:'એક બિલ ભરવાનું યાદ રાખજો. જોવા માટે Swasthi ખોલો.',hi:'एक बिल भरना याद रखें। देखने के लिए Swasthi खोलें।'},
+  meeting:{url:'/dashboard#meetings',en:'A meeting is coming up. Open Swasthi to see it.',gu:'તમારી એક મુલાકાત આવી રહી છે. જોવા માટે Swasthi ખોલો.',hi:'आपकी एक मुलाकात आने वाली है। देखने के लिए Swasthi खोलें।'},
+  person:{url:'/dashboard#people',en:'Is there a moment today to call someone close, just to ask how they are?',gu:'આજે તમારા એક પોતાના માણસને ખાલી હાલચાલ પૂછવા ફોન કરશો?',hi:'आज अपने किसी करीबी को बस हालचाल पूछने के लिए फ़ोन करेंगे?'}
+};
+
 // Keep reminder details inside the signed-in workspace, including on lock screens.
 self.addEventListener('push', event => {
   let payload={};
   try{payload=event.data?.json()||{}}catch(_){}
-  const digest=payload.kind==='digest';
+  const digest=payload.kind==='digest',care=CARE_ALERTS[payload.kind];
   const tag=/^(?:saathi-reminder-\d+-\d+|saathi-digest-\d{4}-\d{2}-\d{2})$/.test(payload.tag||'')?payload.tag:'saathi-reminder';
+  if(care)return event.waitUntil(self.registration.showNotification('Swasthi',{
+    body:care[payload.lang]||care.en,icon:'/saathi-icon.svg',tag,renotify:false,data:{url:care.url}
+  }));
   event.waitUntil(self.registration.showNotification(digest?'Your Swasthi summary':'Swasthi reminder',{
     body:digest?'Your scheduled reminders are ready to review. Open Swasthi when it suits you.':'A reminder you scheduled is due. Open Swasthi to review it.',
     icon:'/saathi-icon.svg',tag,renotify:false,data:{url:'/dashboard#reminders'}
@@ -27,11 +37,12 @@ self.addEventListener('push', event => {
 
 self.addEventListener('notificationclick', event => {
   event.notification.close();
+  const target=Object.values(CARE_ALERTS).map(item=>item.url).find(url=>url===event.notification.data?.url)||'/dashboard#reminders';
   event.waitUntil((async()=>{
     const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
-    const existing=windows.find(client=>client.url===self.location.origin+'/dashboard#reminders');
+    const existing=windows.find(client=>client.url===self.location.origin+target);
     if(existing)return existing.focus();
-    return self.clients.openWindow('/dashboard#reminders');
+    return self.clients.openWindow(target);
   })());
 });
 

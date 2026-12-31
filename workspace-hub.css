@@ -119,8 +119,6 @@ body:is(.workspace-polish,.chat-polish) {
 body:is(.workspace-polish,.chat-polish) .qn-actions .qn-save,body:is(.workspace-polish,.chat-polish) .hub-dialog button.primary{background:var(--accent-deep);border-color:var(--accent-deep);color:var(--action-ink)}
 body:is(.workspace-polish,.chat-polish) .hub-dialog :is(input,textarea,select),body:is(.workspace-polish,.chat-polish) .qn-editor :is(input,textarea){background:var(--canvas);border-color:var(--line);color:var(--ink)}
 .workspace-polish .panel>h2{font-size:19px;font-weight:600;line-height:1.4;letter-spacing:-.25px;margin:0 0 16px}
-.workspace-polish .hub-today>.grid2{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-.workspace-polish #todayResume .secondary{display:block;width:100%;max-width:100%;white-space:normal;overflow-wrap:anywhere;font-size:14px;text-align:left;padding:14px;line-height:1.6}
 @media(max-width:780px){.workspace-polish .hub-today>.grid2{grid-template-columns:1fr}}
 .workspace-polish .nav{overflow-x:hidden}
 .workspace-polish .nav :is(button,a,summary):focus-visible{outline-offset:-3px}
@@ -131,10 +129,6 @@ body:is(.workspace-polish,.chat-polish) :is(input,textarea)::placeholder{color:v
 body:is(.workspace-polish,.chat-polish) :is(button,a,summary,select):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 body:is(.workspace-polish,.chat-polish) :is(button,input,textarea,select){accent-color:var(--accent-deep)}
 body:is(.workspace-polish,.chat-polish) :is(button,summary):disabled{cursor:not-allowed}
-.workspace-polish .hub-today>article.panel{border-color:var(--strong);background:color-mix(in srgb,var(--paper) 94%,var(--sage-soft))}
-.workspace-polish .hub-today>article.panel .eyebrow{color:var(--sage)}
-.workspace-polish .hub-today>.grid2 h2{font-size:17px;line-height:1.5}
-.workspace-polish .hub-today .empty{border:0;background:transparent;padding:12px 0}
 .workspace-polish .hub-task:last-child{padding-bottom:0}
 .workspace-polish .hub-task-title{min-height:44px}
 .workspace-polish .panel-head{flex-wrap:wrap;align-items:center}
@@ -169,10 +163,6 @@ body:is(.workspace-polish,.chat-polish) :is(button,summary):disabled{cursor:not-
 .workspace-polish .option-btn.selected{font-weight:600;box-shadow:inset 0 0 0 1px var(--accent)}
 .workspace-polish .runner-topic{white-space:normal;overflow-wrap:anywhere}
 .workspace-polish #journal textarea{min-height:190px}
-.workspace-polish .today-extras>summary{min-height:44px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer}
-.workspace-polish .today-extras>summary::before{content:'+';font-size:18px}
-.workspace-polish .today-extras[open]>summary::before{content:'−'}
-.workspace-polish .today-extras>summary::-webkit-details-marker{display:none}
 /* Native scripts need their own line height; tracking belongs to Latin headings. */
 html:is([lang="gu"],[lang="hi"]) body:is(.workspace-polish,.chat-polish) :is(h1,h2,h3,.eyebrow,.group-title){font-family:var(--sans);letter-spacing:normal;line-height:1.5;text-transform:none}
 @media(max-width:780px){
@@ -304,33 +294,15 @@ body:is(.workspace-polish,.chat-polish) .brand { gap: 10px; font-weight: 650; le
 .workspace-polish .workspace-hero .eyebrow { font-size: 11px; font-weight: 500; color: var(--muted); text-transform: none; letter-spacing: .01em; }
 .workspace-polish .workspace-hero .workspace-date { font-size: 12px; line-height: 1.6; text-align: right; color: var(--muted); max-width: 180px; }
 .greeting-skeleton { display: block; width: 230px; max-width: 100%; height: 1em; border-radius: 8px; background: var(--line); }
-.workspace-polish .today-layout { display: grid; grid-template-columns: minmax(0,1.7fr) minmax(260px,1fr); gap: 24px; margin-bottom: 24px; align-items: start; }
-.today-main,.today-aside { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
-.workspace-polish .today-layout .panel { padding: 24px; border-radius: 16px; box-shadow: var(--shadow); }
-.workspace-polish .today-layout .panel-head { margin-bottom: 16px; gap: 8px; }
-.workspace-polish .today-layout .panel h2 { font-size: 16px; font-weight: 600; letter-spacing: -.3px; }
-.workspace-polish .today-layout .eyebrow { color: var(--muted); font-size: 10px; font-weight: 500; text-transform: none; letter-spacing: .02em; }
 .focus-card {
   position: relative; padding: 28px; border: 1px solid color-mix(in srgb,var(--accent) 28%,var(--line));
   border-radius: 16px; background: linear-gradient(125deg,color-mix(in srgb,var(--accent-soft) 70%,var(--paper)),color-mix(in srgb,var(--accent-soft) 28%,var(--paper)));
   box-shadow: inset 0 1px 0 color-mix(in srgb,var(--paper) 80%,transparent),var(--shadow);
 }
-.focus-card-top { display: flex; align-items: center; gap: 8px; color: var(--accent-deep); }
-.focus-card-top h2 { font-size: 12px; font-weight: 550; margin: 0; letter-spacing: 0; }
-.focus-symbol { display: grid; place-items: center; width: 24px; height: 24px; line-height: 1; }
-.focus-symbol svg { width: 21px; height: 21px; }
-.focus-duration { margin-left: auto; padding: 5px 9px; border: 1px solid var(--line); border-radius: 7px; background: color-mix(in srgb,var(--paper) 75%,transparent); font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.focus-card h3 { max-width: 28ch; margin: 24px 0 8px; font-size: clamp(22px,2.2vw,28px); font-weight: 550; line-height: 1.35; letter-spacing: -.6px; overflow-wrap: anywhere; }
-.focus-card .helper { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.7; }
-.focus-card-footer { display: flex; align-items: center; gap: 16px; justify-content: space-between; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
-.focus-caption { font-size: 11px; color: var(--muted); line-height: 1.6; }
-.focus-card-footer .primary { flex: none; min-width: 122px; }
 .today-support { overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); box-shadow: var(--shadow); }
 .today-support .revision-strip { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
 .today-support .revision-strip h2 { margin: 0; font-size: 13px; font-weight: 500; line-height: 1.6; }
 .today-support .revision-strip .secondary { background: var(--accent-soft); border-color: transparent; padding: 8px 12px; font-size: 12px; }
-.today-support .focus-shortcut { border: 0; width: 100%; padding: 16px 20px; border-radius: 0; box-shadow: none; }
-.today-support .focus-shortcut:hover { transform: none; background: var(--canvas); box-shadow: none; }
 .hub-task-copy { min-width: 0; }
 .hub-task-deadline { display: block; color: var(--muted); }
 .hub-task-complete { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 10px; background: transparent; cursor: pointer; }
@@ -339,32 +311,16 @@ body:is(.workspace-polish,.chat-polish) .brand { gap: 10px; font-weight: 650; le
 .hub-task-complete:is(:hover,:focus-visible):not(:disabled)::before { border-color: var(--accent-deep); }
 .hub-task-complete:disabled::before { opacity: .6; }
 .hub-task-complete[aria-busy="true"]::before { border-color: var(--accent); border-right-color: transparent; opacity: 1; }
-.workspace-polish .today-plan .hub-task { display: grid; grid-template-columns: 44px minmax(0,1fr) auto; align-items: center; padding: 12px 0; gap: 8px; }
-.workspace-polish .today-plan .hub-task:first-child { border-top: 0; }
-.workspace-polish .today-plan .hub-task-title { padding: 0; width: 100%; text-align: left; font-size: 14px; font-weight: 500; line-height: 1.55; }
-.workspace-polish .today-plan .hub-task-title:hover { color: var(--accent-deep); }
-.workspace-polish .today-plan .hub-task small { font-size: 11px; line-height: 1.6; }
-.workspace-polish .today-plan .hub-task .secondary { padding: 8px 12px; font-size: 12px; background: transparent; border-color: transparent; }
 .workspace-polish .today-reminder .quick-row { align-items: flex-start; padding: 4px 0 8px; }
 .workspace-polish .today-reminder .quick-row i { margin-top: 7px; width: 7px; height: 7px; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
 .workspace-polish .today-reminder .quick-row b { font-size: 14px; font-weight: 550; }
 .workspace-polish .today-reminder .quick-row small { margin-top: 6px; font-size: 12px; }
-.workspace-polish #todayResume .secondary { padding: 14px 0 0; background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; color: var(--accent-deep); font-size: 14px; }
-.workspace-polish #todayResume .secondary:hover { color: var(--ink); }
 .loading-caption { display: block; margin: 12px 0 0; font-size: 12px; line-height: 1.6; color: var(--muted); }
-.focus-shortcut { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 16px; background: transparent; color: var(--ink); text-align: left; }
-.focus-shortcut>span:nth-child(2) { flex: 1; min-width: 0; }
-.focus-shortcut b,.workspace-shortcuts b { display: block; font-size: 13px; font-weight: 550; line-height: 1.5; }
-.focus-shortcut small,.workspace-shortcuts small { display: block; color: var(--muted); font-size: 11px; line-height: 1.6; margin-top: 3px; }
 .surface-symbol { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; font-size: 19px; font-weight: 400; }
 .surface-symbol.blue { color: var(--accent-deep); background: var(--accent-soft); }
 .surface-symbol.lavender { color: var(--gold); background: var(--lavender); }
 .surface-symbol.mint { color: var(--sage); background: var(--sage-soft); }
-.workspace-shortcuts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; margin-bottom: 20px; }
-.workspace-shortcuts>button { display: flex; align-items: center; gap: 12px; padding: 20px; border: 1px solid var(--line); border-radius: 16px; color: var(--ink); background: var(--paper); box-shadow: var(--shadow); text-align: left; }
-.workspace-shortcuts>button>span:nth-child(2) { flex: 1; min-width: 0; }
 .shortcut-arrow { color: var(--muted); align-self: flex-start; }
-.workspace-polish .today-extras { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 8px; }
 
 /* Planner presentation is defined with the shared study-desk surfaces. */
 
@@ -465,7 +421,6 @@ body:is(.workspace-polish,.chat-polish) .qn-status { line-height: 1.7; }
 /* Motion is feedback, never a prerequisite for understanding an action. */
 @media(prefers-reduced-motion:no-preference) {
   body:is(.workspace-polish,.chat-polish) :is(button,a,input,textarea,select) { transition: background-color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease; }
-  .workspace-shortcuts>button:hover,.focus-shortcut:hover { transform: translateY(-2px); border-color: var(--line-strong); box-shadow: var(--shadow-lift); }
   body:is(.workspace-polish,.chat-polish) button:not(:disabled):active { transform: translateY(1px); }
   .chat-polish .prompts>.prompt:hover { transform: translateY(-2px); border-color: var(--line-strong); box-shadow: var(--shadow-lift); }
   .hub-task-complete[aria-busy="true"]::before { animation: task-pending .8s linear infinite; }
@@ -475,10 +430,6 @@ body:is(.workspace-polish,.chat-polish) .qn-status { line-height: 1.7; }
   body:is(.workspace-polish,.chat-polish) *,body:is(.workspace-polish,.chat-polish) *::before,body:is(.workspace-polish,.chat-polish) *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 @media(max-width:1100px) {
-  .workspace-polish .today-layout { grid-template-columns: minmax(0,1.5fr) minmax(220px,1fr); gap: 16px; }
-  .workspace-shortcuts>button { padding: 16px; gap: 8px; }
-  .workspace-shortcuts small { font-size: 11px; }
-  .focus-card-footer { flex-wrap: wrap; gap: 12px; }
 }
 @media(max-width:900px) {
   .chat-polish .app,.chat-polish .app.sidebar-collapsed { display: block; }
@@ -492,17 +443,12 @@ body:is(.workspace-polish,.chat-polish) .qn-status { line-height: 1.7; }
   .workspace-polish .content { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
   .workspace-bottom-nav { position: fixed; inset: auto 0 0; z-index: 40; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; padding: 8px 12px max(8px,env(safe-area-inset-bottom)); background: var(--surface-glass); backdrop-filter: blur(18px); border-top: 1px solid var(--line); }
   .workspace-bottom-nav :is(button,a) { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; min-height: 52px; padding: 6px 4px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: 11px; line-height: 1.4; text-decoration: none; }
+  html[data-text-size="large"] .workspace-bottom-nav :is(button,a) { font-size: 15px; }
   .workspace-bottom-nav svg { width: 20px; height: 20px; flex: none; }
   .workspace-bottom-nav .active { color: var(--accent-deep); background: var(--accent-soft); }
   .workspace-polish .hero-panel.workspace-hero { align-items: flex-start; flex-direction: column; gap: 8px; margin-bottom: 24px; }
   .workspace-polish .workspace-hero h1 { font-size: 30px; font-weight: 600; letter-spacing: -.8px; }
   .workspace-polish .workspace-hero .workspace-date { text-align: left; max-width: none; margin: 0; font-size: 11px; }
-  .workspace-polish .today-layout { grid-template-columns: 1fr; gap: 16px; }
-  .today-main,.today-aside { gap: 16px; }
-  .workspace-polish .today-layout .panel,.focus-card { padding: 20px; }
-  .workspace-shortcuts { grid-template-columns: 1fr; gap: 10px; }
-  .workspace-shortcuts>button { padding: 16px; }
-  .workspace-shortcuts .shortcut-arrow { align-self: center; }
   .workspace-polish #tasks.active { grid-template-columns: 1fr; }
   .workspace-polish .planning-head { align-items: flex-start; gap: 16px; flex-wrap: wrap; }
   .workspace-polish .planning-head h1 { max-width: none; font-size: 29px; }
@@ -523,12 +469,6 @@ body:is(.workspace-polish,.chat-polish) .qn-status { line-height: 1.7; }
   .chat-polish .prompts>.prompt :is(b,small) { grid-column: 2; }
   .chat-polish .prompts>.prompt b { font-size: 14px; }
   .prompt-secondary { margin-top: 12px; gap: 4px; }
-  .workspace-polish .today-plan .hub-task { grid-template-columns: 40px minmax(0,1fr) auto; gap: 4px; }
-  .workspace-polish .today-plan .hub-task>div { min-width: 0; }
-  .workspace-polish .today-plan .hub-task .secondary { min-height: 44px; font-size: 12px; }
-  .workspace-polish .today-plan .hub-task-title { text-align: left; }
-  .focus-card-footer { align-items: stretch; flex-direction: column; margin-top: 20px; gap: 12px; }
-  .focus-card-footer .primary { width: 100%; }
   .workspace-polish .qn-layout { grid-template-columns: 1fr; }
   body:is(.workspace-polish,.chat-polish) .qn-header { padding: 20px 16px 12px; }
   body:is(.workspace-polish,.chat-polish) .qn-toolbar { padding: 0 16px 16px; }

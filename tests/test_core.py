@@ -286,14 +286,12 @@ def test_recurring_reminder_calculation(backend):
     assert once == due and active is False
 
 
-def test_habit_streaks(backend):
-    today = date(2026, 8, 28)
-    assert backend.habit_streak([today, today - timedelta(days=1)], "daily", today) == 2
-    monday = date(2026, 8, 31)
-    friday = monday - timedelta(days=3)
-    thursday = monday - timedelta(days=4)
-    assert backend.habit_streak([friday, thursday], "weekdays", monday) == 2
-    assert backend.habit_streak([today, today - timedelta(days=7)], "weekly", today) == 2
+def test_habits_report_days_done_without_a_streak(backend):
+    now = datetime(2026, 8, 28, tzinfo=timezone.utc)
+    row = {"id": 1, "name": "Walk", "frequency": "daily", "active": True, "created_at": now, "updated_at": now}
+    habit = backend.habit_to_dict(row, [date(2026, 8, 28), date(2026, 8, 25)], date(2026, 8, 28))
+    assert habit["completed_today"] is True and habit["recent_dates"] == ["2026-08-28", "2026-08-25"]
+    assert "streak" not in habit
 
 
 def test_gemini_context_limits_and_language(backend, monkeypatch):

@@ -1,0 +1,162 @@
+/* One box for whatever comes to mind. It runs on the device with plain rules: nothing is sent until the person saves. */
+(function(){
+  'use strict';
+  const DAY=864e5;
+  // Words in English, Gujarati, Hindi, and Gujarati or Hindi typed in Latin letters.
+  const W={
+    now:'today|tonight|aaje|aje|aaj|આજે|आज',
+    next:'tomorrow|tmrw|aavti ?kale|avti ?kale|kaale|kale|kal|આવતી ?કાલે|કાલે|कल',
+    after:'day after tomorrow|param ?divase|parso|પરમ ?દિવસે|परसों',
+    morning:'in the morning|morning|savare|savaare|subah|સવારે|सुबह',
+    noon:'in the afternoon|afternoon|bapore|dopahar|બપોરે|दोपहर',
+    evening:'in the evening|evening|sanje|saanje|shaam|sham|સાંજે|शाम',
+    night:'at night|tonight|night|ratre|raatre|raat|રાત્રે|रात',
+    oclock:'vagye|vage|baje|vagya|o.?clock|વાગ્યે|વાગે|बजे',
+    daily:'every ?day|daily|darroj|dar roj|har roz|roz|દરરોજ|રોજ|हर रोज़|हर रोज|रोज़|रोज',
+    weekly:'every week|weekly|dar athvadiye|har hafte|દર અઠવાડિયે|हर हफ़्ते|हर हफ्ते',
+    monthly:'every month|monthly|dar mahine|har mahine|દર મહિને|हर महीने',
+    yearly:'every year|yearly|dar varshe|har saal|દર વર્ષે|हर साल',
+    every:'every|dar|har|દર|हर',
+    bill:'bill|bills|recharge|rent|emi|premium|subscription|fee|fees|pay|bhadu|bhaadu|bharvu|bharvanu|bharvani|bharva|kiraya|bharna|બિલ|રિચાર્જ|ભાડું|ભાડુ|ફી|હપ્તો|ભરવાનું|ભરવાની|ભરવું|बिल|रिचार्ज|किराया|फीस|फ़ीस|किस्त|भरना',
+    meeting:'meeting|meet|class|lecture|tuition|interview|appointment|doctor|dentist|mulakat|મીટિંગ|મુલાકાત|ક્લાસ|ટ્યુશન|ઇન્ટરવ્યુ|ડૉક્ટર|ડોક્ટર|मीटिंग|मुलाकात|क्लास|ट्यूशन|इंटरव्यू|डॉक्टर',
+    talk:'call|phone|talk to|talk with|speak to|vaat|vat|baat|ફોન|કોલ|વાત|फ़ोन|फोन|कॉल|बात',
+    note:'note|notes|nondh|નોંધ|नोट',
+    remind:'please remind me|remind me|reminder|remind|yaad karavje|yaad karavjo|yaad karav|yaad dilana|યાદ કરાવજે|યાદ કરાવજો|યાદ કરાવ|याद दिलाना|याद दिला देना',
+    task:'task|to ?do|kaam|કામ|काम'
+  };
+  const MONTHS=['jan(?:uary)?|જાન્યુઆરી|जनवरी','feb(?:ruary)?|ફેબ્રુઆરી|फ़रवरी|फरवरी','mar(?:ch)?|માર્ચ|मार्च','apr(?:il)?|એપ્રિલ|अप्रैल','may|મે|मई','june?|જૂન|जून','july?|જુલાઈ|जुलाई','aug(?:ust)?|ઑગસ્ટ|ઓગસ્ટ|अगस्त','sep(?:t(?:ember)?)?|સપ્ટેમ્બર|सितंबर|सितम्बर','oct(?:ober)?|ઑક્ટોબર|ઓક્ટોબર|अक्टूबर|अक्तूबर','nov(?:ember)?|નવેમ્બર|नवंबर|नवम्बर','dec(?:ember)?|ડિસેમ્બર|दिसंबर|दिसम्बर'];
+  const DAYS=['sunday|ravivare?|રવિવારે?|रविवार','monday|mon|somvare?|સોમવારે?|सोमवार','tuesday|tue|mangalvare?|મંગળવારે?|मंगलवार','wednesday|budhvare?|બુધવારે?|बुधवार','thursday|thu|guruvare?|ગુરુવારે?|गुरुवार','friday|fri|shukravare?|shukrvare?|શુક્રવારે?|शुक्रवार','saturday|shanivare?|શનિવારે?|शनिवार'];
+  const DANGER=/suicid|kill myself|end my life|want to die|hurt myself|marvu che|mari jav|jivvu nathi|marna chaht|જીવવું નથી|મરવું છે|મરી જવું|આત્મહત્યા|मरना चाहत|जीना नहीं|आत्महत्या|खुदकुशी/iu;
+  const pad=value=>String(value).padStart(2,'0');
+  const plus=(date,days)=>new Date(Date.parse(date)+days*DAY).toISOString().slice(0,10);
+  const real=(y,m,d)=>{const at=new Date(Date.UTC(y,m-1,d));return at.getUTCMonth()===m-1&&at.getUTCDate()===d?at.toISOString().slice(0,10):null};
+
+  /** now is the person's local "YYYY-MM-DDTHH:MM". Returns a guess; the person confirms it. */
+  function parse(raw,now){
+    const original=String(raw).replace(/\s+/g,' ').trim(),today=now.slice(0,10);
+    // Same length as the original, so removed words can be cut from what the person typed.
+    let text=original.replace(/[૦-૯]/g,c=>c.charCodeAt(0)-0xAE6).replace(/[०-९]/g,c=>c.charCodeAt(0)-0x966),kept=original;
+    const find=(source,cut=true)=>{
+      const match=new RegExp('(^|[^\\p{L}\\p{M}\\p{N}])((?:'+source+'))(?=$|[^\\p{L}\\p{M}\\p{N}])','iu').exec(text);if(!match)return null;
+      if(cut){const start=match.index+match[1].length,end=start+match[2].length,blank=' '.repeat(end-start);text=text.slice(0,start)+blank+text.slice(end);kept=kept.slice(0,start)+blank+kept.slice(end)}
+      return match.slice(2);
+    };
+    const has=name=>find(W[name],false)!==null,danger=DANGER.test(text);
+    const kindWord=has('note')&&/^(?:note|nondh|નોંધ|नोट)\s*[:\-]/iu.test(text)?'note':null;
+    if(kindWord){find(W.note)}
+    const asked=find(W.remind)!==null;
+    let repeats=null;
+    for(const name of ['daily','weekly','monthly','yearly'])if(!repeats&&find(W[name]))repeats=name;
+    let day=null,clock=null,moment=null,hit;
+    if(!repeats&&(hit=find('(?:every|dar|har|દર|हर) (\\d{1,3}) (?:days?|divase?|din|દિવસે?|दिन)')))repeats=Number(hit[1])||null;
+    if(hit=find('(?:in |after )?(\\d{1,3}) ?(minutes?|mins?|hours?|hrs?|days?|minit|kalak|divas|ghante|din|મિનિટ|કલાક|દિવસ|मिनट|घंटे|दिन)(?: (?:pachi|ma|baad|mein|પછી|માં|बाद|में|from now|later))')||find('in (\\d{1,3}) ?(minutes?|mins?|hours?|hrs?|days?)')){
+      const unit=/^(d|દ|द)/iu.test(hit[2])?1440:/^(h|k|g|ક|घ)/iu.test(hit[2])?60:1;moment=new Date(Date.parse(now+'Z')+Number(hit[1])*unit*60000).toISOString().slice(0,16);
+      day=moment.slice(0,10);if(unit<1440)clock=moment.slice(11);
+    }
+    if(!day&&(hit=find('(\\d{4})-(\\d{1,2})-(\\d{1,2})')))day=real(+hit[1],+hit[2],+hit[3]);
+    if(!day&&(hit=find('(\\d{1,2})[/.](\\d{1,2})(?:[/.](\\d{4}|\\d{2}))?')))day=named(+hit[1],+hit[2],hit[3]);
+    for(let m=0;!day&&m<12;m++){
+      if(hit=find('(\\d{1,2})(?:st|nd|rd|th)?(?: of)? (?:'+MONTHS[m]+')(?:,? (\\d{4}))?'))day=named(+hit[1],m+1,hit[2]);
+      else if(hit=find('(?:'+MONTHS[m]+') (\\d{1,2})(?:st|nd|rd|th)?(?:,? (\\d{4}))?'))day=named(+hit[1],m+1,hit[2]);
+    }
+    function named(d,m,year){if(year)return real(year.length===2?2000+Number(year):+year,m,d);const thisYear=real(+today.slice(0,4),m,d);return thisYear&&thisYear>=today?thisYear:real(+today.slice(0,4)+1,m,d)}
+    if(!day&&(hit=find('(\\d{1,2})(?:st|nd|rd|th)')||find('(\\d{1,2}) ?(?:tarikhe?|taarikh|તારીખે?|तारीख)'))){
+      let y=+today.slice(0,4),m=+today.slice(5,7);for(let n=0;n<12&&!day;n++){const guess=real(y,m,+hit[1]);if(guess&&guess>=today)day=guess;if(++m>12){m=1;y++}}
+    }
+    const tonight=/\btonight\b/i.test(text);
+    if(!day){if(find(W.after))day=plus(today,2);else if(find(W.next))day=plus(today,1);else if(find(W.now))day=today}
+    if(!day)for(let d=0;d<7;d++)if(hit=find('(?:(?:next|this|on) )?(?:'+DAYS[d]+')')){
+      day=plus(today,(d-new Date(today).getUTCDay()+7)%7||7);if(repeats===null&&/^(?:every|dar|har|દર|हर) /iu.test(kept.trim()))repeats='weekly';break}
+    let part=null;for(const name of ['morning','noon','evening','night'])if(!part&&find(W[name]))part=name;
+    if(tonight)part='night';
+    if(!clock){
+      let h=null,m=0,half=null;
+      if(hit=find('(?:at )?(\\d{1,2})(?:[:.]([0-5]\\d))? ?(a\\.?m\\.?|p\\.?m\\.?)')){h=+hit[1];m=+(hit[2]||0);half=hit[3][0].toLowerCase()}
+      else if(hit=find('(?:at )?(\\d{1,2})(?::([0-5]\\d))? ?(?:'+W.oclock+')')||find('(?:at )?(\\d{1,2}):([0-5]\\d)')||find('at (\\d{1,2})()')){h=+hit[1];m=+(hit[2]||0)}
+      if(h!==null&&h<24&&!(half&&(h<1||h>12))){
+        if(half)h=h%12+(half==='p'?12:0);
+        else if(h>=1&&h<=12){
+          if(part==='morning')h%=12;else if(part==='noon')h=h>=10?h:h+12;else if(part==='evening')h=h%12+12;
+          else if(part==='night')h=h>=6&&h<12?h+12:h===12?0:h;
+          else h=h<=7?h+12:h;
+          if(part==='night'&&h<5&&day)day=plus(day,1);
+        }
+        clock=pad(h)+':'+pad(m);
+      }else if(part)clock={morning:'09:00',noon:'14:00',evening:'18:00',night:'21:00'}[part];
+    }
+    if(clock&&!day)day=today+'T'+clock>now?today:plus(today,1);
+    let amount=null;
+    if(hit=find('(?:₹|rs\\.?|inr) ?(\\d[\\d,]*(?:\\.\\d{1,2})?)')||find('(\\d[\\d,]*(?:\\.\\d{1,2})?) ?(?:rs|rupees|rupiya|rupaye|રૂપિયા|रुपये|रुपए)'))amount=hit[1].replace(/,/g,'');
+    else if(/₹/.test(text)&&(hit=/₹ ?(\d[\d,]*(?:\.\d{1,2})?)/.exec(text))){amount=hit[1].replace(/,/g,'');const at=hit.index;text=text.slice(0,at)+' '.repeat(hit[0].length)+text.slice(at+hit[0].length);kept=kept.slice(0,at)+' '.repeat(hit[0].length)+kept.slice(at+hit[0].length)}
+    const bill=has('bill');
+    if(bill&&!amount&&(hit=find('(\\d[\\d,]{1,9}(?:\\.\\d{1,2})?)')))amount=hit[1].replace(/,/g,'');
+    const talk=has('talk'),meeting=has('meeting');
+    const rhythm=typeof repeats==='number'?repeats:{daily:1,weekly:7,monthly:30,yearly:365}[repeats];
+    const kind=kindWord||(bill&&(day||amount||repeats)?'bill':talk&&repeats&&!clock?'person':meeting&&clock?'meeting':clock||(asked&&day)?'reminder':original.length>140?'note':'task');
+    if(kind==='task')find('^(?:'+W.task+')');
+    // What is left, without the small words that only joined the removed parts.
+    const edge='(?:to|at|on|by|for|the|ne|ke|due|and|that|about|me|mane|mne|maro|mare|che|chhe|hai|ko|se|મને|છે|है|मुझे|को)';
+    const trim=value=>{let title=value.replace(/\s+/g,' ').replace(/^[\s,.:;\-]+|[\s,.:;\-]+$/g,''),before;do{before=title;title=title.replace(new RegExp('^'+edge+'(?=\\s)[\\s,]*','iu'),'').replace(new RegExp('[\\s,]+'+edge+'$','iu'),'').replace(/^[\s,.:;\-]+|[\s,.:;\-]+$/g,'')}while(title!==before);return title};
+    const title=(trim(kept)||original).slice(0,120);
+    find('(?:'+W.talk+')(?: (?:karvo|karvi|karvu|karo|karna|karni|કરવો|કરવી|કરો|करना|करनी))?');find('with|sathe|saathe|સાથે|to|ને|ne|को|से');
+    return {kind,title,name:(trim(kept)||title).slice(0,80),day,clock,amount,repeats,every_days:rhythm||7,danger,talk,text:original};
+  }
+  /** What each choice would save, or null when a date or time is still needed. */
+  function ready(kind,guess){return kind==='bill'||kind==='person'||kind==='note'||kind==='task'?kind!=='bill'||!!guess.day:!!guess.clock}
+
+  const api={parse,ready};
+  if(typeof module!=='undefined'){module.exports=api;return}
+  const $=id=>document.getElementById(id),t=value=>window.SaathiI18n?.t(value)||value;
+  const NAMES={task:'Task',reminder:'Reminder',meeting:'Meeting',bill:'Bill',person:'Your people',note:'Note'},VIEWS={task:'tasks',reminder:'reminders',meeting:'meetings',bill:'bills',person:'people'};
+  let chosen=null,renamed=null,ids={},busy=false,options={};
+  const input=()=>$('captureText'),guess=()=>{const now=window.SaathiClock.input(new Date());return parse(input().value,now)};
+  const when=(day,clock)=>{const lang=document.documentElement.lang||'en',at=new Date(day+'T'+(clock||'00:00')+'Z');return new Intl.DateTimeFormat(lang+'-IN',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',...(clock?{hour:'numeric',minute:'2-digit'}:{})}).format(at)};
+  function detail(kind,g){
+    if(!ready(kind,g))return t(kind==='bill'?'Add a date, for example 5 January.':'Add a time, for example tomorrow at 9 am.');
+    const parts=[];
+    if(kind==='bill'&&g.amount)parts.push(new Intl.NumberFormat((document.documentElement.lang||'en')+'-IN',{style:'currency',currency:'INR',minimumFractionDigits:g.amount%1?2:0}).format(g.amount));
+    if(kind==='person')parts.push(t({3:'every 3 days',7:'every week',14:'every 2 weeks',30:'every month',90:'every 3 months'}[g.every_days]||'every {count} days').replace('{count}',g.every_days));
+    else if(kind==='note')parts.push(t('Saved as you wrote it.'));
+    else{
+      if(g.day)parts.push(when(g.day,kind==='bill'?null:g.clock));else parts.push(t('No date'));
+      const word={bill:{monthly:'Every month',yearly:'Every year'},meeting:{weekly:'Every week'},reminder:{daily:'Every day',weekly:'Every week'}}[kind]?.[g.repeats];if(word)parts.push(t(word).toLocaleLowerCase());
+    }
+    return parts.join(', ');
+  }
+  function show(){
+    const box=$('capturePreview'),g=guess();if(!g.text){box.hidden=true;$('captureCare').hidden=true;return}
+    const kind=chosen||g.kind,kinds=['task','reminder','meeting','bill','person','note'].filter(item=>item!=='person'||g.talk||kind==='person');
+    box.hidden=false;$('captureCare').hidden=!g.danger;
+    $('captureKinds').replaceChildren(...kinds.map(item=>{const button=document.createElement('button');button.type='button';button.dataset.kind=item;button.textContent=t(NAMES[item]);button.setAttribute('aria-pressed',String(item===kind));button.onclick=()=>{chosen=item;show();$('captureKinds').querySelector('[aria-pressed=true]').focus()};return button}));
+    const title=$('captureTitle');title.closest('label').hidden=kind==='note';title.maxLength=kind==='person'?80:120;if(renamed===null)title.value=kind==='person'?g.name:g.title;
+    $('captureDetail').textContent=detail(kind,g);$('captureSave').disabled=busy||!ready(kind,g);
+  }
+  function request(kind,g,title,client_id){
+    const at=()=>window.SaathiClock.fromInput(g.day+'T'+g.clock);
+    return {
+      task:()=>['/api/tasks',{title,details:'',due_at:g.day?window.SaathiClock.fromInput(g.day+'T'+(g.clock||'20:00')):null,priority:'medium'}],
+      reminder:()=>['/api/reminders',{title,note:'',next_run_at:at(),recurrence:['daily','weekly'].includes(g.repeats)?g.repeats:'once',email_enabled:false}],
+      meeting:()=>['/api/meetings',{title,place:'',starts_at:at(),minutes:60,repeats:g.repeats==='weekly'?'weekly':'once',remind_minutes:60}],
+      bill:()=>['/api/bills',{title,amount:g.amount,due_date:g.day,repeats:['monthly','yearly'].includes(g.repeats)?g.repeats:'once',remind_days:1}],
+      person:()=>['/api/people',{name:title,phone:'',every_days:g.every_days,since:window.SaathiClock.date()}],
+      note:()=>['/api/quick-notes',{title:g.text.slice(0,60),content:g.text}]
+    }[kind]().map((part,index)=>index?{...part,client_id}:part);
+  }
+  function clear(){chosen=null;renamed=null;ids={};$('captureForm').reset();show()}
+  function connect(value){
+    options=value;const form=$('captureForm');if(!form)return;
+    input().oninput=()=>{chosen=null;renamed=null;show()};$('captureTitle').oninput=event=>{renamed=event.target.value};
+    form.onsubmit=async event=>{
+      event.preventDefault();const g=guess(),kind=chosen||g.kind;if(busy||!g.text||!ready(kind,g))return;
+      const title=kind==='note'?g.text:$('captureTitle').value.trim();if(!title){$('captureTitle').focus();return}
+      busy=true;show();
+      try{
+        // The same words keep one id, so a retry after a lost reply cannot save twice.
+        const [url,body]=request(kind,g,title,'');const key=url+JSON.stringify(body);body.client_id=ids[key]??=crypto.randomUUID();
+        await options.api(url,{method:'POST',body:JSON.stringify(body)});
+        busy=false;clear();options.notify(t('Saved in {place}.').replace('{place}',t({task:'Planner',reminder:'Reminders',meeting:'Meetings',bill:'Bills',person:'Your people',note:'Notes'}[kind])),'success');input().focus();await options.saved(kind,VIEWS[kind]);
+      }catch(error){options.notify(t(error.message),'error')}finally{busy=false;show()}
+    };
+  }
+  window.SaathiCapture={connect,show};
+})();

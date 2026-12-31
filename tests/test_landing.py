@@ -66,5 +66,14 @@ def test_landing_static_translation_coverage():
             value=value.strip()
             if self.body and not self.skip and any(c.isalpha() for c in value):self.rows.add(value)
     parser=Text();parser.feed(Path('saathi.html').read_text())
-    brand={'Swasthi','SWASTHI','S','EN','ગુજ','हिं'}
+    brand={'Swasthi','English','ગુજરાતી','हिन्दी','×','↑'}
     assert parser.rows-brand<=data['gu'].keys()
+
+
+def test_landing_screens_are_served_only_by_known_names(client):
+    for shot in ('morning','study','bills','people','night'):
+        for lang in ('en','gu','hi'):
+            response=client.get(f'/landing-{shot}-{lang}.webp')
+            assert response.status_code==200 and response.mimetype=='image/webp'
+    for bad in ('/landing-other-en.webp','/landing-study-fr.webp','/landing-..-en.webp'):
+        assert client.get(bad).status_code==404

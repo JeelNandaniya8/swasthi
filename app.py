@@ -52,7 +52,10 @@ import workspace_extras
 import push_notifications
 import daily_workspace
 import workspace_hub
+import alerts
 import bills
+import people
+import meetings
 import response_insights
 import db_pool
 from ai_transport import send as provider_send, ProviderError
@@ -984,6 +987,11 @@ def home():
     return Response(page, mimetype="text/html")
 
 
+@app.get("/landing-<any(morning,study,bills,people,night):shot>-<any(en,gu,hi):language>.webp")
+def landing_screen(shot, language):
+    return send_from_directory(".", f"landing-{shot}-{language}.webp", mimetype="image/webp", max_age=86400)
+
+
 @app.post("/api/waitlist")
 def join_waitlist():
     data = request.get_json(silent=True)
@@ -1020,7 +1028,7 @@ def join_waitlist():
 def account_page():
     if session.get("user_id") and require_user_id():
         destination = request.args.get("next", "/dashboard")
-        if not re.fullmatch(r"/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|bills|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
+        if not re.fullmatch(r"/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|bills|people|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
             destination = "/dashboard"
         return redirect(destination)
     return send_from_directory(".", "account.html")
@@ -1092,6 +1100,11 @@ def public_styles():
 @app.get("/classroom-file-draft.js")
 @app.get("/recovery.js")
 @app.get("/bills.js")
+@app.get("/people.js")
+@app.get("/capture.js")
+@app.get("/sky.js")
+@app.get("/plans.js")
+@app.get("/meetings.js")
 @app.get("/workspace-hub.js")
 @app.get("/chat-viewport.js")
 @app.get("/lazy-tools.js")
@@ -1417,7 +1430,9 @@ def verify_otp():
         conn.close()
         return jsonify({"error": "That email or username was just taken. Please try again."}), 400
 
-    cur.execute("UPDATE users SET email_verified_at=%s, referred_by_id=%s WHERE id=%s", (datetime.now(timezone.utc), pending.get("referred_by_id"), user["id"]))
+    # Someone who signs up in Gujarati or Hindi should find the workspace in the same language.
+    language = data.get("language") if data.get("language") in ("gu", "hi") else "en"
+    cur.execute("UPDATE users SET email_verified_at=%s, referred_by_id=%s, language=%s WHERE id=%s", (datetime.now(timezone.utc), pending.get("referred_by_id"), language, user["id"]))
     cur.execute("DELETE FROM pending_verifications WHERE email = %s", (email,))
     conn.commit()
     cur.close()
@@ -3911,6 +3926,11 @@ def reminder_detail(reminder_id):
         cur.close();conn.close()
         return jsonify(reminder=reminder_to_dict(reminder))
 
+    if reminder.get("kind") in alerts.KINDS:
+        cur.close()
+        conn.close()
+        return jsonify(error="Change this from its own page."), 409
+
     if reminder.get("kind") == "medication":
         cur.close()
         conn.close()
@@ -4520,39 +4540,6 @@ def parse_entry_date(value):
     return datetime.strptime(str(value), "%Y-%m-%d").date()
 
 
-def habit_streak(completed_dates, frequency, today):
-    completed = set(completed_dates)
-    if not completed:
-        return 0
-    if frequency == "weekly":
-        weeks = {day - timedelta(days=day.weekday()) for day in completed}
-        cursor = today - timedelta(days=today.weekday())
-        if cursor not in weeks:
-            cursor -= timedelta(days=7)
-        streak = 0
-        while cursor in weeks:
-            streak += 1
-            cursor -= timedelta(days=7)
-        return streak
-    cursor = today
-    if frequency == "weekdays":
-        while cursor.weekday() >= 5:
-            cursor -= timedelta(days=1)
-    if cursor not in completed:
-        cursor -= timedelta(days=1)
-        if frequency == "weekdays":
-            while cursor.weekday() >= 5:
-                cursor -= timedelta(days=1)
-    streak = 0
-    while cursor in completed:
-        streak += 1
-        cursor -= timedelta(days=1)
-        if frequency == "weekdays":
-            while cursor.weekday() >= 5:
-                cursor -= timedelta(days=1)
-    return streak
-
-
 def habit_to_dict(row, completed_dates=(), today=None):
     today = today or datetime.now(timezone.utc).date()
     completed_dates = list(completed_dates)
@@ -4562,7 +4549,6 @@ def habit_to_dict(row, completed_dates=(), today=None):
         "frequency": row["frequency"],
         "active": row["active"],
         "completed_today": today in completed_dates,
-        "streak": habit_streak(completed_dates, row["frequency"], today),
         "recent_dates": [day.isoformat() for day in sorted(completed_dates, reverse=True)[:14]],
         "created_at": row["created_at"].isoformat(),
         "updated_at": row["updated_at"].isoformat(),
@@ -5078,7 +5064,7 @@ def overview():
             (SELECT COUNT(*) FROM conversations WHERE user_id = %s AND is_archived = FALSE) AS conversations,
             (SELECT COUNT(*) FROM messages WHERE user_id = %s) AS messages,
             (SELECT COUNT(*) FROM tasks WHERE user_id = %s AND completed = FALSE) AS pending_tasks,
-            (SELECT COUNT(*) FROM reminders WHERE user_id = %s AND active = TRUE) AS active_reminders,
+            (SELECT COUNT(*) FROM reminders WHERE user_id = %s AND active = TRUE AND source_id IS NULL) AS active_reminders,
             (SELECT COUNT(*) FROM memories WHERE user_id = %s AND active = TRUE) AS active_memories,
             (SELECT COUNT(*) FROM habits WHERE user_id = %s AND active = TRUE) AS active_habits,
             (SELECT COUNT(*) FROM journal_entries WHERE user_id = %s) AS journal_entries
@@ -5089,7 +5075,7 @@ def overview():
     cur.execute(
         """
         SELECT * FROM reminders
-        WHERE user_id = %s AND active = TRUE AND next_run_at > NOW()
+        WHERE user_id = %s AND active = TRUE AND source_id IS NULL AND next_run_at > NOW()
         ORDER BY next_run_at ASC LIMIT 1
         """,
         (user_id,),
@@ -5148,6 +5134,14 @@ def export_data():
     bill_rows = cur.fetchall()
     cur.execute("SELECT * FROM bill_payments WHERE user_id = %s ORDER BY id", (user_id,))
     bill_payment_rows = cur.fetchall()
+    cur.execute("SELECT * FROM people WHERE user_id = %s ORDER BY id", (user_id,))
+    people_rows = cur.fetchall()
+    cur.execute("SELECT * FROM person_talks WHERE user_id = %s ORDER BY id", (user_id,))
+    person_talk_rows = cur.fetchall()
+    cur.execute("SELECT * FROM meetings WHERE user_id = %s ORDER BY id", (user_id,))
+    meeting_rows = cur.fetchall()
+    cur.execute("SELECT * FROM meeting_notes WHERE user_id = %s ORDER BY id", (user_id,))
+    meeting_note_rows = cur.fetchall()
     cur.execute("SELECT * FROM check_ins WHERE user_id = %s ORDER BY created_at", (user_id,))
     check_in_rows = cur.fetchall()
     cur.execute("SELECT * FROM memories WHERE user_id = %s ORDER BY created_at", (user_id,))
@@ -5233,6 +5227,10 @@ def export_data():
         "tasks": [clean(row) for row in task_rows],
         "bills": [clean(row) for row in bill_rows],
         "bill_payments": [clean(row) for row in bill_payment_rows],
+        "people": [clean(row) for row in people_rows],
+        "person_talks": [clean(row) for row in person_talk_rows],
+        "meetings": [clean(row) for row in meeting_rows],
+        "meeting_notes": [clean(row) for row in meeting_note_rows],
         "check_ins": [clean(row) for row in check_in_rows],
         "memories": [clean(row) for row in memory_rows],
         "habits": [clean(row) for row in habit_rows],
@@ -5931,6 +5929,8 @@ daily_workspace.register(app, globals())
 response_insights.register(app, globals())
 workspace_hub.register(app, globals())
 bills.register(app, globals())
+people.register(app, globals())
+meetings.register(app, globals())
 
 
 if __name__ == "__main__":

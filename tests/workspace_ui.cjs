@@ -1,7 +1,7 @@
 // Visual regressions use the same isolated API fixtures as the core browser suite.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 module.exports=async function reviewUI(page,width,base){
- const views=['overview','tasks','bills','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
+ const views=['overview','tasks','bills','people','meetings','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
  const artifacts=process.env.SAATHI_UI_ARTIFACTS;
  if(artifacts)fs.mkdirSync(artifacts,{recursive:true});
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -26,7 +26,7 @@ module.exports=async function reviewUI(page,width,base){
  assert.equal(await page.locator('#sidebar .brand img').getAttribute('src'),'/saathi-icon.svg','Dashboard retains the existing Saathi logo');
  assert.equal(await page.locator('#todayFocusTitle').textContent(),'Search','Focus uses the actual returned task');
  assert.equal(await page.locator('.day-moment b').first().textContent(),'Timed fixture','The day shows only returned moments');
- assert.equal(await page.locator('.life-area').count(),6);assert.match(await page.locator('#life-work').textContent(),/3/);assert.match(await page.locator('#life-study').textContent(),/2/);
+ assert.equal(await page.locator('.life-area').count(),8);assert.match(await page.locator('#life-work').textContent(),/3/);assert.match(await page.locator('#life-study').textContent(),/2/);
  for(const phase of ['dawn','day','dusk','night']){
   await page.evaluate(value=>document.querySelector('.main').dataset.phase=value,phase);
   await page.waitForTimeout(20);
@@ -42,10 +42,7 @@ module.exports=async function reviewUI(page,width,base){
  await page.waitForFunction(()=>getComputedStyle(document.getElementById('dayStars')).opacity==='1');
  await page.locator('#dayReset').click();assert.equal(await page.locator('#dayReset').isVisible(),false,'Back to now restores the live day');
  await page.evaluate(()=>{document.activeElement.blur();window.scrollTo(0,0)});
- if(width>780){
-  const focus=await page.locator('.focus-card').boundingBox(),plan=await page.locator('.today-layout').boundingBox();
-  assert.ok(Math.abs(focus.width-plan.width)<2&&focus.y+focus.height<=plan.y,'Dashboard focus spans the desk above the returned plan');
- }
+ assert.equal(await page.locator('#todayNext').textContent(),'If you do one thing');assert.equal(await page.locator('.today-next .lead').count(),1,'One task leads, the rest wait');
  await page.locator('#todayFocusStart').click();
  const focusDialog=page.locator('.hub-dialog[open]');
  await focusDialog.locator('select').first().waitFor();
@@ -67,13 +64,49 @@ module.exports=async function reviewUI(page,width,base){
  await page.unroute('**/api/tasks/1');
  await page.waitForFunction(()=>!document.getElementById('toast')?.classList.contains('show'));
  // Bills state the month, then one tap records a payment for exactly the period shown.
- await page.evaluate(()=>openView('bills'));await page.locator('.bill-row').first().waitFor();await fits('bills');
- assert.match(await page.locator('#billsTotal').textContent(),/At least ₹1,240.50 to pay this month/);
- assert.match(await page.locator('.bill-row').nth(1).textContent(),/2 days late, every month/);
+ await page.evaluate(()=>openView('bills'));await page.locator('#billList .light').first().waitFor();await fits('bills');
+ assert.match(await page.locator('#billsFoot').textContent(),/At least ₹1,240.50 to pay this month/);
+ await page.locator('#billList .light').nth(1).click();assert.match(await page.locator('#billsSay').textContent(),/2 days late, every month/);await page.locator('#billList .light').first().click();
+ await page.locator('#billsMore').click();assert.ok(await page.locator('#billsActs').getByRole('button',{name:'Delete'}).isVisible(),'Rare choices open from the three dots');await page.locator('#billsMore').click();
+ await page.locator('#billAdd').click();assert.equal(await page.evaluate(()=>document.activeElement.id),'billTitle');await fits('bill sentence');await page.keyboard.press('Escape');
  let payment=null;await page.route('**/api/bills/1/payment',route=>{payment=route.request().postDataJSON();return route.fulfill({contentType:'application/json',body:'{"ok":true}'})});
- await page.locator('.bill-pay').first().click();await page.waitForFunction(()=>document.activeElement?.id==='billsTotal');
- assert.deepEqual(payment,{due_date:'2027-01-05',paid:true});
+ await page.getByRole('button',{name:'Mark paid: Electricity'}).click();await page.waitForFunction(()=>document.activeElement?.id==='billsTotal');
+ assert.deepEqual(payment,{due_date:'2027-01-05',paid:true});assert.match(await page.locator('#billsTotal').textContent(),/Electricity is off your mind/);
  await page.unroute('**/api/bills/1/payment');await page.evaluate(()=>openView('overview'));
+ // People are lights: far ones waited longer, names never overlap, and Swasthi never records a talk by itself.
+ await page.evaluate(()=>openView('people'));await page.locator('#peopleList .light').first().waitFor();await fits('people');
+ assert.equal(await page.locator('#peopleTitle').textContent(),'Hear Ba’s voice today?');
+ assert.equal(await page.locator('#peopleActs a').getAttribute('href'),'tel:+919800000000');
+ const crowd=Array.from({length:20},(_,n)=>({id:n+1,name:n%3?'Person '+n:'A rather long family name '+n,phone:'',every_days:7,since:'2026-12-20',last:'2026-12-24',days:n,due:n>7,due_on:'2026-12-31',paused:n===5,talked_today:!n}));
+ const covered=await page.evaluate(people=>{SaathiPeople.render({today:'2027-01-05',people});const boxes=[...document.querySelectorAll('#peopleList .light')].map(node=>{const at=new DOMMatrix(node.style.transform);return {x:at.e+node.offsetWidth/2,y:at.f,w:node.offsetWidth}}),bad=[];boxes.forEach((a,i)=>boxes.slice(i+1).forEach(b=>{if(Math.abs(a.x-b.x)<(a.w+b.w)/2-4&&Math.abs(a.y-b.y)<66)bad.push([a,b])}));return bad.length},crowd);
+ assert.equal(covered,0,'20 lights keep their names readable at '+width);await fits('twenty people');
+ await page.evaluate(()=>loadViewSections('people',true));await page.waitForFunction(()=>document.querySelectorAll('#peopleList .light').length===2);
+ let talk=null;await page.route('**/api/people/1/talk',route=>{talk=route.request().postDataJSON();return route.fulfill({contentType:'application/json',body:'{"person":{}}'})});
+ await page.evaluate(()=>{const call=document.querySelector('#peopleActs a'),saved=call.onclick;call.onclick=event=>{event?.preventDefault();saved()};call.click()});
+ await page.getByText('Did you talk to').waitFor();assert.equal(talk,null);
+ await page.getByRole('button',{name:'Yes, we talked'}).click();await page.waitForFunction(()=>document.activeElement?.id==='peopleTitle');
+ assert.deepEqual(talk,{answer:'talked'});await page.unroute('**/api/people/1/talk');
+ await page.locator('#peopleAdd').click();assert.equal(await page.evaluate(()=>document.activeElement.id),'personName');await fits('person sentence');await page.keyboard.press('Escape');
+ // A meeting shows its link and its clash, and a decision is saved with its next step.
+ await page.evaluate(()=>openView('meetings'));await page.locator('.meeting-note').waitFor();await fits('meetings');
+ let decided=null;await page.route('**/api/meetings/3/note',route=>{decided=route.request().postDataJSON();return route.fulfill({contentType:'application/json',body:'{"ok":true,"task_added":true}'})});
+ await page.getByLabel('What was decided?').fill('Topic is water.');await page.getByLabel(/Your next step/).fill('Send the outline');
+ await page.evaluate(()=>window.SaathiHub.relabel());assert.equal(await page.getByLabel('What was decided?').inputValue(),'Topic is water.');
+ await page.locator('.meeting-note button[type=submit]').click();await page.waitForFunction(()=>document.activeElement?.id==='meetingsTitle');
+ assert.deepEqual(decided,{held_at:'2026-12-30T10:00:00Z',note:'Topic is water.',next_step:'Send the outline'});await page.unroute('**/api/meetings/3/note');
+ await page.locator('#meetingList .light').first().click();assert.equal(await page.getByRole('link',{name:/^Join/}).getAttribute('href'),'https://meet.example.com/abc');
+ assert.match(await page.locator('#meetingsClash').textContent(),/At the same time as Doctor/);await fits('one meeting');
+ await page.locator('#meetingAdd').click();assert.equal(await page.evaluate(()=>document.activeElement.id),'meetingTitle');await fits('meeting sentence');await page.keyboard.press('Escape');
+ // One box: the guess is shown, can be changed, and nothing is saved before Save.
+ await page.evaluate(()=>openView('overview'));let kept=null;
+ await page.route('**/api/meetings',route=>{if(route.request().method()!=='POST')return route.fallback();kept=route.request().postDataJSON();return route.fulfill({status:201,contentType:'application/json',body:'{"meeting":{}}'})});
+ await page.getByLabel('What is on your mind?').fill('Doctor tomorrow at 5 pm');
+ assert.equal(await page.locator('#captureKinds [aria-pressed=true]').textContent(),'Meeting');assert.match(await page.locator('#captureDetail').textContent(),/5:00/);await fits('capture');
+ await page.getByRole('button',{name:'Bill',exact:true}).click();assert.equal(await page.locator('#captureKinds [aria-pressed=true]').textContent(),'Bill');assert.equal(kept,null);
+ await page.locator('[data-kind=meeting]').click();await page.locator('#captureTitle').fill('Dr Shah');await page.locator('#captureSave').click();
+ await page.waitForFunction(()=>captureText.value===''&&capturePreview.hidden);assert.equal(kept.title,'Dr Shah');assert.match(kept.starts_at,/T11:30:00/);assert.equal(kept.remind_minutes,60);
+ await page.getByLabel('What is on your mind?').fill('I want to die');assert.equal(await page.locator('#captureCare a').getAttribute('href'),'tel:14416');assert.ok(await page.locator('#captureCare').isVisible());
+ await page.getByLabel('What is on your mind?').fill('');await page.unroute('**/api/meetings');
  // Closing the day: one unfinished item, one decision, then a clear end.
  let closed=false,moved=null;
  await page.route('**/api/tasks/1',route=>{moved=route.request().postDataJSON();closed=true;return route.fulfill({contentType:'application/json',body:'{"task":{}}'})});
@@ -91,13 +124,16 @@ module.exports=async function reviewUI(page,width,base){
  await page.unroute('**/api/tasks/1');await page.unroute('**/api/workspace/today');await page.clock.setSystemTime(new Date());
  await page.evaluate(()=>openView('tasks'));
  assert.equal(await page.locator('#taskEditor').getAttribute('open'),null,'Saved tasks lead before the editor is requested');
- await page.locator('#tasks .planning-head button').click();
+ await page.locator('#taskAdd').click();
  assert.ok(await page.locator('#taskEditor').evaluate(editor=>editor.open),'Add task expands the actual editor');
  await page.locator('#taskTitle').fill('Unsaved study step');
- await page.locator('#taskEditor>summary').click();
- await page.locator('#tasks .planning-head button').click();
- assert.equal(await page.locator('#taskTitle').inputValue(),'Unsaved study step','Collapsing an editor preserves its exact unsaved draft');
+ await page.keyboard.press('Escape');
+ await page.locator('#taskAdd').click();
+ assert.equal(await page.locator('#taskTitle').inputValue(),'Unsaved study step','Closing the sheet keeps its exact unsaved draft');
  await page.locator('#taskTitle').fill('');
+ await page.keyboard.press('Escape');assert.ok(await page.locator('#taskList .band').count()>0,'Tasks are grouped by when they happen');
+ await page.evaluate(()=>openView('habits'));await page.locator('#habitAdd').click();assert.equal(await page.evaluate(()=>document.activeElement.id),'habitEditName');await fits('habit sentence');await page.keyboard.press('Escape');
+ await page.evaluate(()=>openView('reminders'));await page.locator('#reminderAdd').click();assert.equal(await page.evaluate(()=>document.activeElement.id),'reminderTitle');await fits('reminder sentence');await page.keyboard.press('Escape');
  for(const theme of ['light','dark']){
   await page.evaluate(theme=>SaathiTheme.apply(theme),theme);
   for(const view of views){
@@ -110,8 +146,8 @@ module.exports=async function reviewUI(page,width,base){
     assert.ok(complete.width>=44&&complete.height>=44,'Completing a task has a distinct full-size touch target');
    }
    if(view==='tasks'){
-    await page.locator('#tasks .planning-head button').click();
-    assert.equal(await page.evaluate(()=>document.activeElement.id),'taskTitle','Add task focuses the actual planner form');
+    await page.locator('#taskAdd').click();
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'taskTitle','Add task focuses the actual planner form');await page.keyboard.press('Escape');
     if(width<=780)assert.equal(await page.locator('.workspace-bottom-nav [data-open="tasks"]').getAttribute('aria-current'),'page','Mobile navigation follows the active planner');
    }
    if(view==='healer')for(const control of ['#healerConsultBtn','#zenToggleBtn'])assert.ok(await contrast(control)>=4.5,`${theme} Care action text remains readable`);
@@ -150,7 +186,7 @@ module.exports=async function reviewUI(page,width,base){
   await page.waitForFunction(language=>document.documentElement.lang===language,language);
   await page.goto(base+'/dashboard');
   await page.locator('#todayFocusStart:not([disabled])').waitFor();
-  if(language!=='en')assert.notEqual(await page.locator('#focusHeading').textContent(),'Today’s focus','New dashboard labels follow the saved language');
+  if(language!=='en')assert.notEqual(await page.locator('#todayNext').textContent(),'If you do one thing','New dashboard labels follow the saved language');
   await page.evaluate(()=>SaathiWorkspace.openNotes());
   assert.notEqual(await page.evaluate(()=>document.activeElement.tagName),'TEXTAREA','Opening Notes does not request a typing keyboard');
   if(language!=='en')assert.notEqual(await page.locator('#quickNotesTitle').textContent(),'Your notes','Notes heading follows the saved language');

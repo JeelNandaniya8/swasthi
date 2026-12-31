@@ -1,0 +1,22 @@
+name: Something is wrong
+description: A page broke, a word is wrong, or something felt unkind.
+body:
+  - type: markdown
+    attributes:
+      value: Please leave out private details. Issues are public.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What were you trying to do, and what happened?
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone or computer, and browser
+      placeholder: Android phone, Chrome
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language in Swasthi
+      options: [English, ગુજરાતી, हिन्दी]

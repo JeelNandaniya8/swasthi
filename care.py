@@ -104,6 +104,7 @@ def register(app,b):
         with db() as (conn,cur):
             cur.execute('SELECT * FROM reminders WHERE id=%s AND user_id=%s FOR UPDATE',(reminder_id,uid));reminder=cur.fetchone()
             if not reminder:return jsonify(error='Reminder not found.'),404
+            if reminder.get('source_id'):return jsonify(error='Change this from its own page.'),409
             if reminder.get('kind')=='medication':return jsonify(error='Use the medication log to record this occurrence.'),409
             if not reminder['active'] or reminder['next_run_at'].isoformat()!=expected:
                 return jsonify(ok=True,already_completed=True,reminder=b['reminder_to_dict'](reminder))

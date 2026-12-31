@@ -63,7 +63,9 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
      }
      else if(pathname==='/api/care/routines/1'){assert.equal(body().action,'edit_instructions');assert.equal(body().version,1);assert.equal(body().confirmed,true);careEdits.push(body());data={ok:true}}
      else if(pathname==='/api/habits')data={habits:[]};
-     else if(pathname==='/api/bills')data={today:'2027-01-05',bills:[{id:1,title:'Electricity',amount:'1240.50',due_date:'2027-01-05',repeats:'monthly'},{id:2,title:'A deliberately long society maintenance bill name',amount:null,due_date:'2027-01-03',repeats:'monthly'}],paid:[{bill_id:1,title:'Electricity',amount:'1180',due_date:'2026-12-05',paid_at:'2026-12-04T09:00:00Z',latest:true}]};
+     else if(pathname==='/api/meetings')data={meetings:[{id:1,title:'Project review with a deliberately long meeting name',place:'https://meet.example.com/abc',minutes:60,repeats:'weekly',remind_minutes:60,starts_at:'2030-01-05T10:30:00Z',over:false},{id:2,title:'Doctor',place:'Clinic, second floor',minutes:30,repeats:'once',remind_minutes:null,starts_at:'2030-01-05T11:00:00Z',over:false}],past:[{meeting_id:3,title:'Teacher',held_at:'2026-12-30T10:00:00Z',note:'',next_step:'',open:true},{meeting_id:4,title:'Bank',held_at:'2026-12-20T10:00:00Z',note:'Bring the passbook.',next_step:'Find the passbook',open:false}]};
+     else if(pathname==='/api/people')data={today:'2027-01-05',people:[{id:1,name:'Ba',phone:'+919800000000',every_days:7,since:'2026-12-20',last:'2026-12-24',days:12,due:true,due_on:'2026-12-31',paused:false,talked_today:false},{id:2,name:'A deliberately long name for an old school friend',phone:'',every_days:30,since:'2027-01-05',last:'2027-01-05',days:0,due:false,due_on:'2027-02-04',paused:false,talked_today:true}]};
+     else if(pathname==='/api/bills')data={today:'2027-01-05',bills:[{id:1,title:'Electricity',amount:'1240.50',due_date:'2027-01-05',repeats:'monthly',remind_days:1},{id:2,title:'A deliberately long society maintenance bill name',amount:null,due_date:'2027-01-03',repeats:'monthly',remind_days:1}],paid:[{bill_id:1,title:'Electricity',amount:'1180',due_date:'2026-12-05',paid_at:'2026-12-04T09:00:00Z',latest:true}]};
      else if(pathname==='/api/push/config')data={enabled:false};
      else if(pathname==='/api/referrals')data={referral_code:'fixture',referral_url:base,invited:0,qualified:0,bonus_days:0};
      else if(pathname==='/api/mock-tests/history')data={tests:[]};
@@ -117,7 +119,7 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
     return route.fulfill({contentType:types[path.extname(local)]||'application/octet-stream',body:fs.readFileSync(local)});
    });
    if(process.env.SAATHI_NOTES_REVIEW){await require('./notes_mobile.cjs')(page,width,base,true);await require('./notes_mobile.cjs')(page,width,base);await context.close();assert.deepEqual(errors,[]);continue}
-   if(process.env.SAATHI_UI_REVIEW){await require('./workspace_ui.cjs')(page,width,base);await context.close();assert.deepEqual(errors,[],'No uncaught errors during UI review');continue}
+   if(process.env.SAATHI_UI_REVIEW){await require('./workspace_ui.cjs')(page,width,base);if(width===1280){language='en';await require('./morning_brief.cjs')(page,base)}await context.close();assert.deepEqual(errors,[],'No uncaught errors during UI review');continue}
    await page.goto(base+'/dashboard');
    await page.locator('#todayTasks .hub-task-title').waitFor();
    await page.waitForFunction(()=>document.querySelector('#workspaceStatus').hidden);
@@ -139,7 +141,7 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    assert.equal(await page.locator('.nav > a[href="/chat"]').count(),1);
    assert.equal(await page.locator('#moreNavigation [data-view="study"],#moreNavigation [data-view="healer"]').count(),2,'Study and Care remain reachable');
    assert.equal(await page.locator('.nav-group').count(),3,'Secondary tools are grouped instead of one long list');
-   await page.getByText('Owned upcoming exam · 2 days left',{exact:true}).waitFor();
+   await page.locator('.day-line',{hasText:'Your exam is in 2 days.'}).waitFor();
    assert.ok(await page.locator('.day-moment').first().evaluate(node=>node.getBoundingClientRect().bottom+scrollY<innerHeight),'The next timed action is in view without scrolling');
    assert.ok(await page.evaluate(()=>{const before=document.documentElement.dataset.theme;document.documentElement.dataset.theme='light';const light=getComputedStyle(document.body).getPropertyValue('--paper').trim();document.documentElement.dataset.theme='dark';const dark=getComputedStyle(document.body).getPropertyValue('--paper').trim();if(before)document.documentElement.dataset.theme=before;else delete document.documentElement.dataset.theme;return Boolean(light&&dark&&light!==dark)}),'Light and dark workspace surfaces are distinct');
    assert.ok(!requests.some(url=>/dashboard-(study|care|mindmaps)\.js/.test(url)),'Heavy tools must not load on Today');
@@ -150,7 +152,7 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    await page.locator('[data-large-text]').click();
    assert.equal(await page.locator('html').getAttribute('data-text-size'),'large');
    assert.equal(await page.locator('[data-large-text]').getAttribute('aria-pressed'),'true');
-   assert.equal(await page.locator('#dailyPreferenceSummary').evaluate(el=>getComputedStyle(el).fontSize),'18px');
+   assert.ok(await page.locator('#dailyPreferenceSummary').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=20,'Large text is larger than the normal 17px');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Large text fits the workspace');
    assert.equal(await page.evaluate(()=>localStorage.getItem('saathi-large-text')),'on');
    await page.locator('[data-large-text]').click();
@@ -191,8 +193,9 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    assert.ok(requests.includes('/locale-hi.js'));
    await page.locator('#languageSelect').selectOption('en');
    await page.waitForFunction(()=>document.querySelector('[data-care-routines]').textContent==='Open medication log');
-   await page.waitForFunction(()=>document.querySelector('.focus-shortcut b').textContent==='Make a little room to focus');
+   await page.waitForFunction(()=>!/[\u0900-\u0aff]/.test(document.querySelector('[data-focus-session]').textContent));
    await page.evaluate(()=>openView('checkins'));
+   await page.locator('.checkin-share summary').click();
    const [summaryFile]=await Promise.all([page.waitForEvent('download'),page.locator('#downloadCheckinSummary').click()]);
    const summaryText=fs.readFileSync(await summaryFile.path(),'utf8');
    assert.ok(summaryText.includes('Mood: 3/5'));assert.ok(!summaryText.includes('Private summary fixture'));
@@ -204,7 +207,7 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    assert.equal(await page.locator('#reminderTitle').inputValue(),'How are you feeling today?');
    assert.equal(await page.locator('#reminderTime').inputValue(),'','No timing is inferred');
    assert.equal(await page.locator('#reminderRecurrence').inputValue(),'once');
-   await page.locator('#reminderTitle').fill('Keep my draft');
+   await page.locator('#reminderTitle').fill('Keep my draft');await page.keyboard.press('Escape');
    await page.evaluate(()=>openView('healer'));
    await page.locator('#healer [data-schedule-checkin]').click();
    assert.equal(await page.locator('#reminderTitle').inputValue(),'Keep my draft');
@@ -395,9 +398,10 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    assert.ok(await page.locator('#taskEditor').evaluate(editor=>editor.open),'The empty-state action opens the actual task editor');
    assert.equal(await page.evaluate(()=>document.activeElement.id),'taskTitle','The empty-state action focuses task entry');
    assert.ok(await page.locator('#tasks').isVisible(),'Empty focus leads to the working planner');
+   await page.keyboard.press('Escape');
    await page.evaluate(()=>openView('tasks'));
-   await page.locator('#tasks').getByRole('button',{name:'Completed',exact:true}).click();
-   await page.locator('#tasks .item.done').waitFor();
+   if(!await page.locator('#tasks .band.done').evaluate(band=>band.open))await page.locator('#tasks .band.done > summary').click();
+   await page.locator('#tasks .band.done .band-rows > *').first().waitFor();
    await page.addInitScript(()=>addEventListener('DOMContentLoaded',()=>document.getElementById('newChat')?.click()));
    await page.goto(base+'/chat?conversation=7');
    await page.waitForFunction(()=>!document.querySelector('#chatInput').disabled);await page.locator('#chatInput').fill('Draft typed while history loads');assert.equal(await page.locator('#sendButton').isDisabled(),true,'Send waits for consistent saved history');
@@ -697,21 +701,20 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
     const fit=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('body *')].map(el=>({tag:el.tagName,cls:el.className,rect:el.getBoundingClientRect()})).filter(x=>x.rect.width&&x.rect.height&&(x.rect.right>innerWidth+1||x.rect.left< -1)).slice(0,12).map(x=>({tag:x.tag,cls:x.cls,left:x.rect.left,right:x.rect.right}))}));
     assert.ok(fit.scroll<=fit.width+1,'Landing must fit '+screen+'px: '+JSON.stringify(fit));
     assert.ok(await page.locator('#heroCta').isVisible(),'Primary action remains visible');
-    assert.ok(await page.locator('#heroLogin').isVisible(),'Login is available without opening the mobile menu');
-    assert.equal(await page.locator('#heroLogin').getAttribute('href'),'/account?tab=login');
+    assert.ok(await page.locator('#navCta').isVisible(),'The way in stays in the header');
    }
    await page.locator('[data-lang="gu"]').click();
-   await page.waitForFunction(()=>document.getElementById('navCta').textContent==='Swasthi ખોલો →');
-   assert.equal(await page.locator('#how h2').textContent(),'પહેલી મિનિટથી ઉપયોગી.');assert.equal(await page.locator('#pricing .section-head h2').textContent(),'મફતમાં શરૂ કરો. વધારાનાં સાધનો ઉપલબ્ધ થાય ત્યારે upgrade કરો.');
-   assert.ok((await page.locator('#heroLogin').textContent()).includes('લૉગ'));
-   assert.match(await page.locator('#heroH1').textContent(),/રોજની મહત્વની બાબતોમાં/);assert.equal(await page.locator('.hero-stage').getAttribute('aria-label'),'Swasthiનું ડેશબોર્ડ અને reminderનું પૂર્વાવલોકન');assert.match(await page.locator('[data-theme-toggle]').first().getAttribute('aria-label'),/દેખાવ/);
+   await page.waitForFunction(()=>document.getElementById('navCta').textContent==='Swasthi ખોલો');
+   assert.match(await page.locator('#heroH1').textContent(),/શાંત જગ્યા/);assert.equal(await page.locator('#morning h2').textContent(),'એક વાક્ય પૂરતું છે.');
+   assert.equal(await page.locator('#people img').getAttribute('src'),'/landing-people-gu.webp','Screens follow the chosen language');
    await page.locator('[data-lang="hi"]').click();
-   assert.equal(await page.locator('#navCta').textContent(),'Swasthi खोलें →');
-   assert.equal(await page.locator('#how h2').textContent(),'पहले मिनट से उपयोगी।');
-   assert.ok((await page.locator('#heroLogin').textContent()).includes('लॉग'));
-   assert.match(await page.locator('#heroH1').textContent(),/हर दिन की ज़रूरी बातों में/);assert.equal(await page.locator('.hero-stage').getAttribute('aria-label'),'Swasthi डैशबोर्ड और रिमाइंडर का पूर्वावलोकन');
-   await page.emulateMedia({reducedMotion:'reduce'});
-   assert.equal(await page.locator('.reveal').first().evaluate(el=>getComputedStyle(el).opacity),'1','Reduced motion keeps marketing content visible');
+   assert.equal(await page.locator('#navCta').textContent(),'Swasthi खोलें');
+   assert.match(await page.locator('#heroH1').textContent(),/शांत जगह/);assert.equal(await page.locator('#bills img').getAttribute('src'),'/landing-bills-hi.webp');
+   await page.locator('[data-waitlist]').click();assert.ok(await page.locator('#waitlistDialog').isVisible());await page.keyboard.press('Escape');
+   await page.route('**/api/me',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({user:null,csrf_token:'fixture'})}));
+   await page.goto(base+'/account.html?tab=login&lang=gu');await page.waitForFunction(()=>document.getElementById('title').textContent.includes('તમારો દિવસ'));
+   for(const screen of [320,390,768,1280]){await page.setViewportSize({width:screen,height:760});for(const tab of ['signup','login']){await page.evaluate(value=>switchTab(value),tab);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Account must fit '+screen+'px')}}
+   await page.locator('#loginPassword').fill('visible-1');await page.locator('#loginForm .password-visibility').click();assert.equal(await page.locator('#loginPassword').getAttribute('type'),'text');
    assert.deepEqual(errors,[],'No uncaught errors in real pages');
    console.log('PASS: real Chromium '+width+'px, deferred tools/retry, English/Gujarati, private user text, focus reopen, search escaping and chat edit cancellation');
    await context.close();

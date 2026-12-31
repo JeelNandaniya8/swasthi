@@ -184,7 +184,6 @@ def test_branded_dialogs_replace_native_prompts_and_confirm_destructive_actions(
         "function finishConfirm(",
         'id="habitDialog"',
         'id="habitEditForm"',
-        'id="habitEditFrequency"',
         "await confirmAction({title:'Delete this task?'",
         "await confirmAction({title:'Delete this reminder?'",
         "await confirmAction({title:'Delete this habit?'",
@@ -255,18 +254,21 @@ def test_service_worker_never_caches_api_responses():
 
 
 def test_interactive_pages_have_visible_keyboard_focus():
-    for name in ("account.html", "chat.html", "dashboard.html", "saathi.html"):
+    for name in ("account.html", "chat.html", "dashboard.html", "landing.css"):
         text = (ROOT / name).read_text(encoding="utf-8")
         assert ":focus-visible" in text, name
     assert ":focus-visible" in (ROOT / "public.css").read_text(encoding="utf-8")
 
 
-def test_landing_navigation_and_faq_expose_accessible_state():
+def test_landing_questions_screens_and_languages_are_accessible():
     text = (ROOT / "saathi.html").read_text(encoding="utf-8")
-    assert 'aria-controls="mobileMenu"' in text
-    assert "setAttribute('aria-expanded'" in text
-    assert "faq-answer-" in text
-    assert '<span class="card-status">Visible to you</span>' in text
+    assert text.count("<details>") == text.count("<summary>") == 3
+    assert all(f'data-lang="{lang}"' in text for lang in ("en", "gu", "hi"))
+    shots = re.findall(r'<img src="/landing-(\w+)-en\.webp" data-shot="(\w+)" alt="[^"]+"', text)
+    assert len(shots) == 5
+    for name, key in shots:
+        assert name == key
+        assert all((ROOT / f"landing-{name}-{lang}.webp").is_file() for lang in ("en", "gu", "hi"))
 
 
 def test_launch_readiness_files_are_wired():
@@ -305,8 +307,9 @@ def test_interface_polish_has_readable_core_typography_and_balanced_chat_header(
         "background:linear-gradient(135deg,var(--accent),var(--accent-deep))",
     ):
         assert marker in chat
-    assert ".field input{height:50px" in account
-    assert "font-size:15px" in account
+    assert "height:52px" in account and "font-size:22px" in account
+    assert not re.search(r"font-size:(?:[0-9]|1[0-5])px", account), "Sign-in text stays readable for older eyes"
+    assert all(f'data-lang="{lang}"' in account for lang in ("en", "gu", "hi"))
     assert "background:linear-gradient(135deg,var(--accent),var(--accent-deep))" in public
     assert 'aria-controls="sidebar" aria-expanded="false"' in chat
     assert 'aria-controls="sidebar" aria-expanded="false"' in dashboard

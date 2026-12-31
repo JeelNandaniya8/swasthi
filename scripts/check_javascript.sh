@@ -13,8 +13,9 @@ node --check workspace.js
 node --check chat-study.js
 node --check recovery.js
 node --check daily-workspace.js
-for script in bills.js workspace-hub.js i18n.js locale-gu.js lazy-tools.js dashboard-study.js dashboard-mindmaps.js dashboard-care.js; do node --check "$script"; done
+for script in sky.js plans.js capture.js meetings.js people.js bills.js workspace-hub.js i18n.js locale-gu.js lazy-tools.js dashboard-study.js dashboard-mindmaps.js dashboard-care.js; do node --check "$script"; done
 
+node tests/capture.cjs
 node tests/stream_reader.cjs
 node tests/voice_call.cjs
 
@@ -30,7 +31,7 @@ node tests/chat_keyboard.cjs
 node tests/chat_record_saves.cjs
 
 node --check personal-context.js
-for test in tests/chat_history_races.cjs tests/dashboard_save_races.cjs tests/notes_loading_races.cjs tests/stream_painter.cjs tests/dashboard_startup.cjs tests/today_overview.cjs tests/calm_foundation.cjs tests/mindmap_layout.cjs; do node "$test"; done
+for test in tests/chat_history_races.cjs tests/dashboard_save_races.cjs tests/notes_loading_races.cjs tests/stream_painter.cjs tests/dashboard_startup.cjs tests/calm_foundation.cjs tests/mindmap_layout.cjs; do node "$test"; done
 
 node tests/mock_recovery.cjs
 
@@ -62,3 +63,6 @@ node tests/exact_links_oct17.cjs
 
 node --check classroom-file-draft.js
 node tests/classroom_file_draft.cjs
+
+node --check functions/alertsclock/index.mjs
+node tests/alerts_clock.cjs

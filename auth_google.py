@@ -149,9 +149,9 @@ def register(app, backend):
                     ref = str(data.get('ref') or '').strip().upper()[:40]
                     cur.execute('SELECT id FROM users WHERE referral_code=%s', (ref,))
                     inviter = cur.fetchone() if ref else None
-                    cur.execute('''INSERT INTO users (name,username,email,password_hash,plan,plan_status,session_version,google_subject,email_verified_at,referral_code,referred_by_id,created_at)
-                        VALUES (%s,%s,%s,%s,'free','active',1,%s,%s,%s,%s,%s) RETURNING *''',
-                        (name, username, email, generate_password_hash(secrets.token_urlsafe(32)), subject, now, secrets.token_hex(6).upper(), inviter['id'] if inviter else None, now))
+                    cur.execute('''INSERT INTO users (name,username,email,password_hash,plan,plan_status,session_version,google_subject,email_verified_at,referral_code,referred_by_id,created_at,language)
+                        VALUES (%s,%s,%s,%s,'free','active',1,%s,%s,%s,%s,%s,%s) RETURNING *''',
+                        (name, username, email, generate_password_hash(secrets.token_urlsafe(32)), subject, now, secrets.token_hex(6).upper(), inviter['id'] if inviter else None, now, data.get('language') if data.get('language') in ('gu', 'hi') else 'en'))
                 user = cur.fetchone()
             if 'picture' in claims:
                 cur.execute('UPDATE users SET avatar_url=%s WHERE id=%s RETURNING *', (avatar_url(claims['picture']), user['id']))
