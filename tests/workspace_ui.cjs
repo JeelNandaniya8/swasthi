@@ -1,7 +1,7 @@
 // Visual regressions use the same isolated API fixtures as the core browser suite.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 module.exports=async function reviewUI(page,width,base){
- const views=['overview','tasks','money','body','bills','people','meetings','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
+ const views=['overview','tasks','money','body','home','bills','people','meetings','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
  const artifacts=process.env.SAATHI_UI_ARTIFACTS;
  if(artifacts)fs.mkdirSync(artifacts,{recursive:true});
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -26,7 +26,7 @@ module.exports=async function reviewUI(page,width,base){
  assert.equal(await page.locator('#sidebar .brand img').getAttribute('src'),'/saathi-icon.svg','Dashboard retains the existing Saathi logo');
  assert.equal(await page.locator('#todayFocusTitle').textContent(),'Search','Focus uses the actual returned task');
  assert.equal(await page.locator('.day-moment b').first().textContent(),'Timed fixture','The day shows only returned moments');
- assert.equal(await page.locator('.life-area').count(),9);assert.match(await page.locator('#life-work').textContent(),/3/);assert.match(await page.locator('#life-study').textContent(),/2/);
+ assert.equal(await page.locator('.life-area').count(),12);assert.match(await page.locator('#life-work').textContent(),/3/);assert.match(await page.locator('#life-study').textContent(),/2/);
  for(const phase of ['dawn','day','dusk','night']){
   await page.evaluate(value=>document.querySelector('.main').dataset.phase=value,phase);
   await page.waitForTimeout(20);
@@ -94,6 +94,27 @@ module.exports=async function reviewUI(page,width,base){
  await page.locator('#bodyValue').fill('126');await page.locator('#bodySecond').fill('80');await page.locator('#bodySave').click();await page.waitForFunction(()=>document.activeElement?.id==='bodyTitle');
  delete measured.client_id;assert.deepEqual(measured,{kind:'pressure',value:'126',second:'80',meal:''});await page.unroute('**/api/body/readings');
  await page.getByRole('button',{name:'Show the doctor'}).click();assert.match(await page.locator('#bodyCardList').textContent(),/B\+.*A deliberately long medicine name.*130\/85.*142.5 mg\/dL, after food/);await fits('doctor card');await page.locator('#bodyCardClose').click();
+ await page.evaluate(()=>openView('overview'));
+ // Care: a breath with no score, then one sense at a time. Leaving the page ends the breath.
+ await page.evaluate(()=>openView('healer'));await page.locator('#careActs .sky-primary').waitFor();await fits('care');
+ await page.getByRole('button',{name:'Breathe with me'}).click();assert.match(await page.locator('#careTitle').textContent(),/Breathe in 4/);await page.waitForFunction(()=>/Breathe out/.test(careTitle.textContent),null,{timeout:8000});await fits('breathing');
+ await page.locator('#careActs button').click();assert.equal(await page.locator('#careTitle').textContent(),'That was enough.');
+ await page.getByRole('button',{name:'Come back to this moment'}).click();assert.equal(await page.locator('.care-star').count(),5);await page.getByRole('button',{name:'Done'}).click();assert.equal(await page.locator('.care-star').count(),4);assert.equal(await page.locator('#careTitle').textContent(),'Touch 4 things near your hands.');
+ for(let n=0;n<4;n++)await page.getByRole('button',{name:'Done'}).click();assert.equal(await page.locator('#careActs a').getAttribute('href'),'tel:14416');await page.getByRole('button',{name:'Finish'}).click();
+ await page.locator('[data-sound=rain]').click();assert.equal(await page.locator('[data-sound=rain]').getAttribute('aria-pressed'),'true');await page.locator('[data-sound=rain]').click();assert.equal(await page.locator('[data-sound][aria-pressed=true]').count(),0);
+ await page.evaluate(()=>openView('overview'));
+ // Home is a house: a window lights as its day comes near, and a place can be found by name.
+ await page.evaluate(()=>openView('home'));await page.locator('#homeList .light').first().waitFor();await fits('home');
+ assert.equal(await page.locator('#homeTitle').textContent(),'Gas cylinder');const glow=await page.locator('#homeList .light').evaluateAll(nodes=>nodes.map(node=>Number(node.style.getPropertyValue('--near'))));assert.ok(glow[0]===1&&glow[0]>glow[1]&&glow[1]>glow[2],'Windows glow by nearness');
+ const panes=await page.evaluate(()=>{const spots=[...document.querySelectorAll('#homeList .light')].map(node=>node.getBoundingClientRect());return spots.some((a,i)=>spots.slice(i+1).some(b=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1))});assert.equal(panes,false,'Windows stay apart at '+width);
+ let finished=null;await page.route('**/api/home/1/done',route=>{finished=route.request().postDataJSON();return route.fulfill({contentType:'application/json',body:'{"thing":{"id":1}}'})});
+ await page.getByRole('button',{name:'Taken care of'}).click();await page.waitForFunction(()=>/taken care of/.test(homeTitle.textContent));assert.deepEqual(finished,{next_on:'2027-01-05'});assert.ok(await page.locator('#homeActs').getByRole('button',{name:'Undo'}).isVisible());await page.unroute('**/api/home/1/done');
+ await page.locator('#homeList .light',{hasText:'Passport'}).click();assert.match(await page.locator('#homeSay').textContent(),/Blue cupboard/);
+ let stored=null;await page.route('**/api/home',route=>route.request().method()==='POST'?(stored=route.request().postDataJSON(),route.fulfill({status:201,contentType:'application/json',body:'{"thing":{"id":3}}'})):route.fallback());
+ await page.locator('#homeAdd').click();assert.equal(await page.evaluate(()=>document.activeElement.id),'homeName');await fits('home sentence');
+ await page.locator('#homeName').fill('Keys');await page.locator('#homePlace').fill('Under the lamp');await page.locator('#homeSave').click();await page.waitForFunction(()=>document.activeElement?.id==='homeTitle');
+ delete stored.client_id;assert.deepEqual(stored,{title:'Keys',place:'Under the lamp',next_on:null,every_months:null,remind_days:7});await page.unroute('**/api/home');
+ await page.locator('#homeAllSection summary').click();await page.locator('#homeFind').fill('steel');assert.equal(await page.locator('#homeRows .sky-row').count(),1);await page.locator('#homeFind').fill('zzz');assert.ok(await page.locator('#homeNone').isVisible());await fits('home search');await page.locator('#homeFind').fill('');
  await page.evaluate(()=>openView('overview'));
  // People are lights: far ones waited longer, names never overlap, and Swasthi never records a talk by itself.
  await page.evaluate(()=>openView('people'));await page.locator('#peopleList .light').first().waitFor();await fits('people');
@@ -172,7 +193,7 @@ module.exports=async function reviewUI(page,width,base){
     assert.equal(await page.evaluate(()=>document.activeElement.id),'taskTitle','Add task focuses the actual planner form');await page.keyboard.press('Escape');
     if(width<=780)assert.equal(await page.locator('.workspace-bottom-nav [data-open="tasks"]').getAttribute('aria-current'),'page','Mobile navigation follows the active planner');
    }
-   if(view==='healer')for(const control of ['#healerConsultBtn','#zenToggleBtn'])assert.ok(await contrast(control)>=4.5,`${theme} Care action text remains readable`);
+   if(view==='healer')assert.ok(await contrast('#careActs .sky-primary')>=4.5,`${theme} Care action text remains readable`);
    if(theme==='light')await capture(view);
   }
   await page.evaluate(()=>SaathiWorkspace.openNote(3));

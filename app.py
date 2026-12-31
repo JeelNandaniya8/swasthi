@@ -56,6 +56,7 @@ import alerts
 import bills
 import body
 import people
+import household
 import meetings
 import money
 import response_insights
@@ -1032,7 +1033,7 @@ def join_waitlist():
 def account_page():
     if session.get("user_id") and require_user_id():
         destination = request.args.get("next", "/dashboard")
-        if not re.fullmatch(r"/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|money|body|bills|people|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
+        if not re.fullmatch(r"/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|money|body|home|bills|people|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
             destination = "/dashboard"
         return redirect(destination)
     return send_from_directory(".", "account.html")
@@ -1112,6 +1113,7 @@ def public_styles():
 @app.get("/bills.js")
 @app.get("/money.js")
 @app.get("/body.js")
+@app.get("/home.js")
 @app.get("/people.js")
 @app.get("/capture.js")
 @app.get("/sky.js")
@@ -5154,6 +5156,8 @@ def export_data():
     body_fact_rows = cur.fetchall()
     cur.execute("SELECT * FROM body_readings WHERE user_id = %s ORDER BY id", (user_id,))
     body_reading_rows = cur.fetchall()
+    cur.execute("SELECT * FROM home_things WHERE user_id = %s ORDER BY id", (user_id,))
+    home_rows = cur.fetchall()
     cur.execute("SELECT * FROM people WHERE user_id = %s ORDER BY id", (user_id,))
     people_rows = cur.fetchall()
     cur.execute("SELECT * FROM person_talks WHERE user_id = %s ORDER BY id", (user_id,))
@@ -5251,6 +5255,7 @@ def export_data():
         "money_entries": [clean(row) for row in money_entry_rows],
         "body_facts": [clean(row) for row in body_fact_rows],
         "body_readings": [clean(row) for row in body_reading_rows],
+        "home_things": [clean(row) for row in home_rows],
         "people": [clean(row) for row in people_rows],
         "person_talks": [clean(row) for row in person_talk_rows],
         "meetings": [clean(row) for row in meeting_rows],
@@ -5956,6 +5961,7 @@ bills.register(app, globals())
 people.register(app, globals())
 meetings.register(app, globals())
 money.register(app, globals())
+household.register(app, globals())
 body.register(app, globals())
 
 

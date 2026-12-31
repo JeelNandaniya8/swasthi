@@ -33,8 +33,10 @@
   function choices(select,values,label){for(const value of values)if(![...select.options].some(option=>option.value===String(value))){const option=el('option');option.value=value;select.append(option)}for(const option of select.options)option.textContent=label(option.value)}
   /** One sheet: opens on a sentence, keeps what was typed when saving fails, and returns focus. */
   function sheet({dialog,form,error,close,save,back}){
-    close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>{if(!back.hidden)back.focus()});
-    form.onsubmit=async event=>{event.preventDefault();const button=event.submitter||form.querySelector('[type=submit]');if(button.disabled)return;button.disabled=true;error.textContent='';try{await save()}catch(problem){error.textContent=t(problem.message)}finally{button.disabled=false}};
+    let saving=false;close.onclick=()=>dialog.close();
+    // After a save the page itself takes the focus, so only a plain close hands it back.
+    dialog.addEventListener('close',()=>{if(!saving&&!back.hidden)back.focus();saving=false});
+    form.onsubmit=async event=>{event.preventDefault();const button=event.submitter||form.querySelector('[type=submit]');if(button.disabled)return;button.disabled=true;error.textContent='';saving=true;try{await save()}catch(problem){saving=false;error.textContent=t(problem.message)}finally{button.disabled=false}};
   }
   // Faint far stars give the sky depth. They carry no meaning and never move.
   function dust(canvas){

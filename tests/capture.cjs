@@ -43,6 +43,9 @@ measured('BP 130/85',{kind:'pressure',value:'130',second:'85'});measured('aaje b
 measured('sugar 142 after lunch',{kind:'sugar',value:'142',meal:'after'});measured('khali pet sugar 98',{kind:'sugar',value:'98',meal:'fasting'});measured('शुगर 142 है',{kind:'sugar',value:'142'});
 measured('fever 101.2',{kind:'temperature',value:'101.2'});measured('vajan 62.5 kg',{kind:'weight',value:'62.5'});measured('oxygen 97',{kind:'oxygen',value:'97'});
 for(const text of ['Buy sugar 2 kg','sugar 100 g','sugar 50 rs','Pay weight machine 500 on 10 January','BP 85/130'])assert.notEqual(parse(text,now).kind,'reading',text);
+check('Passport is kept in the blue cupboard',{kind:'thing',title:'Passport',place:'the blue cupboard'});check('I kept the spare keys under the lamp',{kind:'thing',title:'Spare keys',place:'under the lamp'});
+check('પાસપોર્ટ કબાટમાં મૂક્યો છે',{kind:'thing',title:'પાસપોર્ટ કબાટમાં મૂક્યો'});check('Fridge warranty 12 March 2028',{kind:'thing',title:'Fridge warranty',day:'2028-03-12'});check('Passport expires on 5 June 2027',{kind:'thing',day:'2027-06-05'});
+check('Ravi is in the hospital',{kind:'task'});
 assert.equal(ready('spent',parse('chai',now)),false);
 console.log('PASS capture box: money spent, bills, meetings, people, reminders, tasks, notes and care in English, Gujarati and Hindi');
 

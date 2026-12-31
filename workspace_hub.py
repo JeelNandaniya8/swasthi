@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 
 from flask import jsonify, request
 
+import household
 import meetings
 import money
 import people
@@ -113,6 +114,7 @@ def register(app, b):
             bills = [{'id': row['id'], 'title': row['title'], 'days': (row['due_date'] - local_date).days} for row in cur.fetchall()]
             purse = money.state(cur, uid, local_date)
             purse = purse and {name: purse.get(name) for name in ('today_left', 'over', 'short')}
+            house = household.soonest(cur, uid, local_date)
             close = [{'id': p['id'], 'name': p['name'], 'days': p['days'], 'due': p['due'], 'birthday': p['birthday_in'] == 0, 'phone': p['phone']} for p in people.load(cur, uid, local_date) if not p['paused']][:6]
             planned = meetings.upcoming(cur, uid, now, zone)
             local = lambda item: datetime.fromisoformat(item['starts_at']).astimezone(zone).date()
@@ -131,7 +133,7 @@ def register(app, b):
                 ORDER BY updated_at DESC LIMIT 1''', (uid, uid))
             recent = cur.fetchone()
         return jsonify(tasks=tasks, revision_due=due, recent_chat=dict(recent) if recent else None,next_exam=next_exam,
-                       day=day, open_tasks=open_tasks, stars=stars, bills=bills, people=close, meeting=meeting, money=purse)
+                       day=day, open_tasks=open_tasks, stars=stars, bills=bills, people=close, meeting=meeting, money=purse, home=house)
 
     def settle(cur, row, now):
         if row and row['status'] == 'running' and focus_elapsed(row, now) >= row['duration_seconds']:

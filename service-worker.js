@@ -18,6 +18,7 @@ const CARE_ALERTS={
   bill:{url:'/dashboard#bills',en:'A bill needs your attention. Open Swasthi to see it.',gu:'એક બિલ ભરવાનું યાદ રાખજો. જોવા માટે Swasthi ખોલો.',hi:'एक बिल भरना याद रखें। देखने के लिए Swasthi खोलें।'},
   meeting:{url:'/dashboard#meetings',en:'A meeting is coming up. Open Swasthi to see it.',gu:'તમારી એક મુલાકાત આવી રહી છે. જોવા માટે Swasthi ખોલો.',hi:'आपकी एक मुलाकात आने वाली है। देखने के लिए Swasthi खोलें।'},
   birthday:{url:'/dashboard#people',en:'Someone close to you has a birthday today. Open Swasthi to see who.',gu:'આજે તમારા એક પોતાના માણસનો જન્મદિવસ છે. કોનો, એ જોવા Swasthi ખોલો.',hi:'आज आपके किसी अपने का जन्मदिन है। किसका, यह देखने के लिए Swasthi खोलें।'},
+  home:{url:'/dashboard#home',en:'Something at home needs you. Open Swasthi to see what.',gu:'ઘરની એક વાત યાદ રાખવાની છે. શું, એ જોવા Swasthi ખોલો.',hi:'घर की एक बात याद रखनी है। क्या, यह देखने के लिए Swasthi खोलें।'},
   person:{url:'/dashboard#people',en:'Is there a moment today to call someone close, just to ask how they are?',gu:'આજે તમારા એક પોતાના માણસને ખાલી હાલચાલ પૂછવા ફોન કરશો?',hi:'आज अपने किसी करीबी को बस हालचाल पूछने के लिए फ़ोन करेंगे?'}
 };
 

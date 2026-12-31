@@ -1,230 +1,72 @@
-/* ── Wellbeing space Logic ────────────────────────── */
-function scrollHealerTo(id){
-  const el=$(id);
-  if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
-}
+/* Care is a night sea and one light that breathes. It asks nothing: no form, no score, no record of a visit. */
+(function(){
+  'use strict';
+  const {t,el,action,watch,small}=window.SaathiSky,$=id=>document.getElementById(id),IN=4,OUT=6;
+  // One sense at a time, from many things to one. A star goes out as each is found, until only this moment is left.
+  const SENSES=['Name 5 things you can see.','Touch 4 things near your hands.','Listen for 3 sounds.','Notice 2 smells around you.','Take 1 slow sip of water.'];
+  let mode='rest',timer=0,left=0,breaths=0,sense=0;
+  const here=()=>$('healer').classList.contains('active');
 
-function quickSelectSymptom(text){
-  $('healerSymptomInput').value=text;
-  runHealerConsultation();
-}
-
-async function runHealerConsultation(){
-  const symptomText=($('healerSymptomInput').value||'').trim();
-  if(!symptomText){
-    toast('Please describe your symptoms or select a quick topic above.','warning');
-    $('healerSymptomInput').focus();
-    return;
-  }
-
-  const lang=$('healerLanguageSelect').value||'en';
-  const btn=$('healerConsultBtn');
-  btn.disabled=true;
-  btn.textContent='Preparing your guide…';
-
-  try{
-    const res=await api('/api/healer/consult',{
-      method:'POST',
-      body:JSON.stringify({symptoms:symptomText,language:lang})
-    });
-
-    if(res.ok&&res.report){
-      renderHealerReport(res.report);
-      toast('Your preparation guide is ready','success');
+  function link(label,href,cls){const node=el('a',t(label),cls);node.href=href;return node}
+  function show(){
+    const title=$('careTitle'),line=$('careSay'),acts=$('careActs'),sky=$('careSky');sky.dataset.mode=mode;
+    if(mode==='breathe')return;
+    acts.replaceChildren();
+    if(mode==='rest'){
+      title.textContent=t(breaths?'That was enough.':'You can stop here for a minute.');line.textContent=t(breaths?'Stay as long as you like.':'Nothing on this page asks anything of you.');
+      acts.append(action(breaths?'Breathe again':'Breathe with me',breathe,'sky-primary'),link('Just talk it through','/chat?care=listen','sky-secondary'),action('Come back to this moment',()=>{mode='senses';sense=0;show();$('careTitle').focus()}));
+    }else if(sense<SENSES.length){
+      title.textContent=t(SENSES[sense]);line.textContent=t('Say them aloud or only in your mind. There is no hurry.');
+      acts.append(action('Done',()=>{sense++;show();$('careTitle').focus()},'sky-primary'),action('Stop',rest));
     }else{
-      toast('Could not prepare your guide. Please try again.','error');
+      title.textContent=t('You are here, now.');line.textContent=t('If it still feels too heavy, talking to a person helps.');
+      acts.append(link('Call 14416','tel:14416','sky-primary'),action('Breathe with me',breathe,'sky-secondary'),action('Finish',rest));
     }
-  }catch(err){
-    toast(err.message||'Could not connect. Please retry.','error');
-  }finally{
-    btn.disabled=false;
-    btn.textContent='Prepare my next steps';
+    stars();
   }
-}
-
-function renderHealerReport(report){
-  const out=$('healerResultOutput');out.style.display='block';out.replaceChildren();
-  const card=document.createElement('article');card.className='panel wellbeing-result';
-  const title=document.createElement('h2');title.textContent=report.comfort_title;
-  const intro=document.createElement('p');intro.textContent=report.comfort_message;
-  const explanation=document.createElement('p');explanation.textContent=report.body_explanation;
-  card.append(title,intro,explanation);
-  for(const item of report.home_remedies||[]){
-    const section=document.createElement('section'),heading=document.createElement('h3'),text=document.createElement('p');
-    heading.textContent=item.title;text.textContent=item.tip;section.append(heading,text);card.append(section);
+  function rest(){clearInterval(timer);mode='rest';show();$('careTitle').focus()}
+  function breathe(){
+    mode='breathe';breaths=0;show();const acts=$('careActs');acts.replaceChildren(action('Stop',rest,'sky-secondary'));
+    // Read once by a screen reader; the changing words would talk over the breath.
+    $('careTitle').setAttribute('aria-live','off');$('careSay').textContent=t('Follow the light. Stop if you feel dizzy.');stars();phase(true);acts.firstChild.focus({preventScroll:true});
   }
-  for(const text of report.red_flags||[]){const note=document.createElement('p');note.className='consent-note';note.textContent=text;card.append(note)}
-  const disclaimer=document.createElement('p');disclaimer.className='helper';disclaimer.textContent=report.doctor_disclaimer;card.append(disclaimer);
-  out.append(card);out.scrollIntoView({behavior:'smooth',block:'start'});
-}
-let breathTimer=null;
-let breathState='idle';
-let breathPhase='inhale';
-let breathCount=4;
-
-function toggleBreathingExercise(){
-  const orb=$('zenOrb');
-  const phaseLabel=$('zenPhase');
-  const counter=$('zenCounter');
-  const btn=$('zenToggleBtn');
-
-  if(breathState==='running'){
-    clearInterval(breathTimer);
-    breathState='idle';
-    orb.className='zen-orb';
-    phaseLabel.textContent='Paused';
-    counter.textContent='—';
-    btn.textContent='▶ Resume Breathing';
-    return;
+  function phase(rising){
+    clearInterval(timer);const sky=$('careSky');left=rising?IN:OUT;if(rising)breaths++;
+    sky.dataset.breath=rising?'in':'out';
+    const tell=()=>$('careTitle').replaceChildren(t(rising?'Breathe in':'Breathe out')+' ',el('span',new Intl.NumberFormat(document.documentElement.lang||'en').format(left),'care-count'));tell();
+    timer=setInterval(()=>{if(!here()||mode!=='breathe'){clearInterval(timer);if(mode==='breathe'){mode='rest';show()}return}if(--left)tell();else phase(!rising)},1000);
+  }
+  function stars(){
+    const stage=$('careStage'),width=stage.clientWidth,height=stage.clientHeight;if(!width)return;
+    // The light only shines on water, so its path begins at the horizon.
+    const sky=$('careSky').getBoundingClientRect(),sea=parseFloat(getComputedStyle($('careSky')).getPropertyValue('--sea'))/100;$('careStage').style.setProperty('--shore',(sky.top+sky.height*(1-sea)-stage.getBoundingClientRect().top+6).toFixed(0)+'px');
+    const count=mode==='senses'?SENSES.length-sense:0,reach=small()?Math.min(width*.4,150):Math.min(width*.36,230);
+    $('careStars').setAttribute('viewBox',`0 0 ${width} ${height}`);
+    $('careStars').innerHTML=Array.from({length:count},(_,n)=>{const angle=Math.PI*(1.12+.76*(SENSES.length===1?.5:n/(SENSES.length-1)));return `<circle class="care-star" cx="${(width/2+Math.cos(angle)*reach).toFixed(1)}" cy="${(height*.46+Math.sin(angle)*reach*.8).toFixed(1)}" r="7"/>`}).join('');
   }
 
-  breathState='running';
-  btn.textContent='⏸ Pause Breathing';
-  runBreathPhase('inhale',4);
-}
-
-function runBreathPhase(phase,seconds){
-  if(breathState!=='running')return;
-  breathPhase=phase;
-  breathCount=seconds;
-
-  const orb=$('zenOrb');
-  const phaseLabel=$('zenPhase');
-  const counter=$('zenCounter');
-
-  if(phase==='inhale'){
-    orb.className='zen-orb expand';
-    phaseLabel.textContent='Inhale';
-  }else if(phase==='hold'){
-    orb.className='zen-orb hold';
-    phaseLabel.textContent='Hold';
-  }else if(phase==='exhale'){
-    orb.className='zen-orb contract';
-    phaseLabel.textContent='Exhale';
+  /* Sounds are made on the device, so nothing is downloaded and nothing is played from elsewhere. */
+  let audio=null,playing=null,nodes=[];
+  function quiet(){
+    for(const node of nodes){try{node.stop?.();node.disconnect()}catch(_){}}nodes=[];playing=null;
+    document.querySelectorAll('[data-sound]').forEach(button=>button.setAttribute('aria-pressed','false'));
   }
-
-  counter.textContent=breathCount;
-
-  clearInterval(breathTimer);
-  breathTimer=setInterval(()=>{
-    breathCount--;
-    if(breathCount>0){
-      counter.textContent=breathCount;
-    }else{
-      clearInterval(breathTimer);
-      if(breathPhase==='inhale'){
-        runBreathPhase('exhale',6);
-      }else if(breathPhase==='hold'){
-        runBreathPhase('exhale',6);
-      }else{
-        runBreathPhase('inhale',4);
-      }
+  function sound(kind){
+    const again=playing===kind;quiet();if(again)return;
+    audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();
+    const volume=audio.createGain();volume.gain.setValueAtTime(0,audio.currentTime);volume.gain.linearRampToValueAtTime(kind==='tone'?.07:.09,audio.currentTime+1.5);volume.connect(audio.destination);
+    if(kind==='tone')for(const pitch of [216,432]){const wave=audio.createOscillator();wave.frequency.value=pitch;wave.connect(volume);wave.start();nodes.push(wave)}
+    else{
+      const size=4*audio.sampleRate,buffer=audio.createBuffer(1,size,audio.sampleRate),out=buffer.getChannelData(0),b=[0,0,0,0,0,0,0];
+      for(let i=0;i<size;i++){const w=Math.random()*2-1;b[0]=.99886*b[0]+w*.0555179;b[1]=.99332*b[1]+w*.0750759;b[2]=.969*b[2]+w*.153852;b[3]=.8665*b[3]+w*.3104856;b[4]=.55*b[4]+w*.5329522;b[5]=-.7616*b[5]-w*.016898;out[i]=(b[0]+b[1]+b[2]+b[3]+b[4]+b[5]+b[6]+w*.5362)*.08;b[6]=w*.115926}
+      const noise=audio.createBufferSource(),filter=audio.createBiquadFilter();noise.buffer=buffer;noise.loop=true;filter.type=kind==='rain'?'lowpass':'bandpass';filter.frequency.value=kind==='rain'?850:400;noise.connect(filter);filter.connect(volume);noise.start();nodes.push(noise,filter);
+      // Waves come and go about as slowly as a calm breath.
+      if(kind==='waves'){const swell=audio.createOscillator(),depth=audio.createGain();swell.frequency.value=.1;depth.gain.value=.05;swell.connect(depth);depth.connect(volume.gain);swell.start();nodes.push(swell,depth)}
     }
-  },1000);
-}
-
-/* Synthesized Ambient Audio Generator (Web Audio API) */
-let audioCtx=null;
-let activeAmbientSound=null;
-let activeAmbientNodes=[];
-
-function getAudioContext(){
-  if(!audioCtx){
-    const AudioContext=window.AudioContext||window.webkitAudioContext;
-    audioCtx=new AudioContext();
+    nodes.push(volume);playing=kind;document.querySelector(`[data-sound="${kind}"]`).setAttribute('aria-pressed','true');
   }
-  if(audioCtx.state==='suspended')audioCtx.resume();
-  return audioCtx;
-}
-
-function stopAmbientSound(){
-  activeAmbientNodes.forEach(node=>{
-    try{if(node.stop)node.stop();if(node.disconnect)node.disconnect()}catch(e){}
-  });
-  activeAmbientNodes=[];
-  activeAmbientSound=null;
-  document.querySelectorAll('.sound-btn').forEach(b=>b.classList.remove('playing'));
-}
-
-function toggleAmbientSound(type){
-  if(activeAmbientSound===type){
-    stopAmbientSound();
-    toast('Ambient sound paused ⏸','info');
-    return;
-  }
-
-  stopAmbientSound();
-  const ctx=getAudioContext();
-  activeAmbientSound=type;
-
-  if(type==='om'){
-    // Optional soft background tone
-    const osc1=ctx.createOscillator();
-    const osc2=ctx.createOscillator();
-    const gain=ctx.createGain();
-
-    osc1.type='sine';
-    osc1.frequency.setValueAtTime(432,ctx.currentTime); // base tone
-    osc2.type='sine';
-    osc2.frequency.setValueAtTime(216,ctx.currentTime); // lower tone
-
-    gain.gain.setValueAtTime(0.08,ctx.currentTime);
-
-    osc1.connect(gain);
-    osc2.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc1.start();
-    osc2.start();
-    activeAmbientNodes=[osc1,osc2,gain];
-    $('sndDrone').classList.add('playing');
-    toast('Playing Soft tone','success');
-  }else if(type==='rain'||type==='ocean'){
-    // Pink noise synthesis with bandpass filter
-    const bufferSize=2*ctx.sampleRate;
-    const noiseBuffer=ctx.createBuffer(1,bufferSize,ctx.sampleRate);
-    const output=noiseBuffer.getChannelData(0);
-    let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
-
-    for(let i=0;i<bufferSize;i++){
-      const white=Math.random()*2-1;
-      b0=0.99886*b0+white*0.0555179;
-      b1=0.99332*b1+white*0.0750759;
-      b2=0.96900*b2+white*0.1538520;
-      b3=0.86650*b3+white*0.3104856;
-      b4=0.55000*b4+white*0.5329522;
-      b5=-0.7616*b5-white*0.0168980;
-      output[i]=(b0+b1+b2+b3+b4+b5+b6+white*0.5362)*0.08;
-      b6=white*0.115926;
-    }
-
-    const whiteNoise=ctx.createBufferSource();
-    whiteNoise.buffer=noiseBuffer;
-    whiteNoise.loop=true;
-
-    const filter=ctx.createBiquadFilter();
-    filter.type=type==='rain'?'lowpass':'bandpass';
-    filter.frequency.setValueAtTime(type==='rain'?850:400,ctx.currentTime);
-
-    const gain=ctx.createGain();
-    gain.gain.setValueAtTime(0.09,ctx.currentTime);
-
-    whiteNoise.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
-
-    whiteNoise.start();
-    activeAmbientNodes=[whiteNoise,filter,gain];
-
-    if(type==='rain'){
-      $('sndRain').classList.add('playing');
-      toast('Gentle soothing rain playing','success');
-    }else{
-      $('sndWaves').classList.add('playing');
-      toast('Ocean waves playing','success');
-    }
-  }
-}
-
-
-window.stopCare=()=>{clearInterval(breathTimer);stopAmbientSound();audioCtx?.close().catch(()=>{})};
+  document.querySelectorAll('[data-sound]').forEach(button=>{button.onclick=()=>sound(button.dataset.sound)});
+  watch($('careSky'),$('careStage'),stars);show();
+  window.SaathiCare={render:show};
+  window.stopCare=()=>{clearInterval(timer);quiet();audio?.close().catch(()=>{});audio=null};
+})();
