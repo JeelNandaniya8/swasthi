@@ -925,5 +925,19 @@ window.SaathiI18n.register({
   "Your exam is today.": "તમારી પરીક્ષા આજે છે.",
   "Look through your day": "તમારો દિવસ જુઓ",
   "Back to now": "અત્યારના સમય પર પાછા",
-  "Nothing scheduled. Your day is clear.": "હાલ કંઈ નક્કી નથી. તમારો દિવસ ખાલી છે."
+  "Nothing scheduled. Your day is clear.": "હાલ કંઈ નક્કી નથી. તમારો દિવસ ખાલી છે.",
+  "Done. It is in your sky now.": "થઈ ગયું. હવે તે તમારા આકાશમાં છે.",
+  "Done. You will see it in your sky tonight.": "થઈ ગયું. આજે રાત્રે તે તમારા આકાશમાં દેખાશે.",
+  "Rest is part of the day too.": "આરામ પણ દિવસનો ભાગ છે.",
+  "One thing finished today. It is in your sky.": "આજે એક કામ પૂરું થયું. તે તમારા આકાશમાં છે.",
+  "{count} things finished today. They are in your sky.": "આજે {count} કામ પૂરાં થયાં. તે તમારા આકાશમાં છે.",
+  "Back to today": "આજ પર પાછા",
+  "That is enough for today.": "આજ માટે આટલું પૂરતું છે.",
+  "{title} is still open.": "{title} હજી બાકી છે.",
+  "Move to tomorrow": "આવતીકાલે રાખો",
+  "Remove the date": "તારીખ કાઢી નાખો",
+  "It is done": "થઈ ગયું છે",
+  "Give it a place, and you can stop thinking about it.": "તેને એક જગ્યા આપો, પછી તેના વિશે વિચારવું નહીં પડે.",
+  "The day is done.": "દિવસ પૂરો થયો.",
+  "Close the day": "દિવસ પૂરો કરો"
 });

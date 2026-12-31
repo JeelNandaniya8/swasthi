@@ -407,6 +407,14 @@ body.study-desk .quick-notes-dialog .qn-editor input { font-size:clamp(19px,2vw,
 .study-desk .main:has(#overview.active) .workspace-status { position: relative; z-index: 3; }
 .workspace-polish.study-desk .day-sky { --bleed: calc((100vw - var(--rail) - 100%) / -2); position: relative; display: block; overflow: visible; margin: -96px var(--bleed) 44px; padding: 100px calc(var(--bleed) * -1) 18px; border: 0; border-radius: 0; color: var(--sky-ink); background: linear-gradient(180deg,var(--sky-a),var(--sky-m) 56%,var(--sky-b)); box-shadow: none; transition: --sky-a .7s ease,--sky-m .7s ease,--sky-b .7s ease; }
 .day-sky::before,.day-sky::after { display: none; }
+.day-stars { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .9s ease; }
+.main[data-phase="dusk"] .day-stars { opacity: .7; }
+.main[data-phase="night"] .day-stars { opacity: 1; }
+.star { position: absolute; width: var(--size); height: var(--size); border-radius: 50%; background: #dcebf2; transition: opacity .3s ease; }
+.star.today { background: #f2c65a; }
+.star.behind { opacity: 0; }
+.rising-light { position: fixed; z-index: 60; width: 18px; height: 18px; border-radius: 50%; background: #efbd4c; pointer-events: none; }
+.study-desk .day-sky>:not(.day-stars) { position: relative; }
 .day-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
 .workspace-polish.study-desk .day-sky h1 { margin: 0; color: inherit; font-size: 21px; font-weight: 500; line-height: 1.4; letter-spacing: 0; }
 .workspace-polish.study-desk .day-sky .workspace-date { max-width: none; margin: 0; color: inherit; font-size: 17px; }
@@ -416,6 +424,13 @@ body.study-desk .quick-notes-dialog .qn-editor input { font-size:clamp(19px,2vw,
 .workspace-polish.study-desk .day-sky .day-line:first-child { padding-bottom: 8px; font-size: clamp(36px,5.2vw,64px); font-weight: 600; line-height: 1.06; letter-spacing: -.02em; }
 html:is([lang="gu"],[lang="hi"]) .workspace-polish.study-desk .day-sky .day-line:first-child { font-size: clamp(32px,4.4vw,54px); line-height: 1.25; letter-spacing: 0; }
 button.day-line { min-height: 44px; }
+.workspace-polish.study-desk .day-sky .day-note { max-width: 46ch; margin: 0; padding: 4px 0; color: inherit; font-size: 22px; line-height: 1.4; }
+.day-choices { display: flex; flex-wrap: wrap; gap: 10px 12px; margin-top: 18px; }
+.workspace-polish.study-desk .day-choice { min-height: 50px; margin: 0; padding: 0 20px; border: 1.5px solid var(--sky-ink); border-radius: 10px; background: transparent; color: var(--sky-ink); font-size: 18px; font-weight: 500; }
+.workspace-polish.study-desk .day-brief>.day-choice { margin-top: 18px; }
+.workspace-polish.study-desk .day-choices .day-choice:first-child,.workspace-polish.study-desk .day-brief>.day-choice,.workspace-polish.study-desk .day-choice:hover { background: var(--sky-ink); color: var(--sky-a); }
+.workspace-polish.study-desk .day-choices .day-plain:only-child { padding: 0; }
+.workspace-polish.study-desk .day-plain { min-height: 50px; padding: 0 8px; border: 0; background: transparent; color: var(--sky-ink); font-size: 18px; text-decoration: underline; text-underline-offset: 4px; }
 button.day-line:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .14em; }
 .study-desk .day-sky :is(button,input):focus-visible { outline: 3px solid var(--sky-ink); outline-offset: 4px; }
 .day-arc { position: relative; height: 168px; margin-top: 8px; }
@@ -445,6 +460,7 @@ button.day-line:hover b { text-decoration: underline; text-decoration-thickness:
 .workspace-polish.study-desk #overview .quick-row { display: block; padding: 0; border: 0; border-radius: 0; background: transparent; }
 .study-desk #overview .quick-row>i { display: none; }
 .study-desk #overview .quick-row b { font-size: 18px; font-weight: 600; }
+.study-desk #overview .workspace-shortcuts .surface-symbol { background: transparent; color: inherit; }
 .study-desk .focus-symbol,.study-desk #overview .panel-head .surface-symbol { display: none; }
 .study-desk .focus-duration { background: transparent; padding: 0; color: var(--muted); }
 .workspace-polish.study-desk :is(.section-head,.today-layout,.panel-head) .eyebrow { display: none; }

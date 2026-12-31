@@ -85,6 +85,19 @@ def test_today_day_line_is_owned_local_and_leaves_medication_out(db_app):
     assert data['open_tasks'] == 3
 
 
+def test_finished_tasks_become_owned_stars_for_thirty_days(db_app):
+    _, client, db = db_app
+    ids = [client.post('/api/tasks', json={'title':title}).json['task']['id'] for title in ('Now','Last week','Long ago','Reopened')]
+    for task in ids:
+        client.patch('/api/tasks/'+str(task), json={'completed':True})
+    client.patch('/api/tasks/'+str(ids[3]), json={'completed':False})
+    for task,days in ((ids[1],7),(ids[2],40)):
+        insert(db, "UPDATE tasks SET completed_at=NOW()-%s*INTERVAL '1 day' WHERE id=%s", (days,task))
+    assert client.get('/api/workspace/today').json['stars'] == [{'id':ids[0],'today':True},{'id':ids[1],'today':False}]
+    switch(client,2)
+    assert client.get('/api/workspace/today').json['stars'] == []
+
+
 def test_focus_retries_versions_expiry_exports_and_task_ownership(db_app):
     _, client, db = db_app
     task = client.post('/api/tasks',json={'title':'Focus target'}).json['task']

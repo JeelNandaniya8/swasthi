@@ -38,6 +38,8 @@ module.exports=async function reviewUI(page,width,base){
  await page.locator('#dayScrub').focus();await page.keyboard.press('End');
  assert.equal(await page.locator('.main').getAttribute('data-phase'),'night','The keyboard can look through the day');
  assert.match(await page.locator('#dayBrief').textContent(),/Nothing else is timed today/);
+ assert.equal(await page.locator('.day-stars .star').count(),2,'Each finished task is one star');
+ await page.waitForFunction(()=>getComputedStyle(document.getElementById('dayStars')).opacity==='1');
  await page.locator('#dayReset').click();assert.equal(await page.locator('#dayReset').isVisible(),false,'Back to now restores the live day');
  await page.evaluate(()=>{document.activeElement.blur();window.scrollTo(0,0)});
  if(width>780){
@@ -64,6 +66,21 @@ module.exports=async function reviewUI(page,width,base){
  assert.equal(await page.locator('#todayFocusTitle').textContent(),'Search','A failed completion keeps the real task visible');
  await page.unroute('**/api/tasks/1');
  await page.waitForFunction(()=>!document.getElementById('toast')?.classList.contains('show'));
+ // Closing the day: one unfinished item, one decision, then a clear end.
+ let closed=false,moved=null;
+ await page.route('**/api/tasks/1',route=>{moved=route.request().postDataJSON();closed=true;return route.fulfill({contentType:'application/json',body:'{"task":{}}'})});
+ await page.route('**/api/workspace/today',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({tasks:closed?[]:[{id:1,title:'Lab file',due_at:'2027-01-05T11:00:00Z',completed:false}],day:[],stars:[{id:21,today:true}],open_tasks:1,revision_due:0})}));
+ await page.clock.setFixedTime(new Date('2027-01-05T15:00:00Z'));
+ await page.evaluate(()=>loadWorkspaceSections(workspaceSections.filter(item=>item.key==='today')));
+ await page.locator('#dayBrief').getByRole('button',{name:'Close the day'}).click();
+ assert.match(await page.locator('#dayBrief').textContent(),/Lab file is still open/);await fits('closing the day');
+ await page.locator('#dayBrief').getByRole('button',{name:'Move to tomorrow'}).click();
+ await page.locator('#dayBrief').getByText('That is enough for today.').waitFor();
+ assert.deepEqual(moved,{due_at:'2027-01-06T11:00:00.000Z'},'The task keeps its time and moves one day');
+ assert.equal(await page.evaluate(()=>document.activeElement.textContent),'Back to today','Focus follows the last step');
+ await page.locator('#dayBrief').getByRole('button',{name:'Back to today'}).click();
+ assert.match(await page.locator('#dayBrief').textContent(),/The day is done.*One thing finished today/);
+ await page.unroute('**/api/tasks/1');await page.unroute('**/api/workspace/today');await page.clock.setSystemTime(new Date());
  await page.evaluate(()=>openView('tasks'));
  assert.equal(await page.locator('#taskEditor').getAttribute('open'),null,'Saved tasks lead before the editor is requested');
  await page.locator('#tasks .planning-head button').click();
