@@ -93,7 +93,7 @@ def test_finished_tasks_become_owned_stars_for_thirty_days(db_app):
     client.patch('/api/tasks/'+str(ids[3]), json={'completed':False})
     for task,days in ((ids[1],7),(ids[2],40)):
         insert(db, "UPDATE tasks SET completed_at=NOW()-%s*INTERVAL '1 day' WHERE id=%s", (days,task))
-    assert client.get('/api/workspace/today').json['stars'] == [{'id':ids[0],'today':True},{'id':ids[1],'today':False}]
+    assert client.get('/api/workspace/today').json['stars'] == [{'kind':'task','id':ids[0],'today':True},{'kind':'task','id':ids[1],'today':False}]
     switch(client,2)
     assert client.get('/api/workspace/today').json['stars'] == []
 
