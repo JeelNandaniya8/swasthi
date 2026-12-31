@@ -1222,5 +1222,9 @@ window.SaathiI18n.register({
   "Practise, connect ideas, and come back to what slipped away.": "અભ્યાસ કરો, વિચારો જોડો, અને જે ભુલાઈ ગયું તેને ફરી જુઓ.",
   "Your next test": "તમારી આગળની પરીક્ષા",
   "Your next map": "તમારો આગળનો નકશો",
-  "Your details, your data and your choices.": "તમારી વિગતો, તમારો ડેટા અને તમારી પસંદગી."
+  "Your details, your data and your choices.": "તમારી વિગતો, તમારો ડેટા અને તમારી પસંદગી.",
+  "No invitations sent.": "કોઈ આમંત્રણ મોકલ્યું નથી.",
+  "No invitations received.": "કોઈ આમંત્રણ મળ્યું નથી.",
+  "Your wrong mock-test answers and flashcards marked Review again will appear here.": "ખોટા પડેલા જવાબો અને ફરી જોવાના ફ્લેશકાર્ડ અહીં દેખાશે.",
+  "Keep a chapter's chats, PDFs, notes and tests together. Create your first subject to begin.": "એક પ્રકરણની વાતચીત, PDF, નોંધો અને પરીક્ષાઓ સાથે રાખો. શરૂ કરવા પહેલો વિષય બનાવો."
 });

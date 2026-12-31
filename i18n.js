@@ -10,7 +10,7 @@
   const uiSelector='button,summary,option,label,legend,[data-ui-text],.helper,.dw-muted,.dw-error,.dw-dialog h2,.dw-check span,.qn-status,.qn-empty,.qn-header h2,.qn-header p,.qn-meta span,.recovery-dialog h2,.recovery-metric span,.hub-dialog h2,#toastMessage,#toast,#editMessageNotice,#workspaceStatusText,#modeDescription,#composerMeta,#uploadCopy,.history-state,.group-title,.prompt b';
   function controls(root){
     const targets=[];if(root.nodeType===1)targets.push(root);if(root.querySelectorAll)targets.push(...root.querySelectorAll(uiSelector+',[placeholder],[aria-label],[title]'));
-    for(const el of targets){const composerInput=el.matches?.('#composer textarea#chatInput');if((el.closest(excluded)&&!composerInput)||el.matches?.('.conversation-main,.qn-note,.hub-result,.hub-task-title,.dw-resource-open,.option-btn,.quiz-option'))continue;
+    for(const el of targets){const composerInput=el.matches?.('#composer textarea#chatInput');const holder=el.tagName==='TEXTAREA'&&!el.hasAttribute('data-user-content')?el.parentElement:el;if((holder?.closest(excluded)&&!composerInput)||el.matches?.('.conversation-main,.qn-note,.hub-result,.hub-task-title,.dw-resource-open,.option-btn,.quiz-option'))continue;
       for(const attr of ['placeholder','aria-label','title'])if(el.hasAttribute?.(attr)){let map=attributes.get(el);if(!map){map={};attributes.set(el,map)}const value=el.getAttribute(attr),previous=map[attr],source=previous&&previous.translated===value?previous.source:value,translated=t(source);if(translated!==value)el.setAttribute(attr,translated);map[attr]={source,translated}}
       if(el.matches?.(uiSelector))for(const child of el.childNodes)if(child.nodeType===3)translateText(child);
     }
