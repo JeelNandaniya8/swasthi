@@ -56,6 +56,7 @@ import alerts
 import bills
 import people
 import meetings
+import money
 import response_insights
 import db_pool
 from ai_transport import send as provider_send, ProviderError
@@ -1030,7 +1031,7 @@ def join_waitlist():
 def account_page():
     if session.get("user_id") and require_user_id():
         destination = request.args.get("next", "/dashboard")
-        if not re.fullmatch(r"/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|bills|people|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
+        if not re.fullmatch(r"/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|money|bills|people|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
             destination = "/dashboard"
         return redirect(destination)
     return send_from_directory(".", "account.html")
@@ -1108,6 +1109,7 @@ def public_styles():
 @app.get("/classroom-file-draft.js")
 @app.get("/recovery.js")
 @app.get("/bills.js")
+@app.get("/money.js")
 @app.get("/people.js")
 @app.get("/capture.js")
 @app.get("/sky.js")
@@ -5142,6 +5144,10 @@ def export_data():
     bill_rows = cur.fetchall()
     cur.execute("SELECT * FROM bill_payments WHERE user_id = %s ORDER BY id", (user_id,))
     bill_payment_rows = cur.fetchall()
+    cur.execute("SELECT * FROM money_periods WHERE user_id = %s ORDER BY id", (user_id,))
+    money_period_rows = cur.fetchall()
+    cur.execute("SELECT * FROM money_entries WHERE user_id = %s ORDER BY id", (user_id,))
+    money_entry_rows = cur.fetchall()
     cur.execute("SELECT * FROM people WHERE user_id = %s ORDER BY id", (user_id,))
     people_rows = cur.fetchall()
     cur.execute("SELECT * FROM person_talks WHERE user_id = %s ORDER BY id", (user_id,))
@@ -5235,6 +5241,8 @@ def export_data():
         "tasks": [clean(row) for row in task_rows],
         "bills": [clean(row) for row in bill_rows],
         "bill_payments": [clean(row) for row in bill_payment_rows],
+        "money_periods": [clean(row) for row in money_period_rows],
+        "money_entries": [clean(row) for row in money_entry_rows],
         "people": [clean(row) for row in people_rows],
         "person_talks": [clean(row) for row in person_talk_rows],
         "meetings": [clean(row) for row in meeting_rows],
@@ -5939,6 +5947,7 @@ workspace_hub.register(app, globals())
 bills.register(app, globals())
 people.register(app, globals())
 meetings.register(app, globals())
+money.register(app, globals())
 
 
 if __name__ == "__main__":

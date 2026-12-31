@@ -21,6 +21,9 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 <td><img src="docs/images/meetings.webp" alt="Meetings. Lamps along a road at night; Project review is on now and overlaps with Doctor."><br><b>Meetings.</b> Lamps along a road. Swasthi warns when two of them collide, and keeps what was decided.</td>
 <td><img src="docs/images/planner.webp" alt="Planner. Bands of colour run from daylight to night, holding what is still open, tomorrow and this week."><br><b>Planner.</b> The day runs downward from light to dark, so near things feel near and far things can wait.</td>
 </tr>
+<tr>
+<td colspan="2"><img src="docs/images/money.webp" alt="Money. A lake at dusk; dark hills behind the sun are what past days took, and the level water ahead reads 313 rupees a day until 19 January." width="100%"><br><b>Money.</b> Say what you have and how long it must last. Swasthi keeps your bills aside and gives you one number for today. The hills are the days behind you, the water is what each day ahead gets. It never sees your bank and never judges what you bought.</td>
+</tr>
 </table>
 
 ## What it looks after
@@ -56,7 +59,7 @@ flowchart LR
   F --> W["Web Push<br/>alerts without private words"]
 ```
 
-There is no front-end framework and no build step, because the people it is for often have an older phone and a slow connection. Planning, bills, people, meetings and the morning summary use ordinary rules, so they keep working when the AI does not.
+There is no front-end framework and no build step, because the people it is for often have an older phone and a slow connection. Planning, money, bills, people, meetings and the morning summary use ordinary rules, so they keep working when the AI does not.
 
 | Where | What |
 | --- | --- |

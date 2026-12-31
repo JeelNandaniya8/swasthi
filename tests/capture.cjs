@@ -31,7 +31,15 @@ check('Dear students, the maths exam form is due by 12 January. Please submit it
 check('Your electricity bill of Rs. 1,240 is due on 10 January. Pay online to avoid a late fee.',{kind:'bill',title:'Electricity bill',amount:'1240',day:'2027-01-10'});
 check('[draft] call: Ba',{title:'[draft] call: Ba'});
 for(const odd of ['','   ','at','tomorrow','99:99','5'.repeat(300),'₹'])assert.equal(typeof parse(odd,now).title,'string');
-console.log('PASS capture box: bills, meetings, people, reminders, tasks, notes and care in English, Gujarati and Hindi');
+check('Spent 120 on chai',{kind:'spent',title:'chai',amount:'120',day:null});
+check('chai par 20 kharch karyo',{kind:'spent',title:'chai',amount:'20'});
+check('ગઈકાલે પેટ્રોલ માં ₹૩૦૦ ખર્ચ્યા',{kind:'spent',title:'પેટ્રોલ',amount:'300',day:'2027-01-04'});
+check('चाय पर 20 खर्च किए',{kind:'spent',title:'चाय',amount:'20'});
+check('Paid 50 to the rickshaw',{kind:'spent',title:'rickshaw',amount:'50'});
+check('paid leave form',{kind:'task',title:'paid leave form'});check('kharch 500 for the trip on 12 january',{kind:'task',day:'2027-01-12'});
+check('Rs.500.00 debited from A/c XX1234 at Swiggy',{kind:'spent',amount:'500.00'});
+assert.equal(ready('spent',parse('chai',now)),false);
+console.log('PASS capture box: money spent, bills, meetings, people, reminders, tasks, notes and care in English, Gujarati and Hindi');
 
 // A share from another app is read on the device and never put where a server could see it.
 (async()=>{
