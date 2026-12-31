@@ -6,6 +6,8 @@ Dashboard, Chat, Notes and Planner retain the existing Flask pages and vanilla J
 
 Today opens on the day itself: `#daySky` changes with local time, the brand orb marks the current time as its sun, and dots mark today's own timed tasks and reminders. Medication schedules are deliberately left out. The sun is a range input: dragging it, or using the arrow keys, shows what comes after that time, and "Back to now" returns. Six life areas (study, work, bills, meetings, health, mind) follow; each opens an existing tool. Bills and Meetings currently open the reminder editor.
 
+The reasons behind the look are in [DESIGN_PHILOSOPHY.md](DESIGN_PHILOSOPHY.md). Stars come from tasks completed in the last 30 local days (`stars` in `/api/workspace/today`, at most 90); a star that would sit behind words is hidden. Closing the day offers only tasks whose time has passed, from 18:00.
+
 To keep the product from looking generated, signed-in pages follow these rules: no emoji as icons, no small label above a heading, no decorative shadow, glow, status dot or arrow, and no card around content that does not need one. Colour on Today comes from the hour. Text uses the self-hosted Anek family (OFL) so English, Gujarati and Hindi share one design; each script loads only when needed. Planner, Notes, Chat and the care views have the font, colours and first cleanup, but not a full redesign yet.
 
 Dashboard uses a full-width focus section above the returned plan, a reminder/conversation rail and compact tool shortcuts. Task completion retains a separate 44px control and the existing pending/error states. Focus is derived from returned account data; no progress or saved object is invented.

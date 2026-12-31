@@ -79,7 +79,9 @@
       done.setAttribute('aria-busy','true');
       try{
         await state.api('/api/tasks/'+task.id,{method:'PATCH',body:JSON.stringify({completed:true})});
+        const from=done.getBoundingClientRect();
         await state.refreshToday();
+        rise(task.id,from);
       }catch(error){done.disabled=false;state.notify(t(error.message),'error')}
       finally{done.removeAttribute('aria-busy')}
     },'hub-task-complete');
@@ -111,13 +113,69 @@
     if(item){line.type='button';line.classList.add('day-moment',item.kind);line.onclick=()=>item.kind==='task'?openItem({kind:'task',id:item.id}):state.openView('reminders')}
     return line;
   }
+  // A star keeps its place for as long as its task stays finished. Stars that would sit behind words step back.
+  const spread=(id,step)=>{const value=Math.sin(id*step)*43758.5453;return value-Math.floor(value)};
+  function renderStars(){
+    const sky=document.getElementById('dayStars');if(!sky)return;
+    sky.replaceChildren(...(latestToday?.stars||[]).map(({id,today})=>{const star=node('i',null,today?'star today':'star');star.dataset.star=id;star.style.left=2+96*spread(id,12.9898)+'%';star.style.top=4+70*spread(id,78.233)+'%';star.style.setProperty('--size',(today?6:2.5+2*spread(id,37.719))+'px');return star}));
+  }
+  function clearWords(){
+    const sky=document.getElementById('daySky');if(!sky||!sky.getClientRects().length)return;
+    const range=document.createRange(),words=[...sky.querySelectorAll('h1,.workspace-date,.day-line,.day-note,.day-hour,.day-looking,.day-choices,.day-sun')].flatMap(el=>{range.selectNodeContents(el);const rects=[...range.getClientRects()];return rects.length?rects:[el.getBoundingClientRect()]});
+    const stars=[...sky.querySelectorAll('.star')],spots=stars.map(star=>star.getBoundingClientRect());
+    stars.forEach((star,i)=>star.classList.toggle('behind',words.some(r=>spots[i].right>r.left-6&&spots[i].left<r.right+6&&spots[i].bottom>r.top-4&&spots[i].top<r.bottom+4)));
+  }
+  const hasLight=()=>['dusk','night'].includes(document.querySelector('.main')?.dataset.phase);
+  // Finishing something sends its light up to the place it will keep.
+  function rise(id,from){
+    const star=document.querySelector(`[data-star="${Number(id)}"]`);if(!star)return;
+    state.notify(t(hasLight()?'Done. It is in your sky now.':'Done. You will see it in your sky tonight.'));
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches||!from.width)return;
+    const to=star.getBoundingClientRect(),light=node('i',null,'rising-light'),x=from.left+from.width/2,y=from.top+from.height/2,dx=to.left+to.width/2-x,dy=to.top+to.height/2-y;
+    light.setAttribute('aria-hidden','true');light.style.left=x+'px';light.style.top=y+'px';document.body.append(light);
+    light.animate([{transform:'translate(-50%,-50%) scale(.4)'},{transform:`translate(-50%,-50%) translate(${dx*.25}px,${dy*.6}px) scale(1)`,offset:.55},{transform:`translate(-50%,-50%) translate(${dx}px,${dy}px) scale(.45)`}],{duration:1100,easing:'cubic-bezier(.3,0,.2,1)'}).finished.catch(()=>{}).finally(()=>light.remove());
+  }
+  // Closing the day gives each unfinished item one decision, so nothing has to be carried in mind.
+  let closing=false;
+  const unfinished=()=>(latestToday?.tasks||[]).filter(task=>task.due_at&&Date.parse(task.due_at)<=Date.now());
+  const evening=minute=>minute>=1080||minute<300;
+  function finishedLine(){
+    const count=(latestToday?.stars||[]).filter(star=>star.today).length;
+    return node('p',t(!count?'Rest is part of the day too.':count===1?'One thing finished today. It is in your sky.':'{count} things finished today. They are in your sky.').replace('{count}',count),'day-note');
+  }
+  function renderClosing(box,focus){
+    const task=unfinished()[0],choices=node('div',null,'day-choices');
+    const leave=button('Back to today',()=>{closing=false;backToNow();document.getElementById('dayScrub').focus()},'day-plain');
+    if(!task){
+      box.replaceChildren(briefLine('That is enough for today.'),finishedLine(),choices);choices.append(leave);
+    }else{
+      const line=briefLine('{title} is still open.',{...task,kind:'task'});line.id='dayClosingTask';
+      const error=node('p',null,'day-note');error.setAttribute('role','alert');error.hidden=true;
+      const choose=(label,change)=>{const el=button(label,async()=>{
+        const all=choices.querySelectorAll('button');all.forEach(item=>item.disabled=true);error.hidden=true;
+        try{const from=el.getBoundingClientRect(),body=change();await state.api('/api/tasks/'+task.id,{method:'PATCH',body:JSON.stringify(body)});await state.refreshToday();if(body.completed)rise(task.id,from);renderClosing(document.getElementById('dayBrief'),true)}
+        catch(problem){all.forEach(item=>item.disabled=false);error.textContent=t(problem.message);error.hidden=false;el.focus()}
+      },'day-choice');el.setAttribute('aria-describedby',line.id);return el};
+      choices.append(choose('Move to tomorrow',()=>({due_at:tomorrow(task.due_at)})),choose('Remove the date',()=>({due_at:null})),choose('It is done',()=>({completed:true})),leave);
+      box.replaceChildren(line,node('p',t('Give it a place, and you can stop thinking about it.'),'day-note'),error,choices);
+    }
+    clearWords();if(focus)choices.querySelector('button').focus();
+  }
+  function tomorrow(at){
+    const next=new Date(clock().date()+'T00:00Z');next.setUTCDate(next.getUTCDate()+1);
+    return clock().fromInput(next.toISOString().slice(0,10)+clock().input(at).slice(10));
+  }
   function renderBrief(minute){
     const box=document.getElementById('dayBrief'),data=latestToday;if(!box||!data)return;
+    if(closing&&looking===null){renderClosing(box);return}
     const next=(data.day||[]).filter(item=>minutesOf(item.at)>=minute).slice(0,3),lines=[];
     next.forEach((item,index)=>lines.push(briefLine(index?'Then {title} at {time}.':'{title} at {time}.',item,{time:clockLabel(minutesOf(item.at))})));
-    if(!next.length)lines.push(briefLine(data.day?.length?'Nothing else is timed today.':'Your day is open.'));
+    const over=looking===null&&minute>=1170&&!next.length;
+    if(over)lines.push(briefLine('The day is done.'),finishedLine());
+    else if(!next.length)lines.push(briefLine(data.day?.length?'Nothing else is timed today.':'Your day is open.'));
     if(looking===null&&data.next_exam){const days=data.next_exam.days_left;lines.push(briefLine(days>1?'Your exam is in {count} days.':days===1?'Your exam is tomorrow.':'Your exam is today.',null,{count:days}))}
-    box.replaceChildren(...lines);
+    if(looking===null&&evening(minute)&&unfinished().length)lines.push(button('Close the day',()=>{closing=true;renderClosing(box,true)},'day-choice'));
+    box.replaceChildren(...lines);clearWords();
   }
   function showMinute(minute){
     const main=document.getElementById('daySky').closest('.main'),scrub=document.getElementById('dayScrub'),label=clockLabel(minute);
@@ -140,10 +198,12 @@
     for(const hour of [6,12,18]){const mark=node('span',new Intl.DateTimeFormat(document.documentElement.lang||'en',{timeZone:'UTC',hour:'numeric'}).format(Date.UTC(2026,0,1,hour)),'day-hour');mark.style.left=hour/24*100+'%';path.append(mark)}
     for(const item of moments){const dot=node('i',null,'day-dot '+item.kind);place(dot,minutesOf(item.at));path.append(dot)}
     const sun=node('i',null,'day-sun');sun.id='daySun';path.append(sun);
-    scrub.oninput=()=>{looking=Number(scrub.value);showMinute(looking);renderBrief(looking)};
+    scrub.oninput=()=>{closing=false;looking=Number(scrub.value);showMinute(looking);renderBrief(looking)};
     document.getElementById('dayReset').onclick=()=>{backToNow();scrub.focus()};
     if(looking===null){backToNow();sunrise()}else{showMinute(looking);renderBrief(looking)}
-    if(!dayTimer)dayTimer=setInterval(()=>{if(!document.hidden&&looking===null)backToNow()},60000);
+    if(dayTimer)return;
+    dayTimer=setInterval(()=>{if(!document.hidden&&looking===null&&!closing)backToNow()},60000);
+    addEventListener('resize',clearWords);document.fonts?.ready.then(clearWords);
   }
   function renderAreas(data){
     const set=(id,text,count)=>{const el=document.getElementById('life-'+id);if(el){el.textContent=t(text).replace('{count}',count);el.toggleAttribute('data-user-content',count!==undefined)}};
@@ -157,7 +217,7 @@
   function relabel(){if(latestToday)renderToday(latestToday)}
   function renderToday(data){
     latestToday=data;
-    renderDay(data.day);renderAreas(data);
+    renderStars();renderDay(data.day);renderAreas(data);
     renderFocus(data);
     const box=document.getElementById('todayTasks');if(!box)return;box.removeAttribute('aria-label');box.setAttribute('aria-busy','false');box.replaceChildren();if(data.next_exam){const c=({gu:['નજીકની પરીક્ષા','દિવસ બાકી'],hi:['आने वाली परीक्षा','दिन बाकी']}[document.documentElement.lang]||['Upcoming exam','days left']);const exam=node('p',undefined,'helper'),link=node('a',data.next_exam.title+' · '+data.next_exam.days_left+' '+c[1]);link.setAttribute('data-user-content','');link.href='/dashboard#study';exam.append(node('span',c[0]+': '),link);box.append(exam)}
     if(!data.tasks.length){box.append(node('p',t('Your next tasks will appear here.'),'helper'));}

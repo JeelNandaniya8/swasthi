@@ -227,7 +227,7 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
 <link rel="stylesheet" href="/workspace.css?v=20261031a">
 <link rel="stylesheet" href="/daily-workspace.css?v=20260927c">
 <link rel="stylesheet" href="/workspace-hub.css?v=20261021a">
-<link rel="stylesheet" href="/study-desk.css?v=20261231b">
+<link rel="stylesheet" href="/study-desk.css?v=20270101a">
 </head>
 <body class="workspace-polish study-desk">
 <a class="skip-link" href="#overview" id="skipWorkspace">Skip to workspace</a>
@@ -246,6 +246,7 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
 <section class="view active" id="overview">
 
 <header class="hero-panel workspace-hero day-sky" id="daySky">
+  <div class="day-stars" id="dayStars" aria-hidden="true"></div>
   <div class="day-heading"><h1 id="greeting" aria-busy="true"><span class="greeting-skeleton" aria-hidden="true"></span></h1><p class="workspace-date" id="todayDate" data-user-content></p></div>
   <div class="day-brief" id="dayBrief" role="group" aria-label="Your day"></div>
   <div class="day-arc" id="dayArc"><div id="dayPath" aria-hidden="true"></div><input class="day-scrub" id="dayScrub" type="range" min="0" max="1439" step="5" value="720" aria-label="Look through your day"></div>
@@ -679,9 +680,9 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
 </nav>
 <canvas id="confettiCanvas"></canvas>
 
-<script src="/i18n.js?v=20261231b"></script>
-<script src="/lazy-tools.js?v=20261231b"></script>
-<script src="/workspace-hub.js?v=20261231b"></script>
+<script src="/i18n.js?v=20270101a"></script>
+<script src="/lazy-tools.js?v=20270101a"></script>
+<script src="/workspace-hub.js?v=20270101a"></script>
 <script src="/recovery.js?v=20261019a"></script>
 <script src="/account-clock.js?v=20261014a"></script>
 <script src="/vendor/katex-0.19.0.min.js" defer></script>
