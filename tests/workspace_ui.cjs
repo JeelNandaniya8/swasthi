@@ -1,7 +1,7 @@
 // Visual regressions use the same isolated API fixtures as the core browser suite.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 module.exports=async function reviewUI(page,width,base){
- const views=['overview','tasks','money','bills','people','meetings','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
+ const views=['overview','tasks','money','body','bills','people','meetings','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
  const artifacts=process.env.SAATHI_UI_ARTIFACTS;
  if(artifacts)fs.mkdirSync(artifacts,{recursive:true});
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -83,6 +83,17 @@ module.exports=async function reviewUI(page,width,base){
  await page.waitForFunction(()=>document.activeElement?.id==='moneyTitle');delete entry.client_id;assert.deepEqual(entry,{kind:'spent',amount:'40',note:'Bus',day:'2027-01-04'});
  assert.ok(await page.locator('#moneyActs').getByRole('button',{name:'Undo'}).isVisible());await page.unroute('**/api/money/entries');
  await page.locator('#moneyMore').click();await page.getByRole('button',{name:'Count again'}).click();assert.equal(await page.locator('#moneyAmount').inputValue(),'7400');assert.equal(await page.locator('#moneyUntil').inputValue(),'2027-01-31');await page.keyboard.press('Escape');
+ await page.evaluate(()=>openView('overview'));
+ // Health keeps numbers without judging them, and hands them over on one screen.
+ await page.evaluate(()=>openView('body'));await page.locator('#bodyList .light').first().waitFor();await fits('health');
+ assert.equal(await page.locator('#bodyTitle').textContent(),'Ready for the doctor.');assert.equal(await page.locator('.bone.lit').count(),2);
+ const starred=await page.evaluate(()=>{const spots=[...document.querySelectorAll('#bodyList .light')].map(node=>node.getBoundingClientRect());return spots.some((a,i)=>spots.slice(i+1).some(b=>a.left<b.right-6&&b.left<a.right-6&&a.top<b.bottom-10&&b.top<a.bottom-10))});assert.equal(starred,false,'Star names stay apart at '+width);
+ await page.locator('#bodyList .light',{hasText:'Blood pressure'}).click();assert.match(await page.locator('#bodyTitle').textContent(),/130\/85/);assert.match(await page.locator('#bodyFoot').textContent(),/128\/82/);
+ let measured=null;await page.route('**/api/body/readings',route=>{measured=route.request().postDataJSON();return route.fulfill({status:201,contentType:'application/json',body:'{"id":3}'})});
+ await page.getByRole('button',{name:'Write a new one'}).click();assert.equal(await page.evaluate(()=>document.activeElement.id),'bodyValue');await fits('health sentence');
+ await page.locator('#bodyValue').fill('126');await page.locator('#bodySecond').fill('80');await page.locator('#bodySave').click();await page.waitForFunction(()=>document.activeElement?.id==='bodyTitle');
+ delete measured.client_id;assert.deepEqual(measured,{kind:'pressure',value:'126',second:'80',meal:''});await page.unroute('**/api/body/readings');
+ await page.getByRole('button',{name:'Show the doctor'}).click();assert.match(await page.locator('#bodyCardList').textContent(),/B\+.*A deliberately long medicine name.*130\/85.*142.5 mg\/dL, after food/);await fits('doctor card');await page.locator('#bodyCardClose').click();
  await page.evaluate(()=>openView('overview'));
  // People are lights: far ones waited longer, names never overlap, and Swasthi never records a talk by itself.
  await page.evaluate(()=>openView('people'));await page.locator('#peopleList .light').first().waitFor();await fits('people');

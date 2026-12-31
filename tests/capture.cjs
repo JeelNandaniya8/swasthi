@@ -38,6 +38,11 @@ check('चाय पर 20 खर्च किए',{kind:'spent',title:'चा�
 check('Paid 50 to the rickshaw',{kind:'spent',title:'rickshaw',amount:'50'});
 check('paid leave form',{kind:'task',title:'paid leave form'});check('kharch 500 for the trip on 12 january',{kind:'task',day:'2027-01-12'});
 check('Rs.500.00 debited from A/c XX1234 at Swiggy',{kind:'spent',amount:'500.00'});
+const measured=(text,want)=>{const got=parse(text,now);assert.equal(got.kind,'reading',text);assert.deepEqual(got.reading,{second:null,meal:'',...want},text)};
+measured('BP 130/85',{kind:'pressure',value:'130',second:'85'});measured('aaje bp 12 January 128 over 82'.replace('12 January ',''),{kind:'pressure',value:'128',second:'82'});measured('બીપી ૧૩૦/૮૫',{kind:'pressure',value:'130',second:'85'});
+measured('sugar 142 after lunch',{kind:'sugar',value:'142',meal:'after'});measured('khali pet sugar 98',{kind:'sugar',value:'98',meal:'fasting'});measured('शुगर 142 है',{kind:'sugar',value:'142'});
+measured('fever 101.2',{kind:'temperature',value:'101.2'});measured('vajan 62.5 kg',{kind:'weight',value:'62.5'});measured('oxygen 97',{kind:'oxygen',value:'97'});
+for(const text of ['Buy sugar 2 kg','sugar 100 g','sugar 50 rs','Pay weight machine 500 on 10 January','BP 85/130'])assert.notEqual(parse(text,now).kind,'reading',text);
 assert.equal(ready('spent',parse('chai',now)),false);
 console.log('PASS capture box: money spent, bills, meetings, people, reminders, tasks, notes and care in English, Gujarati and Hindi');
 

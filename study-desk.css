@@ -899,3 +899,21 @@ html[data-view="simple"] .workspace-polish.study-desk .back-to-today:not([hidden
 .sky-sentence input[type=number] { appearance: textfield; } .sky-sentence input[type=number]::-webkit-inner-spin-button { appearance: none; margin: 0; }
 /* An address such as #bills opens a page from its top, not from below the bar. */
 .study-desk .view { scroll-margin-top: 100vh; }
+
+/* Health: a constellation in the shape of a person. A star lights when its answer is known. */
+.sky-page[data-scene="body"] { background: linear-gradient(180deg,#040c14 0%,#0a1c2b 46%,#123143 76%,#2c4a55); }
+.sky-page[data-scene="body"]::after { box-shadow: 0 -2px 40px rgb(170 205 230/.28); }
+.sky-lines .bone { fill: none; stroke: #b7d3e4; stroke-opacity: .28; stroke-width: 1.5; stroke-dasharray: 2 8; stroke-linecap: round; }
+.sky-lines .bone.lit { stroke: #ffd588; stroke-opacity: .6; stroke-dasharray: none; }
+.light.star b { overflow: visible; white-space: normal; text-shadow: 0 1px 10px #040c14; } .light.star small { max-width: 100%; overflow: hidden; color: #ffe0a3; font-size: calc(17px*var(--text,1)); text-overflow: ellipsis; white-space: nowrap; }
+.light.star.resting { opacity: 1; } .light.star.resting b { color: #c3d6e0; font-weight: 400; }
+.body-urgent { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin: 0; color: #cfdfe7; font-size: calc(18px*var(--text,1)); } .body-urgent a { display: inline-flex; align-items: center; min-height: 48px; color: #fff !important; text-decoration: underline; text-underline-offset: 6px; }
+.workspace-polish.study-desk .sky-sentence :is(#bodyValue,#bodySecond) { width: 3.6em; } .workspace-polish.study-desk .sky-sentence #bodyText { width: 11em; }
+.sky-sheet.body-card { width: min(820px,calc(100vw - 24px)); background: #fff; color: #0b1d27; }
+.workspace-polish.study-desk .body-card h2 { margin: 0 0 24px; color: #0b1d27; font-size: clamp(28px,5vw,40px); font-weight: 600; outline: 0; }
+.body-card dl { margin: 0; } .body-card dt { color: #3f5560; font-size: calc(18px*var(--text,1)); } .body-card dd { margin: 0 0 20px; font-size: calc(26px*var(--text,1)); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.body-card dd span { display: block; } .body-card dd span+span { font-size: calc(20px*var(--text,1)); font-weight: 400; }
+.workspace-polish.study-desk .body-card>p { margin: 0; color: #3f5560; font-size: calc(17px*var(--text,1)); }
+.workspace-polish.study-desk .body-card .sky-primary { background: #14414f; color: #fff; } .workspace-polish.study-desk .body-card .sky-link { color: #0b1d27; }
+.body-card :is(button):focus-visible { outline-color: #14414f; }
+@media (max-width:780px) { .sky-page[data-scene="body"] .sky-stage { min-height: 540px; } .light.star b { font-size: calc(17px*var(--text,1)); } .light.star small { font-size: calc(16px*var(--text,1)); } }
