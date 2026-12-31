@@ -1317,5 +1317,9 @@ window.SaathiI18n.register({
   "Birthday": "જન્મદિવસ",
   "Month of their birthday": "જન્મદિવસનો મહિનો",
   "Day of their birthday": "જન્મદિવસની તારીખ",
-  "Check the day and month of the birthday.": "જન્મદિવસની તારીખ અને મહિનો ફરી જોઈ લો."
+  "Check the day and month of the birthday.": "જન્મદિવસની તારીખ અને મહિનો ફરી જોઈ લો.",
+  "Call {name}": "{name}ને ફોન કરો",
+  "Emergency: call 112": "ઇમરજન્સી: 112 પર ફોન કરો",
+  "Simple view": "સરળ દેખાવ",
+  "One thing at a time in large letters, with buttons to call your people. Good for a parent’s or grandparent’s phone.": "મોટા અક્ષરમાં એક વખતે એક વાત, અને તમારા લોકોને ફોન કરવાનાં બટન. મમ્મી-પપ્પા કે દાદા-દાદીના ફોન માટે સારું."
 });

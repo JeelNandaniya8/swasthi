@@ -110,7 +110,7 @@ def register(app, b):
             cur.execute('SELECT id,title,due_date FROM bills WHERE user_id=%s AND active ORDER BY due_date,id LIMIT 3', (uid,))
             local_date = midnight.date()
             bills = [{'id': row['id'], 'title': row['title'], 'days': (row['due_date'] - local_date).days} for row in cur.fetchall()]
-            close = [{'id': p['id'], 'name': p['name'], 'days': p['days'], 'due': p['due'], 'birthday': p['birthday_in'] == 0} for p in people.load(cur, uid, local_date) if not p['paused']][:3]
+            close = [{'id': p['id'], 'name': p['name'], 'days': p['days'], 'due': p['due'], 'birthday': p['birthday_in'] == 0, 'phone': p['phone']} for p in people.load(cur, uid, local_date) if not p['paused']][:6]
             planned = meetings.upcoming(cur, uid, now, zone)
             local = lambda item: datetime.fromisoformat(item['starts_at']).astimezone(zone).date()
             day += [{'kind': 'meeting', 'id': m['id'], 'title': m['title'], 'at': m['starts_at'], 'minutes': m['minutes']} for m in planned if local(m) == local_date]

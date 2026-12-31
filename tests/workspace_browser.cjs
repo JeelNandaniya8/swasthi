@@ -42,7 +42,7 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
      else if(pathname==='/api/me')data={user:user(),csrf_token:'fixture',chat_modes:[{id:'normal',label:'Normal',description:'A balanced everyday reply'},{id:'quiz',label:'Quiz',description:'Practice questions'}],chat_attachments:{enabled:true,per_message:3,max_bytes:8388608,total_max_bytes:8388608,remaining_today:5}};
      else if(pathname==='/api/preferences'){language=body().language;data={user:user()}}
      else if(pathname==='/api/workspace/preferences')data={preferences:{onboarding_done:true,timezone:'Asia/Kolkata',language,notification_mode:'immediate',quiet_enabled:false,celebrations:false}};
-     else if(pathname==='/api/workspace/today')data={tasks:fixtureTasks.filter(item=>!item.completed),revision_due:2,recent_chat:{id:7,title:'Search'},next_exam:{id:4,title:'Owned upcoming exam',days_left:2},open_tasks:3,stars:[{id:21,today:true},{id:22,today:false}],day:[{kind:'task',id:1,title:'Timed fixture',at:new Date(Date.now()+19800000).toISOString().slice(0,10)+'T23:50:00+05:30'}]};
+     else if(pathname==='/api/workspace/today')data={tasks:fixtureTasks.filter(item=>!item.completed),revision_due:2,recent_chat:{id:7,title:'Search'},next_exam:{id:4,title:'Owned upcoming exam',days_left:2},open_tasks:3,people:[{id:1,name:'Ba',days:12,due:false,birthday:false,phone:'+919800000000'},{id:2,name:'Riya',days:2,due:false,birthday:false,phone:''}],stars:[{id:21,today:true},{id:22,today:false}],day:[{kind:'task',id:1,title:'Timed fixture',at:new Date(Date.now()+19800000).toISOString().slice(0,10)+'T23:50:00+05:30'}]};
      else if(pathname==='/api/overview')data={pending_tasks:1,conversations:1,active_reminders:0,active_memories:0};
      else if(pathname==='/api/memories')data={memories:[]};
      else if(pathname==='/api/journal')data={entries:[]};
@@ -156,6 +156,18 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Large text fits the workspace');
    assert.equal(await page.evaluate(()=>localStorage.getItem('saathi-large-text')),'on');
    await page.locator('[data-large-text]').click();
+   // Simple view: one thing, the people to call, a way back from every page, and a way out.
+   await page.locator('#account [data-simple-view]').click();
+   assert.deepEqual(await page.evaluate(()=>[document.documentElement.dataset.view,document.documentElement.dataset.textSize,state.currentView]),['simple','large','overview']);
+   assert.equal(await page.locator('#captureText').isVisible(),false);assert.equal(await page.locator('.topbar').isVisible(),false);
+   const callBa=page.locator('#plainPeople a');assert.equal(await callBa.count(),1,'Only people with a number get a button');
+   assert.equal(await callBa.getAttribute('href'),'tel:+919800000000');assert.equal(await callBa.textContent(),'Call Ba');assert.ok((await callBa.boundingBox()).height>=70);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Simple view fits');
+   await callBa.evaluate(link=>link.addEventListener('click',event=>event.preventDefault()));await callBa.click();
+   await page.locator('.plain-ask').waitFor();assert.equal(await page.locator('.plain-ask').textContent(),'Did you talk to Ba?');await page.locator('#plainPeople').getByRole('button',{name:'Not yet',exact:true}).click();await callBa.waitFor();
+   for(const view of ['bills','account','tasks']){await page.evaluate(id=>openView(id),view);assert.ok(await page.locator('#backToToday').isVisible(),'A way back from '+view);await page.locator('#backToToday').click()}
+   await page.locator('#plainToday [data-simple-view]').click();assert.ok(await page.locator('#captureText').isVisible());
+   await page.evaluate(()=>{SaathiTextSize.apply(false);openView('account')});
    await page.locator('#languageSelect').selectOption('gu');
    await page.waitForFunction(()=>document.querySelector('[data-care-routines]').textContent==='દવાની નોંધ ખોલો');
    await page.waitForFunction(()=>document.querySelector('[data-focus-session]').textContent.includes('ધ્યાન'));

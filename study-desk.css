@@ -859,3 +859,21 @@ body.study-desk .quick-notes-dialog .qn-editor label input { color: #fff; font-s
 body.study-desk .quick-notes-dialog .qn-toolbar button[data-qn="new"] { background: rgb(255 255 255/.12); color: #fff; }
 /* A loading problem and its Retry stay above the sky of the page. */
 .workspace-polish.study-desk .workspace-status:not([hidden]) { position: relative; z-index: 6; }
+
+/* Simple view: Today is one sky with the next thing and the people to call. Everything else waits behind one link. */
+.plain-today { display: none; }
+html[data-view="simple"] .study-desk :is(.topbar,.capture,.today-next,.today-quiet,.life-sky,.day-arc,.day-looking,.workspace-bottom-nav,#dayBrief>.day-line:nth-child(n+4)) { display: none !important; }
+html[data-view="simple"] .workspace-polish.study-desk .day-sky { display: flex; flex-direction: column; min-height: 100dvh; margin-top: 0; margin-bottom: 0; padding-top: 56px; padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+html[data-view="simple"] .study-desk .content { padding-top: 0 !important; }
+html[data-view="simple"] .study-desk .content:has(#overview.active) { padding-bottom: 0 !important; }
+html[data-view="simple"] .study-desk .day-sky>:not(.day-stars) { width: 100%; margin-inline: 0; }
+html[data-view="simple"] .day-brief { min-height: 0; }
+html[data-view="simple"] .plain-today { display: flex; flex-direction: column; align-items: stretch; gap: 14px; margin-top: auto; padding-top: 40px; }
+.plain-people { display: grid; gap: 14px; }
+.plain-today>* { width: 100%; max-width: 560px; }
+.workspace-polish.study-desk .plain-today :is(.sky-primary,.sky-secondary) { min-height: 76px; padding: 12px 24px; border-radius: 38px; font-size: 26px; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+.workspace-polish.study-desk .plain-today .sky-secondary { background: rgb(8 28 41/.92); color: #f5fafc; }
+.workspace-polish.study-desk .plain-ask { margin: 0; color: inherit; font-size: 30px; font-weight: 600; line-height: 1.25; }
+.plain-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px; margin-top: 10px; }
+.workspace-polish.study-desk .plain-foot .sky-link { display: inline-flex; align-items: center; min-height: 56px; margin: 0; color: inherit; font-size: 20px; }
+html[data-view="simple"] .workspace-polish.study-desk .back-to-today:not([hidden]) { position: relative; z-index: 4; display: inline-flex !important; min-height: 64px; margin: 14px 0; padding: 0 24px; border: 0; border-radius: 32px; background: #f6cf7a; color: #14212a; font-size: 24px; font-weight: 600; }

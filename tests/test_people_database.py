@@ -35,7 +35,7 @@ def test_talking_resets_the_wait_can_be_undone_and_becomes_a_star(db_app):
     _, client, db = db_app
     ba = add(client).json['person']
     assert (ba['days'],ba['due'],ba['phone'],ba['talked_today']) == (12,True,'+919876543210',False)
-    assert client.get('/api/workspace/today').json['people'] == [{'id':ba['id'],'name':'Ba','days':12,'due':True,'birthday':False}]
+    assert client.get('/api/workspace/today').json['people'] == [{'id':ba['id'],'name':'Ba','days':12,'due':True,'birthday':False,'phone':'+919876543210'}]
     for _ in range(2):
         talked = answer(client,ba,'talked').json['person']
     assert (talked['days'],talked['due'],talked['talked_today'],talked['due_on']) == (0,False,True,day(7))

@@ -231,8 +231,29 @@
   // Words built from counts and dates need another pass once a language file arrives.
   let latestToday=null;
   function relabel(){if(latestToday)renderToday(latestToday);window.SaathiBills?.render();window.SaathiPeople?.render();window.SaathiMeetings?.render();window.SaathiCapture?.show();window.SaathiPlans?.relabel()}
+  // Simple view: the people to call, as buttons a thumb cannot miss. After a call it asks once whether they talked.
+  let calling=null;
+  function renderPlain(data){
+    const box=document.getElementById('plainPeople');if(!box)return;
+    const name=(template,person)=>{const words=node('span'),[before,after]=t(template).split('{name}');const who=node('span',person.name);who.setAttribute('data-user-content','');words.append(before,who,after||'');return words};
+    const answer=(person,value)=>async event=>{
+      const pressed=event.currentTarget;pressed.disabled=true;
+      try{if(value)await state.api('/api/people/'+person.id+'/talk',{method:'POST',body:JSON.stringify({answer:'talked'})});calling=null;if(value)await window.SaathiSky.reload('people');else renderPlain(latestToday)}
+      catch(error){pressed.disabled=false;state.notify(t(error.message),'error')}
+    };
+    const asked=(data.people||[]).find(person=>person.id===calling);
+    if(asked){
+      const line=node('p',null,'plain-ask');line.append(name('Did you talk to {name}?',asked));line.tabIndex=-1;
+      const yes=button('Yes, we talked',null,'sky-primary'),no=button('Not yet',null,'sky-secondary');yes.onclick=answer(asked,true);no.onclick=answer(asked,false);
+      box.replaceChildren(line,yes,no);return;
+    }
+    box.replaceChildren(...(data.people||[]).filter(person=>person.phone).slice(0,4).map((person,index)=>{
+      const call=node('a',null,index?'sky-secondary':'sky-primary');call.href='tel:'+person.phone;call.append(name('Call {name}',person));
+      call.onclick=()=>{calling=person.id;setTimeout(()=>renderPlain(latestToday),900)};return call;
+    }));
+  }
   function renderToday(data){
-    latestToday=data;
+    latestToday=data;renderPlain(data);
     renderStars();renderDay(data.day);renderAreas(data);
     renderTasks(data);
     const revision=document.getElementById('todayRevision'),resume=document.getElementById('todayResume'),recent=data.recent_chat;

@@ -41,3 +41,19 @@
   document.addEventListener('DOMContentLoaded',()=>{refresh();document.querySelectorAll('[data-large-text]').forEach(button=>button.addEventListener('click',()=>apply(!large)))});
   refresh();
 })();
+
+/* Simple view, chosen on a device: Today keeps one thing at a time, and the people to call. */
+(function(){
+  let simple=false;try{simple=localStorage.getItem('swasthi-simple')==='on'}catch(_){}
+  function refresh(){
+    document.documentElement.dataset.view=simple?'simple':'full';
+    const copy={en:['Use simple view','Show everything'],gu:['સરળ દેખાવ રાખો','બધું બતાવો'],hi:['सरल रूप रखें','सब कुछ दिखाएँ']}[document.documentElement.lang]||['Use simple view','Show everything'];
+    document.querySelectorAll('[data-simple-view]').forEach(button=>{button.textContent=copy[simple?1:0]});
+  }
+  function apply(enabled){simple=Boolean(enabled);try{localStorage.setItem('swasthi-simple',simple?'on':'off')}catch(_){}if(simple)window.SaathiTextSize?.apply(true);refresh();window.SaathiHub?.relabel?.()}
+  window.SaathiSimpleView={refresh,apply,on:()=>simple};
+  window.addEventListener('storage',event=>{if(event.key==='swasthi-simple'){simple=event.newValue==='on';refresh()}});
+  document.addEventListener('DOMContentLoaded',()=>{refresh();document.querySelectorAll('[data-simple-view]').forEach(button=>button.addEventListener('click',()=>{const next=!simple;apply(next);if(next)window.openView?.('overview');scrollTo(0,0)}))});
+  if(window.MutationObserver)new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  refresh();
+})();
