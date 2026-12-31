@@ -1,7 +1,7 @@
 // Visual regressions use the same isolated API fixtures as the core browser suite.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 module.exports=async function reviewUI(page,width,base){
- const views=['overview','tasks','money','body','home','bills','people','meetings','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
+ const views=['overview','tasks','calendar','money','body','home','bills','people','meetings','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
  const artifacts=process.env.SAATHI_UI_ARTIFACTS;
  if(artifacts)fs.mkdirSync(artifacts,{recursive:true});
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -128,6 +128,16 @@ module.exports=async function reviewUI(page,width,base){
  await page.locator('#share-bills').check();await page.locator('#familySave').click();await page.waitForFunction(()=>document.activeElement?.id==='familyTitle');assert.deepEqual(allowed,{share:{light:true,bills:true,home:false,health:false}});await page.unroute('**/api/family/1');
  await page.locator('#familyList .light',{hasText:'a.deliberately'}).click();assert.match(await page.locator('#familyTitle').textContent(),/is not here yet/);assert.equal(await page.locator('#familyShared').isVisible(),false);await fits('family invitation');
  await page.locator('#familyAdd').click();assert.equal(await page.evaluate(()=>document.activeElement.id),'familyEmail');for(const box of await page.locator('.family-choice input').all())assert.equal(await box.isChecked(),false);await page.keyboard.press('Escape');
+ await page.evaluate(()=>openView('overview'));
+ // Calendar: each day wears its real moon, and only a day that holds something turns gold.
+ await page.evaluate(()=>openView('calendar'));await page.locator('.moon.chosen').waitFor();await fits('calendar');
+ assert.equal(await page.locator('.moon').count(),31);assert.deepEqual(await page.locator('.moon.full-day').evaluateAll(nodes=>nodes.map(node=>node.dataset.date)),['2027-01-05','2027-01-22']);
+ const eclipses=await page.evaluate(()=>['2026-08-12T17:37Z','2026-08-28T04:18Z','2027-02-06T15:56Z','2027-08-02T10:05Z'].map(at=>SaathiMonth.moon(Date.parse(at))));eclipses.forEach((angle,n)=>assert.ok(Math.abs(((angle-(n===1?180:0)+540)%360)-180)<.6,'The moon is where an eclipse says it was'));
+ await page.locator('[data-date="2027-01-22"]').click();assert.match(await page.locator('#monthSay').textContent(),/Full moon/);assert.match(await page.locator('#monthList').textContent(),/Birthday.*Ba/);assert.equal(await page.evaluate(()=>document.activeElement.dataset.date),'2027-01-22');
+ await page.keyboard.press('ArrowDown');assert.equal(await page.evaluate(()=>document.activeElement.dataset.date),'2027-01-29');await page.keyboard.press('ArrowDown');await page.waitForFunction(()=>document.activeElement.dataset.date==='2027-02-05');assert.equal(await page.locator('.moon').count(),28);
+ let planned=null;await page.route('**/api/tasks',route=>route.request().method()==='POST'?(planned=route.request().postDataJSON(),route.fulfill({status:201,contentType:'application/json',body:'{"task":{"id":9}}'})):route.fallback());
+ await page.getByRole('button',{name:'Add to this day'}).click();assert.equal(await page.evaluate(()=>document.activeElement.id),'monthWhat');await fits('calendar sentence');await page.locator('#monthWhat').fill('Dentist');await page.locator('#monthForm [type=submit]').click();await page.waitForFunction(()=>document.activeElement?.id==='monthTitle');
+ assert.equal(planned.title,'Dentist');assert.equal(planned.due_at,'2027-02-05T04:30:00.000Z');await page.unroute('**/api/tasks');await page.getByRole('button',{name:'Back to today'}).click();await page.waitForFunction(()=>document.querySelector('.moon.chosen')?.dataset.date==='2027-01-05');
  await page.evaluate(()=>openView('overview'));
  // People are lights: far ones waited longer, names never overlap, and Swasthi never records a talk by itself.
  await page.evaluate(()=>openView('people'));await page.locator('#peopleList .light').first().waitFor();await fits('people');

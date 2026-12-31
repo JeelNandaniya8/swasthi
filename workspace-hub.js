@@ -93,7 +93,7 @@
     for(const [key,value] of Object.entries(values||{}))text=text.replace('{'+key+'}',value);
     const [before,after]=text.split('{title}');line.append(document.createTextNode(before));
     if(after!==undefined){const title=node('b',item.title);title.setAttribute('data-user-content','');line.append(title,document.createTextNode(after))}
-    if(item){line.type='button';line.classList.add('day-moment',item.kind);line.onclick=()=>item.kind==='task'?openItem({kind:'task',id:item.id}):state.openView({bill:'bills',person:'people',meeting:'meetings'}[item.kind]||'reminders')}
+    if(item){line.type='button';line.classList.add('day-moment',item.kind);line.onclick=()=>item.kind==='task'?openItem({kind:'task',id:item.id}):state.openView({bill:'bills',person:'people',meeting:'meetings',family:'family'}[item.kind]||'reminders')}
     return line;
   }
   // A star keeps its place for as long as its task stays finished. Stars that would sit behind words step back.
@@ -162,6 +162,7 @@
     else if(owed.length)lines.push(briefLine(owed[0].days<0?'{title} is past its due date.':'{title} is due today.',{...owed[0],kind:'bill'}));
     const close=(data.people||[]).find(person=>person.due);
     if(looking===null&&close&&minute>=(close.birthday?360:480)&&minute<1290)lines.push(briefLine(close.birthday?'It is {title}’s birthday today.':'Talk to {title} today?',{id:close.id,title:close.name,kind:'person'}));
+    if(looking===null&&data.family?.thoughts){const line=briefLine('Someone in your family is thinking of you.',{kind:'family'});lines.push(line)}
     if(looking===null&&data.next_exam){const days=data.next_exam.days_left;lines.push(briefLine(days>1?'Your exam is in {count} days.':days===1?'Your exam is tomorrow.':'Your exam is today.',null,{count:days}))}
     // A morning is easier to begin when its end is in sight.
     const free=Math.max(...ahead.map(item=>minutesOf(item.at)+(item.minutes||0)));
@@ -235,7 +236,7 @@
   }
   // Words built from counts and dates need another pass once a language file arrives.
   let latestToday=null;
-  function relabel(){if(latestToday)renderToday(latestToday);window.SaathiBills?.render();window.SaathiMoney?.render();window.SaathiBody?.render();window.SaathiCare?.render();window.SaathiHome?.render();window.SaathiFamily?.render();window.SaathiPeople?.render();window.SaathiMeetings?.render();window.SaathiCapture?.show();window.SaathiPlans?.relabel()}
+  function relabel(){if(latestToday)renderToday(latestToday);window.SaathiBills?.render();window.SaathiMoney?.render();window.SaathiBody?.render();window.SaathiCare?.render();window.SaathiHome?.render();window.SaathiFamily?.render();window.SaathiMonth?.render();window.SaathiPeople?.render();window.SaathiMeetings?.render();window.SaathiCapture?.show();window.SaathiPlans?.relabel()}
   // Simple view: the people to call, as buttons a thumb cannot miss. After a call it asks once whether they talked.
   let calling=null;
   function renderPlain(data){
