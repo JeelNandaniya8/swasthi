@@ -144,7 +144,7 @@ def apply_draft(cur, uid, draft, replace_full=False, command_text=None, conversa
                      'note':('quick_notes','title'),'memory':('memories','label')}[kind]
         cur.execute('SELECT * FROM '+table+' WHERE id=%s AND user_id=%s FOR UPDATE',(draft['target_id'],uid));row=cur.fetchone()
         if not row or str(row[label]).strip().casefold()!=draft['target_title'].casefold():
-            raise ValueError('The exact item could not be matched. Ask Saathi to read it again.')
+            raise ValueError('The exact item could not be matched. Ask Swasthi to read it again.')
         target_guard(cur,uid,table,label,row,draft,command_text,conversation_id,message_id)
         if draft.get('expected_updated_at') and row['updated_at']!=datetime.fromisoformat(draft['expected_updated_at'].replace('Z','+00:00')):
             raise ValueError('This item changed. Read its latest version before changing it.')
@@ -361,7 +361,7 @@ def proposal(content, historical=False):
     blocks=MARKER.findall(str(content))
     if len(blocks)!=1:raise ValueError('No single save preview is available for this reply.')
     try:return validate_action(json.loads(blocks[0]),datetime.min.replace(tzinfo=timezone.utc) if historical else None)
-    except (json.JSONDecodeError,TypeError):raise ValueError('This preview is incomplete. Ask Saathi to clarify.') from None
+    except (json.JSONDecodeError,TypeError):raise ValueError('This preview is incomplete. Ask Swasthi to clarify.') from None
 
 
 def account_timezone(cur,uid):
@@ -453,7 +453,7 @@ def direct_reply(cur,uid,messages,language='en'):
         return dict(reply='',**classroom_request)
     if chat_intents.classroom_definition(text):
         copy={
-            'en':'That sentence asks Saathi to list Google Classroom assignments for the signed-in student. Explaining it does not check your connection or fetch school data.',
+            'en':'That sentence asks Swasthi to list Google Classroom assignments for the signed-in student. Explaining it does not check your connection or fetch school data.',
             'gu':'આ વાક્યમાં સાઇન ઇન કરેલા વિદ્યાર્થીનાં Google Classroom assignments બતાવવાની વિનંતી છે. તેનો અર્થ સમજાવવો જોડાણ તપાસતું નથી કે શાળાની માહિતી વાંચતું નથી.',
             'hi':'यह वाक्य साइन इन किए विद्यार्थी के Google Classroom असाइनमेंट दिखाने का अनुरोध है। इसका मतलब समझाना कनेक्शन की जाँच नहीं करता और स्कूल का डेटा नहीं पढ़ता।'
         }

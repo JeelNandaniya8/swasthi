@@ -51,7 +51,7 @@ def provider_error(response):
     except (ValueError, AttributeError, TypeError):
         text = ''
     if status in (401, 403) or (status == 400 and any(word in text for word in ('api key', 'api_key', 'key expired'))):
-        error = ProviderError('AI_ACCESS', 'Saathi’s AI connection needs attention. Please contact support; retrying this message will not fix the connection.', status)
+        error = ProviderError('AI_ACCESS', 'Swasthi’s AI connection needs attention. Please contact support; retrying this message will not fix the connection.', status)
     elif status == 429:
         error = ProviderError('AI_QUOTA', 'The AI service has reached its usage limit. Please try later. Your message is kept here.', status, retry_after_seconds(response))
     elif status == 404:
@@ -177,7 +177,7 @@ def send(post_request, key, model, payload, *, fast=False, stream=False, fallbac
         except requests.HTTPError as exc:
             rejected = response if response is not None else exc.response
             if rejected is None:
-                raise ProviderError('AI_CONNECTION', 'Saathi could not connect to the AI service. Please retry.') from None
+                raise ProviderError('AI_CONNECTION', 'Swasthi could not connect to the AI service. Please retry.') from None
             try:
                 detail = str(rejected.json().get('error', {}).get('message', '')).lower()
             except (ValueError, AttributeError, TypeError):
@@ -220,4 +220,4 @@ def send(post_request, key, model, payload, *, fast=False, stream=False, fallbac
         except requests.RequestException:
             if response is not None:
                 response.close()
-            raise ProviderError('AI_CONNECTION', 'Saathi cannot reach the AI service right now. Please retry when the connection is ready.') from None
+            raise ProviderError('AI_CONNECTION', 'Swasthi cannot reach the AI service right now. Please retry when the connection is ready.') from None

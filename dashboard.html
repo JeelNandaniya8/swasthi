@@ -102,69 +102,9 @@ body.navigation-open{overflow:hidden}.skip-link{position:fixed;z-index:100;left:
 .topbar>div:first-child{display:flex;align-items:center;gap:9px;min-width:0}.top-status{min-width:0}.top-status span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top-actions{flex-shrink:0}
 
 /* ── Mock Tests & Exam Simulator ───────────────────────────── */
-.runner-bar{position:sticky;top:72px;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(18px);box-shadow:0 8px 30px rgba(20,25,22,.06);margin-bottom:20px}
-.runner-topic{font-size:15px;font-weight:750;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.runner-timer{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:99px;background:var(--canvas);border:1.5px solid var(--line);font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink);letter-spacing:.02em}
-.runner-timer.urgent{background:var(--danger-soft);border-color:var(--danger);color:var(--danger);animation:timerPulse 1s infinite}
-@keyframes timerPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
-.runner-grid{display:grid;grid-template-columns:1fr 310px;gap:20px}
-@media(max-width:880px){.runner-grid{grid-template-columns:1fr}.runner-bar{top:66px;padding:12px 16px}}
-.question-box{padding:28px;border:1px solid var(--line);border-radius:22px;background:var(--paper);box-shadow:0 8px 28px rgba(20,25,22,.04)}
-.q-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
 .q-number{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
-.q-text{font-size:17px;font-weight:650;line-height:1.55;color:var(--ink);margin:0 0 24px}
 .options-wrap{display:grid;gap:12px}
-.option-btn{display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;border:1.5px solid var(--line);border-radius:16px;background:var(--canvas);color:var(--ink);font-size:14px;text-align:left;transition:all .18s;line-height:1.45}
-.option-btn:hover{border-color:var(--accent);background:color-mix(in srgb,var(--paper) 90%,var(--accent-soft));transform:translateY(-1px)}
-.option-btn.selected{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent),0 4px 14px rgba(91,124,250,.15);font-weight:650}
-.option-badge{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:10px;background:var(--paper);border:1px solid var(--strong);font-size:12px;font-weight:800;color:var(--muted);flex-shrink:0;transition:all .18s}
-.option-btn.selected .option-badge{background:var(--accent);color:#fff;border-color:var(--accent)}
-.q-nav-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
-.palette-card{padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--paper);height:fit-content}
-.palette-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-.palette-title{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
-.palette-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.pal-btn{height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--canvas);font-size:12px;font-weight:750;color:var(--muted);display:grid;place-items:center;transition:all .15s;position:relative}
-.pal-btn:hover{border-color:var(--accent);color:var(--ink)}
-.pal-btn.current{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent);color:var(--accent);background:var(--paper)}
-.pal-btn.answered{background:var(--sage-soft);border-color:var(--sage);color:var(--sage)}
-.pal-btn.flagged{border-color:var(--gold);color:var(--gold);background:var(--gold-soft)}
-.palette-legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:11px;color:var(--soft)}
-.palette-legend span{display:inline-flex;align-items:center;gap:5px}
-.legend-dot{width:8px;height:8px;border-radius:50%}
-/* Results & Viral Scorecard */
-.results-hero-card{padding:36px 30px;border-radius:26px;background:linear-gradient(135deg,#1b253b 0%,#1e322d 50%,#3d2e13 100%);color:#fff;text-align:center;box-shadow:0 22px 60px rgba(20,25,32,.18);margin-bottom:24px}
-.results-score-ring{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.08);border:3px solid #e5c369;box-shadow:0 0 35px rgba(229,195,105,.25);margin-bottom:18px}
-.results-score-big{font-size:42px;font-weight:800;line-height:1}
-.results-score-sub{font-size:11px;color:#d0d8d2;margin-top:4px}
-.scorecard-preview-wrap{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:24px 0}
-@media(max-width:760px){.scorecard-preview-wrap{grid-template-columns:1fr}}
-.scorecard-banner{padding:26px;border-radius:22px;background:linear-gradient(135deg,#121824 0%,#1f2a3e 100%);color:#fff;border:1px solid rgba(255,255,255,.12);position:relative;overflow:hidden}
-.scorecard-banner::before{content:"";position:absolute;width:240px;height:240px;right:-70px;top:-70px;border-radius:50%;background:radial-gradient(circle,rgba(229,195,105,.22),transparent 70%)}
-.review-item{padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--paper);margin-bottom:12px}
-.review-status-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:750}
-.review-status-pill.correct{background:var(--sage-soft);color:var(--sage)}
-.review-status-pill.wrong{background:var(--danger-soft);color:var(--danger)}
-.review-status-pill.unattempted{background:var(--canvas);color:var(--muted);border:1px solid var(--line)}
-.review-explanation{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--canvas);border-left:3px solid var(--accent);font-size:13px;line-height:1.6;color:var(--muted)}
 
-/* ── Visual Mindmap Studio & Referral ────────────────────────── */
-.mindmap-viewport-wrapper{position:relative;border:1.5px solid var(--line);border-radius:24px;background:var(--paper);overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.04);margin-top:20px}
-.mindmap-toolbar{position:relative;top:auto;right:auto;width:fit-content;max-width:calc(100% - 24px);margin:12px 12px 12px auto;z-index:20;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:6px 10px;background:var(--paper);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:99px;box-shadow:0 6px 20px rgba(0,0,0,.08)}
-.mindmap-toolbar button{min-height:36px;padding:0 12px;border-radius:99px;font-size:12px;font-weight:720;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;transition:all .15s}
-.mindmap-toolbar button:hover{background:var(--canvas);border-color:var(--accent);transform:translateY(-1px)}
-.mindmap-viewport{width:100%;min-height:560px;height:65vh;overflow:auto;position:relative;cursor:grab;background:radial-gradient(var(--line) 1.2px,transparent 1.2px) 0 0/24px 24px}
-.mindmap-viewport:active{cursor:grabbing}
-.mindmap-stage{position:absolute;top:0;left:0;min-width:1400px;min-height:900px;transform-origin:0 0;transition:transform .12s ease-out}
-.mindmap-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.mindmap-nodes-layer{position:absolute;inset:0;pointer-events:auto}
-.mm-node{position:absolute;transform:translate(-50%,-50%);padding:12px 18px;border-radius:18px;background:var(--paper);backdrop-filter:blur(14px);border:2px solid #5b7cfa;box-shadow:0 8px 24px rgba(0,0,0,.07);max-width:260px;cursor:pointer;transition:all .2s cubic-bezier(.16,1,.3,1)}
-.mm-node:hover{transform:translate(-50%,-50%) scale(1.05);box-shadow:0 12px 30px rgba(0,0,0,.12);z-index:10}
-.mm-node.root{background:linear-gradient(135deg,#1e293b,#0f172a);color:#fff;border-color:#6366f1;border-width:2.5px;padding:16px 24px;border-radius:22px;box-shadow:0 12px 36px rgba(99,102,241,.25)}
-.mm-node.root .mm-title{color:#fff;font-size:17px;font-weight:800}
-.mm-node.root .mm-desc{color:#cbd5e1;font-size:14px}
-.mm-node .mm-title{font-size:16px;font-weight:750;color:var(--ink);margin:0 0 4px;line-height:1.3}
-.mm-node .mm-desc{font-size:14px;color:var(--muted);line-height:1.45;margin:0}
 /* ── Wellbeing space ────────────────────────── */
 .proactive-care-island{border-radius:22px;padding:18px 22px;background:linear-gradient(135deg,rgba(86,115,100,.16) 0%,rgba(69,167,184,.12) 50%,rgba(211,179,95,.12) 100%);border:1.5px solid rgba(86,115,100,.32);box-shadow:0 10px 30px rgba(86,115,100,.08);animation:fadeIn .3s ease-out}
 .care-island-body{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -412,174 +352,59 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
 <div class="account-more"><button class="secondary" type="button" data-response-timings>Reply performance</button><button class="secondary" type="button" data-clear-drafts>Clear browser drafts</button><p class="helper">Unsent chat and note drafts can recover on this device for up to 24 hours. Browser copies clear when you log out.</p></div></section>
 
 <section class="view" id="mocktests">
-<header class="section-head"><span class="eyebrow">AI Exam Simulator & Practice</span><h1>Find out what you already know.</h1><p>A short test on any topic, with the reason behind every answer.</p></header>
-
-<!-- Creator / Launcher -->
-<div id="mockTestCreatorBox">
-<article class="panel form-panel">
-<div class="panel-head"><div><span class="eyebrow">Create New Test</span><h2>Your next test</h2></div></div>
-<form id="mockTestForm">
-<div class="form-grid">
-<label class="field wide">Test Topic or Subject<input id="testTopic" maxlength="150" required placeholder="e.g. Class 12 Physics: Optics, NEET Biology: Genetics, Indian Constitution..."></label>
-<label class="field">Number of Questions<select id="testCount"><option value="5" selected>5 Questions (Quick Drill)</option><option value="10">10 Questions (Standard Test)</option><option value="20">20 Questions (Deep Assessment)</option></select></label>
-<label class="field">Difficulty Level<select id="testDifficulty"><option value="easy">Easy (Foundational)</option><option value="medium" selected>Medium (Exam Standard)</option><option value="hard">Hard (Advanced Competitive)</option></select></label>
-<label class="field">Time Limit<select id="testTimeLimit"><option value="5">5 Minutes</option><option value="10" selected>10 Minutes</option><option value="15">15 Minutes</option><option value="30">30 Minutes</option></select></label>
-<label class="field">Language of Questions<select id="testLanguage"><option value="en" selected>English</option><option value="gu">ગુજરાતી (Gujarati)</option><option value="hi">हिन्दी (Hindi)</option></select></label>
-</div>
-<div class="form-actions" style="margin-top:20px">
-<p class="helper" id="mockAllowance">Checking allowance…</p>
-<button class="primary" id="testSubmitBtn" disabled type="submit" style="min-height:48px;font-size:14px">Generate &amp; Start Mock Test</button>
-<span class="helper">Free users: 1 mock test/day. Swasthi Plus: 20 tests/day.</span>
-</div>
-</form>
-</article>
-
-<article class="panel" style="margin-top:16px">
-<div class="panel-head"><div><span class="eyebrow">Past Performance</span><h2>Your Mock Test History</h2></div></div>
-<div class="item-list" id="mockTestHistoryList"><div class="empty">Loading saved mock tests…</div></div>
-</article>
-</div>
-
-<!-- Active Test Runner -->
-<div id="mockTestRunnerBox" style="display:none">
-<div class="runner-bar">
-<div style="min-width:0"><span class="eyebrow" id="runnerDifficultyBadge">Medium Exam</span><div class="runner-topic" id="runnerTopicTitle">Mock Test Topic</div></div>
-<div style="display:flex;align-items:center;gap:12px;flex-shrink:0"><div class="runner-timer" id="runnerTimerDisplay">10:00</div><button class="primary" id="runnerSubmitBtn" type="button" onclick="confirmSubmitTest()">Finish & Submit</button></div>
-</div>
-
-<div class="runner-grid">
-<div class="question-box">
-<div class="q-meta"><span class="q-number" id="qNumberDisplay">Question 1 of 10</span><button class="mini-button" id="qFlagBtn" type="button" onclick="toggleFlagCurrentQuestion()">Mark for review</button></div>
-<div class="q-text" id="qTextDisplay">Question loading...</div>
-<div class="options-wrap" id="qOptionsWrap"></div>
-<div class="q-nav-actions"><button class="secondary" id="qPrevBtn" type="button" onclick="navQuestion(-1)">← Previous</button><span class="helper" id="qStatusHelper">Unanswered</span><button class="primary" id="qNextBtn" type="button" onclick="navQuestion(1)">Next →</button></div>
-</div>
-
-<aside class="palette-card">
-<div class="palette-head"><span class="palette-title">Question Palette</span><span class="helper" id="paletteAnsweredCount">0/10 Answered</span></div>
-<div class="palette-grid" id="paletteGrid"></div>
-<div class="palette-legend">
-<span><i class="legend-dot" style="background:var(--sage)"></i> Answered</span>
-<span><i class="legend-dot" style="background:var(--gold)"></i> Flagged</span>
-<span><i class="legend-dot" style="background:var(--line)"></i> Unanswered</span>
-</div>
-</aside>
-</div>
-</div>
-
-<!-- Results & Review -->
-<div id="mockTestResultsBox" style="display:none">
-<div class="results-hero-card">
-<div class="results-score-ring"><span class="results-score-big" id="resScoreNum">8/10</span><span class="results-score-sub" id="resScorePct">80%</span></div>
-<h2 style="font-size:26px;margin:0 0 6px" id="resHeroTitle">Practice review</h2>
-<p style="margin:0 auto;max-width:520px;color:#d0d8d2;font-size:14px" id="resHeroSub">You completed the test in 6m 45s with 80% accuracy.</p>
-<div style="display:flex;justify-content:center;gap:12px;margin-top:22px;flex-wrap:wrap">
-<button class="secondary" type="button" onclick="retakeOrNewTest()" style="color:#fff;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2)">← Take Another Test</button>
-</div>
-</div>
-
-<canvas id="scorecardCanvas" width="1080" height="1350" style="display:none"></canvas>
-
-<div class="scorecard-preview-wrap">
-<div class="scorecard-banner">
-<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><span class="orb"></span><strong style="font-size:15px;letter-spacing:.02em">SAATHI PRACTICE REVIEW</strong></div>
-<div style="font-size:12px;color:#d0d8d2;margin-bottom:4px" id="previewCandidateName">Candidate: Student</div>
-<h3 style="margin:4px 0 16px;font-size:20px;font-weight:700" id="previewTopicName">Class 12 Physics</h3>
-<div style="display:flex;align-items:baseline;gap:8px;margin-bottom:14px"><span style="font-size:38px;font-weight:800;color:#f1d97f" id="previewScoreNum">8 / 10</span><span style="font-size:16px;color:#d0d8d2" id="previewScorePct">(80% Accuracy)</span></div>
-<div style="font-size:11px;color:#bac3ba;display:flex;gap:16px;flex-wrap:wrap" id="previewMetaRow"><span>Time: 6m 45s</span><span>Today</span><span>Level: Medium</span></div>
-</div>
-<div class="panel" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px">
-<h3 style="margin:0 0 6px;font-size:17px">Keep your study summary</h3>
-<p style="margin:0 0 16px;font-size:13px;color:var(--muted)">Download your scorecard for revision. Sharing is optional; your name stays private unless you include it.</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
-<button class="primary" type="button" onclick="downloadScorecardPng()">Download Image</button>
-<button class="secondary" type="button" onclick="shareOnWhatsApp()">Share result</button><label class="share-name-option"><input id="scorecardIncludeName" type="checkbox" onchange="if(state.lastAttemptResult)renderTestResults(state.lastAttemptResult)"> Include my name in the scorecard</label>
-</div>
-</div>
-</div>
-
-<article class="panel">
-<div class="panel-head"><div><span class="eyebrow">Answer Key & Breakdown</span><h2>Detailed Question Review</h2><p>Review every question, check correct answers, and understand the reasoning with AI step-by-step solutions.</p></div></div>
-<div id="reviewQuestionsList"></div>
-</article>
-</div>
+<div class="sky-part" id="mockTestCreatorBox"><div class="sky-page" id="testSky" data-scene="test">
+  <canvas class="sky-dust" aria-hidden="true"></canvas>
+  <div class="sky-words"><h1 id="testTitle" tabindex="-1">Find out what you already know.</h1><p id="testSay"></p><div class="sky-acts" id="testActs"></div><div id="mockTestHistoryList"></div></div>
+  <div class="sky-stage" id="testStage"><ul class="sky-lights" id="testList" aria-label="Your tests"></ul></div>
+</div></div>
+<div class="sky-part" id="mockTestRunnerBox" style="display:none"><div class="sky-page test-run" data-scene="test">
+  <p class="test-top"><span id="runnerTopicTitle" data-user-content></span><span id="runnerTimerDisplay" role="timer"></span></p>
+  <p id="qNumberDisplay"></p><div id="qTextDisplay" tabindex="-1" data-user-content></div>
+  <div id="qOptionsWrap" data-user-content></div>
+  <div class="sky-acts"><button class="sky-primary" id="qNextBtn" type="button" onclick="navQuestion(1)">Next question</button><button class="sky-link" id="qPrevBtn" type="button" onclick="navQuestion(-1)">Previous question</button><button class="sky-link" id="qFlagBtn" type="button" onclick="toggleFlagCurrentQuestion()">Look at this again later</button></div>
+  <div class="test-foot"><div id="paletteGrid" role="group" aria-label="Questions"></div><button class="sky-link" id="runnerSubmitBtn" type="button" onclick="confirmSubmitTest()">Finish now</button></div>
+</div></div>
+<div class="sky-part" id="mockTestResultsBox" style="display:none"><div class="sky-page" data-scene="test">
+  <div class="sky-words"><h1 id="resHeroTitle" tabindex="-1"></h1><p id="resHeroSub"></p><div class="sky-acts"><button class="sky-primary" type="button" onclick="retakeOrNewTest()">Back to your tests</button><button class="sky-link" type="button" onclick="downloadScorecardPng()">Save as a picture</button><button class="sky-link" type="button" onclick="shareOnWhatsApp()">Share</button></div></div>
+  <div class="sky-stage" id="resultStars" aria-hidden="true"></div><canvas id="scorecardCanvas" width="1080" height="1350" hidden></canvas>
+</div><div class="sky-below" id="reviewQuestionsList"></div></div>
+<dialog class="sky-sheet" id="testSheet" aria-labelledby="testSheetTitle"><form id="mockTestForm"><h2 id="testSheetTitle">What shall we ask?</h2><p class="sky-sentence" id="testSentence"></p><p class="sky-promise" id="mockAllowance">Checking allowance…</p><p class="sky-error" id="testError" role="alert"></p><div class="sky-acts"><button class="sky-primary" id="testSubmitBtn" disabled type="submit">Ask me</button><button class="sky-link" id="testClose" type="button">Close</button></div></form></dialog>
 </section>
 
 <section class="view" id="mindmaps">
-<header class="section-head"><span class="eyebrow">Visual Concept Studio</span><h1>See the whole idea at once.</h1><p>Name a chapter, and its parts open out like branches.</p></header>
-
-<!-- Creator Form -->
-<article class="panel form-panel" id="mindmapCreatorPanel">
-  <div class="panel-head"><div><span class="eyebrow">Create New Mindmap</span><h2>Your next map</h2></div></div>
-  <form id="mindmapForm" onsubmit="handleMindmapSubmit(event)">
-    <div class="form-grid">
-      <label class="field wide">Concept or Chapter Topic
-        <input id="mindmapTopicInput" maxlength="120" required placeholder="e.g. Photosynthesis, Newton's Laws of Motion, Optics, Human Digestive System, Mughal Architecture...">
-      </label>
-      <label class="field">Level of Detail
-        <select id="mindmapDepth">
-          <option value="standard" selected>Standard (3-4 Pillars · Core Facts)</option>
-          <option value="deep">Deep Revision (Detailed Sub-concepts & Pitfalls)</option>
-        </select>
-      </label>
-    </div>
-    <div class="form-actions" style="margin-top:16px">
-      <p class="helper" id="mindmapAllowance">Checking allowance…</p>
-<button class="primary" id="mindmapSubmitBtn" disabled type="submit" style="min-height:48px;font-size:14px">Generate visual mindmap</button>
-      <span class="helper">AI study aid · check important ideas against your textbook.</span>
-    </div>
-  </form>
-</article>
+<div class="sky-part" id="mindmapCreatorPanel"><div class="sky-page" id="mapSky" data-scene="map">
+  <canvas class="sky-dust" aria-hidden="true"></canvas>
+  <div class="sky-words"><h1 id="mapTitle" tabindex="-1">See the whole idea at once.</h1><p id="mapSay"></p><div class="sky-acts" id="mapActs"></div><div id="mindmapJobs"></div></div>
+  <div class="sky-stage" id="mapStage"><svg class="sky-lines" id="mapHills" aria-hidden="true"></svg><ul class="sky-lights" id="mindmapsHistoryList" aria-label="Your maps"></ul></div>
+</div></div>
+<dialog class="sky-sheet" id="mapSheet" aria-labelledby="mapSheetTitle"><form id="mindmapForm" onsubmit="handleMindmapSubmit(event)"><h2 id="mapSheetTitle">Plant an idea</h2><p class="sky-sentence" id="mapSentence"></p><p class="sky-promise" id="mindmapAllowance">Checking allowance…</p><p class="sky-error" id="mapError" role="alert"></p><div class="sky-acts"><button class="sky-primary" id="mindmapSubmitBtn" disabled type="submit">Grow it</button><button class="sky-link" id="mapClose" type="button">Close</button></div></form></dialog>
 
 <!-- Mindmap Interactive Viewer -->
-<div id="mindmapViewerWrap" style="display:none">
-  <div class="panel" style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
-    <div>
-      <span class="badge-pill accent" id="mindmapActiveTopicBadge">Topic</span>
-      <h2 style="font-size:22px;margin:6px 0 2px" id="mindmapActiveTitle">Mindmap Title</h2>
-      <p style="font-size:13px;color:var(--muted);margin:0" id="mindmapActiveSummary">Concept summary</p>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button type="button" class="secondary" onclick="newMindmapPrompt()">+ New Topic</button>
-      <button type="button" class="primary" onclick="exportMindmapPng()">Download PNG</button>
-      <button type="button" class="secondary" onclick="shareMindmapWhatsApp()">Share on WhatsApp</button>
-    </div>
-  </div>
+<div class="sky-part" id="mindmapViewerWrap" style="display:none"><div class="sky-page map-read" data-scene="map">
+  <header class="map-head"><h1 id="mindmapActiveTitle" tabindex="-1" data-user-content></h1><p id="mindmapActiveSummary" data-user-content></p>
+    <div class="sky-acts"><button type="button" class="sky-primary" onclick="newMindmapPrompt()">Back to your maps</button><button type="button" class="sky-link" onclick="exportMindmapPng()">Save as a picture</button><button type="button" class="sky-link" onclick="shareMindmapWhatsApp()">Share</button>
+      <div class="mindmap-toolbar"><button type="button" onclick="zoomMindmap(-0.2)" aria-label="Zoom Out">−</button><button type="button" id="mindmapZoomIndicator" onclick="resetMindmapZoom()" title="Readable view" aria-label="Readable view">100%</button><button type="button" onclick="zoomMindmap(0.2)" aria-label="Zoom In">+</button></div></div></header>
+  <div class="mindmap-viewport" id="mmViewport"><div class="mindmap-stage" id="mmStage"><svg class="mindmap-svg" id="mmSvg" aria-hidden="true"></svg><div class="mindmap-nodes-layer" id="mmNodes"></div></div></div>
+</div></div>
 
-  <div class="mindmap-viewport-wrapper">
-    <div class="mindmap-toolbar">
-      <button type="button" onclick="zoomMindmap(0.2)" title="Zoom In" aria-label="Zoom In">+</button>
-      <button type="button" onclick="zoomMindmap(-0.2)" title="Zoom Out" aria-label="Zoom Out">−</button>
-      <button type="button" onclick="resetMindmapZoom()" title="Readable view">Readable view</button>
-      <span style="font-size:11px;color:var(--muted);padding:0 4px" id="mindmapZoomIndicator">100%</span>
-    </div>
-    <p class="helper">Readable view. Scroll to explore the map.</p>
-    <div class="mindmap-viewport" id="mmViewport">
-      <div class="mindmap-stage" id="mmStage">
-        <svg class="mindmap-svg" id="mmSvg"></svg>
-        <div class="mindmap-nodes-layer" id="mmNodes"></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Mindmaps History -->
-<article class="panel" style="margin-top:20px">
-  <div class="panel-head"><div><span class="eyebrow">Your Library</span><h2>Saved Concept Mindmaps</h2><p>1-click to reopen, pan, or export any previous mindmap you generated.</p></div></div>
-  <div id="mindmapsHistoryList" class="item-list"></div>
-</article>
 </section>
 
 <!-- Wellbeing space View -->
-<section class="view" id="study" hidden>
-<div class="dw-head"><div><span class="eyebrow">A little progress, at your pace</span><h1>What do you want to understand?</h1><p class="dw-muted">Practise, connect ideas, and come back to what slipped away.</p></div><button class="dw-button" id="newSubject" type="button">New subject</button></div>
-<div class="study-launchers" aria-label="Study tools">
-<article class="study-launcher"><span class="surface-symbol blue" aria-hidden="true">↗</span><h2>Practise</h2><p class="helper">Test what you know.</p><div class="dw-actions"><button class="dw-button" type="button" onclick="openView('mocktests')">Mock tests</button><a class="dw-button" href="/chat?mode=flashcards">Make flashcards</a></div></article>
-<article class="study-launcher"><span class="surface-symbol lavender" aria-hidden="true">◇</span><h2>Understand</h2><p class="helper">Connect the important ideas.</p><div class="dw-actions"><button class="dw-button" type="button" onclick="openView('mindmaps')">Mindmaps</button><button type="button" class="dw-button" data-personal-context="study" data-personal-label="study">Study profile</button></div></article>
-<article class="study-launcher"><span class="surface-symbol mint" aria-hidden="true">≡</span><h2>Organise</h2><p class="helper">Bring your study work together.</p><div class="dw-actions"><button type="button" class="dw-button" data-exam-plans data-personal-label="exams">Plan for an exam</button><button type="button" class="dw-button" data-classroom>Google Classroom</button></div></article>
-</div><div class="dw-grid"><article class="dw-panel"><h2>Subjects</h2><p class="dw-muted">Your chats, notes, photos, PDFs and tests, organised by topic.</p><div id="subjectSpaces" class="dw-spaces" aria-live="polite"></div></article>
-<article class="dw-panel"><h2>Ready for another look</h2><p id="revisionCount" class="dw-muted" role="status">Loading revision…</p><div id="revisionQueue" aria-live="polite"></div><div class="dw-actions"><button class="dw-button" id="refreshRevision" type="button">Refresh</button><button class="dw-button" id="importRevision" type="button">Include past work</button></div><p class="dw-muted">Past work checks your 100 most recent saved tests and flashcard sets. Nothing is sent to AI.</p></article></div>
-<article id="subjectDetail" class="dw-panel dw-detail" hidden></article></section>
+<section class="view" id="study"><div class="sky-page" id="studySky" data-scene="study">
+  <canvas class="sky-dust" aria-hidden="true"></canvas>
+  <div class="sky-words"><h1 id="studyTitle" tabindex="-1">What do you want to understand?</h1><p id="studySay" tabindex="-1"></p><div class="sky-acts" id="studyActs"></div></div>
+  <div class="sky-stage" id="studyStage"><svg class="sky-lines" id="studyMountain" aria-hidden="true"></svg><ul class="sky-lights" id="studyList" aria-label="Subjects"></ul></div>
+</div><div class="sky-below"><div id="studyThings" hidden></div>
+  <button class="sky-row" type="button" onclick="openView('mocktests')"><b>Test yourself</b><span>A few questions on any topic, with the reason behind every answer.</span></button>
+  <button class="sky-row" type="button" onclick="openView('mindmaps')"><b>See a chapter as a map</b><span>Its parts open out like branches.</span></button>
+  <a class="sky-row" href="/chat?mode=flashcards"><b>Make flashcards</b><span>In Chat, from anything you write or attach.</span></a>
+  <button class="sky-row" type="button" data-exam-plans><b data-personal-label="exams">Plan for an exam</b><span>Topics spread over the days you have.</span></button>
+  <button class="sky-row" type="button" data-classroom>Google Classroom</button>
+  <button class="sky-row" type="button" data-personal-context="study"><b data-personal-label="study">Study profile</b><span data-personal-label="optional">Optional, with your permission</span></button>
+  <button class="sky-row" id="studyImport" type="button"><b>Bring back what I missed before</b><span>Looks at your last 100 tests and flashcard sets. Nothing is sent to AI.</span></button>
+</div>
+<dialog class="sky-sheet" id="studyNameSheet" aria-labelledby="studyNameTitle"><form id="studyNameForm"><h2 id="studyNameTitle">A lamp on the path</h2><p class="sky-sentence" id="studyNameSentence"></p><p class="sky-promise">Its chats, notes, PDFs and tests can stay together here.</p><p class="sky-error" id="studyNameError" role="alert"></p><div class="sky-acts"><button class="sky-primary" type="submit">Light it</button><button class="sky-link" id="studyNameClose" type="button">Close</button></div></form></dialog>
+<dialog class="sky-sheet" id="studyFindSheet" aria-labelledby="studyFindTitle"><form id="studyFindForm"><h2 id="studyFindTitle">Something you already saved</h2><p class="sky-sentence" id="studyFindSentence"></p><p class="sky-error" id="studyFindError" role="alert"></p><div class="sky-acts"><button class="sky-primary" type="submit">Look</button><button class="sky-link" id="studyFindClose" type="button">Done</button></div></form><div id="studyFound" aria-live="polite"></div></dialog></section>
 <section class="view" id="healer"><div class="sky-page" id="careSky" data-scene="care" data-mode="rest">
   <canvas class="sky-dust" aria-hidden="true"></canvas>
   <div class="sky-words"><h1 id="careTitle" tabindex="-1">You can stop here for a minute.</h1><p id="careSay">Nothing on this page asks anything of you.</p><div class="sky-acts" id="careActs"></div></div>
@@ -722,7 +547,6 @@ function openView(id,{historyMode='push',focus=true}={}){
   setNavigation(false);$('backToToday').hidden=id==='overview';
   const activeButton=document.querySelector('.nav button.active');
   for(let group=activeButton?.closest?.('details');group;group=group.parentElement?.closest?.('details'))group.open=true;
-  window.SaathiDaily?.viewChanged(id);
   window.SaathiHub?.viewChanged(id);
   if(state.workspaceReady){if(changed&&id==='overview')state.loadedSections?.delete('today');loadViewSections(id)}
   $('currentViewLabel').textContent=(activeButton?.querySelector('[data-i18n]')?.textContent||activeButton?.textContent)?.trim()||'Today';
@@ -780,7 +604,7 @@ async function downloadCheckinSummary(){
     const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
     const content=checkinSummaryText(data.check_ins,words,zone,includeNotes,language);
     url=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}));
-    const link=document.createElement('a');link.href=url;link.download='saathi-check-ins-'+localDate()+'.txt';document.body.append(link);link.click();link.remove();
+    const link=document.createElement('a');link.href=url;link.download='swasthi-check-ins-'+localDate()+'.txt';document.body.append(link);link.click();link.remove();
   }catch(error){toast(error.message,'error')}finally{if(url)setTimeout(()=>URL.revokeObjectURL(url),1000);button.disabled=notes.disabled=false}
 }
 
@@ -875,6 +699,7 @@ const workspaceSections=[
   {key:'checkins',label:'Check-ins',url:'/api/check-ins',apply:data=>{state.checkins=data.check_ins||[];renderCheckins()}},
   {key:'memory',label:'Memory',url:'/api/memories',apply:data=>{state.memories=data.memories||[];SaathiKnown.render();openLinkedRecord('memory',state.memories)}},
   {key:'family',label:'Family',url:'/api/family',apply:data=>SaathiFamily.render(data)},
+  {key:'study',label:'Study',url:'/api/revision',apply:data=>SaathiStudy.render(data)},
   {key:'mocktests',label:'Mock Tests',url:'/api/mock-tests/history',apply:data=>{state.mockTests=data.tests||[];state.mockHistoryReady=true;state.mockHistoryError=null;renderMockTestHistory()}},
   {key:'mindmaps',label:'Mindmaps',url:'/api/mindmaps/history',apply:async data=>{state.mindmaps=data.mindmaps||[];renderMindmapsHistory();await openLinkedRecord('mindmap',state.mindmaps)}},
   {key:'referrals',label:'Referrals',url:'/api/referrals',apply:data=>{state.referrals=data;renderReferralData()}}
@@ -927,7 +752,7 @@ async function loadViewSections(id,refresh=false){
     state.failedTool=id;$('workspaceStatus').hidden=false;$('workspaceStatusText').textContent=error.message;$('retryWorkspace').disabled=false;return;
   }
   if(state.failedTool===id)state.failedTool=null;
-  const dependencies={overview:['today','reminders'],tasks:['tasks'],reminders:['reminders'],healer:['tasks'],account:['referrals'],study:[]};
+  const dependencies={overview:['today','reminders'],tasks:['tasks'],reminders:['reminders'],healer:['tasks'],account:['referrals']};
   // Keep due-reminder checks available even when opening a deep link.
   const keys=dependencies[id]||[id];
   return loadWorkspaceSections(workspaceSections.filter(section=>keys.includes(section.key)&&(refresh||!state.loadedSections?.has(section.key))));
@@ -1107,7 +932,7 @@ async function init(){
     SaathiCareSupport.connect({api,notify:toast});
     SaathiClassroom.connect({api,notify:toast,refreshTasks:()=>loadWorkspaceSections(workspaceSections.filter(item=>['tasks','today'].includes(item.key)))});
     SaathiPersonal.connect({api,openView,notify:toast,refreshTasks:()=>loadWorkspaceSections(workspaceSections.filter(item=>['tasks','today'].includes(item.key)))});
-    SaathiDaily.connect({api,notify:toast,openView,confirm:confirmAction,tasks:()=>state.tasks,openTest:quickStartFromHistory,openMindmap:loadSavedMindmap,setLanguage:language=>{state.user.language=language;$('languageSelect').value=language;applyLanguage(language)},refreshTasks:()=>loadWorkspaceSections(workspaceSections.filter(item=>['tasks','today'].includes(item.key)))});
+    SaathiDaily.connect({api,notify:toast,openView,confirm:confirmAction,tasks:()=>state.tasks,setLanguage:language=>{state.user.language=language;$('languageSelect').value=language;applyLanguage(language)},refreshTasks:()=>loadWorkspaceSections(workspaceSections.filter(item=>['tasks','today'].includes(item.key)))});
     if('serviceWorker' in navigator)navigator.serviceWorker.register('/service-worker.js').catch(()=>{});
     if(!state.reminderTimer)state.reminderTimer=setInterval(checkDueReminders,30000);checkDueReminders();
   }catch(error){$('sideName').textContent='Connection unavailable';$('workspaceStatus').hidden=false;$('workspaceStatusText').textContent='Your workspace could not connect. Retry when your connection is ready.';toast(error.message,'error')}

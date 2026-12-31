@@ -163,6 +163,12 @@ def register(app,b):
                 conn.commit()
         return jsonify(preferences={**pref,'language':user['language']},in_quiet_hours=quiet_now(pref,datetime.now(timezone.utc)))
 
+    def subject_rows(cur,uid):
+        cur.execute('''SELECT s.id,s.name,s.color,count(i.id) AS item_count FROM subject_spaces s
+            LEFT JOIN subject_items i ON i.space_id=s.id AND i.user_id=s.user_id
+            WHERE s.user_id=%s GROUP BY s.id ORDER BY s.name,s.id''',(uid,))
+        return cur.fetchall()
+
     @app.route('/api/subject-spaces',methods=['GET','POST'])
     @private
     def spaces(uid):
@@ -177,9 +183,7 @@ def register(app,b):
                 if cur.fetchone()['n']>=30:raise ValueError('You can keep up to 30 subject spaces.')
                 cur.execute('INSERT INTO subject_spaces(user_id,name,color) VALUES(%s,%s,%s) RETURNING id,name,color',(uid,data['name'].strip(),color));space=cur.fetchone();conn.commit()
                 return jsonify(space=space),201
-            cur.execute('''SELECT s.id,s.name,s.color,count(i.id) AS item_count FROM subject_spaces s
-                LEFT JOIN subject_items i ON i.space_id=s.id AND i.user_id=s.user_id
-                WHERE s.user_id=%s GROUP BY s.id ORDER BY s.name,s.id''',(uid,));rows=cur.fetchall()
+            rows=subject_rows(cur,uid)
         return jsonify(spaces=rows)
 
     @app.route('/api/subject-spaces/<int:space_id>',methods=['PATCH','DELETE'])
@@ -250,7 +254,8 @@ def register(app,b):
                 WHERE user_id=%s AND paused=FALSE AND next_review_at<=NOW() ORDER BY next_review_at,id LIMIT 50''',(uid,));rows=cur.fetchall()
             cur.execute('''SELECT count(*) FILTER(WHERE next_review_at<=NOW()) AS due,count(*) FILTER(WHERE next_review_at>NOW()) AS upcoming,
                 min(next_review_at) FILTER(WHERE next_review_at>NOW()) AS next_at FROM revision_items WHERE user_id=%s AND paused=FALSE''',(uid,));counts=cur.fetchone()
-        return jsonify(items=[{**row,'next_review_at':row['next_review_at'].isoformat()} for row in rows],due=counts['due'],upcoming=counts['upcoming'],next_at=counts['next_at'].isoformat() if counts['next_at'] else None)
+            spaces=subject_rows(cur,uid)
+        return jsonify(spaces=spaces,items=[{**row,'next_review_at':row['next_review_at'].isoformat()} for row in rows],due=counts['due'],upcoming=counts['upcoming'],next_at=counts['next_at'].isoformat() if counts['next_at'] else None)
 
     @app.post('/api/revision/import')
     @private

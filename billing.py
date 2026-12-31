@@ -13,8 +13,8 @@ import requests
 from flask import jsonify, request
 
 PRICES = {
-    'plus_monthly': {'amount': 19900, 'currency': 'INR', 'label': 'Saathi Plus · 30 days', 'plan': 'plus', 'days': 30},
-    'plus_yearly': {'amount': 149900, 'currency': 'INR', 'label': 'Saathi Plus · 365 days', 'plan': 'plus', 'days': 365},
+    'plus_monthly': {'amount': 19900, 'currency': 'INR', 'label': 'Swasthi Plus · 30 days', 'plan': 'plus', 'days': 30},
+    'plus_yearly': {'amount': 149900, 'currency': 'INR', 'label': 'Swasthi Plus · 365 days', 'plan': 'plus', 'days': 365},
 }
 
 
@@ -213,7 +213,7 @@ def register(app, backend):
             cur.execute('SELECT * FROM payment_orders WHERE order_id=%s AND user_id=%s FOR UPDATE', (oid,uid))
             user = settle(cur, cur.fetchone(), payment)
             conn.commit()
-        return jsonify(ok=True,test_mode=config['test'],user=backend['user_to_dict'](user),message='Test payment confirmed. Your real plan is unchanged.' if config['test'] else 'Payment confirmed. Saathi Plus is ready.')
+        return jsonify(ok=True,test_mode=config['test'],user=backend['user_to_dict'](user),message='Test payment confirmed. Your real plan is unchanged.' if config['test'] else 'Payment confirmed. Swasthi Plus is ready.')
 
     @app.post('/api/payment/webhook')
     def payment_webhook():
