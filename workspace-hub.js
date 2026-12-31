@@ -207,7 +207,7 @@
   }
   // Words built from counts and dates need another pass once a language file arrives.
   let latestToday=null;
-  function relabel(){if(latestToday)renderToday(latestToday);window.SaathiBills?.render();window.SaathiPeople?.render();window.SaathiMeetings?.render();window.SaathiCapture?.show()}
+  function relabel(){if(latestToday)renderToday(latestToday);window.SaathiBills?.render();window.SaathiPeople?.render();window.SaathiMeetings?.render();window.SaathiCapture?.show();window.SaathiPlans?.relabel()}
   function renderToday(data){
     latestToday=data;
     renderStars();renderDay(data.day);renderAreas(data);

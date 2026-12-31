@@ -124,13 +124,16 @@ module.exports=async function reviewUI(page,width,base){
  await page.unroute('**/api/tasks/1');await page.unroute('**/api/workspace/today');await page.clock.setSystemTime(new Date());
  await page.evaluate(()=>openView('tasks'));
  assert.equal(await page.locator('#taskEditor').getAttribute('open'),null,'Saved tasks lead before the editor is requested');
- await page.locator('#tasks .planning-head button').click();
+ await page.locator('#taskAdd').click();
  assert.ok(await page.locator('#taskEditor').evaluate(editor=>editor.open),'Add task expands the actual editor');
  await page.locator('#taskTitle').fill('Unsaved study step');
- await page.locator('#taskEditor>summary').click();
- await page.locator('#tasks .planning-head button').click();
- assert.equal(await page.locator('#taskTitle').inputValue(),'Unsaved study step','Collapsing an editor preserves its exact unsaved draft');
+ await page.keyboard.press('Escape');
+ await page.locator('#taskAdd').click();
+ assert.equal(await page.locator('#taskTitle').inputValue(),'Unsaved study step','Closing the sheet keeps its exact unsaved draft');
  await page.locator('#taskTitle').fill('');
+ await page.keyboard.press('Escape');assert.ok(await page.locator('#taskList .band').count()>0,'Tasks are grouped by when they happen');
+ await page.evaluate(()=>openView('habits'));await page.locator('#habitAdd').click();assert.equal(await page.evaluate(()=>document.activeElement.id),'habitEditName');await fits('habit sentence');await page.keyboard.press('Escape');
+ await page.evaluate(()=>openView('reminders'));await page.locator('#reminderAdd').click();assert.equal(await page.evaluate(()=>document.activeElement.id),'reminderTitle');await fits('reminder sentence');await page.keyboard.press('Escape');
  for(const theme of ['light','dark']){
   await page.evaluate(theme=>SaathiTheme.apply(theme),theme);
   for(const view of views){
@@ -143,8 +146,8 @@ module.exports=async function reviewUI(page,width,base){
     assert.ok(complete.width>=44&&complete.height>=44,'Completing a task has a distinct full-size touch target');
    }
    if(view==='tasks'){
-    await page.locator('#tasks .planning-head button').click();
-    assert.equal(await page.evaluate(()=>document.activeElement.id),'taskTitle','Add task focuses the actual planner form');
+    await page.locator('#taskAdd').click();
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'taskTitle','Add task focuses the actual planner form');await page.keyboard.press('Escape');
     if(width<=780)assert.equal(await page.locator('.workspace-bottom-nav [data-open="tasks"]').getAttribute('aria-current'),'page','Mobile navigation follows the active planner');
    }
    if(view==='healer')for(const control of ['#healerConsultBtn','#zenToggleBtn'])assert.ok(await contrast(control)>=4.5,`${theme} Care action text remains readable`);
