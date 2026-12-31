@@ -94,15 +94,21 @@ def register(app, b):
                     WHERE user_id=%s AND active=TRUE AND kind='general' AND next_run_at>=%s AND next_run_at<%s
                 ) moments ORDER BY at,kind,id LIMIT 12''', (uid, midnight, tomorrow, uid, midnight, tomorrow))
             day = [{**dict(row), 'at': row['at'].isoformat()} for row in cur.fetchall()]
-            # Every task finished in the last 30 local days is one star in the sky.
-            cur.execute('''SELECT id,completed_at FROM tasks WHERE user_id=%s AND completed=TRUE AND completed_at>=%s
-                ORDER BY completed_at DESC,id DESC LIMIT 90''', (uid, midnight - timedelta(days=29)))
-            stars = [{'id': row['id'], 'today': row['completed_at'] >= midnight} for row in cur.fetchall()]
+            # Every task finished or bill paid in the last 30 local days is one star in the sky.
+            month = midnight - timedelta(days=29)
+            cur.execute('''SELECT * FROM (
+                SELECT 'task' AS kind,id,completed_at AS at FROM tasks WHERE user_id=%s AND completed=TRUE AND completed_at>=%s
+                UNION ALL
+                SELECT 'bill',id,paid_at FROM bill_payments WHERE user_id=%s AND paid_at>=%s
+                ) finished ORDER BY at DESC,kind,id DESC LIMIT 90''', (uid, month, uid, month))
+            stars = [{'kind': row['kind'], 'id': row['id'], 'today': row['at'] >= midnight} for row in cur.fetchall()]
+            cur.execute('SELECT id,title,due_date FROM bills WHERE user_id=%s AND active ORDER BY due_date,id LIMIT 3', (uid,))
+            local_date = midnight.date()
+            bills = [{'id': row['id'], 'title': row['title'], 'days': (row['due_date'] - local_date).days} for row in cur.fetchall()]
             cur.execute('SELECT COUNT(*) AS n FROM tasks WHERE user_id=%s AND completed=FALSE', (uid,))
             open_tasks = cur.fetchone()['n']
             cur.execute('SELECT COUNT(*) AS n FROM revision_items WHERE user_id=%s AND paused=FALSE AND next_review_at<=%s', (uid, now))
             due = cur.fetchone()['n']
-            local_date=now.astimezone(zone).date()
             cur.execute('SELECT id,title,exam_date FROM exam_plans WHERE user_id=%s AND exam_date BETWEEN %s AND %s ORDER BY exam_date,id LIMIT 1',(uid,local_date,local_date+timedelta(days=30)))
             exam=cur.fetchone()
             next_exam=dict(id=exam['id'],title=exam['title'],exam_date=exam['exam_date'].isoformat(),days_left=(exam['exam_date']-local_date).days) if exam else None
@@ -111,7 +117,7 @@ def register(app, b):
                 ORDER BY updated_at DESC LIMIT 1''', (uid, uid))
             recent = cur.fetchone()
         return jsonify(tasks=tasks, revision_due=due, recent_chat=dict(recent) if recent else None,next_exam=next_exam,
-                       day=day, open_tasks=open_tasks, stars=stars)
+                       day=day, open_tasks=open_tasks, stars=stars, bills=bills)
 
     def settle(cur, row, now):
         if row and row['status'] == 'running' and focus_elapsed(row, now) >= row['duration_seconds']:

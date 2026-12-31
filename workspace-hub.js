@@ -110,14 +110,14 @@
     for(const [key,value] of Object.entries(values||{}))text=text.replace('{'+key+'}',value);
     const [before,after]=text.split('{title}');line.append(document.createTextNode(before));
     if(after!==undefined){const title=node('b',item.title);title.setAttribute('data-user-content','');line.append(title,document.createTextNode(after))}
-    if(item){line.type='button';line.classList.add('day-moment',item.kind);line.onclick=()=>item.kind==='task'?openItem({kind:'task',id:item.id}):state.openView('reminders')}
+    if(item){line.type='button';line.classList.add('day-moment',item.kind);line.onclick=()=>item.kind==='task'?openItem({kind:'task',id:item.id}):state.openView(item.kind==='bill'?'bills':'reminders')}
     return line;
   }
   // A star keeps its place for as long as its task stays finished. Stars that would sit behind words step back.
   const spread=(id,step)=>{const value=Math.sin(id*step)*43758.5453;return value-Math.floor(value)};
   function renderStars(){
     const sky=document.getElementById('dayStars');if(!sky)return;
-    sky.replaceChildren(...(latestToday?.stars||[]).map(({id,today})=>{const star=node('i',null,today?'star today':'star');star.dataset.star=id;star.style.left=2+96*spread(id,12.9898)+'%';star.style.top=4+70*spread(id,78.233)+'%';star.style.setProperty('--size',(today?6:2.5+2*spread(id,37.719))+'px');return star}));
+    sky.replaceChildren(...(latestToday?.stars||[]).map(({kind,id,today})=>{const seed=id+(kind==='bill'?500000:0),star=node('i',null,today?'star today':'star');star.dataset.star=(kind||'task')+id;star.style.left=2+96*spread(seed,12.9898)+'%';star.style.top=4+70*spread(seed,78.233)+'%';star.style.setProperty('--size',(today?6:2.5+2*spread(seed,37.719))+'px');return star}));
   }
   function clearWords(){
     const sky=document.getElementById('daySky');if(!sky||!sky.getClientRects().length)return;
@@ -128,7 +128,7 @@
   const hasLight=()=>['dusk','night'].includes(document.querySelector('.main')?.dataset.phase);
   // Finishing something sends its light up to the place it will keep.
   function rise(id,from){
-    const star=document.querySelector(`[data-star="${Number(id)}"]`);if(!star)return;
+    const star=document.querySelector(`[data-star="task${Number(id)}"]`);if(!star)return;
     state.notify(t(hasLight()?'Done. It is in your sky now.':'Done. You will see it in your sky tonight.'));
     if(matchMedia('(prefers-reduced-motion: reduce)').matches||!from.width)return;
     const to=star.getBoundingClientRect(),light=node('i',null,'rising-light'),x=from.left+from.width/2,y=from.top+from.height/2,dx=to.left+to.width/2-x,dy=to.top+to.height/2-y;
@@ -173,6 +173,7 @@
     const over=looking===null&&minute>=1170&&!next.length;
     if(over)lines.push(briefLine('The day is done.'),finishedLine());
     else if(!next.length)lines.push(briefLine(data.day?.length?'Nothing else is timed today.':'Your day is open.'));
+    if(looking===null)for(const bill of (data.bills||[]).filter(item=>item.days<=0))lines.push(briefLine(bill.days<0?'{title} is past its due date.':'{title} is due today.',{...bill,kind:'bill'}));
     if(looking===null&&data.next_exam){const days=data.next_exam.days_left;lines.push(briefLine(days>1?'Your exam is in {count} days.':days===1?'Your exam is tomorrow.':'Your exam is today.',null,{count:days}))}
     if(looking===null&&evening(minute)&&unfinished().length)lines.push(button('Close the day',()=>{closing=true;renderClosing(box,true)},'day-choice'));
     box.replaceChildren(...lines);clearWords();
@@ -210,11 +211,13 @@
     if(data.next_exam)set('study','Exam in {count} days',data.next_exam.days_left);
     else if(data.revision_due>0)set('study','{count} to revise',data.revision_due);
     else set('study','Plan and practise');
+    const bill=data.bills?.[0];
+    if(!bill)set('bills','Add a due date');else if(bill.days<0)set('bills','Past the due date');else if(bill.days<2)set('bills',bill.days?'Due tomorrow':'Due today');else set('bills','Next in {count} days',bill.days);
     if(data.open_tasks>0)set('work','{count} open',data.open_tasks);else set('work','Open your planner');
   }
   // Words built from counts and dates need another pass once a language file arrives.
   let latestToday=null;
-  function relabel(){if(latestToday)renderToday(latestToday)}
+  function relabel(){if(latestToday)renderToday(latestToday);window.SaathiBills?.render()}
   function renderToday(data){
     latestToday=data;
     renderStars();renderDay(data.day);renderAreas(data);

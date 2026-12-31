@@ -1,7 +1,7 @@
 // Visual regressions use the same isolated API fixtures as the core browser suite.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 module.exports=async function reviewUI(page,width,base){
- const views=['overview','tasks','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
+ const views=['overview','tasks','bills','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
  const artifacts=process.env.SAATHI_UI_ARTIFACTS;
  if(artifacts)fs.mkdirSync(artifacts,{recursive:true});
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -66,6 +66,14 @@ module.exports=async function reviewUI(page,width,base){
  assert.equal(await page.locator('#todayFocusTitle').textContent(),'Search','A failed completion keeps the real task visible');
  await page.unroute('**/api/tasks/1');
  await page.waitForFunction(()=>!document.getElementById('toast')?.classList.contains('show'));
+ // Bills state the month, then one tap records a payment for exactly the period shown.
+ await page.evaluate(()=>openView('bills'));await page.locator('.bill-row').first().waitFor();await fits('bills');
+ assert.match(await page.locator('#billsTotal').textContent(),/At least ₹1,240.50 to pay this month/);
+ assert.match(await page.locator('.bill-row').nth(1).textContent(),/2 days late, every month/);
+ let payment=null;await page.route('**/api/bills/1/payment',route=>{payment=route.request().postDataJSON();return route.fulfill({contentType:'application/json',body:'{"ok":true}'})});
+ await page.locator('.bill-pay').first().click();await page.waitForFunction(()=>document.activeElement?.id==='billsTotal');
+ assert.deepEqual(payment,{due_date:'2027-01-05',paid:true});
+ await page.unroute('**/api/bills/1/payment');await page.evaluate(()=>openView('overview'));
  // Closing the day: one unfinished item, one decision, then a clear end.
  let closed=false,moved=null;
  await page.route('**/api/tasks/1',route=>{moved=route.request().postDataJSON();closed=true;return route.fulfill({contentType:'application/json',body:'{"task":{}}'})});
