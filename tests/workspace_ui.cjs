@@ -26,7 +26,7 @@ module.exports=async function reviewUI(page,width,base){
  assert.equal(await page.locator('#sidebar .brand img').getAttribute('src'),'/saathi-icon.svg','Dashboard retains the existing Saathi logo');
  assert.equal(await page.locator('#todayFocusTitle').textContent(),'Search','Focus uses the actual returned task');
  assert.equal(await page.locator('.day-moment b').first().textContent(),'Timed fixture','The day shows only returned moments');
- assert.equal(await page.locator('.life-area').count(),7);assert.match(await page.locator('#life-work').textContent(),/3/);assert.match(await page.locator('#life-study').textContent(),/2/);
+ assert.equal(await page.locator('.life-area').count(),8);assert.match(await page.locator('#life-work').textContent(),/3/);assert.match(await page.locator('#life-study').textContent(),/2/);
  for(const phase of ['dawn','day','dusk','night']){
   await page.evaluate(value=>document.querySelector('.main').dataset.phase=value,phase);
   await page.waitForTimeout(20);
@@ -42,10 +42,7 @@ module.exports=async function reviewUI(page,width,base){
  await page.waitForFunction(()=>getComputedStyle(document.getElementById('dayStars')).opacity==='1');
  await page.locator('#dayReset').click();assert.equal(await page.locator('#dayReset').isVisible(),false,'Back to now restores the live day');
  await page.evaluate(()=>{document.activeElement.blur();window.scrollTo(0,0)});
- if(width>780){
-  const focus=await page.locator('.focus-card').boundingBox(),plan=await page.locator('.today-layout').boundingBox();
-  assert.ok(Math.abs(focus.width-plan.width)<2&&focus.y+focus.height<=plan.y,'Dashboard focus spans the desk above the returned plan');
- }
+ assert.equal(await page.locator('#todayNext').textContent(),'If you do one thing');assert.equal(await page.locator('.today-next .lead').count(),1,'One task leads, the rest wait');
  await page.locator('#todayFocusStart').click();
  const focusDialog=page.locator('.hub-dialog[open]');
  await focusDialog.locator('select').first().waitFor();
@@ -186,7 +183,7 @@ module.exports=async function reviewUI(page,width,base){
   await page.waitForFunction(language=>document.documentElement.lang===language,language);
   await page.goto(base+'/dashboard');
   await page.locator('#todayFocusStart:not([disabled])').waitFor();
-  if(language!=='en')assert.notEqual(await page.locator('#focusHeading').textContent(),'Today’s focus','New dashboard labels follow the saved language');
+  if(language!=='en')assert.notEqual(await page.locator('#todayNext').textContent(),'If you do one thing','New dashboard labels follow the saved language');
   await page.evaluate(()=>SaathiWorkspace.openNotes());
   assert.notEqual(await page.evaluate(()=>document.activeElement.tagName),'TEXTAREA','Opening Notes does not request a typing keyboard');
   if(language!=='en')assert.notEqual(await page.locator('#quickNotesTitle').textContent(),'Your notes','Notes heading follows the saved language');

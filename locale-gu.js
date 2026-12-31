@@ -1110,7 +1110,6 @@ window.SaathiI18n.register({
   "Saved as you wrote it.": "તમે લખ્યું તેમ જ સચવાશે.",
   "No date": "તારીખ વગર",
   "Saved in {place}.": "સચવાયું: {place}.",
-  "If you do one thing: {title}.": "એક જ કામ કરો તો: {title}.",
   "Who do you want to keep close?": "તમે કોને નજીક રાખવા માંગો છો?",
   "Add one person. Their light comes closer each time you talk.": "એક વ્યક્તિ ઉમેરો. તમે વાત કરશો ત્યારે તેમનો પ્રકાશ નજીક આવશે.",
   "Add someone": "કોઈને ઉમેરો",
@@ -1150,5 +1149,8 @@ window.SaathiI18n.register({
   "Doctor": "ડૉક્ટર",
   "a place or link": "જગ્યા કે લિંક",
   "I have {title} on {start}, for {minutes}, {repeats}. It is at {place}. Remind me {remind}.": "મારે {title} છે, {start} વાગ્યે, {minutes}, {repeats}. જગ્યા: {place}. મને યાદ કરાવો: {remind}.",
-  "A time to keep": "સાચવવાનો સમય"
+  "A time to keep": "સાચવવાનો સમય",
+  "If you do one thing": "એક જ કામ કરો તો",
+  "What you want to keep": "સાચવવા જેવું",
+  "{count} bills need paying.": "{count} બિલ ભરવાનાં છે."
 });

@@ -57,46 +57,29 @@
     const today=clock.date(at)===clock.date();
     return new Intl.DateTimeFormat(document.documentElement.lang||'en',{timeZone:clock.zone(),hour:'numeric',minute:'2-digit',...(today?{}:{day:'numeric',month:'short'})}).format(new Date(at));
   }
-  function renderFocus(data){
-    const title=document.getElementById('todayFocusTitle');
-    const start=document.getElementById('todayFocusStart');
-    if(!title||!start)return;
-    const task=data.tasks.find(item=>!item.completed);
-    title.textContent=task?task.title:t('Choose your next task.');
-    document.getElementById('todayFocusDetail').textContent=task?.due_at?t(Date.parse(task.due_at)<Date.now()?'Overdue':'Due')+', '+shortTime(task.due_at):t(task?'One task, with room to think.':'Add one task to your plan. You can keep it small.');
-    start.textContent=t(task?'Start focus':'Add task');
-    start.onclick=()=>{if(task)return focus(task.id);state.openView('tasks');window.openWorkspaceEditor?.('taskEditor','taskTitle')};
-    start.disabled=false;
-  }
-  function todayTask(task){
-    const row=node('div',null,'hub-task');
-    const title=node('button',task.title,'hub-task-title');
-    title.id='today-task-'+task.id;
-    title.type='button';
-    title.onclick=()=>openItem({kind:'task',id:task.id});
+  // The first task is the one thing: larger, with one action. The rest wait below it.
+  function todayTask(task,lead){
+    const row=node('div',null,lead?'hub-task lead':'hub-task'),title=node('button',task.title,'hub-task-title');
+    title.id=lead?'todayFocusTitle':'today-task-'+task.id;title.type='button';title.setAttribute('data-user-content','');title.onclick=()=>openItem({kind:'task',id:task.id});
     const done=button('Complete',async()=>{
-      done.disabled=true;
-      done.setAttribute('aria-busy','true');
+      done.disabled=true;done.setAttribute('aria-busy','true');
       try{
         await state.api('/api/tasks/'+task.id,{method:'PATCH',body:JSON.stringify({completed:true})});
-        const from=done.getBoundingClientRect();
-        await state.refreshToday();
-        rise(task.id,from);
+        const from=done.getBoundingClientRect();await state.refreshToday();rise(task.id,from);
       }catch(error){done.disabled=false;state.notify(t(error.message),'error')}
       finally{done.removeAttribute('aria-busy')}
     },'hub-task-complete');
-    done.setAttribute('aria-label',t('Complete'));
-    done.setAttribute('aria-describedby',title.id);
-    done.replaceChildren();
-    const copy=node('div',null,'hub-task-copy');
-    const deadline=node('small',null,'hub-task-deadline');
-    const labels=({gu:['સમય વીતી ગયો','સમયમર્યાદા','સમયમર્યાદા નથી'],hi:['समय सीमा बीत गई','समय सीमा','समय सीमा नहीं']}[document.documentElement.lang]||['Overdue','Due','No deadline']);
-    deadline.textContent=task.due_at
-      ?labels[new Date(task.due_at)<new Date()?0:1]+', '+shortTime(task.due_at)
-      :labels[2];
-    copy.append(title,deadline);
-    row.append(done,copy,button('Focus',()=>focus(task.id),'secondary hub-task-focus'));
+    done.setAttribute('aria-label',t('Complete'));done.setAttribute('aria-describedby',title.id);done.replaceChildren();
+    const copy=node('div',null,'hub-task-copy');copy.append(title);
+    if(task.due_at)copy.append(node('small',t(Date.parse(task.due_at)<Date.now()?'Overdue':'Due')+', '+shortTime(task.due_at),'hub-task-deadline'));
+    row.append(done,copy);if(lead){const start=button('Start focus',()=>focus(task.id),'sky-primary');start.id='todayFocusStart';row.append(start)}
     return row;
+  }
+  function renderTasks(data){
+    const box=document.getElementById('todayTasks');if(!box)return;box.removeAttribute('aria-label');box.setAttribute('aria-busy','false');
+    if(data.tasks.length){box.replaceChildren(...data.tasks.map((task,index)=>todayTask(task,!index)));return}
+    const row=node('div',null,'hub-task lead'),title=node('p',t('Choose your next task.'),'hub-task-title'),add=button('Add task',()=>{state.openView('tasks');window.openWorkspaceEditor?.('taskEditor','taskTitle')},'sky-primary');
+    title.id='todayFocusTitle';add.id='todayFocusStart';row.classList.replace('hub-task','today-empty');row.append(title,add);box.replaceChildren(row);
   }
   // The brand orb is the sun. It sits at the current time, and dragging it looks through the day.
   const clock=()=>window.SaathiClock,minutesOf=at=>{const [h,m]=clock().input(at).slice(11).split(':').map(Number);return h*60+m};
@@ -173,10 +156,9 @@
     const over=looking===null&&minute>=1170&&!next.length;
     if(over)lines.push(briefLine('The day is done.'),finishedLine());
     else if(!next.length)lines.push(briefLine(data.day?.length?'Nothing else is timed today.':'Your day is open.'));
-    // One thing that matters: late first, then due today, then by priority. The server already keeps that order.
-    const first=looking===null&&minute>=300&&minute<1080&&(data.tasks||[]).find(task=>!next.some(item=>item.kind==='task'&&item.id===task.id));
-    if(first)lines.push(briefLine('If you do one thing: {title}.',{...first,kind:'task'}));
-    if(looking===null)for(const bill of (data.bills||[]).filter(item=>item.days<=0))lines.push(briefLine(bill.days<0?'{title} is past its due date.':'{title} is due today.',{...bill,kind:'bill'}));
+    const owed=looking===null?(data.bills||[]).filter(item=>item.days<=0):[];
+    if(owed.length>1){const line=briefLine('{count} bills need paying.',{kind:'bill'},{count:owed.length});line.setAttribute('data-user-content','');lines.push(line)}
+    else if(owed.length)lines.push(briefLine(owed[0].days<0?'{title} is past its due date.':'{title} is due today.',{...owed[0],kind:'bill'}));
     const close=(data.people||[]).find(person=>person.due);
     if(looking===null&&close&&minute>=480&&minute<1290)lines.push(briefLine('Talk to {title} today?',{id:close.id,title:close.name,kind:'person'}));
     if(looking===null&&data.next_exam){const days=data.next_exam.days_left;lines.push(briefLine(days>1?'Your exam is in {count} days.':days===1?'Your exam is tomorrow.':'Your exam is today.',null,{count:days}))}
@@ -212,16 +194,16 @@
     addEventListener('resize',clearWords);document.fonts?.ready.then(clearWords);
   }
   function renderAreas(data){
-    const set=(id,text,count)=>{const el=document.getElementById('life-'+id);if(el){el.textContent=t(text).replace('{count}',count);el.toggleAttribute('data-user-content',count!==undefined)}};
-    if(data.next_exam)set('study','Exam in {count} days',data.next_exam.days_left);
-    else if(data.revision_due>0)set('study','{count} to revise',data.revision_due);
+    const set=(id,text,count,calls)=>{const el=document.getElementById('life-'+id);if(el){el.parentElement.classList.toggle('calls',Boolean(calls));el.textContent=t(text).replace('{count}',count);el.toggleAttribute('data-user-content',count!==undefined)}};
+    if(data.next_exam)set('study','Exam in {count} days',data.next_exam.days_left,data.next_exam.days_left<4);
+    else if(data.revision_due>0)set('study','{count} to revise',data.revision_due,true);
     else set('study','Plan and practise');
     const bill=data.bills?.[0];
-    if(!bill)set('bills','Add a due date');else if(bill.days<0)set('bills','Past the due date');else if(bill.days<2)set('bills',bill.days?'Due tomorrow':'Due today');else set('bills','Next in {count} days',bill.days);
+    if(!bill)set('bills','Add a due date');else if(bill.days<0)set('bills','Past the due date',undefined,true);else if(bill.days<2)set('bills',bill.days?'Due tomorrow':'Due today',undefined,!bill.days);else set('bills','Next in {count} days',bill.days);
     const meeting=data.meeting;
-    if(!meeting)set('meetings','Add a time');else if(meeting.days<1)set('meetings','One today');else if(meeting.days===1)set('meetings','One tomorrow');else set('meetings','Next in {count} days',meeting.days);
-    set('people',data.people?.some(person=>person.due)?'Someone to call':'Stay close');
-    if(data.open_tasks>0)set('work','{count} open',data.open_tasks);else set('work','Open your planner');
+    if(!meeting)set('meetings','Add a time');else if(meeting.days<1)set('meetings','One today',undefined,true);else if(meeting.days===1)set('meetings','One tomorrow');else set('meetings','Next in {count} days',meeting.days);
+    const call=data.people?.some(person=>person.due);set('people',call?'Someone to call':'Stay close',undefined,call);
+    if(data.open_tasks>0)set('work','{count} open',data.open_tasks,unfinished().length);else set('work','Open your planner');
   }
   // Words built from counts and dates need another pass once a language file arrives.
   let latestToday=null;
@@ -229,12 +211,10 @@
   function renderToday(data){
     latestToday=data;
     renderStars();renderDay(data.day);renderAreas(data);
-    renderFocus(data);
-    const box=document.getElementById('todayTasks');if(!box)return;box.removeAttribute('aria-label');box.setAttribute('aria-busy','false');box.replaceChildren();if(data.next_exam){const c=({gu:['નજીકની પરીક્ષા','દિવસ બાકી'],hi:['आने वाली परीक्षा','दिन बाकी']}[document.documentElement.lang]||['Upcoming exam','days left']);const exam=node('p',undefined,'helper'),link=node('a',data.next_exam.title+' · '+data.next_exam.days_left+' '+c[1]);link.setAttribute('data-user-content','');link.href='/dashboard#study';exam.append(node('span',c[0]+': '),link);box.append(exam)}
-    if(!data.tasks.length){box.append(node('p',t('Your next tasks will appear here.'),'helper'));}
-    for(const task of data.tasks)box.append(todayTask(task));
-    const revisionCard=document.getElementById('todayRevisionCard');if(revisionCard)revisionCard.hidden=!(data.revision_due>0);const revisionLabel=node('span','Revision ready');revisionLabel.setAttribute('data-ui-text','');document.getElementById('todayRevision').replaceChildren(revisionLabel,node('span',': '+data.revision_due));
-    const recent=document.getElementById('todayResume');recent.removeAttribute('aria-label');recent.setAttribute('aria-busy','false');recent.replaceChildren();if(data.recent_chat){const link=node('a',data.recent_chat.title,'secondary');link.href='/chat?conversation='+data.recent_chat.id;recent.append(link)}else{const link=node('a',t('Open conversation'),'secondary');link.href='/chat';recent.append(node('p',t('Your latest conversation will appear here.'),'helper'),link);}
+    renderTasks(data);
+    const revision=document.getElementById('todayRevision'),resume=document.getElementById('todayResume'),recent=data.recent_chat;
+    if(revision){revision.hidden=!(data.revision_due>0);revision.replaceChildren(document.createTextNode(t('Revision ready')+': '+data.revision_due))}
+    if(resume){resume.hidden=!recent;if(recent){const title=node('b',recent.title);title.setAttribute('data-user-content','');resume.href='/chat?conversation='+recent.id;resume.replaceChildren(document.createTextNode(t('Continue a conversation')+': '),title)}}
   }
   function viewChanged(id){
     document.querySelectorAll('.workspace-bottom-nav [data-open]').forEach(button=>{
