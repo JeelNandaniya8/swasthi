@@ -226,6 +226,7 @@
     if(!bill)set('bills','Add a due date');else if(bill.days<0)set('bills','Past the due date',undefined,true);else if(bill.days<2)set('bills',bill.days?'Due tomorrow':'Due today',undefined,!bill.days);else set('bills','Next in {count} days',bill.days);
     const purse=data.money;
     if(!purse)set('money','What today can hold');else if(purse.over)set('money','Ready to begin again');else if(Number(purse.short)>0)set('money','Bills need a little more');else if(Number(purse.today_left)>0){set('money','{amount} for today');const line=document.getElementById('life-money');if(line)line.textContent=t('{amount} for today').replace('{amount}',rupees(purse.today_left))}else set('money','Today’s share is used');
+    const house=data.home;if(!house)set('home','Where things are');else if(house.days<=0)set('home','Something needs you',undefined,true);else if(house.days===1)set('home','One tomorrow');else set('home','Next in {count} days',house.days);
     const meeting=data.meeting;
     if(!meeting)set('meetings','Add a time');else if(meeting.days<1)set('meetings','One today',undefined,true);else if(meeting.days===1)set('meetings','One tomorrow');else set('meetings','Next in {count} days',meeting.days);
     const call=data.people?.some(person=>person.due),born=data.people?.some(person=>person.due&&person.birthday);set('people',born?'A birthday today':call?'Someone to call':'Stay close',undefined,call);
@@ -233,7 +234,7 @@
   }
   // Words built from counts and dates need another pass once a language file arrives.
   let latestToday=null;
-  function relabel(){if(latestToday)renderToday(latestToday);window.SaathiBills?.render();window.SaathiMoney?.render();window.SaathiBody?.render();window.SaathiCare?.render();window.SaathiPeople?.render();window.SaathiMeetings?.render();window.SaathiCapture?.show();window.SaathiPlans?.relabel()}
+  function relabel(){if(latestToday)renderToday(latestToday);window.SaathiBills?.render();window.SaathiMoney?.render();window.SaathiBody?.render();window.SaathiCare?.render();window.SaathiHome?.render();window.SaathiPeople?.render();window.SaathiMeetings?.render();window.SaathiCapture?.show();window.SaathiPlans?.relabel()}
   // Simple view: the people to call, as buttons a thumb cannot miss. After a call it asks once whether they talked.
   let calling=null;
   function renderPlain(data){

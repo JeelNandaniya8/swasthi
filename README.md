@@ -31,6 +31,7 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 
 - **The day.** Write "doctor tomorrow at 5" the way you would say it, and it finds the right place. In the morning Swasthi tells you when the day becomes yours again, and can read it aloud.
 - **Study.** Ask about a photo or a PDF and get answers tied to its pages. Make mock tests, mind maps and flashcards, and see again only what you got wrong.
+- **Home.** Where the passport is, when the gas is due, when a warranty ends. Each thing is a window in a house at dusk that lights as its day comes near.
 - **Health.** Write "BP 130/85" or "sugar 142 after lunch" and it is kept beside your blood group, allergies and medicines. Swasthi never says whether a number is good or bad. That is the doctor's work.
 - **Mind.** A journal, habits, check-ins and a breathing pause. In India, a free counsellor on Tele-MANAS (14416) is one press away.
 - **Conversation.** Talk a problem through by typing or by voice. Swasthi may suggest saving something, and nothing is saved until you say so.

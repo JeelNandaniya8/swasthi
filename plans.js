@@ -98,7 +98,7 @@
   sheet({dialog:$('habitDialog'),form:$('habitEditForm'),error:$('habitError'),close:$('habitEditCancel'),back:$('habitAdd'),save:async()=>{
     const body={name:name.value.trim(),frequency:often.value},habit=state.habits.find(item=>item.id===editing);
     if(habit)await updateHabit(habit,body);else{const data=await api('/api/habits',{method:'POST',body:JSON.stringify(body)});state.habits.unshift(data.habit);renderHabits()}
-    $('habitDialog').close();
+    $('habitDialog').close();$('habitAdd').focus();
   }});
   for(const kind of ['task','reminder']){const dialog=$(kind+'Editor');$(kind+'Close').onclick=()=>dialog.close();$(kind+'Cancel').addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{const id=state[kind+'EditingId'];if(id)window[kind==='task'?'cancelTaskEdit':'cancelReminderEdit']()})}
   /* Journal entries read as writing, not as records. */
