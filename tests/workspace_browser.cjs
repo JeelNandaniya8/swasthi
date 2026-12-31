@@ -94,7 +94,7 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
      else if(pathname==='/api/conversations/7/messages')data={messages:[original,answer],has_more:false,conversation:{id:7,title:'Search'}};
      else if(pathname==='/api/response-timings')data={summary:{attempts:0,completed:0,errors:0,cancelled:0},recent:[]};
      else if(pathname==='/api/subject-spaces')data={spaces:[]};
-     else if(pathname==='/api/revision')data={items:[],due:0,upcoming:0};
+     else if(pathname==='/api/revision')data={spaces:[],items:[],due:0,upcoming:0,next_at:null};
      else if(pathname==='/api/classroom/status')data={configured:true,scheduler_ready:true,connected:classroomConnected,connection:{last_sync:null,last_error:classroomError,version:1,auto_sync_enabled:!!classroomSchedules}};
      else if(pathname==='/api/classroom/connect'){assert.deepEqual(body(),{confirmed:true,reconnect:true,version:1});classroomConnects++;data={url:'https://not-google.example/blocked'}}
      else if(pathname==='/api/classroom/courses')data={courses:[{id:'course1',name:'English'}],selected:['course1'],version:1};

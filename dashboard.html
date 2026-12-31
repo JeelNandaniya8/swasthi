@@ -571,15 +571,21 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
 </section>
 
 <!-- Wellbeing space View -->
-<section class="view" id="study" hidden>
-<div class="dw-head"><div><span class="eyebrow">A little progress, at your pace</span><h1>What do you want to understand?</h1><p class="dw-muted">Practise, connect ideas, and come back to what slipped away.</p></div><button class="dw-button" id="newSubject" type="button">New subject</button></div>
-<div class="study-launchers" aria-label="Study tools">
-<article class="study-launcher"><span class="surface-symbol blue" aria-hidden="true">↗</span><h2>Practise</h2><p class="helper">Test what you know.</p><div class="dw-actions"><button class="dw-button" type="button" onclick="openView('mocktests')">Mock tests</button><a class="dw-button" href="/chat?mode=flashcards">Make flashcards</a></div></article>
-<article class="study-launcher"><span class="surface-symbol lavender" aria-hidden="true">◇</span><h2>Understand</h2><p class="helper">Connect the important ideas.</p><div class="dw-actions"><button class="dw-button" type="button" onclick="openView('mindmaps')">Mindmaps</button><button type="button" class="dw-button" data-personal-context="study" data-personal-label="study">Study profile</button></div></article>
-<article class="study-launcher"><span class="surface-symbol mint" aria-hidden="true">≡</span><h2>Organise</h2><p class="helper">Bring your study work together.</p><div class="dw-actions"><button type="button" class="dw-button" data-exam-plans data-personal-label="exams">Plan for an exam</button><button type="button" class="dw-button" data-classroom>Google Classroom</button></div></article>
-</div><div class="dw-grid"><article class="dw-panel"><h2>Subjects</h2><p class="dw-muted">Your chats, notes, photos, PDFs and tests, organised by topic.</p><div id="subjectSpaces" class="dw-spaces" aria-live="polite"></div></article>
-<article class="dw-panel"><h2>Ready for another look</h2><p id="revisionCount" class="dw-muted" role="status">Loading revision…</p><div id="revisionQueue" aria-live="polite"></div><div class="dw-actions"><button class="dw-button" id="refreshRevision" type="button">Refresh</button><button class="dw-button" id="importRevision" type="button">Include past work</button></div><p class="dw-muted">Past work checks your 100 most recent saved tests and flashcard sets. Nothing is sent to AI.</p></article></div>
-<article id="subjectDetail" class="dw-panel dw-detail" hidden></article></section>
+<section class="view" id="study"><div class="sky-page" id="studySky" data-scene="study">
+  <canvas class="sky-dust" aria-hidden="true"></canvas>
+  <div class="sky-words"><h1 id="studyTitle" tabindex="-1">What do you want to understand?</h1><p id="studySay" tabindex="-1"></p><div class="sky-acts" id="studyActs"></div></div>
+  <div class="sky-stage" id="studyStage"><svg class="sky-lines" id="studyMountain" aria-hidden="true"></svg><ul class="sky-lights" id="studyList" aria-label="Subjects"></ul></div>
+</div><div class="sky-below"><div id="studyThings" hidden></div>
+  <button class="sky-row" type="button" onclick="openView('mocktests')"><b>Test yourself</b><span>A few questions on any topic, with the reason behind every answer.</span></button>
+  <button class="sky-row" type="button" onclick="openView('mindmaps')"><b>See a chapter as a map</b><span>Its parts open out like branches.</span></button>
+  <a class="sky-row" href="/chat?mode=flashcards"><b>Make flashcards</b><span>In Chat, from anything you write or attach.</span></a>
+  <button class="sky-row" type="button" data-exam-plans><b data-personal-label="exams">Plan for an exam</b><span>Topics spread over the days you have.</span></button>
+  <button class="sky-row" type="button" data-classroom>Google Classroom</button>
+  <button class="sky-row" type="button" data-personal-context="study"><b data-personal-label="study">Study profile</b><span data-personal-label="optional">Optional, with your permission</span></button>
+  <button class="sky-row" id="studyImport" type="button"><b>Bring back what I missed before</b><span>Looks at your last 100 tests and flashcard sets. Nothing is sent to AI.</span></button>
+</div>
+<dialog class="sky-sheet" id="studyNameSheet" aria-labelledby="studyNameTitle"><form id="studyNameForm"><h2 id="studyNameTitle">A lamp on the path</h2><p class="sky-sentence" id="studyNameSentence"></p><p class="sky-promise">Its chats, notes, PDFs and tests can stay together here.</p><p class="sky-error" id="studyNameError" role="alert"></p><div class="sky-acts"><button class="sky-primary" type="submit">Light it</button><button class="sky-link" id="studyNameClose" type="button">Close</button></div></form></dialog>
+<dialog class="sky-sheet" id="studyFindSheet" aria-labelledby="studyFindTitle"><form id="studyFindForm"><h2 id="studyFindTitle">Something you already saved</h2><p class="sky-sentence" id="studyFindSentence"></p><p class="sky-error" id="studyFindError" role="alert"></p><div class="sky-acts"><button class="sky-primary" type="submit">Look</button><button class="sky-link" id="studyFindClose" type="button">Done</button></div></form><div id="studyFound" aria-live="polite"></div></dialog></section>
 <section class="view" id="healer"><div class="sky-page" id="careSky" data-scene="care" data-mode="rest">
   <canvas class="sky-dust" aria-hidden="true"></canvas>
   <div class="sky-words"><h1 id="careTitle" tabindex="-1">You can stop here for a minute.</h1><p id="careSay">Nothing on this page asks anything of you.</p><div class="sky-acts" id="careActs"></div></div>
@@ -722,7 +728,6 @@ function openView(id,{historyMode='push',focus=true}={}){
   setNavigation(false);$('backToToday').hidden=id==='overview';
   const activeButton=document.querySelector('.nav button.active');
   for(let group=activeButton?.closest?.('details');group;group=group.parentElement?.closest?.('details'))group.open=true;
-  window.SaathiDaily?.viewChanged(id);
   window.SaathiHub?.viewChanged(id);
   if(state.workspaceReady){if(changed&&id==='overview')state.loadedSections?.delete('today');loadViewSections(id)}
   $('currentViewLabel').textContent=(activeButton?.querySelector('[data-i18n]')?.textContent||activeButton?.textContent)?.trim()||'Today';
@@ -875,6 +880,7 @@ const workspaceSections=[
   {key:'checkins',label:'Check-ins',url:'/api/check-ins',apply:data=>{state.checkins=data.check_ins||[];renderCheckins()}},
   {key:'memory',label:'Memory',url:'/api/memories',apply:data=>{state.memories=data.memories||[];SaathiKnown.render();openLinkedRecord('memory',state.memories)}},
   {key:'family',label:'Family',url:'/api/family',apply:data=>SaathiFamily.render(data)},
+  {key:'study',label:'Study',url:'/api/revision',apply:data=>SaathiStudy.render(data)},
   {key:'mocktests',label:'Mock Tests',url:'/api/mock-tests/history',apply:data=>{state.mockTests=data.tests||[];state.mockHistoryReady=true;state.mockHistoryError=null;renderMockTestHistory()}},
   {key:'mindmaps',label:'Mindmaps',url:'/api/mindmaps/history',apply:async data=>{state.mindmaps=data.mindmaps||[];renderMindmapsHistory();await openLinkedRecord('mindmap',state.mindmaps)}},
   {key:'referrals',label:'Referrals',url:'/api/referrals',apply:data=>{state.referrals=data;renderReferralData()}}
@@ -927,7 +933,7 @@ async function loadViewSections(id,refresh=false){
     state.failedTool=id;$('workspaceStatus').hidden=false;$('workspaceStatusText').textContent=error.message;$('retryWorkspace').disabled=false;return;
   }
   if(state.failedTool===id)state.failedTool=null;
-  const dependencies={overview:['today','reminders'],tasks:['tasks'],reminders:['reminders'],healer:['tasks'],account:['referrals'],study:[]};
+  const dependencies={overview:['today','reminders'],tasks:['tasks'],reminders:['reminders'],healer:['tasks'],account:['referrals']};
   // Keep due-reminder checks available even when opening a deep link.
   const keys=dependencies[id]||[id];
   return loadWorkspaceSections(workspaceSections.filter(section=>keys.includes(section.key)&&(refresh||!state.loadedSections?.has(section.key))));
@@ -1107,7 +1113,7 @@ async function init(){
     SaathiCareSupport.connect({api,notify:toast});
     SaathiClassroom.connect({api,notify:toast,refreshTasks:()=>loadWorkspaceSections(workspaceSections.filter(item=>['tasks','today'].includes(item.key)))});
     SaathiPersonal.connect({api,openView,notify:toast,refreshTasks:()=>loadWorkspaceSections(workspaceSections.filter(item=>['tasks','today'].includes(item.key)))});
-    SaathiDaily.connect({api,notify:toast,openView,confirm:confirmAction,tasks:()=>state.tasks,openTest:quickStartFromHistory,openMindmap:loadSavedMindmap,setLanguage:language=>{state.user.language=language;$('languageSelect').value=language;applyLanguage(language)},refreshTasks:()=>loadWorkspaceSections(workspaceSections.filter(item=>['tasks','today'].includes(item.key)))});
+    SaathiDaily.connect({api,notify:toast,openView,confirm:confirmAction,tasks:()=>state.tasks,setLanguage:language=>{state.user.language=language;$('languageSelect').value=language;applyLanguage(language)},refreshTasks:()=>loadWorkspaceSections(workspaceSections.filter(item=>['tasks','today'].includes(item.key)))});
     if('serviceWorker' in navigator)navigator.serviceWorker.register('/service-worker.js').catch(()=>{});
     if(!state.reminderTimer)state.reminderTimer=setInterval(checkDueReminders,30000);checkDueReminders();
   }catch(error){$('sideName').textContent='Connection unavailable';$('workspaceStatus').hidden=false;$('workspaceStatusText').textContent='Your workspace could not connect. Retry when your connection is ready.';toast(error.message,'error')}
