@@ -22,7 +22,8 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 <td><img src="docs/images/planner.webp" alt="Planner. Bands of colour run from daylight to night, holding what is still open, tomorrow and this week."><br><b>Planner.</b> The day runs downward from light to dark, so near things feel near and far things can wait.</td>
 </tr>
 <tr>
-<td colspan="2"><img src="docs/images/money.webp" alt="Money. A lake at dusk; dark hills behind the sun are what past days took, and the level water ahead reads 313 rupees a day until 19 January." width="100%"><br><b>Money.</b> Say what you have and how long it must last. Swasthi keeps your bills aside and gives you one number for today. The hills are the days behind you, the water is what each day ahead gets. It never sees your bank and never judges what you bought.</td>
+<td><img src="docs/images/money.webp" alt="Money. A lake at dusk; dark hills behind the sun are what past days took, and the level water ahead reads 313 rupees a day until 19 January."><br><b>Money.</b> Say what you have and how long it must last. Swasthi keeps your bills aside and gives you one number for today. It never sees your bank and never judges what you bought.</td>
+<td><img src="docs/images/health.webp" alt="Health. Nine stars joined in the shape of a person; blood pressure 130/85 is chosen, and temperature, conditions and oxygen are not lit yet."><br><b>Health.</b> A constellation in the shape of a person. Each star is something a doctor will ask. At the clinic, one press shows it all in large letters.</td>
 </tr>
 </table>
 
@@ -30,7 +31,8 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 
 - **The day.** Write "doctor tomorrow at 5" the way you would say it, and it finds the right place. In the morning Swasthi tells you when the day becomes yours again, and can read it aloud.
 - **Study.** Ask about a photo or a PDF and get answers tied to its pages. Make mock tests, mind maps and flashcards, and see again only what you got wrong.
-- **Mind and body.** A journal, habits, check-ins and a breathing pause. In India, a free counsellor on Tele-MANAS (14416) is one press away.
+- **Health.** Write "BP 130/85" or "sugar 142 after lunch" and it is kept beside your blood group, allergies and medicines. Swasthi never says whether a number is good or bad. That is the doctor's work.
+- **Mind.** A journal, habits, check-ins and a breathing pause. In India, a free counsellor on Tele-MANAS (14416) is one press away.
 - **Conversation.** Talk a problem through by typing or by voice. Swasthi may suggest saving something, and nothing is saved until you say so.
 
 **For a parent or a grandparent**, one switch turns Today into a single sky: the next thing in large letters, a button to call each person they chose, and 112 for an emergency. After a call Swasthi asks once whether they talked, and nothing else.
@@ -38,7 +40,7 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 ## What we will not do
 
 - **No streaks, scores or guilt.** A missed day is a day, not a failure. Swasthi never tells you that you have fallen behind.
-- **No quiet reading.** Your journal, notes and check-ins are not given to the AI on their own. You choose what it may see and what it may remember.
+- **No quiet reading.** Your journal, notes, check-ins and health numbers are not given to the AI on their own. You choose what it may see and what it may remember.
 - **No names on the lock screen.** An alert says that a bill is due or someone is waiting. Who and how much stay inside.
 - **No doctor's coat.** Swasthi is not a doctor, a therapist or an emergency service, and its AI can be wrong.
 - **No locked door.** Export everything, or delete the account and all of it, whenever you like.
