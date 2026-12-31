@@ -9,7 +9,8 @@ import requests
 
 import ai_transport as transport
 import db_pool
-from response_insights import timing_input, week_window
+from response_insights import timing_input
+from week import week_window
 
 
 def response(status, message='', headers=None):

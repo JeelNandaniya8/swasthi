@@ -1,7 +1,7 @@
 // Visual regressions use the same isolated API fixtures as the core browser suite.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 module.exports=async function reviewUI(page,width,base){
- const views=['overview','tasks','calendar','money','body','home','bills','people','meetings','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
+ const views=['overview','tasks','calendar','week','money','body','home','bills','people','meetings','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
  const artifacts=process.env.SAATHI_UI_ARTIFACTS;
  if(artifacts)fs.mkdirSync(artifacts,{recursive:true});
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -144,6 +144,26 @@ module.exports=async function reviewUI(page,width,base){
  await page.getByRole('button',{name:'Add to this day'}).click();assert.equal(await page.evaluate(()=>document.activeElement.id),'monthWhat');await fits('calendar sentence');await page.locator('#monthWhat').fill('Dentist');await page.locator('#monthForm [type=submit]').click();await page.waitForFunction(()=>document.activeElement?.id==='monthTitle');
  assert.equal(planned.title,'Dentist');assert.equal(planned.due_at,'2027-02-05T04:30:00.000Z');await page.unroute('**/api/tasks');await page.getByRole('button',{name:'Back to today'}).click();await page.waitForFunction(()=>document.querySelector('.moon.chosen')?.dataset.date==='2027-01-05');
  await page.evaluate(()=>openView('overview'));
+ // Your week: one star for each finished thing, all of them pressable, and an empty week is only quiet.
+ await page.evaluate(()=>openView('week'));await page.locator('.week-star').first().waitFor();await fits('week');assert.equal(await page.locator('.week-star').count(),11);
+ const stars=await page.locator('.week-star').evaluateAll(nodes=>nodes.map(node=>{const box=node.getBoundingClientRect();return [box.x,box.y,box.width]}));stars.forEach(([x,y,wide],n)=>{assert.ok(wide>=24);stars.slice(n+1).forEach(other=>assert.ok(Math.hypot(other[0]-x,other[1]-y)>=24,'Stars never cover each other'))});
+ assert.match(await page.locator('#weekSay').textContent(),/11 things were finished\. One of them was a talk/);assert.doesNotMatch(await page.locator('#week').textContent(),/%|score|missed/i);
+ await page.locator('.week-star.talk').click();assert.equal(await page.locator('#weekTitle').textContent(),'Ba');assert.doesNotMatch(await page.locator('#weekSay').textContent(),/:/);await page.getByRole('button',{name:'The whole week'}).click();
+ let line=null;await page.route('**/api/journal',route=>route.request().method()==='POST'?(line=route.request().postDataJSON(),route.fulfill({status:201,contentType:'application/json',body:'{"entry":{"id":9}}'})):route.fallback());
+ await page.getByRole('button',{name:'Keep one line about it'}).click();await fits('week sentence');await page.locator('#weekLine').fill('the evening walk');await page.locator('#weekForm [type=submit]').click();await page.waitForFunction(()=>document.activeElement?.id==='weekTitle');
+ assert.equal(line.content,'the evening walk');assert.equal(line.entry_date,'2027-01-05');await page.unroute('**/api/journal');
+ await page.getByRole('button',{name:'The week before'}).click();await page.waitForFunction(()=>weekTitle.textContent==='A quiet week.');assert.equal(await page.locator('#weekAll').isVisible(),false);await page.getByRole('button',{name:'The week after'}).click();await page.waitForFunction(()=>document.querySelectorAll('.week-star').length===11);
+ await page.evaluate(()=>openView('overview'));
+ // Memory: one firefly for each thing said. A name is made from the words, sleep is one press, and letting go asks first.
+ await page.evaluate(()=>openView('memory'));await page.waitForFunction(()=>knownTitle.textContent==='Swasthi knows nothing about you yet.');
+ let told=[];await page.route('**/api/memories**',route=>{const method=route.request().method(),body=route.request().postDataJSON();if(method==='GET')return route.fallback();told.push([method,body]);const stamp='2027-01-01T00:00:00Z';return route.fulfill({contentType:'application/json',body:JSON.stringify(method==='DELETE'?{ok:true}:{memory:{id:7,label:'I learn best when the house is still quiet…',content:'I learn best when the house is still quiet, before six',active:true,created_at:stamp,updated_at:stamp,...body}})})});
+ await page.getByRole('button',{name:'Tell Swasthi something'}).click();await fits('memory sentence');await page.locator('#knownText').fill('I learn best when the house is still quiet, before six');await page.locator('#knownForm [type=submit]').click();await page.waitForFunction(()=>document.activeElement?.id==='knownTitle');
+ assert.deepEqual(told[0][1],{label:'I learn best when the house is still…',content:'I learn best when the house is still quiet, before six'});assert.match(await page.locator('#knownSay').textContent(),/before six/);await fits('memory');
+ await page.evaluate(()=>{state.memories=[...state.memories,...Array.from({length:14},(_,n)=>({id:20+n,label:'A deliberately long thing that Swasthi was told '+n,content:'x',active:n%2===0}))];SaathiKnown.render()});await fits('many memories');await page.waitForTimeout(1600);
+ const flies=await page.locator('.firefly').evaluateAll(nodes=>nodes.map(node=>{const box=node.getBoundingClientRect();return [box.left,box.top,box.right,box.bottom]}));flies.forEach((a,n)=>flies.slice(n+1).forEach(b=>assert.ok(a[2]<=b[0]+1||b[2]<=a[0]+1||a[3]<=b[1]+1||b[3]<=a[1]+1,'Fireflies never cover each other')));
+ await page.getByRole('button',{name:'Let it sleep'}).click();await page.getByRole('button',{name:'Wake it'}).waitFor();assert.deepEqual(told[1],['PATCH',{active:false}]);
+ await page.locator('#knownMore').click();await page.getByRole('button',{name:'Let it go',exact:true}).click();assert.equal(told.length,2);await page.locator('dialog[open]').getByRole('button',{name:'Let it go'}).click();await page.waitForFunction(()=>!state.memories.some(item=>item.id===7));assert.equal(told[2][0],'DELETE');
+ await page.unroute('**/api/memories**');await page.evaluate(()=>{state.memories=[];openView('overview')});
  // People are lights: far ones waited longer, names never overlap, and Swasthi never records a talk by itself.
  await page.evaluate(()=>openView('people'));await page.locator('#peopleList .light').first().waitFor();await fits('people');
  assert.equal(await page.locator('#peopleTitle').textContent(),'Hear Ba’s voice today?');

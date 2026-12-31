@@ -61,6 +61,7 @@ import household
 import meetings
 import money
 import month
+import week
 import response_insights
 import db_pool
 from ai_transport import send as provider_send, ProviderError
@@ -1035,7 +1036,7 @@ def join_waitlist():
 def account_page():
     if session.get("user_id") and require_user_id():
         destination = request.args.get("next", "/dashboard")
-        if not re.fullmatch(r"/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|calendar|money|body|home|bills|people|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
+        if not re.fullmatch(r"/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|calendar|week|money|body|home|bills|people|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
             destination = "/dashboard"
         return redirect(destination)
     return send_from_directory(".", "account.html")
@@ -1116,6 +1117,8 @@ def public_styles():
 @app.get("/money.js")
 @app.get("/body.js")
 @app.get("/month.js")
+@app.get("/week.js")
+@app.get("/known.js")
 @app.get("/home.js")
 @app.get("/family.js")
 @app.get("/people.js")
@@ -5823,6 +5826,7 @@ people.register(app, globals())
 meetings.register(app, globals())
 money.register(app, globals())
 month.register(app, globals())
+week.register(app, globals())
 household.register(app, globals())
 family.register(app, globals())
 body.register(app, globals())

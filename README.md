@@ -33,6 +33,9 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 <td><img src="docs/images/home.webp" alt="Home. A house at dusk with seven windows; the gas cylinder window is the brightest because it is due today."><br><b>Home.</b> A window lights as its day comes near: the gas, the warranty, the passport and where you put it.</td>
 <td><img src="docs/images/care.webp" alt="Care. One soft light that grows as you breathe in and rests as you breathe out."><br><b>Care.</b> A light that breathes with you. No timer to beat and no score at the end.</td>
 </tr>
+<tr>
+<td colspan="2"><img src="docs/images/week.webp" alt="Your week. Twenty-six finished things as stars, joined into one constellation above the names of seven days."><br><b>Your week.</b> Everything you finished becomes a star at its own hour, and the stars join into a figure that only this week could draw. Nothing you left undone is counted. A quiet week is called a quiet week.</td>
+</tr>
 </table>
 
 ## What it looks after
@@ -40,6 +43,7 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 - **The day.** Write or say "doctor tomorrow at 5" in English, Gujarati or Hindi, and it finds the right place. In the morning Swasthi tells you when the day becomes yours again, and can read it aloud.
 - **Study.** Ask about a photo or a PDF and get answers tied to its pages. Make mock tests, mind maps and flashcards, and see again only what you got wrong.
 - **Calendar.** A month of real moons. A day turns gold when something is waiting there, whether it is a task, a meeting, a bill, a birthday or an exam.
+- **Your week.** A look back without a score. Each finished thing is a star you can press, and one line about the week can go into your journal.
 - **Family.** One press says "I am well" and a light comes on in the window that your family sees. Each person chooses what the other can see. No location, no last seen, no tracking.
 - **Home.** Where the passport is, when the gas is due, when a warranty ends. Each thing is a window in a house at dusk that lights as its day comes near.
 - **Health.** Write "BP 130/85" or "sugar 142 after lunch" and it is kept beside your blood group, allergies and medicines. Swasthi never says whether a number is good or bad. That is the doctor's work.
@@ -111,7 +115,7 @@ bash scripts/check_javascript.sh   # browser code
 
 Swasthi is young and free, and runs on free hosting. The first visit after a quiet spell can take about a minute to wake. Alerts are best effort, so use a separate alarm for anything you must not miss. Payments are switched off.
 
-Next come a gentle look back at each week and an Android app. What changed so far is in [docs/HISTORY.md](docs/HISTORY.md).
+Next comes an Android app. What changed so far is in [docs/HISTORY.md](docs/HISTORY.md).
 
 Found something wrong, or something unkind? [Open an issue](https://github.com/JeelNandaniya8/swasthi/issues/new/choose). For a security problem, read [SECURITY.md](SECURITY.md) first. To help build it, start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
