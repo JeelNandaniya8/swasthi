@@ -30,11 +30,11 @@ self.addEventListener('push', event => {
   const digest=payload.kind==='digest',care=CARE_ALERTS[payload.kind];
   const tag=/^(?:saathi-reminder-\d+-\d+|saathi-digest-\d{4}-\d{2}-\d{2})$/.test(payload.tag||'')?payload.tag:'saathi-reminder';
   if(care)return event.waitUntil(self.registration.showNotification('Swasthi',{
-    body:care[payload.lang]||care.en,icon:'/saathi-icon.svg',tag,renotify:false,data:{url:care.url}
+    body:care[payload.lang]||care.en,icon:'/icon-192.png',badge:'/icon-badge.png',tag,renotify:false,data:{url:care.url}
   }));
   event.waitUntil(self.registration.showNotification(digest?'Your Swasthi summary':'Swasthi reminder',{
     body:digest?'Your scheduled reminders are ready to review. Open Swasthi when it suits you.':'A reminder you scheduled is due. Open Swasthi to review it.',
-    icon:'/saathi-icon.svg',tag,renotify:false,data:{url:'/dashboard#reminders'}
+    icon:'/icon-192.png',badge:'/icon-badge.png',tag,renotify:false,data:{url:'/dashboard#reminders'}
   }));
 });
 

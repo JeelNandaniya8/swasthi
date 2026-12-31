@@ -55,6 +55,8 @@ Your people, Calendar, Your week, Memory, Study, Mock tests, Mind maps, Family, 
 - **The first words**: one sentence with three blanks, in the language the person picks, and one press to skip it.
 - **Today**: say it in one box, do one thing, then see the whole life as lights. A light is warm when something waits.
 - **Focus**: a dark room and one candle. It burns lower as the time passes, a pause puts it out, and there are no running digits to watch.
+- **Public pages, errors and search**: the same sky above, open ground below for reading. Privacy starts with the short version in all three languages, and a lost address says first that nothing was lost.
+- **The icon**: one sun over one hill. It has to be recognisable at the size of a fingernail, so it carries nothing else.
 - **Planner and Reminders**: time runs down the page, from today's light into night. Late items are "Still open", never a count of failures.
 - **Habits**: every circle is a day. A missed day is an empty ring and is not counted.
 - **Check-in**: the height of the sun is the answer. There is no average and no verdict.

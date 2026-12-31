@@ -363,3 +363,19 @@ def test_dependencies_are_reproducible_and_scheduled_for_review():
     assert "package-ecosystem: pip" in dependabot
     assert "package-ecosystem: github-actions" in dependabot
     assert "startCommand: gunicorn --worker-class gthread --workers 1 --threads 8 --timeout 120 app:app" in render
+
+
+def test_app_icons_exist_for_phones_and_nothing_else_is_served():
+    import json
+    import struct
+
+    from app import app
+    client = app.test_client()
+    manifest = json.loads((ROOT / "manifest.webmanifest").read_text(encoding="utf-8"))
+    for icon in manifest["icons"]:
+        assert client.get(icon["src"]).status_code == 200, icon["src"]
+    for size in (180, 192, 512):
+        assert struct.unpack(">II", client.get(f"/icon-{size}.png").data[16:24]) == (size, size)
+    assert client.get("/icon-badge.png").status_code == 200
+    assert client.get("/icon-other.png").status_code == 404
+    assert {"any", "maskable"} <= {icon["purpose"] for icon in manifest["icons"]}
