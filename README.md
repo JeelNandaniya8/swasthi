@@ -25,7 +25,7 @@ Swasthi is not a doctor, therapist, emergency service or monitoring system. AI r
 - task creation, editing, completion and deletion
 - once, daily and weekly reminders with edit, snooze, pause and completion
 - optional reminder email delivery through a protected scheduler
-- habits with local-day completion, pause, edit, deletion and streaks
+- habits with local-day completion, pause, edit and deletion
 - branded confirmation dialogs, accessible mobile bottom sheets and semantic success, info, warning and error notices
 - private journal creation, search, editing and deletion
 - private mood and energy check-ins, with optional care and reflection shortcuts on Today
@@ -197,7 +197,7 @@ deployed public release without changing data:
 python scripts/smoke_test.py https://saathi-md5w.onrender.com
 ```
 
-The automated suite covers public source blocking, security headers, CSRF, session duration choice, all-device logout, signup and password-reset OTP expiry boundaries, branded destructive-action confirmations, printable conversation exports, disabled checkout, migrations, legacy history preservation, reminder recurrence, habit streaks, attachment signatures and limits, AI-mode validation, Gemini multimodal payloads, language context, HTML IDs, service-worker privacy and forbidden-provider scanning.
+The automated suite covers public source blocking, security headers, CSRF, session duration choice, all-device logout, signup and password-reset OTP expiry boundaries, branded destructive-action confirmations, printable conversation exports, disabled checkout, migrations, legacy history preservation, reminder recurrence, attachment signatures and limits, AI-mode validation, Gemini multimodal payloads, language context, HTML IDs, service-worker privacy and forbidden-provider scanning.
 
 ## Production deployment
 

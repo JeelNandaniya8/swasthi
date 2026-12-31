@@ -173,6 +173,9 @@
     const over=looking===null&&minute>=1170&&!next.length;
     if(over)lines.push(briefLine('The day is done.'),finishedLine());
     else if(!next.length)lines.push(briefLine(data.day?.length?'Nothing else is timed today.':'Your day is open.'));
+    // One thing that matters: late first, then due today, then by priority. The server already keeps that order.
+    const first=looking===null&&minute>=300&&minute<1080&&(data.tasks||[]).find(task=>!next.some(item=>item.kind==='task'&&item.id===task.id));
+    if(first)lines.push(briefLine('If you do one thing: {title}.',{...first,kind:'task'}));
     if(looking===null)for(const bill of (data.bills||[]).filter(item=>item.days<=0))lines.push(briefLine(bill.days<0?'{title} is past its due date.':'{title} is due today.',{...bill,kind:'bill'}));
     const close=(data.people||[]).find(person=>person.due);
     if(looking===null&&close&&minute>=480&&minute<1290)lines.push(briefLine('Talk to {title} today?',{id:close.id,title:close.name,kind:'person'}));
@@ -222,7 +225,7 @@
   }
   // Words built from counts and dates need another pass once a language file arrives.
   let latestToday=null;
-  function relabel(){if(latestToday)renderToday(latestToday);window.SaathiBills?.render();window.SaathiPeople?.render();window.SaathiMeetings?.render()}
+  function relabel(){if(latestToday)renderToday(latestToday);window.SaathiBills?.render();window.SaathiPeople?.render();window.SaathiMeetings?.render();window.SaathiCapture?.show()}
   function renderToday(data){
     latestToday=data;
     renderStars();renderDay(data.day);renderAreas(data);

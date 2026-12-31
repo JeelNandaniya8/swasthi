@@ -51,12 +51,6 @@ body{background:radial-gradient(circle at 78% -10%,color-mix(in srgb,var(--accen
 @media(max-width:780px){.sidebar{width:min(310px,88vw);padding:20px 14px}.topbar{height:66px;padding:0 14px}.content{width:calc(100% - 30px);padding-top:32px}.hero-panel{min-height:285px;padding:28px}.hero-panel h1{font-size:44px}.hero-panel p{font-size:13px}.panel{padding:21px}}
 
 /* ── Gamification & Payment ─────────────────────────────────── */
-/* Streak Fire Badge */
-.streak-card{background:linear-gradient(135deg,#2a1f10 0%,#3d2a0c 100%);color:#ffd166;border-color:rgba(255,180,60,.18)}
-.streak-card .streak-num{font-size:44px;font-weight:780;line-height:1;margin:10px 0 4px;letter-spacing:-.02em}
-.streak-card .streak-label{font-size:11px;color:#e8b55a;opacity:.9}
-.streak-fire{font-size:26px;animation:firePulse 1.4s ease-in-out infinite}
-@keyframes firePulse{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.12) rotate(3deg)}}
 /* Badges row */
 .badges-row{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
 .badge-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;font-size:11px;font-weight:720;border:1px solid transparent}
@@ -252,6 +246,17 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
   <div class="day-arc" id="dayArc"><div id="dayPath" aria-hidden="true"></div><input class="day-scrub" id="dayScrub" type="range" min="0" max="1439" step="5" value="720" aria-label="Look through your day"></div>
   <div class="day-looking"><span id="dayLooking" data-user-content></span><button type="button" id="dayReset" hidden>Back to now</button></div>
 </header>
+<form class="capture" id="captureForm" autocomplete="off">
+  <label for="captureText">What is on your mind?</label>
+  <input id="captureText" class="capture-text" type="text" maxlength="1000" placeholder="Doctor tomorrow at 5" enterkeyhint="done" aria-describedby="captureHelp">
+  <p class="capture-help" id="captureHelp">Write it the way you would say it. Swasthi finds the right place for it.</p>
+  <div id="captureCare" role="status" hidden><p class="care-line"><span data-ui-text>If things feel too heavy, talk to a person now. Tele-MANAS is free, day and night.</span> <a href="tel:14416" data-ui-text>Call 14416</a></p></div>
+  <div class="capture-preview" id="capturePreview" hidden>
+    <div class="capture-kinds" id="captureKinds" role="group" aria-label="Save as"></div>
+    <label class="capture-name"><span>Name</span><input id="captureTitle" maxlength="120"></label>
+    <div class="capture-end"><p id="captureDetail" role="status" data-user-content></p><button class="primary" id="captureSave" type="submit">Save</button></div>
+  </div>
+</form>
 <nav class="life-areas" aria-label="Your life, in one place">
   <button type="button" class="life-area" data-area="study" data-open="study"><b data-ui-text>Study</b><small id="life-study" data-ui-text>Plan and practise</small></button>
   <button type="button" class="life-area" data-area="work" data-open="tasks"><b data-ui-text>Work and tasks</b><small id="life-work" data-ui-text>Open your planner</small></button>
@@ -691,12 +696,13 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
 <script src="/i18n.js?v=20270101c"></script>
 <script src="/lazy-tools.js?v=20270101c"></script>
 <script src="/workspace-hub.js?v=20270101c"></script>
+<script src="/capture.js?v=20270101c"></script>
 <script src="/recovery.js?v=20261019a"></script>
 <script src="/account-clock.js?v=20261014a"></script>
 <script src="/vendor/katex-0.19.0.min.js" defer></script>
 <script src="/message-format.js?v=20261018math"></script>
 <script src="/study-jobs.js?v=20261020a"></script>
-<script src="/workspace.js?v=20261031a"></script>
+<script src="/workspace.js?v=20270101c"></script>
 <script src="/daily-workspace.js?v=20261021a"></script>
 <script src="/personal-context.js?v=20261008c"></script>
 <script src="/classroom.js?v=20261021files"></script>
@@ -1159,7 +1165,7 @@ async function init(){
       state.startupSections=new Map(workspaceSections.filter(section=>['overview','today','reminders'].includes(section.key)).map(section=>[section.key,api(typeof section.url==='function'?section.url():section.url).then(data=>({data}),error=>({error}))]));
     }
     const me=await profile;if(!me.user){location.replace('/account?next='+encodeURIComponent('/dashboard'+(location.search||'')+location.hash));return}
-    state.csrf=me.csrf_token||'';state.paymentEnabled=me.payment_enabled===true;state.paymentTest=me.payment_test_mode===true;setUser(me.user);SaathiRecovery.connect({user:me.user,api,notify:toast});SaathiWorkspace.connect({user:me.user,api,notify:toast});SaathiHub.connect({user:me.user,api,notify:toast,openView,openTask:async id=>{openView('tasks');await loadViewSections('tasks');const task=state.tasks.find(item=>item.id===id);if(task)editTask(task);else toast('Task not found.')},refreshToday:()=>{state.loadedSections?.delete('tasks');return loadWorkspaceSections(workspaceSections.filter(item=>['today','overview'].includes(item.key)))}});updateGreeting();
+    state.csrf=me.csrf_token||'';state.paymentEnabled=me.payment_enabled===true;state.paymentTest=me.payment_test_mode===true;setUser(me.user);SaathiRecovery.connect({user:me.user,api,notify:toast});SaathiWorkspace.connect({user:me.user,api,notify:toast});SaathiHub.connect({user:me.user,api,notify:toast,openView,openTask:async id=>{openView('tasks');await loadViewSections('tasks');const task=state.tasks.find(item=>item.id===id);if(task)editTask(task);else toast('Task not found.')},refreshToday:()=>{state.loadedSections?.delete('tasks');return loadWorkspaceSections(workspaceSections.filter(item=>['today','overview'].includes(item.key)))}});SaathiCapture.connect({api,notify:toast,saved:async(kind,view)=>{if(view)state.loadedSections?.delete(view);await loadWorkspaceSections(workspaceSections.filter(item=>['today','overview'].includes(item.key)))}});updateGreeting();
     const selectedTask=Number(new URLSearchParams(location.search).get('task'));if(selectedTask>0){await loadViewSections('tasks');const task=state.tasks.find(item=>item.id===selectedTask);if(task)editTask(task);history.replaceState(null,'','/dashboard#tasks')}
     $('workspaceStatus').hidden=true;state.workspaceReady=true;loadViewSections(state.currentView||'overview').catch(error=>toast(error.message,'error'));
     SaathiCareRoutines.connect({api,notify:toast});

@@ -447,6 +447,27 @@ button.day-line:hover b { text-decoration: underline; text-decoration-thickness:
 .day-looking { display: flex; align-items: center; gap: 16px; min-height: 44px; font-size: 18px; font-variant-numeric: tabular-nums; }
 .day-looking button { min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit; font-size: 17px; text-decoration: underline; text-underline-offset: 4px; }
 .day-looking button[hidden] { display: none; }
+/* One line for whatever comes to mind. It looks like writing, not like a form, and grows only when there is something to decide. */
+.capture { margin: 0 0 56px; }
+.capture>label { display: block; color: var(--ink); font-size: 21px; font-weight: 600; }
+.workspace-polish.study-desk .capture-text { width: 100%; min-height: 64px; margin: 4px 0 0; padding: 8px 0; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; background: transparent; box-shadow: none; color: var(--ink); font-size: clamp(24px,3vw,34px); font-weight: 500; line-height: 1.3; }
+.capture-text::placeholder { color: var(--muted); opacity: .75; font-weight: 400; }
+.workspace-polish.study-desk .capture-text:focus-visible { outline: 0; border-bottom-width: 4px; padding-bottom: 6px; }
+.workspace-polish.study-desk .capture-help { max-width: 62ch; margin: 12px 0 0; color: var(--muted); font-size: 17px; line-height: 1.5; }
+.capture:has(.capture-preview:not([hidden])) .capture-help { display: none; }
+.study-desk #captureCare .care-line { margin: 18px 0 0; }
+.capture-preview { margin-top: 20px; }
+.capture-kinds { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.capture-kinds button { min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--muted); font-size: 18px; }
+.capture-kinds button:hover { color: var(--ink); }
+.capture-kinds [aria-pressed="true"] { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 8px; }
+.capture-name { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 14px; margin-top: 14px; color: var(--muted); font-size: 17px; }
+.capture-name[hidden] { display: none; }
+.workspace-polish.study-desk .capture-name input { width: 100%; min-height: 48px; font-size: 19px; }
+.capture-end { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 14px; }
+.workspace-polish.study-desk .capture-end p { margin: 0; color: var(--ink); font-size: 19px; line-height: 1.45; }
+.workspace-polish.study-desk .capture-end .primary { flex: none; min-width: 112px; min-height: 52px; font-size: 18px; }
+.study-desk .capture button:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 /* Life areas read as plain words with their current state, not as icon tiles. */
 .life-areas { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px 32px; margin: 0 0 52px; }
 .life-area { min-width: 0; min-height: 64px; padding: 8px 0; border: 0; background: transparent; color: var(--ink); text-align: left; }

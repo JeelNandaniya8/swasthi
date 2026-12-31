@@ -92,6 +92,16 @@ module.exports=async function reviewUI(page,width,base){
  await page.evaluate(()=>window.SaathiHub.relabel());assert.equal(await page.getByLabel('What was decided?').inputValue(),'Topic is water.');
  await page.locator('.meeting-note button[type=submit]').click();await page.waitForFunction(()=>document.activeElement?.id==='meetingsTitle');
  assert.deepEqual(decided,{held_at:'2026-12-30T10:00:00Z',note:'Topic is water.',next_step:'Send the outline'});await page.unroute('**/api/meetings/3/note');
+ // One box: the guess is shown, can be changed, and nothing is saved before Save.
+ await page.evaluate(()=>openView('overview'));let kept=null;
+ await page.route('**/api/meetings',route=>{if(route.request().method()!=='POST')return route.fallback();kept=route.request().postDataJSON();return route.fulfill({status:201,contentType:'application/json',body:'{"meeting":{}}'})});
+ await page.getByLabel('What is on your mind?').fill('Doctor tomorrow at 5 pm');
+ assert.equal(await page.locator('#captureKinds [aria-pressed=true]').textContent(),'Meeting');assert.match(await page.locator('#captureDetail').textContent(),/5:00/);await fits('capture');
+ await page.getByRole('button',{name:'Bill',exact:true}).click();assert.equal(await page.locator('#captureKinds [aria-pressed=true]').textContent(),'Bill');assert.equal(kept,null);
+ await page.locator('[data-kind=meeting]').click();await page.locator('#captureTitle').fill('Dr Shah');await page.locator('#captureSave').click();
+ await page.waitForFunction(()=>captureText.value===''&&capturePreview.hidden);assert.equal(kept.title,'Dr Shah');assert.match(kept.starts_at,/T11:30:00/);assert.equal(kept.remind_minutes,60);
+ await page.getByLabel('What is on your mind?').fill('I want to die');assert.equal(await page.locator('#captureCare a').getAttribute('href'),'tel:14416');assert.ok(await page.locator('#captureCare').isVisible());
+ await page.getByLabel('What is on your mind?').fill('');await page.unroute('**/api/meetings');
  // Closing the day: one unfinished item, one decision, then a clear end.
  let closed=false,moved=null;
  await page.route('**/api/tasks/1',route=>{moved=route.request().postDataJSON();closed=true;return route.fulfill({contentType:'application/json',body:'{"task":{}}'})});

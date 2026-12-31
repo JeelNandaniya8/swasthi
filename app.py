@@ -1096,6 +1096,7 @@ def public_styles():
 @app.get("/recovery.js")
 @app.get("/bills.js")
 @app.get("/people.js")
+@app.get("/capture.js")
 @app.get("/meetings.js")
 @app.get("/workspace-hub.js")
 @app.get("/chat-viewport.js")
@@ -4530,39 +4531,6 @@ def parse_entry_date(value):
     return datetime.strptime(str(value), "%Y-%m-%d").date()
 
 
-def habit_streak(completed_dates, frequency, today):
-    completed = set(completed_dates)
-    if not completed:
-        return 0
-    if frequency == "weekly":
-        weeks = {day - timedelta(days=day.weekday()) for day in completed}
-        cursor = today - timedelta(days=today.weekday())
-        if cursor not in weeks:
-            cursor -= timedelta(days=7)
-        streak = 0
-        while cursor in weeks:
-            streak += 1
-            cursor -= timedelta(days=7)
-        return streak
-    cursor = today
-    if frequency == "weekdays":
-        while cursor.weekday() >= 5:
-            cursor -= timedelta(days=1)
-    if cursor not in completed:
-        cursor -= timedelta(days=1)
-        if frequency == "weekdays":
-            while cursor.weekday() >= 5:
-                cursor -= timedelta(days=1)
-    streak = 0
-    while cursor in completed:
-        streak += 1
-        cursor -= timedelta(days=1)
-        if frequency == "weekdays":
-            while cursor.weekday() >= 5:
-                cursor -= timedelta(days=1)
-    return streak
-
-
 def habit_to_dict(row, completed_dates=(), today=None):
     today = today or datetime.now(timezone.utc).date()
     completed_dates = list(completed_dates)
@@ -4572,7 +4540,6 @@ def habit_to_dict(row, completed_dates=(), today=None):
         "frequency": row["frequency"],
         "active": row["active"],
         "completed_today": today in completed_dates,
-        "streak": habit_streak(completed_dates, row["frequency"], today),
         "recent_dates": [day.isoformat() for day in sorted(completed_dates, reverse=True)[:14]],
         "created_at": row["created_at"].isoformat(),
         "updated_at": row["updated_at"].isoformat(),
