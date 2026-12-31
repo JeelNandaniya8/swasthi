@@ -157,15 +157,12 @@ def test_chat_history_sidebar_is_on_the_right_across_breakpoints():
 
 
 def test_memory_view_edit_and_global_logout_controls_are_wired():
-    text = (ROOT / "dashboard.html").read_text(encoding="utf-8")
+    text = (ROOT / "dashboard.html").read_text(encoding="utf-8") + (ROOT / "known.js").read_text(encoding="utf-8")
     for marker in (
-        'id="memoryDialog"',
-        'id="memoryEditForm"',
-        'id="memoryEditLabel"',
-        'id="memoryEditContent"',
-        "View & edit",
-        "function openMemory(memory)",
-        "'/api/memories/'+id",
+        'id="knownSheet"',
+        "'Say it differently'",
+        "'Let it sleep'",
+        "'/api/memories/'+memory.id",
         'id="logoutAllButton"',
         "'/api/logout-all'",
     ):
@@ -189,7 +186,6 @@ def test_branded_dialogs_replace_native_prompts_and_confirm_destructive_actions(
         "await confirmAction({title:'Delete this habit?'",
         "await confirmAction({title:'Delete this journal entry?'",
         "await confirmAction({title:'Delete this check-in?'",
-        "await confirmAction({title:'Delete this saved memory?'",
         "await confirmAction({title:'Log out every device?'",
     ):
         assert marker in dashboard

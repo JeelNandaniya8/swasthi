@@ -236,7 +236,7 @@
   }
   // Words built from counts and dates need another pass once a language file arrives.
   let latestToday=null;
-  function relabel(){if(latestToday)renderToday(latestToday);window.SaathiBills?.render();window.SaathiMoney?.render();window.SaathiBody?.render();window.SaathiCare?.render();window.SaathiHome?.render();window.SaathiFamily?.render();window.SaathiMonth?.render();window.SaathiWeek?.render();window.SaathiPeople?.render();window.SaathiMeetings?.render();window.SaathiCapture?.show();window.SaathiPlans?.relabel()}
+  function relabel(){if(latestToday)renderToday(latestToday);window.SaathiBills?.render();window.SaathiMoney?.render();window.SaathiBody?.render();window.SaathiCare?.render();window.SaathiHome?.render();window.SaathiFamily?.render();window.SaathiMonth?.render();window.SaathiWeek?.render();window.SaathiKnown?.render();window.SaathiPeople?.render();window.SaathiMeetings?.render();window.SaathiCapture?.show();window.SaathiPlans?.relabel()}
   // Simple view: the people to call, as buttons a thumb cannot miss. After a call it asks once whether they talked.
   let calling=null;
   function renderPlain(data){

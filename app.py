@@ -1118,6 +1118,7 @@ def public_styles():
 @app.get("/body.js")
 @app.get("/month.js")
 @app.get("/week.js")
+@app.get("/known.js")
 @app.get("/home.js")
 @app.get("/family.js")
 @app.get("/people.js")

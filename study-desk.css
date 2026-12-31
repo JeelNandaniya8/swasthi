@@ -1000,3 +1000,16 @@ html[data-view="simple"] .workspace-polish.study-desk .back-to-today:not([hidden
 .workspace-polish.study-desk .sky-sentence #weekLine { width: 15em; max-width: 100%; }
 @media (max-width:760px) { .sky-page[data-scene="week"]::after { bottom: calc(-196px + env(safe-area-inset-bottom)); } }
 @media (prefers-reduced-motion:reduce) { .week-star i { transition: none; } }
+
+/* Memory: fireflies over a night meadow. The awake ones glow; the sleeping ones are only embers. */
+.sky-page[data-scene="known"] { background: linear-gradient(180deg,#040b14 0%,#0a2029 52%,#16382f 100%); }
+.sky-page[data-scene="known"]::after { left: 0; right: 0; bottom: 0; height: 24px; border-radius: 0; background: #030c0c; box-shadow: none; }
+#knownGrass { z-index: 2; overflow: visible; } #knownGrass path { fill: #030c0c; }
+.light.firefly i::before { width: 13px; height: 13px; background: #e9f7a0; box-shadow: 0 0 22px 7px rgb(214 240 120/.5); animation: firefly var(--beat,6s) ease-in-out var(--late,0s) infinite; }
+.light.firefly.asleep b { -webkit-line-clamp: 1; } .light.firefly.asleep i::before { width: 8px; height: 8px; background: #58716a; box-shadow: none; animation: none; } .light.firefly.asleep { color: #b7c9c6; }
+.light.firefly.chosen i::before { width: 20px; height: 20px; background: #ffd588; box-shadow: 0 0 34px 10px rgb(255 206 120/.55); animation: none; }
+.light.firefly b { display: -webkit-box; white-space: normal; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: calc(18px*var(--text,1)); text-shadow: 0 1px 8px #040b14; }
+.workspace-polish.study-desk .sky-sentence #knownText { display: block; width: 100%; min-height: 128px; margin: 12px 0 0; resize: vertical; }
+@media (max-width:780px) { .sky-page[data-scene="known"] .sky-stage { min-height: 490px; } }
+@keyframes firefly { 0%,100% { transform: translate(-5px,3px); opacity: .72; } 35% { transform: translate(4px,-6px); opacity: 1; } 70% { transform: translate(6px,5px); opacity: .85; } }
+@media (prefers-reduced-motion:reduce) { .light.firefly i::before { animation: none; } }
