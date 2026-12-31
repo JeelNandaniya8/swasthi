@@ -84,6 +84,18 @@ def register(app, b):
                     CASE priority WHEN 'high' THEN 0 WHEN 'medium' THEN 1 ELSE 2 END,
                     due_at NULLS LAST,id LIMIT 3''', (uid, tomorrow, now))
             tasks = [b['task_to_dict'](row) for row in cur.fetchall()]
+            midnight = datetime.combine(now.astimezone(zone).date(), time.min, zone)
+            # Medication schedules stay in their own log and off this overview.
+            cur.execute('''SELECT * FROM (
+                SELECT 'task' AS kind,id,title,due_at AS at FROM tasks
+                    WHERE user_id=%s AND completed=FALSE AND due_at>=%s AND due_at<%s
+                UNION ALL
+                SELECT 'reminder',id,title,next_run_at FROM reminders
+                    WHERE user_id=%s AND active=TRUE AND kind='general' AND next_run_at>=%s AND next_run_at<%s
+                ) moments ORDER BY at,kind,id LIMIT 12''', (uid, midnight, tomorrow, uid, midnight, tomorrow))
+            day = [{**dict(row), 'at': row['at'].isoformat()} for row in cur.fetchall()]
+            cur.execute('SELECT COUNT(*) AS n FROM tasks WHERE user_id=%s AND completed=FALSE', (uid,))
+            open_tasks = cur.fetchone()['n']
             cur.execute('SELECT COUNT(*) AS n FROM revision_items WHERE user_id=%s AND paused=FALSE AND next_review_at<=%s', (uid, now))
             due = cur.fetchone()['n']
             local_date=now.astimezone(zone).date()
@@ -94,7 +106,8 @@ def register(app, b):
                 AND EXISTS(SELECT 1 FROM messages m WHERE m.conversation_id=c.id AND m.user_id=%s)
                 ORDER BY updated_at DESC LIMIT 1''', (uid, uid))
             recent = cur.fetchone()
-        return jsonify(tasks=tasks, revision_due=due, recent_chat=dict(recent) if recent else None,next_exam=next_exam)
+        return jsonify(tasks=tasks, revision_due=due, recent_chat=dict(recent) if recent else None,next_exam=next_exam,
+                       day=day, open_tasks=open_tasks)
 
     def settle(cur, row, now):
         if row and row['status'] == 'running' and focus_elapsed(row, now) >= row['duration_seconds']:

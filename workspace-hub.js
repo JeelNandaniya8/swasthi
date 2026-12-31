@@ -51,13 +51,19 @@
     const visible=()=>{if(!document.hidden&&d.open)refresh().catch(error=>showError(status,error))};document.addEventListener('visibilitychange',visible);d.addEventListener('close',()=>{clearInterval(interval);document.removeEventListener('visibilitychange',visible)});
     try{const [saved,planner]=await Promise.all([state.api('/api/focus'),state.api('/api/tasks')]);if(!d.open)return;const none=node('option',t('No task selected'));none.value='';tasks.append(none);for(const task of planner.tasks.filter(task=>!task.completed)){const option=node('option',task.title);option.value=task.id;option.setAttribute('data-user-content','');tasks.append(option)}tasks.value=String(saved.session?.task_id||taskId||'');render(saved.session)}catch(error){showError(status,error);actions.append(button('Retry',()=>{d.close();focus(taskId)}))}
   }
+  // Today needs only the time; other days add the date. The account timezone applies to both.
+  function shortTime(at){
+    const clock=window.SaathiClock;if(!clock)return new Date(at).toLocaleString();
+    const today=clock.date(at)===clock.date();
+    return new Intl.DateTimeFormat(document.documentElement.lang||'en',{timeZone:clock.zone(),hour:'numeric',minute:'2-digit',...(today?{}:{day:'numeric',month:'short'})}).format(new Date(at));
+  }
   function renderFocus(data){
     const title=document.getElementById('todayFocusTitle');
     const start=document.getElementById('todayFocusStart');
     if(!title||!start)return;
     const task=data.tasks.find(item=>!item.completed);
     title.textContent=task?task.title:t('Choose your next task.');
-    document.getElementById('todayFocusDetail').textContent=task?.due_at?t(Date.parse(task.due_at)<Date.now()?'Overdue':'Due')+' · '+(window.SaathiClock?.format(task.due_at)||new Date(task.due_at).toLocaleString()):t(task?'One task, with room to think.':'Add one task to your plan. You can keep it small.');
+    document.getElementById('todayFocusDetail').textContent=task?.due_at?t(Date.parse(task.due_at)<Date.now()?'Overdue':'Due')+', '+shortTime(task.due_at):t(task?'One task, with room to think.':'Add one task to your plan. You can keep it small.');
     start.textContent=t(task?'Start focus':'Add task');
     start.onclick=()=>{if(task)return focus(task.id);state.openView('tasks');window.openWorkspaceEditor?.('taskEditor','taskTitle')};
     start.disabled=false;
@@ -84,13 +90,74 @@
     const deadline=node('small',null,'hub-task-deadline');
     const labels=({gu:['સમય વીતી ગયો','સમયમર્યાદા','સમયમર્યાદા નથી'],hi:['समय सीमा बीत गई','समय सीमा','समय सीमा नहीं']}[document.documentElement.lang]||['Overdue','Due','No deadline']);
     deadline.textContent=task.due_at
-      ?labels[new Date(task.due_at)<new Date()?0:1]+' · '+(window.SaathiClock?.format(task.due_at)||new Date(task.due_at).toLocaleString())
+      ?labels[new Date(task.due_at)<new Date()?0:1]+', '+shortTime(task.due_at)
       :labels[2];
     copy.append(title,deadline);
     row.append(done,copy,button('Focus',()=>focus(task.id),'secondary hub-task-focus'));
     return row;
   }
+  // The brand orb is the sun. It sits at the current time, and dragging it looks through the day.
+  const clock=()=>window.SaathiClock,minutesOf=at=>{const [h,m]=clock().input(at).slice(11).split(':').map(Number);return h*60+m};
+  const skyAt=minute=>minute<300||minute>=1170?'night':minute<480?'dawn':minute<1020?'day':'dusk';
+  const height=x=>84-72*Math.sin(Math.PI*x);
+  function place(el,minute){el.style.left=minute/14.4+'%';el.style.top=height(minute/1440)+'%'}
+  function clockLabel(minute){return new Intl.DateTimeFormat(document.documentElement.lang||'en',{timeZone:'UTC',hour:'numeric',minute:'2-digit'}).format(Date.UTC(2026,0,1,0,minute))}
+  let dayTimer=null,looking=null,travel=0;
+  function briefLine(template,item,values){
+    const line=node(item?'button':'p',null,'day-line');let text=t(template);
+    for(const [key,value] of Object.entries(values||{}))text=text.replace('{'+key+'}',value);
+    const [before,after]=text.split('{title}');line.append(document.createTextNode(before));
+    if(after!==undefined){const title=node('b',item.title);title.setAttribute('data-user-content','');line.append(title,document.createTextNode(after))}
+    if(item){line.type='button';line.classList.add('day-moment',item.kind);line.onclick=()=>item.kind==='task'?openItem({kind:'task',id:item.id}):state.openView('reminders')}
+    return line;
+  }
+  function renderBrief(minute){
+    const box=document.getElementById('dayBrief'),data=latestToday;if(!box||!data)return;
+    const next=(data.day||[]).filter(item=>minutesOf(item.at)>=minute).slice(0,3),lines=[];
+    next.forEach((item,index)=>lines.push(briefLine(index?'Then {title} at {time}.':'{title} at {time}.',item,{time:clockLabel(minutesOf(item.at))})));
+    if(!next.length)lines.push(briefLine(data.day?.length?'Nothing else is timed today.':'Your day is open.'));
+    if(looking===null&&data.next_exam){const days=data.next_exam.days_left;lines.push(briefLine(days>1?'Your exam is in {count} days.':days===1?'Your exam is tomorrow.':'Your exam is today.',null,{count:days}))}
+    box.replaceChildren(...lines);
+  }
+  function showMinute(minute){
+    const main=document.getElementById('daySky').closest('.main'),scrub=document.getElementById('dayScrub'),label=clockLabel(minute);
+    if(main)main.dataset.phase=skyAt(minute);
+    place(document.getElementById('daySun'),minute);scrub.value=minute;scrub.setAttribute('aria-valuetext',label);
+    document.getElementById('dayLooking').textContent=looking===null?'':label;document.getElementById('dayReset').hidden=looking===null;
+  }
+  function backToNow(){looking=null;const minute=minutesOf(new Date());showMinute(minute);renderBrief(minute)}
+  // One entrance: the sun travels from first light to now, once per page load.
+  function sunrise(){
+    const end=minutesOf(new Date()),begin=performance.now(),length=1300;
+    if(travel||end<300||matchMedia('(prefers-reduced-motion: reduce)').matches){travel=1;return}
+    travel=1;const sun=document.getElementById('daySun');
+    requestAnimationFrame(function step(now){if(looking!==null||!sun.isConnected)return;const p=Math.min(1,Math.max(0,now-begin)/length);place(sun,300+(end-300)*(1-(1-p)**3));if(p<1)requestAnimationFrame(step)});
+  }
+  function renderDay(moments=[]){
+    const path=document.getElementById('dayPath'),scrub=document.getElementById('dayScrub');if(!path||!scrub||!clock())return;
+    const points=Array.from({length:49},(_,i)=>`${i/48*100},${height(i/48)}`).join(' ');
+    path.innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${points}"/></svg>`;
+    for(const hour of [6,12,18]){const mark=node('span',new Intl.DateTimeFormat(document.documentElement.lang||'en',{timeZone:'UTC',hour:'numeric'}).format(Date.UTC(2026,0,1,hour)),'day-hour');mark.style.left=hour/24*100+'%';path.append(mark)}
+    for(const item of moments){const dot=node('i',null,'day-dot '+item.kind);place(dot,minutesOf(item.at));path.append(dot)}
+    const sun=node('i',null,'day-sun');sun.id='daySun';path.append(sun);
+    scrub.oninput=()=>{looking=Number(scrub.value);showMinute(looking);renderBrief(looking)};
+    document.getElementById('dayReset').onclick=()=>{backToNow();scrub.focus()};
+    if(looking===null){backToNow();sunrise()}else{showMinute(looking);renderBrief(looking)}
+    if(!dayTimer)dayTimer=setInterval(()=>{if(!document.hidden&&looking===null)backToNow()},60000);
+  }
+  function renderAreas(data){
+    const set=(id,text,count)=>{const el=document.getElementById('life-'+id);if(el){el.textContent=t(text).replace('{count}',count);el.toggleAttribute('data-user-content',count!==undefined)}};
+    if(data.next_exam)set('study','Exam in {count} days',data.next_exam.days_left);
+    else if(data.revision_due>0)set('study','{count} to revise',data.revision_due);
+    else set('study','Plan and practise');
+    if(data.open_tasks>0)set('work','{count} open',data.open_tasks);else set('work','Open your planner');
+  }
+  // Words built from counts and dates need another pass once a language file arrives.
+  let latestToday=null;
+  function relabel(){if(latestToday)renderToday(latestToday)}
   function renderToday(data){
+    latestToday=data;
+    renderDay(data.day);renderAreas(data);
     renderFocus(data);
     const box=document.getElementById('todayTasks');if(!box)return;box.removeAttribute('aria-label');box.setAttribute('aria-busy','false');box.replaceChildren();if(data.next_exam){const c=({gu:['નજીકની પરીક્ષા','દિવસ બાકી'],hi:['आने वाली परीक्षा','दिन बाकी']}[document.documentElement.lang]||['Upcoming exam','days left']);const exam=node('p',undefined,'helper'),link=node('a',data.next_exam.title+' · '+data.next_exam.days_left+' '+c[1]);link.setAttribute('data-user-content','');link.href='/dashboard#study';exam.append(node('span',c[0]+': '),link);box.append(exam)}
     if(!data.tasks.length){box.append(node('p',t('Your next tasks will appear here.'),'helper'));}
@@ -105,8 +172,8 @@
       if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
     });
   }
-  function connect(options){Object.assign(state,options);document.querySelectorAll('[data-workspace-search]').forEach(el=>el.onclick=search);document.querySelectorAll('[data-focus-session]').forEach(el=>el.onclick=()=>focus());}
+  function connect(options){Object.assign(state,options);document.querySelectorAll('[data-workspace-search]').forEach(el=>el.onclick=search);document.querySelectorAll('[data-focus-session]').forEach(el=>el.onclick=()=>focus());document.querySelectorAll('[data-life-reminder]').forEach(el=>el.onclick=()=>{state.openView('reminders');window.openWorkspaceEditor?.('reminderEditor','reminderTitle');const title=document.getElementById('reminderTitle');if(title)title.placeholder=t(el.dataset.lifeReminder)});}
   document.addEventListener('keydown',event=>{if(!document.getElementById('chatInput')&&(event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){event.preventDefault();search()}});
-  window.SaathiHub={connect,search,focus,renderToday,viewChanged};
+  window.SaathiHub={connect,search,focus,renderToday,relabel,shortTime,viewChanged};
 })();
 

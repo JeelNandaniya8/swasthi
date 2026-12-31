@@ -145,7 +145,7 @@ function updateTimerDisplay(){
   const secs=state.testSecondsLeft%60;
   const display=$('runnerTimerDisplay');
   if(!display)return;
-  display.textContent=`⏱️ ${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+  display.textContent=`${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
   if(state.testSecondsLeft<=120){
     display.classList.add('urgent');
   }else{
@@ -167,7 +167,7 @@ function renderQuestion(index){
   
   const isFlagged=state.activeTestFlags.has(qId);
   const flagBtn=$('qFlagBtn');
-  flagBtn.textContent=isFlagged?'🚩 Flagged for review':'⚐ Mark for review';
+  flagBtn.textContent=isFlagged?'Flagged for review':'⚐ Mark for review';
   flagBtn.style.color=isFlagged?'var(--gold)':'var(--muted)';
   
   const optionsWrap=$('qOptionsWrap');
@@ -341,7 +341,7 @@ function renderTestResults(data){
   $('previewTopicName').textContent=test?.topic||'Mock Test';
   $('previewScoreNum').textContent=`${attempt.score} / ${attempt.total_questions}`;
   $('previewScorePct').textContent=`(${attempt.accuracy_percentage}% Accuracy)`;
-  $('previewMetaRow').innerHTML=`<span>⏱️ Time: ${timeStr}</span><span>📅 ${attemptDate(attempt)}</span><span>⚡ Level: ${escapeText(test?.difficulty||'Medium')}</span>`;
+  $('previewMetaRow').innerHTML=`<span>Time: ${timeStr}</span><span>${attemptDate(attempt)}</span><span>Level: ${escapeText(test?.difficulty||'Medium')}</span>`;
   
   // Render review questions
   const list=$('reviewQuestionsList');
@@ -480,9 +480,9 @@ function generateScorecardCanvas(data){
   ctx.fillText(`${attempt.accuracy_percentage}% ACCURACY`,width/2,580);
   
   const pct=attempt.accuracy_percentage;
-  let verdict='EXCELLENT PERFORMANCE 🌟';
-  if(pct>=90)verdict='OUTSTANDING MASTERY 🏆';
-  else if(pct<50)verdict='GROWTH IN PROGRESS 💪';
+  let verdict='EXCELLENT PERFORMANCE';
+  if(pct>=90)verdict='OUTSTANDING MASTERY';
+  else if(pct<50)verdict='GROWTH IN PROGRESS';
   ctx.fillStyle='#8fb4a0';
   ctx.font='700 28px Inter, -apple-system, sans-serif';
   ctx.fillText(verdict,width/2,640);
@@ -538,7 +538,7 @@ function generateScorecardCanvas(data){
   
   ctx.fillStyle='#ffffff';
   ctx.font='700 34px Inter, sans-serif';
-  ctx.fillText('⚡ Think you can beat this score?',120,1015);
+  ctx.fillText('Think you can beat this score?',120,1015);
   ctx.fillStyle='#bac3ba';
   ctx.font='500 24px Inter, sans-serif';
   ctx.fillText('Practise with Saathi: '+location.host,120,1070,840);

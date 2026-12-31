@@ -94,13 +94,13 @@ function runBreathPhase(phase,seconds){
 
   if(phase==='inhale'){
     orb.className='zen-orb expand';
-    phaseLabel.textContent='Inhale 🌸';
+    phaseLabel.textContent='Inhale';
   }else if(phase==='hold'){
     orb.className='zen-orb hold';
-    phaseLabel.textContent='Hold 🧘';
+    phaseLabel.textContent='Hold';
   }else if(phase==='exhale'){
     orb.className='zen-orb contract';
-    phaseLabel.textContent='Exhale 🍃';
+    phaseLabel.textContent='Exhale';
   }
 
   counter.textContent=breathCount;
@@ -178,7 +178,7 @@ function toggleAmbientSound(type){
     osc2.start();
     activeAmbientNodes=[osc1,osc2,gain];
     $('sndDrone').classList.add('playing');
-    toast('Playing Soft tone 🕉️','success');
+    toast('Playing Soft tone','success');
   }else if(type==='rain'||type==='ocean'){
     // Pink noise synthesis with bandpass filter
     const bufferSize=2*ctx.sampleRate;
@@ -218,10 +218,10 @@ function toggleAmbientSound(type){
 
     if(type==='rain'){
       $('sndRain').classList.add('playing');
-      toast('Gentle soothing rain playing 🌧️','success');
+      toast('Gentle soothing rain playing','success');
     }else{
       $('sndWaves').classList.add('playing');
-      toast('Ocean waves playing 🌊','success');
+      toast('Ocean waves playing','success');
     }
   }
 }

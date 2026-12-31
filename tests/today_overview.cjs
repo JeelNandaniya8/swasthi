@@ -3,7 +3,7 @@ const html=fs.readFileSync('dashboard.html','utf8'),nodes=new Map();
 const make=()=>({textContent:'—',hidden:false,attrs:{},items:[],parent:{hidden:false},closest(){return this.parent},removeAttribute(k){delete this.attrs[k]},setAttribute(k,v){this.attrs[k]=v},replaceChildren(){this.items=[]},append(...items){this.items.push(...items)}});
 const get=id=>{if(!nodes.has(id))nodes.set(id,make());return nodes.get(id)};
 const state={overview:{},tasks:[],overviewReady:false};
-const ctx={state,$:get,emptyNode:text=>({text}),quickRow:(title,detail)=>({title,detail}),formatDate:v=>v};
+const ctx={window:{},state,$:get,emptyNode:text=>({text}),quickRow:(title,detail)=>({title,detail}),formatDate:v=>v};
 vm.createContext(ctx);vm.runInContext(html.slice(html.indexOf('function renderOverview(){'),html.indexOf('function taskItem(')),ctx);
 ctx.renderOverview();assert.equal(nodes.size,0,'unrelated data arrivals must not render false zeroes');
 state.overviewReady=true;ctx.renderOverview();assert.equal(get('todayStats').hidden,true);assert.equal(get('overviewReminder').attrs['aria-busy'],'false');assert.equal(get('metricTasks').parent.hidden,true);

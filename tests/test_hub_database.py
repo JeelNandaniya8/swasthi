@@ -67,6 +67,24 @@ def test_today_uses_three_due_tasks_owned_revision_and_latest_saved_chat(db_app)
     assert client.get('/api/workspace/today').json['revision_due'] == 0
 
 
+def test_today_day_line_is_owned_local_and_leaves_medication_out(db_app):
+    from zoneinfo import ZoneInfo
+    _, client, db = db_app
+    noon = datetime.now(ZoneInfo('Asia/Kolkata')).replace(hour=12, minute=0, second=0, microsecond=0)
+    def reminder(uid, title, at, kind='general', active=True):
+        insert(db, 'INSERT INTO reminders(user_id,title,next_run_at,created_at,kind,active) VALUES(%s,%s,%s,NOW(),%s,%s)', (uid,title,at,kind,active))
+    client.post('/api/tasks', json={'title':'First minute','due_at':noon.replace(hour=0).isoformat()})
+    client.post('/api/tasks', json={'title':'Tomorrow','due_at':(noon.replace(hour=0)+timedelta(days=1)).isoformat()})
+    client.post('/api/tasks', json={'title':'No time'})
+    reminder(1, 'Bill', noon)
+    reminder(1, 'Paused', noon, active=False)
+    reminder(1, 'Private medicine', noon, kind='medication')
+    reminder(2, 'Other person', noon)
+    data = client.get('/api/workspace/today').json
+    assert [(x['kind'],x['title']) for x in data['day']] == [('task','First minute'),('reminder','Bill')]
+    assert data['open_tasks'] == 3
+
+
 def test_focus_retries_versions_expiry_exports_and_task_ownership(db_app):
     _, client, db = db_app
     task = client.post('/api/tasks',json={'title':'Focus target'}).json['task']
