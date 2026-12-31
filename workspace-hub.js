@@ -110,14 +110,14 @@
     for(const [key,value] of Object.entries(values||{}))text=text.replace('{'+key+'}',value);
     const [before,after]=text.split('{title}');line.append(document.createTextNode(before));
     if(after!==undefined){const title=node('b',item.title);title.setAttribute('data-user-content','');line.append(title,document.createTextNode(after))}
-    if(item){line.type='button';line.classList.add('day-moment',item.kind);line.onclick=()=>item.kind==='task'?openItem({kind:'task',id:item.id}):state.openView(item.kind==='bill'?'bills':'reminders')}
+    if(item){line.type='button';line.classList.add('day-moment',item.kind);line.onclick=()=>item.kind==='task'?openItem({kind:'task',id:item.id}):state.openView({bill:'bills',person:'people'}[item.kind]||'reminders')}
     return line;
   }
   // A star keeps its place for as long as its task stays finished. Stars that would sit behind words step back.
   const spread=(id,step)=>{const value=Math.sin(id*step)*43758.5453;return value-Math.floor(value)};
   function renderStars(){
     const sky=document.getElementById('dayStars');if(!sky)return;
-    sky.replaceChildren(...(latestToday?.stars||[]).map(({kind,id,today})=>{const seed=id+(kind==='bill'?500000:0),star=node('i',null,today?'star today':'star');star.dataset.star=(kind||'task')+id;star.style.left=2+96*spread(seed,12.9898)+'%';star.style.top=4+70*spread(seed,78.233)+'%';star.style.setProperty('--size',(today?6:2.5+2*spread(seed,37.719))+'px');return star}));
+    sky.replaceChildren(...(latestToday?.stars||[]).map(({kind,id,today})=>{const seed=id+(kind==='bill'?500000:kind==='talk'?900000:0),star=node('i',null,today?'star today':'star');star.dataset.star=(kind||'task')+id;star.style.left=2+96*spread(seed,12.9898)+'%';star.style.top=4+70*spread(seed,78.233)+'%';star.style.setProperty('--size',(today?6:2.5+2*spread(seed,37.719))+'px');return star}));
   }
   function clearWords(){
     const sky=document.getElementById('daySky');if(!sky||!sky.getClientRects().length)return;
@@ -174,6 +174,8 @@
     if(over)lines.push(briefLine('The day is done.'),finishedLine());
     else if(!next.length)lines.push(briefLine(data.day?.length?'Nothing else is timed today.':'Your day is open.'));
     if(looking===null)for(const bill of (data.bills||[]).filter(item=>item.days<=0))lines.push(briefLine(bill.days<0?'{title} is past its due date.':'{title} is due today.',{...bill,kind:'bill'}));
+    const close=(data.people||[]).find(person=>person.due);
+    if(looking===null&&close&&minute>=480&&minute<1290)lines.push(briefLine('Talk to {title} today?',{id:close.id,title:close.name,kind:'person'}));
     if(looking===null&&data.next_exam){const days=data.next_exam.days_left;lines.push(briefLine(days>1?'Your exam is in {count} days.':days===1?'Your exam is tomorrow.':'Your exam is today.',null,{count:days}))}
     if(looking===null&&evening(minute)&&unfinished().length)lines.push(button('Close the day',()=>{closing=true;renderClosing(box,true)},'day-choice'));
     box.replaceChildren(...lines);clearWords();
@@ -213,11 +215,12 @@
     else set('study','Plan and practise');
     const bill=data.bills?.[0];
     if(!bill)set('bills','Add a due date');else if(bill.days<0)set('bills','Past the due date');else if(bill.days<2)set('bills',bill.days?'Due tomorrow':'Due today');else set('bills','Next in {count} days',bill.days);
+    set('people',data.people?.some(person=>person.due)?'Someone to call':'Stay close');
     if(data.open_tasks>0)set('work','{count} open',data.open_tasks);else set('work','Open your planner');
   }
   // Words built from counts and dates need another pass once a language file arrives.
   let latestToday=null;
-  function relabel(){if(latestToday)renderToday(latestToday);window.SaathiBills?.render()}
+  function relabel(){if(latestToday)renderToday(latestToday);window.SaathiBills?.render();window.SaathiPeople?.render()}
   function renderToday(data){
     latestToday=data;
     renderStars();renderDay(data.day);renderAreas(data);

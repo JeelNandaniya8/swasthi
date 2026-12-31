@@ -52,7 +52,9 @@ import workspace_extras
 import push_notifications
 import daily_workspace
 import workspace_hub
+import alerts
 import bills
+import people
 import response_insights
 import db_pool
 from ai_transport import send as provider_send, ProviderError
@@ -1020,7 +1022,7 @@ def join_waitlist():
 def account_page():
     if session.get("user_id") and require_user_id():
         destination = request.args.get("next", "/dashboard")
-        if not re.fullmatch(r"/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|bills|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
+        if not re.fullmatch(r"/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|bills|people|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
             destination = "/dashboard"
         return redirect(destination)
     return send_from_directory(".", "account.html")
@@ -1092,6 +1094,7 @@ def public_styles():
 @app.get("/classroom-file-draft.js")
 @app.get("/recovery.js")
 @app.get("/bills.js")
+@app.get("/people.js")
 @app.get("/workspace-hub.js")
 @app.get("/chat-viewport.js")
 @app.get("/lazy-tools.js")
@@ -3911,6 +3914,11 @@ def reminder_detail(reminder_id):
         cur.close();conn.close()
         return jsonify(reminder=reminder_to_dict(reminder))
 
+    if reminder.get("kind") in alerts.KINDS:
+        cur.close()
+        conn.close()
+        return jsonify(error="Change this from its own page."), 409
+
     if reminder.get("kind") == "medication":
         cur.close()
         conn.close()
@@ -5078,7 +5086,7 @@ def overview():
             (SELECT COUNT(*) FROM conversations WHERE user_id = %s AND is_archived = FALSE) AS conversations,
             (SELECT COUNT(*) FROM messages WHERE user_id = %s) AS messages,
             (SELECT COUNT(*) FROM tasks WHERE user_id = %s AND completed = FALSE) AS pending_tasks,
-            (SELECT COUNT(*) FROM reminders WHERE user_id = %s AND active = TRUE) AS active_reminders,
+            (SELECT COUNT(*) FROM reminders WHERE user_id = %s AND active = TRUE AND source_id IS NULL) AS active_reminders,
             (SELECT COUNT(*) FROM memories WHERE user_id = %s AND active = TRUE) AS active_memories,
             (SELECT COUNT(*) FROM habits WHERE user_id = %s AND active = TRUE) AS active_habits,
             (SELECT COUNT(*) FROM journal_entries WHERE user_id = %s) AS journal_entries
@@ -5089,7 +5097,7 @@ def overview():
     cur.execute(
         """
         SELECT * FROM reminders
-        WHERE user_id = %s AND active = TRUE AND next_run_at > NOW()
+        WHERE user_id = %s AND active = TRUE AND source_id IS NULL AND next_run_at > NOW()
         ORDER BY next_run_at ASC LIMIT 1
         """,
         (user_id,),
@@ -5148,6 +5156,10 @@ def export_data():
     bill_rows = cur.fetchall()
     cur.execute("SELECT * FROM bill_payments WHERE user_id = %s ORDER BY id", (user_id,))
     bill_payment_rows = cur.fetchall()
+    cur.execute("SELECT * FROM people WHERE user_id = %s ORDER BY id", (user_id,))
+    people_rows = cur.fetchall()
+    cur.execute("SELECT * FROM person_talks WHERE user_id = %s ORDER BY id", (user_id,))
+    person_talk_rows = cur.fetchall()
     cur.execute("SELECT * FROM check_ins WHERE user_id = %s ORDER BY created_at", (user_id,))
     check_in_rows = cur.fetchall()
     cur.execute("SELECT * FROM memories WHERE user_id = %s ORDER BY created_at", (user_id,))
@@ -5233,6 +5245,8 @@ def export_data():
         "tasks": [clean(row) for row in task_rows],
         "bills": [clean(row) for row in bill_rows],
         "bill_payments": [clean(row) for row in bill_payment_rows],
+        "people": [clean(row) for row in people_rows],
+        "person_talks": [clean(row) for row in person_talk_rows],
         "check_ins": [clean(row) for row in check_in_rows],
         "memories": [clean(row) for row in memory_rows],
         "habits": [clean(row) for row in habit_rows],
@@ -5931,6 +5945,7 @@ daily_workspace.register(app, globals())
 response_insights.register(app, globals())
 workspace_hub.register(app, globals())
 bills.register(app, globals())
+people.register(app, globals())
 
 
 if __name__ == "__main__":

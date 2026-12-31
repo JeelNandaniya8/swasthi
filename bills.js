@@ -33,12 +33,12 @@
     $('billPaidSection').hidden=!data.paid.length;
     paid.replaceChildren(...data.paid.map(item=>{const line=el('div',null,'bill-past'),copy=own(el('span',item.title+', '+day(item.due_date)));line.append(copy,own(el('span',item.amount?money(item.amount):'')));if(item.latest)line.append(action('Undo',()=>record(item,false)));return line}));
   }
-  function edit(item){editing=item.id;$('billTitle').value=item.title;$('billAmount').value=item.amount||'';$('billDue').value=item.due_date;$('billRepeats').value=item.repeats;$('billSave').textContent=t('Save changes');$('billCancel').hidden=false;openWorkspaceEditor('billEditor','billTitle')}
+  function edit(item){editing=item.id;$('billTitle').value=item.title;$('billAmount').value=item.amount||'';$('billDue').value=item.due_date;$('billRepeats').value=item.repeats;$('billRemind').value=item.remind_days??'';$('billSave').textContent=t('Save changes');$('billCancel').hidden=false;openWorkspaceEditor('billEditor','billTitle')}
   function reset(){editing=null;clientId=null;$('billForm').reset();$('billSave').textContent=t('Save bill');$('billCancel').hidden=true;$('billEditor').open=false}
   $('billCancel').onclick=reset;
   $('billForm').onsubmit=async event=>{
     event.preventDefault();const save=$('billSave');if(save.disabled)return;save.disabled=true;clientId??=crypto.randomUUID();
-    const bill={title:$('billTitle').value,amount:$('billAmount').value||null,due_date:$('billDue').value,repeats:$('billRepeats').value};
+    const bill={title:$('billTitle').value,amount:$('billAmount').value||null,due_date:$('billDue').value,repeats:$('billRepeats').value,remind_days:$('billRemind').value===''?null:Number($('billRemind').value)};
     try{await api(editing?'/api/bills/'+editing:'/api/bills',{method:editing?'PATCH':'POST',body:JSON.stringify(editing?bill:{...bill,client_id:clientId})});reset();await reload();toast(t('Bill saved.'));$('billsTotal').focus()}
     catch(error){toast(t(error.message),'error')}finally{save.disabled=false}
   };

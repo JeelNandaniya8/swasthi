@@ -18,3 +18,14 @@
 6. **Beauty must mean something.** Every colour, light and movement stands for something true about the person's day. If it does not, remove it.
 
 The research supports the direction of these rules. It does not prove that these exact screens work; that needs watching real people use them.
+
+## Your people
+
+Swasthi can ask after the people someone chooses. It asks about one person a day at most, on the rhythm the user set.
+
+- It says only what the user has noted. It never claims that they have not spoken, because it cannot know.
+- After a call it asks whether they talked. It does not record a talk by itself.
+- "Not today" waits two days. "Stop asking" ends it for that person.
+- A talk becomes a star. A missed one leaves no mark.
+- Names and numbers never appear in a notification. The number is used only for the Call button.
+- Tele-MANAS (14416), the free Indian mental health helpline, stays one tap away on the Care pages.

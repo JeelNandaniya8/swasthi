@@ -447,11 +447,27 @@ button.day-line:hover b { text-decoration: underline; text-decoration-thickness:
 .day-looking button { min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit; font-size: 17px; text-decoration: underline; text-underline-offset: 4px; }
 .day-looking button[hidden] { display: none; }
 /* Life areas read as plain words with their current state, not as icon tiles. */
-.life-areas { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px 40px; margin: 0 0 52px; }
+.life-areas { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px 32px; margin: 0 0 52px; }
 .life-area { min-width: 0; min-height: 64px; padding: 8px 0; border: 0; background: transparent; color: var(--ink); text-align: left; }
 .life-area b { display: block; font-size: 25px; font-weight: 600; line-height: 1.25; letter-spacing: -.01em; }
 .life-area small { display: block; color: var(--muted); font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; }
 .life-area:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+/* People: one name, one call. The person to call today comes first and is larger. */
+.person-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 12px 24px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.person-row:first-child { padding-top: 0; }
+.person-row.due .bill-copy b { font-size: 27px; }
+.person-row .bill-links { flex-wrap: wrap; gap: 0 20px; }
+.person-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.workspace-polish.study-desk .person-actions>* { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; min-width: 96px; font-size: 18px; text-decoration: none; }
+.study-desk .bill-copy .person-ask { margin: 8px 0 0; color: var(--ink); font-size: 19px; }
+.study-desk .bill-copy .person-ask b { display: inline; font-size: inherit; }
+.alert-line { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 44px; }
+.workspace-polish.study-desk .alert-line :is(p,button) { font-size: 16px; }
+.workspace-polish.study-desk .alert-line p { max-width: 62ch; margin: 0; }
+.alert-line button { flex: none; min-height: 48px; }
+.study-desk .care-line { margin: 0 0 28px; color: var(--ink); font-size: 18px; line-height: 1.5; }
+.care-line a { display: inline-block; padding: 8px 0; color: inherit; font-weight: 600; text-underline-offset: 4px; white-space: nowrap; }
+@media (max-width:520px) { .person-row { grid-template-columns: minmax(0,1fr); } .person-actions>* { flex: 1; } .alert-line { align-items: flex-start; flex-direction: column; gap: 12px; } }
 /* Bills are lines in a ledger: name, amount, one action. */
 .bill-row { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 6px 24px; padding: 20px 0; border-bottom: 1px solid var(--line); }
 .bill-row:first-child { padding-top: 0; }
@@ -467,8 +483,8 @@ button.day-line:hover b { text-decoration: underline; text-decoration-thickness:
 .bill-past { display: grid; grid-template-columns: minmax(0,1fr) auto 64px; align-items: center; gap: 16px; min-height: 48px; color: var(--muted); font-size: 17px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .study-desk #billsTotal:focus { outline: none; }
 @media (max-width:520px) { .bill-row { grid-template-columns: minmax(0,1fr) auto; } .bill-row>strong { grid-column: 2; grid-row: 1; align-self: start; justify-self: end; font-size: 21px; } .bill-pay { grid-column: 2; grid-row: 1; margin-top: 44px; } }
-.workspace-polish.study-desk #bills .section-head p { font-size: 17px; }
-.workspace-polish.study-desk #bills :is(.field,.field small,.helper,summary,.primary) { font-size: 16px; }
+.workspace-polish.study-desk #bills .section-head p,.workspace-polish.study-desk #people .section-head p { font-size: 17px; }
+.workspace-polish.study-desk #people :is(.field,.field small,.helper,summary,.primary),.workspace-polish.study-desk #bills :is(.field,.field small,.helper,summary,.primary) { font-size: 16px; }
 /* Whitespace groups the rest of Today; boxes are kept for things you act on. */
 .workspace-polish.study-desk #overview :is(.focus-card,.today-layout .panel) { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .workspace-polish.study-desk #overview .focus-card { margin-bottom: 48px; align-items: end; }

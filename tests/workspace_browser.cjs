@@ -63,7 +63,8 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
      }
      else if(pathname==='/api/care/routines/1'){assert.equal(body().action,'edit_instructions');assert.equal(body().version,1);assert.equal(body().confirmed,true);careEdits.push(body());data={ok:true}}
      else if(pathname==='/api/habits')data={habits:[]};
-     else if(pathname==='/api/bills')data={today:'2027-01-05',bills:[{id:1,title:'Electricity',amount:'1240.50',due_date:'2027-01-05',repeats:'monthly'},{id:2,title:'A deliberately long society maintenance bill name',amount:null,due_date:'2027-01-03',repeats:'monthly'}],paid:[{bill_id:1,title:'Electricity',amount:'1180',due_date:'2026-12-05',paid_at:'2026-12-04T09:00:00Z',latest:true}]};
+     else if(pathname==='/api/people')data={today:'2027-01-05',people:[{id:1,name:'Ba',phone:'+919800000000',every_days:7,since:'2026-12-20',last:'2026-12-24',days:12,due:true,due_on:'2026-12-31',paused:false,talked_today:false},{id:2,name:'A deliberately long name for an old school friend',phone:'',every_days:30,since:'2027-01-05',last:'2027-01-05',days:0,due:false,due_on:'2027-02-04',paused:false,talked_today:true}]};
+     else if(pathname==='/api/bills')data={today:'2027-01-05',bills:[{id:1,title:'Electricity',amount:'1240.50',due_date:'2027-01-05',repeats:'monthly',remind_days:1},{id:2,title:'A deliberately long society maintenance bill name',amount:null,due_date:'2027-01-03',repeats:'monthly',remind_days:1}],paid:[{bill_id:1,title:'Electricity',amount:'1180',due_date:'2026-12-05',paid_at:'2026-12-04T09:00:00Z',latest:true}]};
      else if(pathname==='/api/push/config')data={enabled:false};
      else if(pathname==='/api/referrals')data={referral_code:'fixture',referral_url:base,invited:0,qualified:0,bonus_days:0};
      else if(pathname==='/api/mock-tests/history')data={tests:[]};

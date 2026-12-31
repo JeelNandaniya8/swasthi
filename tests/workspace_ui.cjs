@@ -1,7 +1,7 @@
 // Visual regressions use the same isolated API fixtures as the core browser suite.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 module.exports=async function reviewUI(page,width,base){
- const views=['overview','tasks','bills','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
+ const views=['overview','tasks','bills','people','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
  const artifacts=process.env.SAATHI_UI_ARTIFACTS;
  if(artifacts)fs.mkdirSync(artifacts,{recursive:true});
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -26,7 +26,7 @@ module.exports=async function reviewUI(page,width,base){
  assert.equal(await page.locator('#sidebar .brand img').getAttribute('src'),'/saathi-icon.svg','Dashboard retains the existing Saathi logo');
  assert.equal(await page.locator('#todayFocusTitle').textContent(),'Search','Focus uses the actual returned task');
  assert.equal(await page.locator('.day-moment b').first().textContent(),'Timed fixture','The day shows only returned moments');
- assert.equal(await page.locator('.life-area').count(),6);assert.match(await page.locator('#life-work').textContent(),/3/);assert.match(await page.locator('#life-study').textContent(),/2/);
+ assert.equal(await page.locator('.life-area').count(),7);assert.match(await page.locator('#life-work').textContent(),/3/);assert.match(await page.locator('#life-study').textContent(),/2/);
  for(const phase of ['dawn','day','dusk','night']){
   await page.evaluate(value=>document.querySelector('.main').dataset.phase=value,phase);
   await page.waitForTimeout(20);
@@ -74,6 +74,15 @@ module.exports=async function reviewUI(page,width,base){
  await page.locator('.bill-pay').first().click();await page.waitForFunction(()=>document.activeElement?.id==='billsTotal');
  assert.deepEqual(payment,{due_date:'2027-01-05',paid:true});
  await page.unroute('**/api/bills/1/payment');await page.evaluate(()=>openView('overview'));
+ // Swasthi asks after a call; it never records one by itself.
+ await page.evaluate(()=>openView('people'));await page.locator('.person-row').first().waitFor();await fits('people');
+ assert.equal(await page.locator('#peopleTitle').textContent(),'Talk to Ba today?');
+ assert.equal(await page.locator('.person-call').first().getAttribute('href'),'tel:+919800000000');
+ let talk=null;await page.route('**/api/people/1/talk',route=>{talk=route.request().postDataJSON();return route.fulfill({contentType:'application/json',body:'{"person":{}}'})});
+ await page.evaluate(()=>{const call=document.querySelector('.person-call'),saved=call.onclick;call.onclick=event=>{event?.preventDefault();saved()};call.click()});
+ await page.getByText('Did you talk to').waitFor();assert.equal(talk,null);
+ await page.getByRole('button',{name:'Yes, we talked'}).click();await page.waitForFunction(()=>document.activeElement?.id==='peopleTitle');
+ assert.deepEqual(talk,{answer:'talked'});await page.unroute('**/api/people/1/talk');
  // Closing the day: one unfinished item, one decision, then a clear end.
  let closed=false,moved=null;
  await page.route('**/api/tasks/1',route=>{moved=route.request().postDataJSON();closed=true;return route.fulfill({contentType:'application/json',body:'{"task":{}}'})});

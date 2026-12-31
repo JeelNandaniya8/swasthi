@@ -33,7 +33,7 @@ def pay(client, bill, due, paid=True):
 def test_payment_is_repeat_safe_moves_the_date_and_can_be_undone(db_app):
     _, client, db = db_app
     bill = add(client).json['bill']
-    assert bill == {'id':bill['id'],'title':'Electricity','amount':'1240.50','due_date':'2027-01-31','repeats':'monthly'}
+    assert bill == {'id':bill['id'],'title':'Electricity','amount':'1240.50','due_date':'2027-01-31','repeats':'monthly','remind_days':None}
     assert pay(client,bill,'2027-01-31').status_code == 200
     assert pay(client,bill,'2027-01-31').status_code == 200
     data = client.get('/api/bills').json
