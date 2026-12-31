@@ -41,33 +41,26 @@
   function button(label,action){const el=node('button',label,'secondary');el.type='button';el.onclick=action;return el}
   function metric(label,value){const card=node('article',null,'recovery-metric');card.append(node('span',label),node('strong',value));return card}
   const seconds=value=>value==null?copy('No sample'):(value/1000).toFixed(1)+' s';
-  async function insights(kind){
-    const isWeekly=kind==='weekly',dialog=node('dialog',null,'recovery-dialog'),header=node('header'),content=node('div');
-    const title=node('h2',isWeekly?'Your week, at a glance':'Reply performance');title.id='recoveryDialogTitle';dialog.setAttribute('aria-labelledby',title.id);
+  async function insights(){
+    const dialog=node('dialog',null,'recovery-dialog'),header=node('header'),content=node('div');
+    const title=node('h2','Reply performance');title.id='recoveryDialogTitle';dialog.setAttribute('aria-labelledby',title.id);
     const close=button('Close',()=>dialog.close());header.append(title,close);dialog.append(header,content);document.body.append(dialog);
     dialog.addEventListener('close',()=>dialog.remove());dialog.showModal();close.focus();
     async function load(){
       content.replaceChildren(node('p','Loading…','helper'));
       try{
-        const data=await state.api(isWeekly?'/api/weekly-review':'/api/response-timings');if(!dialog.open)return;
+        const data=await state.api('/api/response-timings');if(!dialog.open)return;
         const summary=data.summary,grid=node('div',null,'recovery-grid');content.replaceChildren();
-        if(isWeekly){
-          content.append(node('p',data.start+' to '+data.end+' · '+data.timezone,'helper'));
-          grid.append(metric('Tasks completed',summary.completed_tasks),metric('Habit check-offs',summary.habit_completions),metric('Practice attempts',summary.practice_attempts),metric('Practice accuracy',summary.practice_accuracy==null?'No attempts':summary.practice_accuracy+'%'));
-          content.append(grid,node('p',summary.open_tasks?`${summary.open_tasks} tasks remain open. Choose one manageable next step when you are ready.`:'You have no open tasks. You can leave space for rest.'));
-          content.append(node('p',data.note,'helper'),node('p','Based on saved activity. No estimated study hours or AI analysis of private journal entries.','helper'));
-        }else{
-          content.append(node('p','Your latest 100 attempts within 30 days. Timings are measured in your browser and include network, server and AI waiting time.','helper'));
-          grid.append(metric('Typical first words',seconds(summary.first_text_ms)),metric('Typical full reply',seconds(summary.total_ms)),metric('Completed',summary.completed+'/'+summary.attempts),metric('Errors / stopped',summary.errors+' / '+summary.cancelled));
-          content.append(grid,node('p',summary.first_text_samples?copy('p95 first words: {time} · {count} completed replies with first-word timings. Completions without first words are excluded.',{time:seconds(summary.p95_first_text_ms),count:summary.first_text_samples}):'No completed reply has a first-word timing sample yet.','helper'));
-          const list=node('ul',null,'recovery-results');for(const item of data.recent)list.append(node('li',copy('{outcome} · first words {first} · total {total}',{outcome:copy({complete:'Completed',error:'Error',cancelled:'Stopped'}[item.outcome]||item.outcome),first:seconds(item.first_text_ms),total:seconds(item.total_ms)})+(item.error_code?' · '+item.error_code:'')));content.append(list);
-          content.append(node('p','Only durations, outcomes and error codes are recorded. Message and file contents are not included.','helper'));
-          content.append(button('Clear timing history',async()=>{try{await state.api('/api/response-timings',{method:'DELETE',body:'{}'});await load()}catch(error){state.notify(error.message,'error')}}));
-        }
+        content.append(node('p','Your latest 100 attempts within 30 days. Timings are measured in your browser and include network, server and AI waiting time.','helper'));
+        grid.append(metric('Typical first words',seconds(summary.first_text_ms)),metric('Typical full reply',seconds(summary.total_ms)),metric('Completed',summary.completed+'/'+summary.attempts),metric('Errors / stopped',summary.errors+' / '+summary.cancelled));
+        content.append(grid,node('p',summary.first_text_samples?copy('p95 first words: {time} · {count} completed replies with first-word timings. Completions without first words are excluded.',{time:seconds(summary.p95_first_text_ms),count:summary.first_text_samples}):'No completed reply has a first-word timing sample yet.','helper'));
+        const list=node('ul',null,'recovery-results');for(const item of data.recent)list.append(node('li',copy('{outcome} · first words {first} · total {total}',{outcome:copy({complete:'Completed',error:'Error',cancelled:'Stopped'}[item.outcome]||item.outcome),first:seconds(item.first_text_ms),total:seconds(item.total_ms)})+(item.error_code?' · '+item.error_code:'')));content.append(list);
+        content.append(node('p','Only durations, outcomes and error codes are recorded. Message and file contents are not included.','helper'));
+        content.append(button('Clear timing history',async()=>{try{await state.api('/api/response-timings',{method:'DELETE',body:'{}'});await load()}catch(error){state.notify(error.message,'error')}}));
       }catch(error){content.replaceChildren(node('p',error.message,'helper'),button('Retry',load))}
     }
     await load();
   }
-  function connect(options){Object.assign(state,options);document.querySelectorAll('[data-weekly-review]').forEach(el=>{el.onclick=()=>insights('weekly')});document.querySelectorAll('[data-response-timings]').forEach(el=>{el.onclick=()=>insights('timings')});document.querySelectorAll('[data-clear-drafts]').forEach(el=>{el.onclick=()=>{clearDrafts();state.notify('Browser draft copies cleared. New typing will save a new draft.')}})}
+  function connect(options){Object.assign(state,options);document.querySelectorAll('[data-response-timings]').forEach(el=>{el.onclick=()=>insights('timings')});document.querySelectorAll('[data-clear-drafts]').forEach(el=>{el.onclick=()=>{clearDrafts();state.notify('Browser draft copies cleared. New typing will save a new draft.')}})}
   window.SaathiRecovery={connect,getDraft,saveDraft,removeDraft,clearDrafts,forgetAccount,measureStart,measureDelta,measureEnd,voiceFor};
 })();

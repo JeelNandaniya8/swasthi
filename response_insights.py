@@ -1,9 +1,7 @@
 """User-owned, bounded response timings and a factual weekly activity summary."""
 from contextlib import contextmanager
-from datetime import datetime, time, timedelta, timezone
 from functools import wraps
 from uuid import UUID
-from zoneinfo import ZoneInfo
 from flask import jsonify, request
 
 ERROR_CODES = {'', 'AI_ACCESS', 'AI_QUOTA', 'AI_MODEL', 'AI_CONFIGURATION', 'AI_BUSY', 'AI_REQUEST', 'AI_TIMEOUT', 'AI_CONNECTION', 'AI_FORMAT', 'CLIENT_ERROR'}
@@ -24,12 +22,6 @@ def timing_input(data):
     if data.get('outcome') not in ('complete', 'error', 'cancelled') or not isinstance(data.get('error_code', ''), str) or data.get('error_code', '') not in ERROR_CODES:
         raise ValueError('Invalid timing outcome.')
     return request_id, conversation, first, total, data['outcome'], data.get('error_code', '')
-
-
-def week_window(now, zone):
-    today = now.astimezone(ZoneInfo(zone)).date()
-    start = today - timedelta(days=6)
-    return start, today, datetime.combine(start, time.min, ZoneInfo(zone)).astimezone(timezone.utc)
 
 
 def register(app, b):
@@ -87,25 +79,3 @@ def register(app, b):
                 WHERE user_id=%s AND created_at>=NOW()-INTERVAL '30 days' ORDER BY id DESC LIMIT 8''', (uid,))
             recent = [{**dict(row), 'created_at': row['created_at'].isoformat()} for row in cur.fetchall()]
         return jsonify(summary=summary, recent=recent, source='browser', window_days=30)
-
-    @app.get('/api/weekly-review')
-    @private
-    def weekly_review(uid):
-        now = datetime.now(timezone.utc)
-        with db() as (_, cur):
-            cur.execute('SELECT timezone FROM workspace_preferences WHERE user_id=%s', (uid,))
-            pref = cur.fetchone(); zone = pref['timezone'] if pref else 'UTC'
-            start, today, since = week_window(now, zone)
-            cur.execute('''SELECT
-                (SELECT COUNT(*) FROM tasks WHERE user_id=%s AND completed=TRUE AND completed_at>=%s AND completed_at<=%s) AS completed_tasks,
-                (SELECT COUNT(*) FROM habit_entries WHERE user_id=%s AND entry_date BETWEEN %s AND %s) AS habit_completions,
-                (SELECT COUNT(*) FROM tasks WHERE user_id=%s AND completed=FALSE) AS open_tasks,
-                (SELECT COUNT(*) FROM mock_test_attempts WHERE user_id=%s AND created_at BETWEEN %s AND %s) AS practice_attempts,
-                (SELECT ROUND(100.0*SUM(score)/NULLIF(SUM(total_questions),0),1) FROM mock_test_attempts
-                    WHERE user_id=%s AND created_at BETWEEN %s AND %s) AS practice_accuracy''',
-                (uid, since, now, uid, start, today, uid, uid, since, now, uid, since, now))
-            summary = dict(cur.fetchone())
-            if summary['practice_accuracy'] is not None:
-                summary['practice_accuracy'] = float(summary['practice_accuracy'])
-        return jsonify(start=start.isoformat(), end=today.isoformat(), timezone=zone, summary=summary,
-            note='Task completion dates are tracked from this update. Earlier completed tasks are not assigned guessed dates.')

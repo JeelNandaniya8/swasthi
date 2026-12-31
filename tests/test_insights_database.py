@@ -38,7 +38,7 @@ def test_timings_are_owned_idempotent_bounded_exportable_and_deletable(db_app):
     assert client.post('/api/response-timings', json={**payload, 'error_code': []}).status_code == 400
     with client.session_transaction() as session:
         session.clear()
-    for path in ('/api/response-timings', '/api/weekly-review'):
+    for path in ('/api/response-timings', '/api/week'):
         assert client.get(path).status_code == 401
 
 
@@ -92,16 +92,13 @@ def test_weekly_completion_is_not_redated_by_edits_and_reopen_is_excluded(db_app
     assert completed is not None
     client.patch(path, json={'title': 'Review geometry'})
     assert one(db, 'SELECT completed_at FROM tasks WHERE id=%s', (task,))['completed_at'] == completed
-    review = client.get('/api/weekly-review')
-    assert review.status_code == 200, review.json
-    assert review.json['timezone'] == 'Asia/Kolkata'
-    assert review.json['summary']['completed_tasks'] == 1
-    assert review.json['summary']['practice_accuracy'] is None
+    finished = lambda: [star['title'] for star in client.get('/api/week').json['stars']]
+    assert finished() == ['Review geometry']
     with client.session_transaction() as session:
         session['user_id'] = 2
-    assert client.get('/api/weekly-review').json['summary']['completed_tasks'] == 0
+    assert finished() == []
     with client.session_transaction() as session:
         session['user_id'] = 1
     client.patch(path, json={'completed': False})
     assert one(db, 'SELECT completed_at FROM tasks WHERE id=%s', (task,))['completed_at'] is None
-    assert client.get('/api/weekly-review').json['summary']['completed_tasks'] == 0
+    assert finished() == []

@@ -988,3 +988,15 @@ html[data-view="simple"] .workspace-polish.study-desk .back-to-today:not([hidden
 @keyframes hearing { from { box-shadow: 0 0 0 0 rgb(226 173 59/.55); } to { box-shadow: 0 0 0 13px rgb(226 173 59/.16); } }
 @media (max-width:780px) { .capture:has(.capture-speak:not([hidden])) .capture-text { padding-right: 0 !important; } .workspace-polish.study-desk .capture-speak { position: static; margin-top: 6px; } }
 @media (prefers-reduced-motion:reduce) { .capture-speak.listening i { animation: none; box-shadow: 0 0 0 9px rgb(226 173 59/.3); } }
+
+/* Your week: seven nights side by side. Each finished thing is a star at its own hour. */
+.sky-page[data-scene="week"] { background: linear-gradient(180deg,#050a18 0%,#0d2036 50%,#2c4a62 82%,#8a7a72 100%); }
+/* The ground is low here: the week is almost all sky, and the names of the days rest on the earth. */
+.sky-page[data-scene="week"]::after { left: -110%; right: -110%; bottom: -290px; }
+#weekStars { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; } #weekDays { position: absolute; right: 0; bottom: 14px; left: 0; display: grid; grid-template-columns: repeat(7,1fr); color: #dbe8ee; font-size: calc(17px*var(--text,1)); text-align: center; }
+.workspace-polish.study-desk .week-star { position: absolute; display: grid; place-items: center; width: 26px; height: 26px; min-width: 0; min-height: 0; margin: -13px 0 0 -13px; padding: 0; border: 0; border-radius: 50%; background: transparent; box-shadow: none; }
+.week-star i { width: 11px; height: 11px; border-radius: 50%; background: #dcebf4; box-shadow: 0 0 14px 3px rgb(190 220 240/.4); transition: transform .35s cubic-bezier(.3,0,.2,1); } .week-star.talk i { width: 15px; height: 15px; background: #ffd588; box-shadow: 0 0 20px 5px rgb(255 200 110/.5); } .week-star:is(.chosen,:hover) i { transform: scale(1.7); } .week-star.chosen i { background: #ffd588; }
+.week-line { fill: none; stroke: #cfe2ee; stroke-opacity: .32; stroke-width: 1.2; stroke-linejoin: round; } .workspace-polish.study-desk #weekRows h3 { margin: 20px 0 4px; color: #ffe0a3; font-size: calc(18px*var(--text,1)); font-weight: 500; }
+.workspace-polish.study-desk .sky-sentence #weekLine { width: 15em; max-width: 100%; }
+@media (max-width:760px) { .sky-page[data-scene="week"]::after { bottom: calc(-196px + env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion:reduce) { .week-star i { transition: none; } }

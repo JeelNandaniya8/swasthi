@@ -43,7 +43,7 @@ PostgreSQL connections are reused in a bounded pool per server process, with rol
 
 Unsent chat and Quick Note drafts recover on the same browser for 24 hours, scoped to the account and cleared on logout. Reattach files after refreshing. Restored note versions preserve conflict detection, and unchanged chat retries preserve their request ID.
 
-Account → Reply performance shows browser-measured first-text and completion times. It makes no extra Gemini call and stores no message or file text. Weekly review uses saved activity in the selected timezone. Migration `018_response_insights.sql` adds timing records and task completion dates; historical completion dates are intentionally left unknown. Timings keep at most 100 records per account and remove records older than 30 days when read or written.
+Account → Reply performance shows browser-measured first-text and completion times. It makes no extra Gemini call and stores no message or file text. Your week uses saved activity in the selected timezone. Migration `018_response_insights.sql` adds timing records and task completion dates; historical completion dates are intentionally left unknown. Timings keep at most 100 records per account and remove records older than 30 days when read or written.
 
 Deployment check: `python scripts/smoke_test.py https://YOUR-SERVICE.onrender.com`. This checks release `2026-09-16-reply-recovery`; it does not verify signed-in Gemini output or promise a production latency.
 

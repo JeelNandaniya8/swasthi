@@ -1,7 +1,7 @@
 // Visual regressions use the same isolated API fixtures as the core browser suite.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 module.exports=async function reviewUI(page,width,base){
- const views=['overview','tasks','calendar','money','body','home','bills','people','meetings','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
+ const views=['overview','tasks','calendar','week','money','body','home','bills','people','meetings','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
  const artifacts=process.env.SAATHI_UI_ARTIFACTS;
  if(artifacts)fs.mkdirSync(artifacts,{recursive:true});
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -143,6 +143,16 @@ module.exports=async function reviewUI(page,width,base){
  let planned=null;await page.route('**/api/tasks',route=>route.request().method()==='POST'?(planned=route.request().postDataJSON(),route.fulfill({status:201,contentType:'application/json',body:'{"task":{"id":9}}'})):route.fallback());
  await page.getByRole('button',{name:'Add to this day'}).click();assert.equal(await page.evaluate(()=>document.activeElement.id),'monthWhat');await fits('calendar sentence');await page.locator('#monthWhat').fill('Dentist');await page.locator('#monthForm [type=submit]').click();await page.waitForFunction(()=>document.activeElement?.id==='monthTitle');
  assert.equal(planned.title,'Dentist');assert.equal(planned.due_at,'2027-02-05T04:30:00.000Z');await page.unroute('**/api/tasks');await page.getByRole('button',{name:'Back to today'}).click();await page.waitForFunction(()=>document.querySelector('.moon.chosen')?.dataset.date==='2027-01-05');
+ await page.evaluate(()=>openView('overview'));
+ // Your week: one star for each finished thing, all of them pressable, and an empty week is only quiet.
+ await page.evaluate(()=>openView('week'));await page.locator('.week-star').first().waitFor();await fits('week');assert.equal(await page.locator('.week-star').count(),11);
+ const stars=await page.locator('.week-star').evaluateAll(nodes=>nodes.map(node=>{const box=node.getBoundingClientRect();return [box.x,box.y,box.width]}));stars.forEach(([x,y,wide],n)=>{assert.ok(wide>=24);stars.slice(n+1).forEach(other=>assert.ok(Math.hypot(other[0]-x,other[1]-y)>=24,'Stars never cover each other'))});
+ assert.match(await page.locator('#weekSay').textContent(),/11 things were finished\. One of them was a talk/);assert.doesNotMatch(await page.locator('#week').textContent(),/%|score|missed/i);
+ await page.locator('.week-star.talk').click();assert.equal(await page.locator('#weekTitle').textContent(),'Ba');assert.doesNotMatch(await page.locator('#weekSay').textContent(),/:/);await page.getByRole('button',{name:'The whole week'}).click();
+ let line=null;await page.route('**/api/journal',route=>route.request().method()==='POST'?(line=route.request().postDataJSON(),route.fulfill({status:201,contentType:'application/json',body:'{"entry":{"id":9}}'})):route.fallback());
+ await page.getByRole('button',{name:'Keep one line about it'}).click();await fits('week sentence');await page.locator('#weekLine').fill('the evening walk');await page.locator('#weekForm [type=submit]').click();await page.waitForFunction(()=>document.activeElement?.id==='weekTitle');
+ assert.equal(line.content,'the evening walk');assert.equal(line.entry_date,'2027-01-05');await page.unroute('**/api/journal');
+ await page.getByRole('button',{name:'The week before'}).click();await page.waitForFunction(()=>weekTitle.textContent==='A quiet week.');assert.equal(await page.locator('#weekAll').isVisible(),false);await page.getByRole('button',{name:'The week after'}).click();await page.waitForFunction(()=>document.querySelectorAll('.week-star').length===11);
  await page.evaluate(()=>openView('overview'));
  // People are lights: far ones waited longer, names never overlap, and Swasthi never records a talk by itself.
  await page.evaluate(()=>openView('people'));await page.locator('#peopleList .light').first().waitFor();await fits('people');
