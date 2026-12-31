@@ -246,7 +246,7 @@ def test_service_worker_never_caches_api_responses():
     text = (ROOT / "service-worker.js").read_text(encoding="utf-8")
     assert 'NO_CACHE_PATHS' in text
     assert '"/dashboard"' not in text.split("const APP_SHELL", 1)[1].split("];", 1)[0]
-    assert 'saathi-shell-v1' in text
+    assert re.search(r'saathi-shell-v\d+', text)
 
 
 def test_interactive_pages_have_visible_keyboard_focus():
@@ -306,7 +306,7 @@ def test_interface_polish_has_readable_core_typography_and_balanced_chat_header(
     assert "height:52px" in account and "font-size:22px" in account
     assert not re.search(r"font-size:(?:[0-9]|1[0-5])px", account), "Sign-in text stays readable for older eyes"
     assert all(f'data-lang="{lang}"' in account for lang in ("en", "gu", "hi"))
-    assert "background:linear-gradient(135deg,var(--accent),var(--accent-deep))" in public
+    assert "font-size:19px" in public and "text-transform:uppercase" not in public
     assert 'aria-controls="sidebar" aria-expanded="false"' in chat
     assert 'aria-controls="sidebar" aria-expanded="false"' in dashboard
     assert "function setNavigation(open)" in dashboard
