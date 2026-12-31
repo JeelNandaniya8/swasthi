@@ -13,7 +13,7 @@ node --check workspace.js
 node --check chat-study.js
 node --check recovery.js
 node --check daily-workspace.js
-for script in people.js bills.js workspace-hub.js i18n.js locale-gu.js lazy-tools.js dashboard-study.js dashboard-mindmaps.js dashboard-care.js; do node --check "$script"; done
+for script in meetings.js people.js bills.js workspace-hub.js i18n.js locale-gu.js lazy-tools.js dashboard-study.js dashboard-mindmaps.js dashboard-care.js; do node --check "$script"; done
 
 node tests/stream_reader.cjs
 node tests/voice_call.cjs

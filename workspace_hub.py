@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 
 from flask import jsonify, request
 
+import meetings
 import people
 
 
@@ -110,6 +111,11 @@ def register(app, b):
             local_date = midnight.date()
             bills = [{'id': row['id'], 'title': row['title'], 'days': (row['due_date'] - local_date).days} for row in cur.fetchall()]
             close = [{'id': p['id'], 'name': p['name'], 'days': p['days'], 'due': p['due']} for p in people.load(cur, uid, local_date) if not p['paused']][:3]
+            planned = meetings.upcoming(cur, uid, now, zone)
+            local = lambda item: datetime.fromisoformat(item['starts_at']).astimezone(zone).date()
+            day += [{'kind': 'meeting', 'id': m['id'], 'title': m['title'], 'at': m['starts_at']} for m in planned if local(m) == local_date]
+            day = sorted(day, key=lambda item: datetime.fromisoformat(item['at']))[:12]
+            meeting = {'id': planned[0]['id'], 'title': planned[0]['title'], 'days': (local(planned[0]) - local_date).days} if planned else None
             cur.execute('SELECT COUNT(*) AS n FROM tasks WHERE user_id=%s AND completed=FALSE', (uid,))
             open_tasks = cur.fetchone()['n']
             cur.execute('SELECT COUNT(*) AS n FROM revision_items WHERE user_id=%s AND paused=FALSE AND next_review_at<=%s', (uid, now))
@@ -122,7 +128,7 @@ def register(app, b):
                 ORDER BY updated_at DESC LIMIT 1''', (uid, uid))
             recent = cur.fetchone()
         return jsonify(tasks=tasks, revision_due=due, recent_chat=dict(recent) if recent else None,next_exam=next_exam,
-                       day=day, open_tasks=open_tasks, stars=stars, bills=bills, people=close)
+                       day=day, open_tasks=open_tasks, stars=stars, bills=bills, people=close, meeting=meeting)
 
     def settle(cur, row, now):
         if row and row['status'] == 'running' and focus_elapsed(row, now) >= row['duration_seconds']:

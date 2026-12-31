@@ -1,7 +1,7 @@
 // Visual regressions use the same isolated API fixtures as the core browser suite.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 module.exports=async function reviewUI(page,width,base){
- const views=['overview','tasks','bills','people','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
+ const views=['overview','tasks','bills','people','meetings','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
  const artifacts=process.env.SAATHI_UI_ARTIFACTS;
  if(artifacts)fs.mkdirSync(artifacts,{recursive:true});
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -83,6 +83,15 @@ module.exports=async function reviewUI(page,width,base){
  await page.getByText('Did you talk to').waitFor();assert.equal(talk,null);
  await page.getByRole('button',{name:'Yes, we talked'}).click();await page.waitForFunction(()=>document.activeElement?.id==='peopleTitle');
  assert.deepEqual(talk,{answer:'talked'});await page.unroute('**/api/people/1/talk');
+ // A meeting shows its link and its clash, and a decision is saved with its next step.
+ await page.evaluate(()=>openView('meetings'));await page.locator('.meeting-note').waitFor();await fits('meetings');
+ assert.equal(await page.getByRole('link',{name:/^Join/}).getAttribute('href'),'https://meet.example.com/abc');
+ assert.match(await page.locator('#meetingList').textContent(),/At the same time as Doctor/);
+ let decided=null;await page.route('**/api/meetings/3/note',route=>{decided=route.request().postDataJSON();return route.fulfill({contentType:'application/json',body:'{"ok":true,"task_added":true}'})});
+ await page.getByLabel('What was decided?').fill('Topic is water.');await page.getByLabel(/Your next step/).fill('Send the outline');
+ await page.evaluate(()=>window.SaathiHub.relabel());assert.equal(await page.getByLabel('What was decided?').inputValue(),'Topic is water.');
+ await page.locator('.meeting-note button[type=submit]').click();await page.waitForFunction(()=>document.activeElement?.id==='meetingsTitle');
+ assert.deepEqual(decided,{held_at:'2026-12-30T10:00:00Z',note:'Topic is water.',next_step:'Send the outline'});await page.unroute('**/api/meetings/3/note');
  // Closing the day: one unfinished item, one decision, then a clear end.
  let closed=false,moved=null;
  await page.route('**/api/tasks/1',route=>{moved=route.request().postDataJSON();closed=true;return route.fulfill({contentType:'application/json',body:'{"task":{}}'})});

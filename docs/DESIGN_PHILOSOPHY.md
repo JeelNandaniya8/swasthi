@@ -29,3 +29,7 @@ Swasthi can ask after the people someone chooses. It asks about one person a day
 - A talk becomes a star. A missed one leaves no mark.
 - Names and numbers never appear in a notification. The number is used only for the Call button.
 - Tele-MANAS (14416), the free Indian mental health helpline, stays one tap away on the Care pages.
+
+## Meetings
+
+A meeting has two halves: arriving on time, and remembering what was decided. Swasthi asks "What was decided?" for two days after it, then stops. A next step becomes one task. Overlaps are shown, never blocked.

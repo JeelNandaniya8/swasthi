@@ -1,8 +1,8 @@
-"""One alert row per bill or person, delivered by the existing reminder scheduler."""
+"""One alert row per bill, person or meeting, delivered by the existing reminder scheduler."""
 from datetime import datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-KINDS = ('bill', 'person')
+KINDS = ('bill', 'person', 'meeting')
 
 
 def zone_of(cur, uid):

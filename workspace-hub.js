@@ -110,7 +110,7 @@
     for(const [key,value] of Object.entries(values||{}))text=text.replace('{'+key+'}',value);
     const [before,after]=text.split('{title}');line.append(document.createTextNode(before));
     if(after!==undefined){const title=node('b',item.title);title.setAttribute('data-user-content','');line.append(title,document.createTextNode(after))}
-    if(item){line.type='button';line.classList.add('day-moment',item.kind);line.onclick=()=>item.kind==='task'?openItem({kind:'task',id:item.id}):state.openView({bill:'bills',person:'people'}[item.kind]||'reminders')}
+    if(item){line.type='button';line.classList.add('day-moment',item.kind);line.onclick=()=>item.kind==='task'?openItem({kind:'task',id:item.id}):state.openView({bill:'bills',person:'people',meeting:'meetings'}[item.kind]||'reminders')}
     return line;
   }
   // A star keeps its place for as long as its task stays finished. Stars that would sit behind words step back.
@@ -215,12 +215,14 @@
     else set('study','Plan and practise');
     const bill=data.bills?.[0];
     if(!bill)set('bills','Add a due date');else if(bill.days<0)set('bills','Past the due date');else if(bill.days<2)set('bills',bill.days?'Due tomorrow':'Due today');else set('bills','Next in {count} days',bill.days);
+    const meeting=data.meeting;
+    if(!meeting)set('meetings','Add a time');else if(meeting.days<1)set('meetings','One today');else if(meeting.days===1)set('meetings','One tomorrow');else set('meetings','Next in {count} days',meeting.days);
     set('people',data.people?.some(person=>person.due)?'Someone to call':'Stay close');
     if(data.open_tasks>0)set('work','{count} open',data.open_tasks);else set('work','Open your planner');
   }
   // Words built from counts and dates need another pass once a language file arrives.
   let latestToday=null;
-  function relabel(){if(latestToday)renderToday(latestToday);window.SaathiBills?.render();window.SaathiPeople?.render()}
+  function relabel(){if(latestToday)renderToday(latestToday);window.SaathiBills?.render();window.SaathiPeople?.render();window.SaathiMeetings?.render()}
   function renderToday(data){
     latestToday=data;
     renderStars();renderDay(data.day);renderAreas(data);

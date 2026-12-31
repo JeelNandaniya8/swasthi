@@ -16,6 +16,7 @@ self.addEventListener("install", event => {
 // Fixed words only: a lock screen never shows a name or an amount.
 const CARE_ALERTS={
   bill:{url:'/dashboard#bills',en:'A bill needs your attention. Open Swasthi to see it.',gu:'એક બિલ ભરવાનું યાદ રાખજો. જોવા માટે Swasthi ખોલો.',hi:'एक बिल भरना याद रखें। देखने के लिए Swasthi खोलें।'},
+  meeting:{url:'/dashboard#meetings',en:'A meeting is coming up. Open Swasthi to see it.',gu:'તમારી એક મુલાકાત આવી રહી છે. જોવા માટે Swasthi ખોલો.',hi:'आपकी एक मुलाकात आने वाली है। देखने के लिए Swasthi खोलें।'},
   person:{url:'/dashboard#people',en:'Is there a moment today to call someone close, just to ask how they are?',gu:'આજે તમારા એક પોતાના માણસને ખાલી હાલચાલ પૂછવા ફોન કરશો?',hi:'आज अपने किसी करीबी को बस हालचाल पूछने के लिए फ़ोन करेंगे?'}
 };
 

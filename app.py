@@ -55,6 +55,7 @@ import workspace_hub
 import alerts
 import bills
 import people
+import meetings
 import response_insights
 import db_pool
 from ai_transport import send as provider_send, ProviderError
@@ -1022,7 +1023,7 @@ def join_waitlist():
 def account_page():
     if session.get("user_id") and require_user_id():
         destination = request.args.get("next", "/dashboard")
-        if not re.fullmatch(r"/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|bills|people|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
+        if not re.fullmatch(r"/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|bills|people|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
             destination = "/dashboard"
         return redirect(destination)
     return send_from_directory(".", "account.html")
@@ -1095,6 +1096,7 @@ def public_styles():
 @app.get("/recovery.js")
 @app.get("/bills.js")
 @app.get("/people.js")
+@app.get("/meetings.js")
 @app.get("/workspace-hub.js")
 @app.get("/chat-viewport.js")
 @app.get("/lazy-tools.js")
@@ -5160,6 +5162,10 @@ def export_data():
     people_rows = cur.fetchall()
     cur.execute("SELECT * FROM person_talks WHERE user_id = %s ORDER BY id", (user_id,))
     person_talk_rows = cur.fetchall()
+    cur.execute("SELECT * FROM meetings WHERE user_id = %s ORDER BY id", (user_id,))
+    meeting_rows = cur.fetchall()
+    cur.execute("SELECT * FROM meeting_notes WHERE user_id = %s ORDER BY id", (user_id,))
+    meeting_note_rows = cur.fetchall()
     cur.execute("SELECT * FROM check_ins WHERE user_id = %s ORDER BY created_at", (user_id,))
     check_in_rows = cur.fetchall()
     cur.execute("SELECT * FROM memories WHERE user_id = %s ORDER BY created_at", (user_id,))
@@ -5247,6 +5253,8 @@ def export_data():
         "bill_payments": [clean(row) for row in bill_payment_rows],
         "people": [clean(row) for row in people_rows],
         "person_talks": [clean(row) for row in person_talk_rows],
+        "meetings": [clean(row) for row in meeting_rows],
+        "meeting_notes": [clean(row) for row in meeting_note_rows],
         "check_ins": [clean(row) for row in check_in_rows],
         "memories": [clean(row) for row in memory_rows],
         "habits": [clean(row) for row in habit_rows],
@@ -5946,6 +5954,7 @@ response_insights.register(app, globals())
 workspace_hub.register(app, globals())
 bills.register(app, globals())
 people.register(app, globals())
+meetings.register(app, globals())
 
 
 if __name__ == "__main__":
