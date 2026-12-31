@@ -101,7 +101,26 @@
     $('habitDialog').close();
   }});
   for(const kind of ['task','reminder']){const dialog=$(kind+'Editor');$(kind+'Close').onclick=()=>dialog.close();$(kind+'Cancel').addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{const id=state[kind+'EditingId'];if(id)window[kind==='task'?'cancelTaskEdit':'cancelReminderEdit']()})}
+  /* Journal entries read as writing, not as records. */
+  function journalItem(entry){
+    const item=el('article',null,'journal-entry'),head=el('header'),date=el('time',format(entry.entry_date+'T06:30:00Z',{day:'numeric',month:'long',year:'numeric'})),long=entry.content.length>260,text=own(el('p',long?entry.content.slice(0,260)+'…':entry.content));
+    head.append(own(el('h2',entry.title)),own(date));const acts=el('div',null,'sky-acts');if(long)acts.append(action('Read all',()=>{text.textContent=entry.content;acts.firstChild.remove()}));
+    acts.append(action('Edit',()=>editJournal(entry)),action('Delete',()=>deleteJournal(entry.id)));item.append(head,text,acts);return item;
+  }
+  function renderJournal(){openLinkedRecord('journal',state.journal);const box=$('journalList'),search=$('journalSearch'),none=!state.journal.length;search.hidden=none&&!search.value;box.replaceChildren(...(none?(search.value?[el('p',t('Nothing found for that.'),'helper')]:[]):state.journal.map(journalItem)))}
+  /* A check-in is where the sun stood that day. There is no average and no verdict. */
+  const moods=['Very low','Low','Okay','Good','Great'];
+  function checkinItem(item){
+    const node=el('article',null,'checkin-entry');node.dataset.recordKind='checkin';node.dataset.recordId=String(item.id);
+    const copy=el('div');copy.append(el('b',t(moods[item.mood-1])),own(el('small',format(item.created_at,{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})+', '+t('Energy {count} of 5').replace('{count}',item.energy))));if(item.note)copy.append(own(el('p',item.note)));
+    node.append(copy,action('Delete',()=>deleteCheckin(item.id)));return node;
+  }
+  function renderCheckins(){
+    queueMicrotask(()=>openLinkedRecord('checkin',state.checkins));const recent=state.checkins.slice(0,14).reverse();$('trendTitle').hidden=$('checkinTrend').hidden=recent.length<2;
+    $('checkinTrend').replaceChildren(...recent.map(item=>{const sun=el('i');sun.style.setProperty('--mood',item.mood);sun.title=t(moods[item.mood-1]);return sun}));
+    $('checkinList').replaceChildren(...state.checkins.slice(0,20).map(checkinItem));
+  }
   taskWords();reminderWords();habitWords();
-  Object.assign(window,{taskItem,renderTasks,reminderItem,renderReminders,habitItem,renderHabits,editHabit});
-  window.SaathiPlans={relabel(){if(state.tasks.length||$('taskList').childElementCount)renderTasks();if(state.reminders.length)renderReminders();if(state.habits.length)renderHabits();taskWords();reminderWords();habitWords()}};
+  Object.assign(window,{taskItem,renderTasks,reminderItem,renderReminders,habitItem,renderHabits,editHabit,journalItem,renderJournal,checkinItem,renderCheckins});
+  window.SaathiPlans={relabel(){if(state.tasks.length||$('taskList').childElementCount)renderTasks();if(state.reminders.length)renderReminders();if(state.habits.length)renderHabits();if(state.journal.length)renderJournal();if(state.checkins.length)renderCheckins();taskWords();reminderWords();habitWords()}};
 })();

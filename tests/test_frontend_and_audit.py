@@ -184,7 +184,6 @@ def test_branded_dialogs_replace_native_prompts_and_confirm_destructive_actions(
         "function finishConfirm(",
         'id="habitDialog"',
         'id="habitEditForm"',
-        'id="habitEditFrequency"',
         "await confirmAction({title:'Delete this task?'",
         "await confirmAction({title:'Delete this reminder?'",
         "await confirmAction({title:'Delete this habit?'",

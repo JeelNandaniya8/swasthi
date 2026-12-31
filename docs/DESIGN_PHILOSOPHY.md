@@ -41,6 +41,12 @@ Your people, Bills and Meetings are places, not forms. Each one has a single ide
 - **Your people**: lights over the horizon. A light comes closer when you have talked.
 - **Bills**: lanterns over water. The nearer the date, the nearer to the sun. A paid one is let go into the sky.
 - **Meetings**: lamps along a road. The next one stands closest.
+- **Today**: say it in one box, do one thing, then see the whole life as lights. A light is warm when something waits.
+- **Planner and Reminders**: time runs down the page, from today's light into night. Late items are "Still open", never a count of failures.
+- **Habits**: every circle is a day. A missed day is an empty ring and is not counted.
+- **Check-in**: the height of the sun is the answer. There is no average and no verdict.
+- **Journal**: a lamp and a page. The writing comes first, the title later.
+- Every other page opens under the same sky, and its content rests on open ground instead of cards.
 - One sentence speaks at a time, with one main action. Edit, delete and other rare choices sit behind three dots.
 - Adding something is one sentence with blanks, in the word order of each language. There is no form panel beside a list.
 - Things further away and things already done rest below the scene, closed.
