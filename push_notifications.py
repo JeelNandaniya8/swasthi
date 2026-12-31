@@ -210,9 +210,10 @@ def register(app,b):
 
     @app.post('/api/cron/background-alerts')
     def background_alerts():
-        secret=os.environ.get('CLASSROOM_CRON_SECRET','').strip()
-        provided=request.headers.get('X-Cron-Secret','')
-        if os.environ.get('BACKGROUND_ALERTS_ENABLED','').lower()!='true' or not secret or not secrets.compare_digest(secret,provided):
+        # Two callers, two secrets: the Neon clock and the GitHub backup. Either can be changed alone.
+        known=[value for value in (os.environ.get(name,'').strip() for name in ('ALERTS_CLOCK_SECRET','CLASSROOM_CRON_SECRET')) if value]
+        provided=request.headers.get('X-Cron-Secret','').encode()
+        if os.environ.get('BACKGROUND_ALERTS_ENABLED','').lower()!='true' or not any([secrets.compare_digest(value.encode(),provided) for value in known]):
             return jsonify(error='Not authorised.'),401
         result=deliver_due(b,general_only=True)
         if not result['configured']:return jsonify(error='Background alerts are not configured.'),503

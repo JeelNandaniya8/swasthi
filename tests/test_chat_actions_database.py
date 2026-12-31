@@ -67,7 +67,12 @@ def test_general_scheduler_auth_and_medical_exclusion(db_app,monkeypatch):
     monkeypatch.setattr(push,'deliver_due',lambda b,general_only=False: seen.append(general_only) or dict(configured=True,sent=0,failed=0,skipped=0))
     assert c.post('/api/cron/background-alerts').status_code==401
     assert c.post('/api/cron/background-alerts',headers={'X-Cron-Secret':'test-scheduler'}).status_code==200
-    assert seen==[True]
+    monkeypatch.setenv('ALERTS_CLOCK_SECRET','test-clock')
+    for secret,status in (('test-clock',200),('test-scheduler',200),('wrong',401),('',401)):
+        assert c.post('/api/cron/background-alerts',headers={'X-Cron-Secret':secret}).status_code==status
+    monkeypatch.delenv('CLASSROOM_CRON_SECRET');monkeypatch.setenv('ALERTS_CLOCK_SECRET',' ')
+    assert c.post('/api/cron/background-alerts',headers={'X-Cron-Secret':''}).status_code==401
+    assert seen==[True]*3
     assert c.get('/api/push/config').json['scheduler']['last_run']
 
 

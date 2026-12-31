@@ -52,3 +52,10 @@ Your people, Bills and Meetings are places, not forms. Each one has a single ide
 - Things further away and things already done rest below the scene, closed.
 - `sky.js` holds the shared pieces. Lights are real buttons in a list, so the page also works by keyboard and screen reader.
 - The menu is a drawer at every width.
+
+### Chat, Notes and the morning
+
+- A new conversation opens under the same night sky with one question. Once words begin, the sky steps back to a band and the reading gets the page.
+- Notes share the journal's lamp: the title and the writing are large, the list is quiet.
+- A morning shows where it ends: "After 5 pm, the day is yours." It is computed from timed items, never by AI, and is left out when the day runs past 9 pm.
+- "Hear my day" reads the same lines aloud with the device's own voice. It appears only when the device has a voice for the chosen language.

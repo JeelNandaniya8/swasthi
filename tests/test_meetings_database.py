@@ -82,6 +82,7 @@ def test_meetings_validate_stay_private_and_reach_today(db_app):
     assert today['meeting']['title'] == 'Teacher'
     if (now + timedelta(minutes=1)).date() == now.date():
         assert [d['kind'] for d in today['day']] == ['meeting'] and today['meeting']['days'] == 0
+        assert today['day'][0]['minutes'] == 60
     for bad in ({'title':' '},{'minutes':0},{'repeats':'daily'},{'remind_minutes':5},{'starts_at':'2027-01-01T10:00'},{'place':'x'*501}):
         assert client.patch(f"/api/meetings/{meeting['id']}",json=bad).status_code == 400
     assert client.patch(f"/api/meetings/{meeting['id']}",json={'title':'Doctor'}).json['meeting']['place'] == 'https://meet.example.com/abc'

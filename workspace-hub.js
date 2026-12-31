@@ -151,8 +151,9 @@
   function renderBrief(minute){
     const box=document.getElementById('dayBrief'),data=latestToday;if(!box||!data)return;
     if(closing&&looking===null){renderClosing(box);return}
-    const next=(data.day||[]).filter(item=>minutesOf(item.at)>=minute).slice(0,3),lines=[];
+    const ahead=(data.day||[]).filter(item=>minutesOf(item.at)>=minute),next=ahead.slice(0,3),lines=[];
     next.forEach((item,index)=>lines.push(briefLine(index?'Then {title} at {time}.':'{title} at {time}.',item,{time:clockLabel(minutesOf(item.at))})));
+    if(ahead.length>next.length){const more=ahead.length-next.length,line=briefLine(more===1?'And one more after that.':'And {count} more after that.',null,{count:more});lines.push(line)}
     const over=looking===null&&minute>=1170&&!next.length;
     if(over)lines.push(briefLine('The day is done.'),finishedLine());
     else if(!next.length)lines.push(briefLine(data.day?.length?'Nothing else is timed today.':'Your day is open.'));
@@ -162,9 +163,31 @@
     const close=(data.people||[]).find(person=>person.due);
     if(looking===null&&close&&minute>=480&&minute<1290)lines.push(briefLine('Talk to {title} today?',{id:close.id,title:close.name,kind:'person'}));
     if(looking===null&&data.next_exam){const days=data.next_exam.days_left;lines.push(briefLine(days>1?'Your exam is in {count} days.':days===1?'Your exam is tomorrow.':'Your exam is today.',null,{count:days}))}
-    if(looking===null&&evening(minute)&&unfinished().length)lines.push(button('Close the day',()=>{closing=true;renderClosing(box,true)},'day-choice'));
-    box.replaceChildren(...lines);clearWords();
+    // A morning is easier to begin when its end is in sight.
+    const free=Math.max(...ahead.map(item=>minutesOf(item.at)+(item.minutes||0)));
+    if(looking===null&&minute>=300&&minute<720&&ahead.length&&free<1260)lines.push(briefLine('After {time}, the day is yours.',null,{time:clockLabel(free)}));
+    if(looking===null&&evening(minute)&&unfinished().length)lines.push(button('Close the day',()=>{hush();closing=true;renderClosing(box,true)},'day-choice'));
+    const listen=looking===null&&hearButton(box);
+    box.replaceChildren(...lines,...(listen?[listen]:[]));clearWords();
   }
+  // Reading the day aloud stays on the device, and is offered only when it has a voice for this language.
+  let reading=null;
+  const dayVoice=()=>{const lang=document.documentElement.lang||'en',voices=window.speechSynthesis?.getVoices?.().filter(voice=>voice.lang?.toLowerCase().split(/[-_]/)[0]===lang)||[];return voices.find(voice=>/[-_]IN$/i.test(voice.lang))||voices[0]};
+  function hush(){if(!reading)return;reading=null;speechSynthesis.cancel()}
+  function hearButton(box){
+    const voice=dayVoice();if(!voice)return null;
+    const el=button(reading?'Stop':'Hear my day',()=>{
+      if(reading)hush();else{
+        const words=new SpeechSynthesisUtterance([...box.querySelectorAll('.day-line,.day-note')].map(line=>line.textContent.trim()).join(' \n'));
+        words.voice=voice;words.lang=voice.lang;words.rate=.92;reading=words;
+        words.onend=words.onerror=()=>{if(reading===words){reading=null;el.textContent=t('Hear my day')}};
+        speechSynthesis.cancel();speechSynthesis.speak(words);
+      }
+      el.textContent=t(reading?'Stop':'Hear my day');
+    },'day-plain');el.id='dayHear';return el;
+  }
+  window.speechSynthesis?.addEventListener?.('voiceschanged',()=>{if(latestToday&&looking===null&&!closing&&!document.getElementById('dayHear'))backToNow()});
+  addEventListener('pagehide',hush);
   function showMinute(minute){
     const main=document.getElementById('daySky').closest('.main'),scrub=document.getElementById('dayScrub'),label=clockLabel(minute);
     if(main)main.dataset.phase=skyAt(minute);
@@ -186,11 +209,11 @@
     for(const hour of [6,12,18]){const mark=node('span',new Intl.DateTimeFormat(document.documentElement.lang||'en',{timeZone:'UTC',hour:'numeric'}).format(Date.UTC(2026,0,1,hour)),'day-hour');mark.style.left=hour/24*100+'%';path.append(mark)}
     for(const item of moments){const dot=node('i',null,'day-dot '+item.kind);place(dot,minutesOf(item.at));path.append(dot)}
     const sun=node('i',null,'day-sun');sun.id='daySun';path.append(sun);
-    scrub.oninput=()=>{closing=false;looking=Number(scrub.value);showMinute(looking);renderBrief(looking)};
+    scrub.oninput=()=>{hush();closing=false;looking=Number(scrub.value);showMinute(looking);renderBrief(looking)};
     document.getElementById('dayReset').onclick=()=>{backToNow();scrub.focus()};
     if(looking===null){backToNow();sunrise()}else{showMinute(looking);renderBrief(looking)}
     if(dayTimer)return;
-    dayTimer=setInterval(()=>{if(!document.hidden&&looking===null&&!closing)backToNow()},60000);
+    dayTimer=setInterval(()=>{if(!document.hidden&&looking===null&&!closing&&!reading)backToNow()},60000);
     addEventListener('resize',clearWords);document.fonts?.ready.then(clearWords);
   }
   function renderAreas(data){

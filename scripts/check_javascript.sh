@@ -63,3 +63,6 @@ node tests/exact_links_oct17.cjs
 
 node --check classroom-file-draft.js
 node tests/classroom_file_draft.cjs
+
+node --check functions/alertsclock/index.mjs
+node tests/alerts_clock.cjs

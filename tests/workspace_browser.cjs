@@ -119,7 +119,7 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
     return route.fulfill({contentType:types[path.extname(local)]||'application/octet-stream',body:fs.readFileSync(local)});
    });
    if(process.env.SAATHI_NOTES_REVIEW){await require('./notes_mobile.cjs')(page,width,base,true);await require('./notes_mobile.cjs')(page,width,base);await context.close();assert.deepEqual(errors,[]);continue}
-   if(process.env.SAATHI_UI_REVIEW){await require('./workspace_ui.cjs')(page,width,base);await context.close();assert.deepEqual(errors,[],'No uncaught errors during UI review');continue}
+   if(process.env.SAATHI_UI_REVIEW){await require('./workspace_ui.cjs')(page,width,base);if(width===1280){language='en';await require('./morning_brief.cjs')(page,base)}await context.close();assert.deepEqual(errors,[],'No uncaught errors during UI review');continue}
    await page.goto(base+'/dashboard');
    await page.locator('#todayTasks .hub-task-title').waitFor();
    await page.waitForFunction(()=>document.querySelector('#workspaceStatus').hidden);

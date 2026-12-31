@@ -113,7 +113,7 @@ def register(app, b):
             close = [{'id': p['id'], 'name': p['name'], 'days': p['days'], 'due': p['due']} for p in people.load(cur, uid, local_date) if not p['paused']][:3]
             planned = meetings.upcoming(cur, uid, now, zone)
             local = lambda item: datetime.fromisoformat(item['starts_at']).astimezone(zone).date()
-            day += [{'kind': 'meeting', 'id': m['id'], 'title': m['title'], 'at': m['starts_at']} for m in planned if local(m) == local_date]
+            day += [{'kind': 'meeting', 'id': m['id'], 'title': m['title'], 'at': m['starts_at'], 'minutes': m['minutes']} for m in planned if local(m) == local_date]
             day = sorted(day, key=lambda item: datetime.fromisoformat(item['at']))[:12]
             meeting = {'id': planned[0]['id'], 'title': planned[0]['title'], 'days': (local(planned[0]) - local_date).days} if planned else None
             cur.execute('SELECT COUNT(*) AS n FROM tasks WHERE user_id=%s AND completed=FALSE', (uid,))

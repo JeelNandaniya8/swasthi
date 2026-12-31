@@ -1226,5 +1226,9 @@ window.SaathiI18n.register({
   "No invitations sent.": "કોઈ આમંત્રણ મોકલ્યું નથી.",
   "No invitations received.": "કોઈ આમંત્રણ મળ્યું નથી.",
   "Your wrong mock-test answers and flashcards marked Review again will appear here.": "ખોટા પડેલા જવાબો અને ફરી જોવાના ફ્લેશકાર્ડ અહીં દેખાશે.",
-  "Keep a chapter's chats, PDFs, notes and tests together. Create your first subject to begin.": "એક પ્રકરણની વાતચીત, PDF, નોંધો અને પરીક્ષાઓ સાથે રાખો. શરૂ કરવા પહેલો વિષય બનાવો."
+  "Keep a chapter's chats, PDFs, notes and tests together. Create your first subject to begin.": "એક પ્રકરણની વાતચીત, PDF, નોંધો અને પરીક્ષાઓ સાથે રાખો. શરૂ કરવા પહેલો વિષય બનાવો.",
+  "And one more after that.": "અને તે પછી એક બીજું.",
+  "And {count} more after that.": "અને તે પછી બીજાં {count}.",
+  "After {time}, the day is yours.": "{time} પછી દિવસ તમારો છે.",
+  "Hear my day": "મારો દિવસ સાંભળો"
 });
