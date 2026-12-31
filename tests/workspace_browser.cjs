@@ -152,13 +152,13 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    assert.ok(await page.evaluate(()=>{const before=document.documentElement.dataset.theme;document.documentElement.dataset.theme='light';const light=getComputedStyle(document.body).getPropertyValue('--paper').trim();document.documentElement.dataset.theme='dark';const dark=getComputedStyle(document.body).getPropertyValue('--paper').trim();if(before)document.documentElement.dataset.theme=before;else delete document.documentElement.dataset.theme;return Boolean(light&&dark&&light!==dark)}),'Light and dark workspace surfaces are distinct');
    assert.ok(!requests.some(url=>/dashboard-(study|care|mindmaps)\.js/.test(url)),'Heavy tools must not load on Today');
    assert.ok(!requests.includes('/locale-gu.js'),'English must not download Gujarati catalog');
-   assert.equal(await page.locator('#account .referral-banner').count(),1);
+   assert.equal(await page.locator('#account .invite').count(),1);
    await page.evaluate(()=>openView('account'));
    assert.equal(await page.evaluate(()=>{const active=document.querySelector('.nav button.active');return active.closest('.nav-group').open&&active.closest('.nav-more').open}),true,'Deep navigation reveals both parent groups');
-   await page.locator('[data-large-text]').click();
+   await page.locator('#selfList [data-key="look"]').click();await page.locator('[data-large-text]').click();
    assert.equal(await page.locator('html').getAttribute('data-text-size'),'large');
    assert.equal(await page.locator('[data-large-text]').getAttribute('aria-pressed'),'true');
-   assert.ok(await page.locator('#dailyPreferenceSummary').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=20,'Large text is larger than the normal 17px');
+   assert.ok(await page.locator('#account [data-i18n="textSizeHint"]').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=20,'Large text is larger than the normal 17px');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Large text fits the workspace');
    assert.equal(await page.evaluate(()=>localStorage.getItem('saathi-large-text')),'on');
    await page.locator('[data-large-text]').click();
@@ -173,11 +173,11 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    await page.locator('.plain-ask').waitFor();assert.equal(await page.locator('.plain-ask').textContent(),'Did you talk to Ba?');await page.locator('#plainPeople').getByRole('button',{name:'Not yet',exact:true}).click();await callBa.waitFor();
    for(const view of ['bills','account','tasks']){await page.evaluate(id=>openView(id),view);assert.ok(await page.locator('#backToToday').isVisible(),'A way back from '+view);await page.locator('#backToToday').click()}
    await page.locator('#plainToday [data-simple-view]').click();assert.ok(await page.locator('#captureText').isVisible());
-   await page.evaluate(()=>{SaathiTextSize.apply(false);openView('account')});
+   await page.evaluate(()=>{SaathiTextSize.apply(false);openView('account')});await page.locator('#selfBack').click();
    await page.locator('#languageSelect').selectOption('gu');
    await page.waitForFunction(()=>document.querySelector('[data-care-routines]').textContent==='દવાની નોંધ ખોલો');
    await page.waitForFunction(()=>document.querySelector('[data-focus-session]').textContent.includes('ધ્યાન'));
-   assert.equal(await page.locator('#profileDisplayName').textContent(),'Search','User names must remain unchanged');
+   assert.equal(await page.locator('.self-you b').textContent(),'Search','User names must remain unchanged');
    await page.evaluate(()=>openView('overview'));
    assert.equal(await page.locator('#todayTasks .hub-task-title').textContent(),'Search','User task names must remain unchanged');
    await page.locator('[data-focus-session]').click();
@@ -231,7 +231,7 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    assert.equal(await page.locator('#reminderTitle').inputValue(),'Keep my draft');
    await page.evaluate(()=>{cancelReminderEdit();openView('account')});
    // Actual forms: off-by-default health consent, revoke and preview-before-save.
-   await page.locator('#account [data-personal-context]').click();
+   await page.locator('#selfList [data-key="keeps"]').click();await page.locator('#account [data-personal-context]').click();
    let profile=page.locator('dialog[open]').last();
    await profile.getByRole('button',{name:'Review',exact:true}).first().click();
    let editor=page.locator('dialog[open]').last();
