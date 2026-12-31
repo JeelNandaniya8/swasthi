@@ -1162,6 +1162,12 @@ def health():
                 "revision": revision.lower() if re.fullmatch(r"[0-9a-fA-F]{40}", revision) else None}
     if not DATABASE_URL:
         return jsonify({"status": "configuration_required", **metadata}), 503
+    # The host polls this route every few seconds. Querying here would stop a
+    # free serverless database from ever suspending and use up its monthly
+    # compute. Startup already refuses to boot without a working database;
+    # ask for ?database=1 to check the connection explicitly.
+    if request.args.get("database") != "1":
+        return jsonify({"status": "ok", **metadata})
     try:
         conn = get_db()
         cur = conn.cursor()

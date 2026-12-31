@@ -11,7 +11,7 @@ from scripts import smoke_test
 ])
 def test_smoke_rejects_stale_or_unidentified_deploy(monkeypatch, actual, expected, passes):
     def fetch(_base, path, _timeout):
-        if path == '/api/health':
+        if path.startswith('/api/health'):
             body = {'status': 'ok', 'release': smoke_test.EXPECTED_RELEASE, 'revision': actual}
         elif path == '/api/plans':
             body = {'checkout_enabled': False}

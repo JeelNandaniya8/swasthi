@@ -33,7 +33,7 @@ def run(base_url, timeout, expected_release=EXPECTED_RELEASE, expected_revision=
         if headers.get("X-Content-Type-Options") != "nosniff":
             failures.append(f"{path} is missing X-Content-Type-Options: nosniff")
 
-    status, body, _headers = fetch(base_url, "/api/health", timeout)
+    status, body, _headers = fetch(base_url, "/api/health?database=1", timeout)
     try:
         health = json.loads(body)
     except (json.JSONDecodeError, UnicodeDecodeError):

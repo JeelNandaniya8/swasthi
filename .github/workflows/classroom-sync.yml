@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   alerts:
-    if: github.repository == 'JeelNandaniya8/saathi' && github.ref == 'refs/heads/main' && vars.CLASSROOM_SYNC_ENABLED == 'true'
+    if: github.repository == 'JeelNandaniya8/swasthi' && github.ref == 'refs/heads/main' && vars.CLASSROOM_SYNC_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -32,7 +32,7 @@ jobs:
           CLASSROOM_SYNC_SECRET: ${{ secrets.CLASSROOM_SYNC_SECRET }}
         run: python3 scripts/send_background_alerts.py
   refresh:
-    if: github.repository == 'JeelNandaniya8/saathi' && github.ref == 'refs/heads/main' && vars.CLASSROOM_SYNC_ENABLED == 'true'
+    if: github.repository == 'JeelNandaniya8/swasthi' && github.ref == 'refs/heads/main' && vars.CLASSROOM_SYNC_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
