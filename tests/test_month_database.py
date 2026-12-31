@@ -1,0 +1,48 @@
+"""The calendar only gathers what already exists, on the right local day."""
+import os
+import uuid
+from datetime import date
+
+import pytest
+from month import bounds
+from test_database_flows import db_app
+from test_hub_database import insert, switch
+
+database = pytest.mark.skipif(not os.environ.get('TEST_DATABASE_URL'), reason='Requires isolated PostgreSQL test service')
+
+
+def test_bounds():
+    assert bounds('2028-02', None) == (date(2028, 2, 1), date(2028, 2, 29))
+    assert bounds(None, date(2027, 12, 9)) == (date(2027, 12, 1), date(2027, 12, 31))
+    for wrong in ('2027-13', '2027-1', '1999-01', '2027-01-01', 'x'):
+        with pytest.raises(ValueError):
+            bounds(wrong, date(2027, 1, 1))
+
+
+@database
+def test_a_month_gathers_everything_with_a_day(db_app):
+    _, client, db = db_app
+    new = lambda: str(uuid.uuid4())
+    seed = lambda table, names, *values: insert(db, f"INSERT INTO {table}({names}) VALUES({','.join(['%s'] * len(values))})", values)
+    # 23:00 on 31 January in UTC is already 1 February in India.
+    for title, due, done in (('Late', '2030-01-31T23:00Z', False), ('Noon', '2030-02-10T06:30Z', False), ('Done', '2030-02-10T06:30Z', True), ('March', '2030-02-28T18:30Z', False)):
+        seed('tasks', 'user_id,title,due_at,completed,created_at,updated_at', 1, title, due, done, '2027-01-01Z', '2027-01-01Z')
+    seed('meetings', 'user_id,client_id,title,starts_at,minutes,repeats', 1, new(), 'Class', '2030-01-07T04:30Z', 60, 'weekly')
+    seed('bills', 'user_id,client_id,title,due_date,due_day,repeats,amount', 1, new(), 'Rent', '2029-12-31', 31, 'monthly', 9000)
+    seed('people', 'user_id,client_id,name,every_days,since,birthday', 1, new(), 'Ba', 7, '2027-01-01', '02-29')
+    seed('home_things', 'user_id,client_id,title,next_on,next_day,every_months', 1, new(), 'Filter', '2029-08-15', 15, 6)
+    for title, recurrence, kind in (('Plants', 'daily', 'general'), ('Water', 'weekly', 'general'), ('Pill', 'daily', 'medication')):
+        seed('reminders', 'user_id,title,next_run_at,recurrence,kind,created_at', 1, title, '2030-02-25T03:30Z', recurrence, kind, '2027-01-01Z')
+    seed('exam_plans', 'user_id,client_id,title,exam_date,timezone,daily_minutes,topics', 1, new(), 'Physics', '2030-02-20', 'Asia/Kolkata', 60, '[]')
+    found = client.get('/api/calendar?month=2030-02')
+    items = found.json['items']
+    days = lambda title: [(item['day'][8:], item['time']) for item in items if item['title'] == title]
+    assert days('Late') == [('01', '04:30')] and days('Noon') == [('10', '12:00')] and days('Done') == days('March') == days('Pill') == []
+    assert days('Class') == [('04', '10:00'), ('11', '10:00'), ('18', '10:00'), ('25', '10:00')]
+    assert days('Rent') == days('Ba') == [('28', None)] and days('Filter') == [('15', None)] and days('Physics') == [('20', None)]
+    assert [day for day, _ in days('Plants')] == ['25', '26', '27', '28'] and days('Water') == [('25', '09:00')]
+    assert {item['title'] for item in items if item['quiet']} == {'Plants'}
+    assert '9000' not in found.text and items == sorted(items, key=lambda item: item['day'])
+    assert client.get('/api/calendar?month=2030-99').status_code == 400
+    switch(client, 2)
+    assert client.get('/api/calendar?month=2030-02').json['items'] == []

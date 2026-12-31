@@ -26,12 +26,26 @@
     remind:'please remind me|remind me|reminder|remind|yaad karavje|yaad karavjo|yaad karav|yaad dilana|યાદ કરાવજે|યાદ કરાવજો|યાદ કરાવ|याद दिलाना|याद दिला देना',
     task:'task|to ?do|kaam|કામ|काम'
   };
-  const MONTHS=['jan(?:uary)?|જાન્યુઆરી|जनवरी','feb(?:ruary)?|ફેબ્રુઆરી|फ़रवरी|फरवरी','mar(?:ch)?|માર્ચ|मार्च','apr(?:il)?|એપ્રિલ|अप्रैल','may|મે|मई','june?|જૂન|जून','july?|જુલાઈ|जुलाई','aug(?:ust)?|ઑગસ્ટ|ઓગસ્ટ|अगस्त','sep(?:t(?:ember)?)?|સપ્ટેમ્બર|सितंबर|सितम्बर','oct(?:ober)?|ઑક્ટોબર|ઓક્ટોબર|अक्टूबर|अक्तूबर','nov(?:ember)?|નવેમ્બર|नवंबर|नवम्बर','dec(?:ember)?|ડિસેમ્બર|दिसंबर|दिसम्बर'];
+  const MONTHS=['jan(?:uary)?|જાન્યુઆરી|जनवरी','feb(?:ruary)?|ફેબ્રુઆરી|फ़रवरी|फरवरी','mar(?:ch)?|માર્ચ|मार्च','apr(?:il)?|એપ્રિલ|अप्रैल','may|મે|मई','june?|જૂન|जून','july?|જુલાઈ|जुलाई','aug(?:ust)?|ઑગસ્ટ|ઓગસ્ટ|अगस्त','sep(?:t(?:ember)?)?|સપ્ટેમ્બર|सितंबर|सितम्बर','oct(?:ober)?|ઑક્ટોબર|ઓક્ટોબર|अक्टूबर|अक्तूबर','nov(?:ember)?|નવેમ્બર|नवंबर|नवम्बर','dec(?:ember)?|ડિસેમ્બર|दिसंबर|दिसम्बर'].map(names=>names.replace(/[\u0A80-\u0AFF]+/g,'$&(?:એ|ના|ની|નું|માં)?'));
   const DAYS=['sunday|ravivare?|રવિવારે?|रविवार','monday|mon|somvare?|સોમવારે?|सोमवार','tuesday|tue|mangalvare?|મંગળવારે?|मंगलवार','wednesday|budhvare?|બુધવારે?|बुधवार','thursday|thu|guruvare?|ગુરુવારે?|गुरुवार','friday|fri|shukravare?|shukrvare?|શુક્રવારે?|शुक्रवार','saturday|shanivare?|શનિવારે?|शनिवार'];
   const DANGER=/suicid|kill myself|end my life|want to die|hurt myself|marvu che|mari jav|jivvu nathi|marna chaht|જીવવું નથી|મરવું છે|મરી જવું|આત્મહત્યા|मरना चाहत|जीना नहीं|आत्महत्या|खुदकुशी/iu;
   const pad=value=>String(value).padStart(2,'0');
   const plus=(date,days)=>new Date(Date.parse(date)+days*DAY).toISOString().slice(0,10);
   const real=(y,m,d)=>{const at=new Date(Date.UTC(y,m-1,d));return at.getUTCMonth()===m-1&&at.getUTCDate()===d?at.toISOString().slice(0,10):null};
+
+  const COUNT={};for(const list of ['one two three four five six seven eight nine ten eleven twelve','એક બે ત્રણ ચાર પાંચ છ સાત આઠ નવ દસ અગિયાર બાર તેર ચૌદ પંદર સોળ સત્તર અઢાર ઓગણીસ વીસ એકવીસ બાવીસ ત્રેવીસ ચોવીસ પચીસ છવ્વીસ સત્તાવીસ અઠ્ઠાવીસ ઓગણત્રીસ ત્રીસ એકત્રીસ','एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह उन्नीस बीस इक्कीस बाईस तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस तीस इकतीस'])list.split(' ').forEach((word,index)=>{COUNT[word]=index+1});
+  Object.assign(COUNT,{'પચ્ચીસ':25,'દશ':10,'पांच':5,'छः':6,'छ':6,'पन्द्रह':15});
+  /** Spoken clock times and dates come back as words. They become digits only beside a word that needs a number, so names stay as they were said. */
+  function spoken(raw){
+    const number='('+Object.keys(COUNT).sort((a,b)=>b.length-a.length).join('|')+'|\\d{1,2})',edge='(?<![\\p{L}\\p{M}\\p{N}])',end='(?![\\p{L}\\p{M}\\p{N}])',value=word=>COUNT[word.toLowerCase()]||Number(word),at=(hour,minute)=>(hour<1?12:hour)+':'+pad(minute);
+    let text=raw.replace(/[૦-૯]/g,c=>c.charCodeAt(0)-0xAE6).replace(/[०-९]/g,c=>c.charCodeAt(0)-0x966);
+    const clock=(source,change)=>{text=text.replace(new RegExp(edge+source+end,'giu'),change)},hour='(?= (?:વાગ્યે|વાગે|बजे))';
+    clock('(?:દોઢ|डेढ़|डेढ)'+hour,'1:30');clock('(?:અઢી|ढाई)'+hour,'2:30');
+    clock('(?:સાડા|साढ़े|साढे) '+number+hour,(_,n)=>at(value(n),30));clock('(?:સવા|सवा) '+number+hour,(_,n)=>at(value(n),15));clock('(?:પોણા|पौने) '+number+hour,(_,n)=>at(value(n)-1,45));
+    clock('half past '+number,(_,n)=>at(value(n),30));clock('quarter past '+number,(_,n)=>at(value(n),15));clock('quarter to '+number,(_,n)=>at(value(n)-1,45));
+    clock('at '+number+'(?= *(?:$|[,.]|a\\.?m|p\\.?m|(?:in|on|tomorrow|today|tonight)(?![\\p{L}])))',(_,n)=>'at '+value(n));clock(number+"(?= (?:વાગ્યે|વાગે|बजे|o.?clock|a\\.?m|p\\.?m|તારીખે?|तारीख|દિવસે?|दिन|days?|કલાક|घंटे|hours?|મિનિટ|मिनट|minutes?|"+MONTHS.join('|')+'))',(_,n)=>value(n));
+    return text;
+  }
 
   /** now is the person's local "YYYY-MM-DDTHH:MM". Returns a guess; the person confirms it. */
   function parse(raw,now){
@@ -131,7 +145,7 @@
   /** What each choice would save, or null when a date or time is still needed. */
   function ready(kind,guess){return kind==='bill'||kind==='person'||kind==='note'||kind==='task'||kind==='thing'?kind!=='bill'||!!guess.day:kind==='spent'?!!guess.amount:kind==='reading'?!!guess.reading:!!guess.clock}
 
-  const api={parse,ready};
+  const api={parse,ready,spoken};
   if(typeof module!=='undefined'){module.exports=api;return}
   // Words shared from another app. They are taken out of the address before anything else can read it.
   try{const shared=/^#share(?:=(.+)|-again)$/.exec(location.hash);if(shared){sessionStorage.setItem('swasthi-shared',shared[1]?decodeURIComponent(shared[1]):'');history.replaceState(null,'',location.pathname+location.search)}}catch(_){}
@@ -192,7 +206,24 @@
         busy=false;clear();options.notify(t('Saved in {place}.').replace('{place}',t({task:'Planner',reminder:'Reminders',meeting:'Meetings',spent:'Money',reading:'Health',thing:'Home',bill:'Bills',person:'Your people',note:'Notes'}[kind])),'success');input().focus();await options.saved(kind,VIEWS[kind]);
       }catch(error){options.notify(t(error.message),'error')}finally{busy=false;show()}
     };
-    receive();
+    receive();hear();
+  }
+  /** Speaking fills the same box. The browser does the listening; nothing is saved until the person presses Save. */
+  function hear(){
+    const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition,button=$('captureSpeak'),help=$('captureHelp');if(!Recognition||!button||!button.hidden)return;
+    let ear=null,usual='',heard=false;button.hidden=false;
+    const rest=message=>{ear=null;button.classList.remove('listening');button.setAttribute('aria-pressed','false');help.textContent=t(usual);if(message)options.notify(t(message),'info')};
+    button.onclick=()=>{
+      if(ear){ear.stop();return}
+      window.speechSynthesis?.cancel();usual=help.dataset.usual??=help.textContent;heard=false;
+      const mine=ear=new Recognition();mine.lang={gu:'gu-IN',hi:'hi-IN'}[document.documentElement.lang]||'en-IN';mine.interimResults=true;mine.continuous=false;
+      mine.onresult=event=>{if(ear!==mine)return;const said=[...event.results].map(result=>result[0].transcript).join(' ').trim();if(!said)return;heard=true;input().value=spoken(said).slice(0,input().maxLength);chosen=null;renamed=null;show()};
+      mine.onerror=event=>{if(ear!==mine)return;rest(event.error==='aborted'?'':['not-allowed','service-not-allowed'].includes(event.error)?'The microphone is blocked. Allow it in your browser, or type instead.':event.error==='network'?'The speech service cannot be reached. Please type it instead.':'Nothing was heard. Please try once more.')};
+      mine.onend=()=>{if(ear!==mine)return;rest(heard?'':'Nothing was heard. Please try once more.');if(heard)($('captureSave').disabled?input():$('captureSave')).focus()};
+      button.classList.add('listening');button.setAttribute('aria-pressed','true');help.textContent=t('Listening. Your browser turns the sound into words, and its maker may process it. Swasthi never keeps the sound.');
+      try{mine.start()}catch(_){rest('Nothing was heard. Please try once more.')}
+    };
+    window.addEventListener('pagehide',()=>ear?.abort());
   }
   /** Puts shared words in the box. Nothing is saved until the person presses Save. */
   function receive(){
@@ -204,5 +235,5 @@
     input().value=line.slice(0,limit);chosen=null;renamed=null;show();input().focus();input().setSelectionRange(0,0);input().scrollIntoView({block:'center'});
     if(line.length>limit)options.notify(t('That was long, so only the first part is here.'),'info');
   }
-  window.SaathiCapture={connect,show};
+  window.SaathiCapture={connect,show,hear};
 })();

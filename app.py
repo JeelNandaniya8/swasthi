@@ -60,6 +60,7 @@ import family
 import household
 import meetings
 import money
+import month
 import response_insights
 import db_pool
 from ai_transport import send as provider_send, ProviderError
@@ -334,7 +335,7 @@ def add_security_headers(response):
     if request.path.startswith("/api/attachments/") and request.path.endswith("/view"):
         response.headers["Content-Security-Policy"] = "sandbox; default-src 'none'; frame-ancestors 'none'"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    response.headers["Permissions-Policy"] = "camera=(), microphone=" + ("(self)" if request.path == "/chat" else "()") + ", geolocation=()"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=" + ("(self)" if request.path in ("/chat", "/dashboard") else "()") + ", geolocation=()"
     response.headers.setdefault("Content-Security-Policy", (
         "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; "
         "img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://accounts.google.com; "
@@ -1034,7 +1035,7 @@ def join_waitlist():
 def account_page():
     if session.get("user_id") and require_user_id():
         destination = request.args.get("next", "/dashboard")
-        if not re.fullmatch(r"/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|money|body|home|bills|people|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
+        if not re.fullmatch(r"/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|calendar|money|body|home|bills|people|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
             destination = "/dashboard"
         return redirect(destination)
     return send_from_directory(".", "account.html")
@@ -1114,6 +1115,7 @@ def public_styles():
 @app.get("/bills.js")
 @app.get("/money.js")
 @app.get("/body.js")
+@app.get("/month.js")
 @app.get("/home.js")
 @app.get("/family.js")
 @app.get("/people.js")
@@ -5820,6 +5822,7 @@ bills.register(app, globals())
 people.register(app, globals())
 meetings.register(app, globals())
 money.register(app, globals())
+month.register(app, globals())
 household.register(app, globals())
 family.register(app, globals())
 body.register(app, globals())

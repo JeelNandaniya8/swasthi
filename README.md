@@ -25,12 +25,21 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 <td><img src="docs/images/money.webp" alt="Money. A lake at dusk; dark hills behind the sun are what past days took, and the level water ahead reads 313 rupees a day until 19 January."><br><b>Money.</b> Say what you have and how long it must last. Swasthi keeps your bills aside and gives you one number for today. It never sees your bank and never judges what you bought.</td>
 <td><img src="docs/images/health.webp" alt="Health. Nine stars joined in the shape of a person; blood pressure 130/85 is chosen, and temperature, conditions and oxygen are not lit yet."><br><b>Health.</b> A constellation in the shape of a person. Each star is something a doctor will ask. At the clinic, one press shows it all in large letters.</td>
 </tr>
+<tr>
+<td><img src="docs/images/family.webp" alt="Family. Three small houses on dark hills; the window of Ba is lit and says: Watered the garden, tea is ready."><br><b>Family.</b> Homes on dark hills. Only you can light your window, so nobody at home has to wonder, and nobody is ever watched.</td>
+<td><img src="docs/images/calendar.webp" alt="Calendar. January 2027 as thirty-one real moons; the days that hold something are gold."><br><b>Calendar.</b> A month of real moons, each with the shape it will have that evening. Gold means that something is waiting.</td>
+</tr>
+<tr>
+<td><img src="docs/images/home.webp" alt="Home. A house at dusk with seven windows; the gas cylinder window is the brightest because it is due today."><br><b>Home.</b> A window lights as its day comes near: the gas, the warranty, the passport and where you put it.</td>
+<td><img src="docs/images/care.webp" alt="Care. One soft light that grows as you breathe in and rests as you breathe out."><br><b>Care.</b> A light that breathes with you. No timer to beat and no score at the end.</td>
+</tr>
 </table>
 
 ## What it looks after
 
-- **The day.** Write "doctor tomorrow at 5" the way you would say it, and it finds the right place. In the morning Swasthi tells you when the day becomes yours again, and can read it aloud.
+- **The day.** Write or say "doctor tomorrow at 5" in English, Gujarati or Hindi, and it finds the right place. In the morning Swasthi tells you when the day becomes yours again, and can read it aloud.
 - **Study.** Ask about a photo or a PDF and get answers tied to its pages. Make mock tests, mind maps and flashcards, and see again only what you got wrong.
+- **Calendar.** A month of real moons. A day turns gold when something is waiting there, whether it is a task, a meeting, a bill, a birthday or an exam.
 - **Family.** One press says "I am well" and a light comes on in the window that your family sees. Each person chooses what the other can see. No location, no last seen, no tracking.
 - **Home.** Where the passport is, when the gas is due, when a warranty ends. Each thing is a window in a house at dusk that lights as its day comes near.
 - **Health.** Write "BP 130/85" or "sugar 142 after lunch" and it is kept beside your blood group, allergies and medicines. Swasthi never says whether a number is good or bad. That is the doctor's work.
@@ -102,7 +111,7 @@ bash scripts/check_javascript.sh   # browser code
 
 Swasthi is young and free, and runs on free hosting. The first visit after a quiet spell can take about a minute to wake. Alerts are best effort, so use a separate alarm for anything you must not miss. Payments are switched off.
 
-Next come a calendar that holds the whole week, talking instead of typing, and an Android app. What changed so far is in [docs/HISTORY.md](docs/HISTORY.md).
+Next come a gentle look back at each week and an Android app. What changed so far is in [docs/HISTORY.md](docs/HISTORY.md).
 
 Found something wrong, or something unkind? [Open an issue](https://github.com/JeelNandaniya8/swasthi/issues/new/choose). For a security problem, read [SECURITY.md](SECURITY.md) first. To help build it, start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
