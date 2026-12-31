@@ -761,21 +761,21 @@ html:is([lang="gu"],[lang="hi"]) .workspace-polish.study-desk .view>:is(.section
 .workspace-polish.study-desk .view>:is(.section-head,.dw-head) p { max-width: 46ch; margin: 14px 0 0; color: #dbe8ee; font-size: calc(20px*var(--text,1)); line-height: 1.5; }
 .workspace-polish.study-desk .view>:is(.section-head,.dw-head) .eyebrow { display: none; }
 .workspace-polish.study-desk .view>.section-head { display: block; }
-.view#study>.dw-head { --t2: #1d4a63 !important; --t3: #7f7d74 !important; } .view#family>.section-head { --t2: #3a3656 !important; --t3: #a56f63 !important; }
+.view#study>.dw-head { --t2: #1d4a63 !important; --t3: #7f7d74 !important; }
 .workspace-polish.study-desk .dw-head .dw-button { position: relative; z-index: 1; min-height: 56px; padding: 0 28px; border: 0; border-radius: 28px; background: #f6cf7a; color: #14222b; font-size: calc(19px*var(--text,1)); font-weight: 600; }
 .workspace-polish.study-desk .main:has(.view.active>:is(.section-head,.dw-head,.page-night)) .topbar { position: relative; z-index: 4; background: transparent; color: #f2f7f9; }
 .workspace-polish.study-desk .main:has(.view.active>:is(.section-head,.dw-head,.page-night)) .topbar :is(.top-status,.top-button,.icon-button) { border-color: transparent; background: transparent; color: inherit; }
 .workspace-polish.study-desk .main:has(.view.active>:is(.section-head,.dw-head,.page-night)) .topbar .chat-cta { background: rgb(255 255 255/.14); color: #fff; }
 .study-desk .main:has(.view.active>:is(.section-head,.dw-head,.page-night)) .back-to-today { display: none; }
-.workspace-polish.study-desk .view:is(#memory,#family,#study,#mocktests,#mindmaps,#account) :is(.panel,.dw-panel,.study-launcher,.healer-hero-card,.consent-note,.referral-banner,.item,.doctor-disclaimer-card,.stat-card,.empty) { border: 0; border-radius: 0; background: transparent; box-shadow: none; padding-inline: 0; }
-.workspace-polish.study-desk .view:is(#memory,#family,#study,#mocktests,#mindmaps,#account) :is(.panel,.dw-panel) { padding-block: 12px 28px; }
-.workspace-polish.study-desk .view:is(#memory,#family,#study,#mocktests,#mindmaps,#account) :is(.panel h2,.dw-panel h2,.study-launcher h2,.panel-head h2) { color: var(--ink); font-size: calc(27px*var(--text,1)) !important; font-weight: 600; letter-spacing: -.01em; line-height: 1.25; }
-.workspace-polish.study-desk .view:is(#memory,#family,#study,#mocktests,#mindmaps,#account) :is(p,.helper,.dw-muted,label,.field,.empty,.consent-note,small,.item-copy p,summary) { font-size: calc(17px*var(--text,1)) !important; line-height: 1.55; }
-.workspace-polish.study-desk .view:is(#memory,#family,#study,#mocktests,#mindmaps,#account) :is(.setting-row b,.item-copy b) { font-size: calc(20px*var(--text,1)); font-weight: 600; }
-.workspace-polish.study-desk .view:is(#memory,#family,#study,#mocktests,#mindmaps,#account) .field :is(input,select,textarea) { min-height: 56px; margin-top: 2px; padding: 8px 2px; border: 0; border-bottom: 2px solid var(--line-strong); border-radius: 0; background: transparent; box-shadow: none; color: var(--ink); font-size: calc(21px*var(--text,1)); }
-.workspace-polish.study-desk .view:is(#memory,#family,#study,#mocktests,#mindmaps,#account) .field :is(input,select,textarea):focus-visible { outline: 0; border-bottom: 4px solid var(--ink); }
-.workspace-polish.study-desk .view:is(#memory,#family,#study,#mocktests,#mindmaps,#account) .primary { min-height: 56px; padding-inline: 28px !important; border-radius: 28px !important; font-size: calc(18px*var(--text,1)) !important; font-weight: 600; }
-.workspace-polish.study-desk .view:is(#memory,#family,#study,#mocktests,#mindmaps,#account) :is(.secondary,.dw-button:not(#newSubject),.mini-button,.symptom-chip) { min-height: 48px; padding: 0 20px; border: 1.5px solid var(--line-strong); border-radius: 24px; background: transparent; box-shadow: none; color: var(--ink); font-size: calc(17px*var(--text,1)); }
+.workspace-polish.study-desk .view:is(#memory,#study,#mocktests,#mindmaps,#account) :is(.panel,.dw-panel,.study-launcher,.healer-hero-card,.consent-note,.referral-banner,.item,.doctor-disclaimer-card,.stat-card,.empty) { border: 0; border-radius: 0; background: transparent; box-shadow: none; padding-inline: 0; }
+.workspace-polish.study-desk .view:is(#memory,#study,#mocktests,#mindmaps,#account) :is(.panel,.dw-panel) { padding-block: 12px 28px; }
+.workspace-polish.study-desk .view:is(#memory,#study,#mocktests,#mindmaps,#account) :is(.panel h2,.dw-panel h2,.study-launcher h2,.panel-head h2) { color: var(--ink); font-size: calc(27px*var(--text,1)) !important; font-weight: 600; letter-spacing: -.01em; line-height: 1.25; }
+.workspace-polish.study-desk .view:is(#memory,#study,#mocktests,#mindmaps,#account) :is(p,.helper,.dw-muted,label,.field,.empty,.consent-note,small,.item-copy p,summary) { font-size: calc(17px*var(--text,1)) !important; line-height: 1.55; }
+.workspace-polish.study-desk .view:is(#memory,#study,#mocktests,#mindmaps,#account) :is(.setting-row b,.item-copy b) { font-size: calc(20px*var(--text,1)); font-weight: 600; }
+.workspace-polish.study-desk .view:is(#memory,#study,#mocktests,#mindmaps,#account) .field :is(input,select,textarea) { min-height: 56px; margin-top: 2px; padding: 8px 2px; border: 0; border-bottom: 2px solid var(--line-strong); border-radius: 0; background: transparent; box-shadow: none; color: var(--ink); font-size: calc(21px*var(--text,1)); }
+.workspace-polish.study-desk .view:is(#memory,#study,#mocktests,#mindmaps,#account) .field :is(input,select,textarea):focus-visible { outline: 0; border-bottom: 4px solid var(--ink); }
+.workspace-polish.study-desk .view:is(#memory,#study,#mocktests,#mindmaps,#account) .primary { min-height: 56px; padding-inline: 28px !important; border-radius: 28px !important; font-size: calc(18px*var(--text,1)) !important; font-weight: 600; }
+.workspace-polish.study-desk .view:is(#memory,#study,#mocktests,#mindmaps,#account) :is(.secondary,.dw-button:not(#newSubject),.mini-button,.symptom-chip) { min-height: 48px; padding: 0 20px; border: 1.5px solid var(--line-strong); border-radius: 24px; background: transparent; box-shadow: none; color: var(--ink); font-size: calc(17px*var(--text,1)); }
 .workspace-polish.study-desk .view :is(.memory-icon,.panel-head .eyebrow,.study-launcher>.surface-symbol) { display: none; }
 .workspace-polish.study-desk .view .item:not(.done) { grid-template-columns: minmax(0,1fr) auto; }
 .workspace-polish.study-desk .study-launchers { gap: 16px 44px; margin: 0 0 32px; } .workspace-polish.study-desk .study-launcher { display: block; padding: 0; } .workspace-polish.study-desk .study-launcher h2 { margin: 0 0 4px; }
@@ -941,3 +941,23 @@ html[data-view="simple"] .workspace-polish.study-desk .back-to-today:not([hidden
 .home-find { display: block; max-width: 520px; margin: 4px 0 14px; color: #cfdfe7; font-size: calc(17px*var(--text,1)); } .workspace-polish.study-desk .home-find input { display: block; width: 100%; min-height: 52px; margin: 2px 0 0; padding: 8px 2px; border: 0; border-bottom: 2px solid #f6cf7a; border-radius: 0; background: transparent; box-shadow: none; color: #fff; font: inherit; font-size: calc(21px*var(--text,1)); color-scheme: dark; }
 #homeNone { padding: 8px 0 24px; color: #cfdfe7; }
 .workspace-polish.study-desk .sky-sentence #homeName { width: 7em; } .workspace-polish.study-desk .sky-sentence #homePlace { width: 10.5em; }
+
+/* Family: homes on dark hills. A window is lit only by the one who lives there. */
+.sky-page[data-scene="family"] { background: linear-gradient(180deg,#040c15 0%,#0a1f33 46%,#1d3f56 74%,#4a6473); }
+.sky-page[data-scene="family"]::after { display: none; }
+.sky-page[data-scene="family"] .sky-ground { z-index: 4; }
+.family-hills path { fill: color-mix(in oklab,#06131b calc(var(--depth)*100%),#2a4d61); }
+.light.hearth i { width: 58px; height: 48px; place-items: end center; } .light.hearth i::before { width: 44px; height: 40px; border-radius: 0; background: linear-gradient(color-mix(in oklab,#ffd588 calc(var(--near)*100%),#1c3444) 0 0) 50% 78%/13px 14px no-repeat,#02090e; box-shadow: none; clip-path: polygon(50% 0,100% 44%,90% 44%,90% 100%,10% 100%,10% 44%,0 44%); }
+.light.hearth { filter: drop-shadow(0 0 calc(18px*var(--near)) rgb(255 200 110/calc(.75*var(--near)))); } .light.hearth.waiting i::before { animation: none; } .light.hearth.away { opacity: .72; }
+.light.hearth.mine i { width: 84px; height: 66px; } .light.hearth.mine i::before { width: 70px; height: 62px; background-size: 20px 21px; }
+.light.hearth b { text-shadow: 0 1px 8px #040c14; } .light.hearth small { max-width: 100%; overflow: hidden; color: #d5e3ea; font-size: calc(16px*var(--text,1)); text-overflow: ellipsis; white-space: nowrap; }
+.light.hearth small::first-letter { text-transform: uppercase; }
+.family-choices { display: grid; margin: 14px 0 6px; } .family-choice { display: grid; grid-template-columns: 44px minmax(0,1fr); align-items: center; gap: 18px; min-height: 76px; padding: 8px 0; cursor: pointer; }
+.workspace-polish.study-desk .family-choice input { appearance: none; width: 40px; height: 40px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 5px; background: linear-gradient(#0d2432 0 0) 50% 0/4px 100% no-repeat,linear-gradient(#0d2432 0 0) 0 50%/100% 4px no-repeat,#35566a; box-shadow: none; cursor: pointer; transition: background-color .3s,box-shadow .3s; }
+.workspace-polish.study-desk .family-choice input:checked { background-color: #ffd588; box-shadow: 0 0 26px 5px rgb(255 196 100/.42); }
+.family-choice b { display: block; font-size: calc(21px*var(--text,1)); font-weight: 500; } .family-choice small { display: block; color: #b9ced9; font-size: calc(17px*var(--text,1)); line-height: 1.35; }
+#familyRows { padding: 26px 0; } .workspace-polish.study-desk #familyRows h3 { margin: 18px 0 4px; color: #ffe0a3; font-size: calc(19px*var(--text,1)); font-weight: 500; } .family-quiet { color: #cfdfe7; }
+.workspace-polish.study-desk .sky-sentence #familyEmail { width: 11em; max-width: 100%; } .workspace-polish.study-desk .sky-sentence #familyWords { width: 13em; max-width: 100%; }
+@media (forced-colors:active) { .workspace-polish.study-desk .family-choice input { appearance: auto; } }
+@media (min-width:781px) { .light.hearth i { height: 62px; } .light.hearth i::before { width: 58px; height: 54px; background-size: 17px 18px; } .light.hearth.mine i { height: 84px; } .light.hearth.mine i::before { width: 90px; height: 80px; background-size: 25px 27px; } }
+@media (max-width:780px) { .sky-page[data-scene="family"] .sky-stage { min-height: 460px; } }

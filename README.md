@@ -31,6 +31,7 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 
 - **The day.** Write "doctor tomorrow at 5" the way you would say it, and it finds the right place. In the morning Swasthi tells you when the day becomes yours again, and can read it aloud.
 - **Study.** Ask about a photo or a PDF and get answers tied to its pages. Make mock tests, mind maps and flashcards, and see again only what you got wrong.
+- **Family.** One press says "I am well" and a light comes on in the window that your family sees. Each person chooses what the other can see. No location, no last seen, no tracking.
 - **Home.** Where the passport is, when the gas is due, when a warranty ends. Each thing is a window in a house at dusk that lights as its day comes near.
 - **Health.** Write "BP 130/85" or "sugar 142 after lunch" and it is kept beside your blood group, allergies and medicines. Swasthi never says whether a number is good or bad. That is the doctor's work.
 - **Mind.** A journal, habits, check-ins and a breathing pause. In India, a free counsellor on Tele-MANAS (14416) is one press away.
@@ -101,7 +102,7 @@ bash scripts/check_javascript.sh   # browser code
 
 Swasthi is young and free, and runs on free hosting. The first visit after a quiet spell can take about a minute to wake. Alerts are best effort, so use a separate alarm for anything you must not miss. Payments are switched off.
 
-Next come money, body and home, a simpler mode for elders, and a way for a family to look after each other. What changed so far is in [docs/HISTORY.md](docs/HISTORY.md).
+Next come a calendar that holds the whole week, talking instead of typing, and an Android app. What changed so far is in [docs/HISTORY.md](docs/HISTORY.md).
 
 Found something wrong, or something unkind? [Open an issue](https://github.com/JeelNandaniya8/swasthi/issues/new/choose). For a security problem, read [SECURITY.md](SECURITY.md) first. To help build it, start with [CONTRIBUTING.md](CONTRIBUTING.md).
 

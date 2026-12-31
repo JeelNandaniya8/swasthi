@@ -48,5 +48,10 @@
   const small=()=>matchMedia('(max-width:780px)').matches;
   function focus(title,sky){if(small())sky.scrollIntoView({behavior:calm.matches?'auto':'smooth'});title.focus({preventScroll:true})}
   async function reload(key,...stale){for(const name of ['today',...stale])state.loadedSections?.delete(name);await loadWorkspaceSections(workspaceSections.filter(item=>item.key===key))}
-  window.SaathiSky={t,el,own,action,say,more,lights,sentence,field,choices,sheet,watch,small,focus,reload,calm};
+  // How a measurement reads, wherever it is shown. It is never called good or bad.
+  const names={blood:'Blood group',allergies:'Allergies',conditions:'Conditions',medicines:'Medicines',pressure:'Blood pressure',sugar:'Blood sugar',temperature:'Temperature',oxygen:'Oxygen',weight:'Weight'};
+  const count=value=>new Intl.NumberFormat((document.documentElement.lang||'en')+'-IN',{maximumFractionDigits:2,useGrouping:false}).format(value);
+  const shown=item=>item.kind==='pressure'?count(item.value)+'/'+count(item.second):count(item.value)+{sugar:' mg/dL',weight:' kg',temperature:Number(item.value)>50?' °F':' °C',oxygen:'%'}[item.kind];
+  const meal=item=>item.meal?t(item.meal==='fasting'?'before food':'after food'):'';
+  window.SaathiSky={health:{names,count,shown,meal},t,el,own,action,say,more,lights,sentence,field,choices,sheet,watch,small,focus,reload,calm};
 })();
