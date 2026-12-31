@@ -1305,5 +1305,8 @@ window.SaathiI18n.register({
   "Password needs at least one number.": "પાસવર્ડમાં ઓછામાં ઓછો એક આંકડો રાખો.",
   "Password should be 8 to 64 characters, using letters, numbers, and only these symbols: ! @ # $ % ^ & * ( ) _ - + =": "પાસવર્ડ 8થી 64 અક્ષરનો રાખો. અંગ્રેજી અક્ષરો, આંકડા અને આ ચિહ્નો ચાલે: ! @ # $ % ^ & * ( ) _ - + =",
   "Some sections could not load:": "આ વિભાગો ખૂલી શક્યા નહીં:",
-  "Referrals": "મિત્રોને આમંત્રણ"
+  "Referrals": "મિત્રોને આમંત્રણ",
+  "Write it the way you would say it, or share a message here from another app.": "જેમ બોલો તેમ લખો, અથવા બીજી ઍપમાંથી મેસેજ અહીં શેર કરો.",
+  "Swasthi was still getting ready. Please share it once more.": "Swasthi હજી તૈયાર થતું હતું. ફરી એક વાર શેર કરશો?",
+  "That was long, so only the first part is here.": "મેસેજ લાંબો હતો, એટલે શરૂઆતનો ભાગ જ અહીં છે."
 });

@@ -51,9 +51,18 @@ self.addEventListener("activate", event => {
   self.clients.claim();
 });
 
+// Words shared from another app stay on the device. They travel in the part of the address that is never sent to a server.
+async function receiveShare(request){
+  let words='';
+  try{const form=await request.formData();for(const name of ['title','text','url']){const part=String(form.get(name)||'').trim();if(part&&!words.includes(part))words+=(words?'\n':'')+part}}catch(_){}
+  return Response.redirect('/dashboard'+(words?'#share='+encodeURIComponent(words.slice(0,4000)):'#share-again'),303);
+}
+
 self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
+
+  if (request.method === "POST" && url.origin === self.location.origin && url.pathname === "/share") return event.respondWith(receiveShare(request));
 
   // Never intercept non-GET, cross-origin, or API requests
   if (request.method !== "GET" || url.origin !== self.location.origin) return;

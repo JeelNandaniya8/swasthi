@@ -33,7 +33,8 @@
 
   /** now is the person's local "YYYY-MM-DDTHH:MM". Returns a guess; the person confirms it. */
   function parse(raw,now){
-    const original=String(raw).replace(/\s+/g,' ').trim(),today=now.slice(0,10);
+    // A copied WhatsApp message starts with its time and sender. A note keeps them; everything else reads only the message.
+    const whole=String(raw).replace(/\s+/g,' ').trim(),original=whole.replace(/^\[[^\]]*\d{1,2}[:.]\d{2}[^\]]*\] [^:]{1,60}: (?=\S)/u,''),today=now.slice(0,10);
     // Same length as the original, so removed words can be cut from what the person typed.
     let text=original.replace(/[૦-૯]/g,c=>c.charCodeAt(0)-0xAE6).replace(/[०-९]/g,c=>c.charCodeAt(0)-0x966),kept=original;
     const find=(source,cut=true)=>{
@@ -97,15 +98,24 @@
     // What is left, without the small words that only joined the removed parts.
     const edge='(?:to|at|on|by|for|the|ne|ke|due|and|that|about|me|mane|mne|maro|mare|che|chhe|hai|ko|se|મને|છે|है|मुझे|को)';
     const trim=value=>{let title=value.replace(/\s+/g,' ').replace(/^[\s,.:;\-]+|[\s,.:;\-]+$/g,''),before;do{before=title;title=title.replace(new RegExp('^'+edge+'(?=\\s)[\\s,]*','iu'),'').replace(new RegExp('[\\s,]+'+edge+'$','iu'),'').replace(/^[\s,.:;\-]+|[\s,.:;\-]+$/g,'')}while(title!==before);return title};
-    const title=(trim(kept)||original).slice(0,120);
+    // A whole sentence reads badly with its date cut out, so a long message is named by its first sentence.
+    let title=(trim(kept)||original).slice(0,120);const long=original.length>60;
+    if(long){
+      const body=original.replace(/^(?:dear|hello|hi|hey) [^,]{1,40}, */iu,''),first=/^(.*?(?:[\p{L}\p{M}\p{N})]{4,}\.|[!?।]))(?=\s|$)/u.exec(body)?.[1]||body;
+      title=first.replace(/[\s.!?।]+$/u,'')||original;title=title[0].toLocaleUpperCase()+title.slice(1);if(title.length>90)title=title.slice(0,90).replace(/\s+\S*$/,'')+'…';
+      const named=kind==='bill'&&/([\p{L}\p{M}]{3,}) (?:bill|recharge|premium|rent|બિલ|રિચાર્જ|बिल|रिचार्ज)(?![\p{L}\p{M}])/iu.exec(body)?.[0];
+      if(named&&!/^(?:your|the|this|that|our|his|her|their|new|last|pay|monthly|તમારું|આપનું|आपका|आपके|मेरा) /iu.test(named))title=named[0].toLocaleUpperCase()+named.slice(1);
+    }
     find('(?:'+W.talk+')(?: (?:karvo|karvi|karvu|karo|karna|karni|કરવો|કરવી|કરો|करना|करनी))?');find('with|sathe|saathe|સાથે|to|ને|ne|को|से');
-    return {kind,title,name:(trim(kept)||title).slice(0,80),day,clock,amount,repeats,every_days:rhythm||7,danger,talk,text:original};
+    return {kind,title,name:(trim(kept)||title).slice(0,80),day,clock,amount,repeats,every_days:rhythm||7,danger,talk,long,text:whole};
   }
   /** What each choice would save, or null when a date or time is still needed. */
   function ready(kind,guess){return kind==='bill'||kind==='person'||kind==='note'||kind==='task'?kind!=='bill'||!!guess.day:!!guess.clock}
 
   const api={parse,ready};
   if(typeof module!=='undefined'){module.exports=api;return}
+  // Words shared from another app. They are taken out of the address before anything else can read it.
+  try{const shared=/^#share(?:=(.+)|-again)$/.exec(location.hash);if(shared){sessionStorage.setItem('swasthi-shared',shared[1]?decodeURIComponent(shared[1]):'');history.replaceState(null,'',location.pathname+location.search)}}catch(_){}
   const $=id=>document.getElementById(id),t=value=>window.SaathiI18n?.t(value)||value;
   const NAMES={task:'Task',reminder:'Reminder',meeting:'Meeting',bill:'Bill',person:'Your people',note:'Note'},VIEWS={task:'tasks',reminder:'reminders',meeting:'meetings',bill:'bills',person:'people'};
   let chosen=null,renamed=null,ids={},busy=false,options={};
@@ -134,8 +144,8 @@
   function request(kind,g,title,client_id){
     const at=()=>window.SaathiClock.fromInput(g.day+'T'+g.clock);
     return {
-      task:()=>['/api/tasks',{title,details:'',due_at:g.day?window.SaathiClock.fromInput(g.day+'T'+(g.clock||'20:00')):null,priority:'medium'}],
-      reminder:()=>['/api/reminders',{title,note:'',next_run_at:at(),recurrence:['daily','weekly'].includes(g.repeats)?g.repeats:'once',email_enabled:false}],
+      task:()=>['/api/tasks',{title,details:g.long?g.text:'',due_at:g.day?window.SaathiClock.fromInput(g.day+'T'+(g.clock||'20:00')):null,priority:'medium'}],
+      reminder:()=>['/api/reminders',{title,note:g.long?g.text.slice(0,500):'',next_run_at:at(),recurrence:['daily','weekly'].includes(g.repeats)?g.repeats:'once',email_enabled:false}],
       meeting:()=>['/api/meetings',{title,place:'',starts_at:at(),minutes:60,repeats:g.repeats==='weekly'?'weekly':'once',remind_minutes:60}],
       bill:()=>['/api/bills',{title,amount:g.amount,due_date:g.day,repeats:['monthly','yearly'].includes(g.repeats)?g.repeats:'once',remind_days:1}],
       person:()=>['/api/people',{name:title,phone:'',every_days:g.every_days,since:window.SaathiClock.date()}],
@@ -157,6 +167,17 @@
         busy=false;clear();options.notify(t('Saved in {place}.').replace('{place}',t({task:'Planner',reminder:'Reminders',meeting:'Meetings',bill:'Bills',person:'Your people',note:'Notes'}[kind])),'success');input().focus();await options.saved(kind,VIEWS[kind]);
       }catch(error){options.notify(t(error.message),'error')}finally{busy=false;show()}
     };
+    receive();
+  }
+  /** Puts shared words in the box. Nothing is saved until the person presses Save. */
+  function receive(){
+    if(/Android/.test(navigator.userAgent)&&matchMedia('(display-mode: standalone)').matches)$('captureHelp').textContent='Write it the way you would say it, or share a message here from another app.';
+    let words=null;try{words=sessionStorage.getItem('swasthi-shared');sessionStorage.removeItem('swasthi-shared')}catch(_){}
+    if(words===null)return;
+    if(!words)return options.notify(t('Swasthi was still getting ready. Please share it once more.'),'info');
+    const line=words.replace(/\s+/g,' ').trim(),limit=input().maxLength;
+    input().value=line.slice(0,limit);chosen=null;renamed=null;show();input().focus();input().setSelectionRange(0,0);input().scrollIntoView({block:'center'});
+    if(line.length>limit)options.notify(t('That was long, so only the first part is here.'),'info');
   }
   window.SaathiCapture={connect,show};
 })();
