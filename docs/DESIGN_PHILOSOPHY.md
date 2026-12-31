@@ -53,6 +53,12 @@ Your people, Bills and Meetings are places, not forms. Each one has a single ide
 - `sky.js` holds the shared pieces. Lights are real buttons in a list, so the page also works by keyboard and screen reader.
 - The menu is a drawer at every width.
 
+### Simple view
+
+- A choice made on one device, usually by a son or daughter setting up a parent's phone. It also turns on large text.
+- Today keeps at most three lines, up to four call buttons, Swasthi's chat and the emergency number. Every other page has one large way back.
+- Nothing is removed. "Show everything" brings the rest back in one press.
+
 ### Chat, Notes and the morning
 
 - A new conversation opens under the same night sky with one question. Once words begin, the sky steps back to a band and the reading gets the page.
