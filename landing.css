@@ -21,7 +21,7 @@ body[data-page="landing"] .btn:focus-visible{outline:3px solid #0866c9;outline-o
 #waitlistEmail{width:100%;min-height:2.75rem;border:1px solid var(--line);border-radius:.75rem;padding:.75rem;background:var(--paper);color:var(--ink);font-size:1rem}
 .waitlist-close{position:absolute;right:.75rem;top:.75rem;width:2.75rem;height:2.75rem;border:0;background:transparent;color:inherit;font-size:1.5rem}
 #waitlistPrivacy{color:var(--muted)}#waitlistStatus{min-height:1.5rem}#waitlistSubmit{width:100%}
-@media(max-width:420px){.hero-actions{flex-direction:column}.hero-actions .btn{width:100%;max-width:20rem}.nav-auth .nav-cta{display:none}.feature-demo{margin-top:.75rem}}
+@media(max-width:420px){.hero-actions{flex-direction:column;align-items:center}.hero-actions .btn{width:100%;max-width:20rem}.nav-auth .nav-cta{display:none}.feature-demo{margin-top:.75rem}}
 @media(prefers-reduced-motion:reduce){.feature-demo *{animation:none!important}}
 
 /* Shorter proof sections; keep account access next to the primary action. */

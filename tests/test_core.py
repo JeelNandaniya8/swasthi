@@ -234,13 +234,24 @@ def test_health_reports_release_without_exposing_configuration(backend, monkeypa
     monkeypatch.setattr(backend, "DATABASE_URL", "configured")
     monkeypatch.setattr(backend, "get_db", lambda: Connection())
     monkeypatch.setenv("RENDER_GIT_COMMIT", "ABCDEF1234" * 4)
-    response = backend.app.test_client().get("/api/health")
+    response = backend.app.test_client().get("/api/health?database=1")
     assert response.status_code == 200
     assert response.get_json() == {
         "status": "ok",
         "release": backend.RELEASE_ID,
         "revision": "abcdef1234" * 4,
     }
+
+
+def test_host_health_polling_never_touches_the_database(backend, monkeypatch):
+    def unexpected():
+        raise AssertionError("Polling must let an idle database suspend")
+
+    monkeypatch.setattr(backend, "DATABASE_URL", "configured")
+    monkeypatch.setattr(backend, "get_db", unexpected)
+    client = backend.app.test_client()
+    assert client.get("/api/health").json["status"] == "ok"
+    assert client.get("/api/health?database=1").status_code == 503
 
 
 @pytest.mark.parametrize("revision", ["", "private-invalid-value", "a" * 39, "a" * 41])

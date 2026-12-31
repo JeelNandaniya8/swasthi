@@ -16,5 +16,13 @@ const result=(id,content)=>({conversation:{id,title:'Saved'},messages:[{content}
  assert.equal(ctx.state.historyError,true);assert.equal(ctx.el.input.disabled,false);assert.equal(ctx.el.list.items[1].textContent,'Retry loading conversation');
  const retry=ctx.el.list.items[1].click();pending[4].resolve(result(2,'Recovered'));await retry;
  assert.equal(ctx.state.historyError,false);assert.equal(ctx.state.messages[0].content,'Recovered');assert.equal(ctx.el.input.disabled,false);
+ // A new account has no saved chats: startup must create one although ready is not set yet.
+ Object.assign(ctx.state,{ready:false,activeId:null,messages:[],conversations:[],showArchived:false});
+ Object.assign(ctx,{historyLoadSequence:0,normaliseConversationDisplay:v=>v,clearSelectedFiles(){},document:{getElementById:()=>({classList:{remove(){}}})},clearTimeout,URLSearchParams,location:{search:''}});Object.assign(ctx.el,{search:{value:''},searchWrap:{classList:{remove(){}}}});
+ vm.runInContext(source.slice(source.indexOf('async function loadConversations'),source.indexOf('let startupMessages=')),ctx);
+ const opening=ctx.loadConversations('',{conversations:[]});await Promise.resolve();
+ assert.equal(pending.length,6,'Startup requests the first conversation');
+ pending[5].resolve({conversation:{id:9,title:'New conversation'}});await opening;assert.equal(ctx.state.activeId,9);
+ await ctx.createConversation({type:'click'});assert.equal(pending.length,6,'Other callers still wait until ready');
  console.log('PASS: out-of-order chat loads, stale errors, blocked failed history and retry recovery');
 })().catch(error=>{console.error(error);process.exitCode=1});

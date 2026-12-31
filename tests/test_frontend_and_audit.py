@@ -277,7 +277,7 @@ def test_launch_readiness_files_are_wired():
     assert "scripts/check_javascript.sh" in workflow
     assert "healthCheckPath: /api/health" in render
     assert "sync: false" in render
-    assert '"/app.py"' in smoke and '"/api/health"' in smoke
+    assert '"/app.py"' in smoke and '"/api/health?database=1"' in smoke
     backend = (ROOT / "app.py").read_text(encoding="utf-8")
     release = re.search(r'^RELEASE_ID = "([^"]+)"', backend, re.MULTILINE).group(1)
     assert f'EXPECTED_RELEASE = "{release}"' in smoke

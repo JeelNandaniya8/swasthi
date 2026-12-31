@@ -288,7 +288,7 @@ Forward fixes are safer than hand-written destructive rollback SQL for additive 
 
 ## Troubleshooting
 
-- `configuration_required` from `/api/health`: set `DATABASE_URL`.
+- `configuration_required` from `/api/health`: set `DATABASE_URL`. This route does not query PostgreSQL, so host polling lets a serverless database suspend; use `/api/health?database=1` to check the connection.
 - Login appears to work but immediately ends: use a stable `FLASK_SECRET_KEY` and correct HTTPS cookie setting.
 - No verification email: confirm the Brevo key and verified sender, then check Brevo logs.
 - Chat unavailable: confirm `GEMINI_API_KEY` and inspect server logs for the status only, not provider bodies.

@@ -63,6 +63,8 @@ def test_scheduler_updates_trigger_only_main_and_keep_activation_gate():
     workflow=(Path(__file__).parents[1]/'.github/workflows/classroom-sync.yml').read_text()
     assert 'push:\n    branches: [main]' in workflow
     assert 'scripts/send_background_alerts.py' in workflow
+    # The jobs skip silently when this name does not match the repository.
+    assert workflow.count("github.repository == 'JeelNandaniya8/swasthi'") == 2
     assert "github.ref == 'refs/heads/main'" in workflow
     assert "vars.CLASSROOM_SYNC_ENABLED == 'true'" in workflow
     assert "secrets.CLASSROOM_SYNC_SECRET" in workflow
