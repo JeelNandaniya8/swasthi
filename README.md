@@ -1,4 +1,4 @@
-<img src="docs/images/banner.webp" alt="Swasthi. One calm place for a whole life: the work, the bills, the people, and the person living it." width="100%">
+<img src="docs/images/banner.webp" alt="Swasthi. One calm place for a whole life." width="100%">
 
 [Open Swasthi](https://saathi-md5w.onrender.com) &nbsp;&nbsp; [How it is designed](docs/DESIGN_PHILOSOPHY.md) &nbsp;&nbsp; [Run it yourself](#run-it-yourself) &nbsp;&nbsp; [![Checks](https://github.com/JeelNandaniya8/swasthi/actions/workflows/ci.yml/badge.svg)](https://github.com/JeelNandaniya8/swasthi/actions/workflows/ci.yml)
 
