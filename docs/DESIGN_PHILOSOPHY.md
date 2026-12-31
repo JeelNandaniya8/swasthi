@@ -47,6 +47,7 @@ Your people, Money, Health, Bills and Meetings are places, not forms. Each one h
 - **Planner and Reminders**: time runs down the page, from today's light into night. Late items are "Still open", never a count of failures.
 - **Habits**: every circle is a day. A missed day is an empty ring and is not counted.
 - **Check-in**: the height of the sun is the answer. There is no average and no verdict.
+- **Care**: a night sea and one light that breathes. It keeps no record and asks nothing. Panic is met with one sense at a time, never a list.
 - **Journal**: a lamp and a page. The writing comes first, the title later.
 - Every other page opens under the same sky, and its content rests on open ground instead of cards.
 - One sentence speaks at a time, with one main action. Edit, delete and other rare choices sit behind three dots.

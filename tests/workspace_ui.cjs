@@ -95,6 +95,14 @@ module.exports=async function reviewUI(page,width,base){
  delete measured.client_id;assert.deepEqual(measured,{kind:'pressure',value:'126',second:'80',meal:''});await page.unroute('**/api/body/readings');
  await page.getByRole('button',{name:'Show the doctor'}).click();assert.match(await page.locator('#bodyCardList').textContent(),/B\+.*A deliberately long medicine name.*130\/85.*142.5 mg\/dL, after food/);await fits('doctor card');await page.locator('#bodyCardClose').click();
  await page.evaluate(()=>openView('overview'));
+ // Care: a breath with no score, then one sense at a time. Leaving the page ends the breath.
+ await page.evaluate(()=>openView('healer'));await page.locator('#careActs .sky-primary').waitFor();await fits('care');
+ await page.getByRole('button',{name:'Breathe with me'}).click();assert.match(await page.locator('#careTitle').textContent(),/Breathe in 4/);await page.waitForFunction(()=>/Breathe out/.test(careTitle.textContent),null,{timeout:8000});await fits('breathing');
+ await page.locator('#careActs button').click();assert.equal(await page.locator('#careTitle').textContent(),'That was enough.');
+ await page.getByRole('button',{name:'Come back to this moment'}).click();assert.equal(await page.locator('.care-star').count(),5);await page.getByRole('button',{name:'Done'}).click();assert.equal(await page.locator('.care-star').count(),4);assert.equal(await page.locator('#careTitle').textContent(),'Touch 4 things near your hands.');
+ for(let n=0;n<4;n++)await page.getByRole('button',{name:'Done'}).click();assert.equal(await page.locator('#careActs a').getAttribute('href'),'tel:14416');await page.getByRole('button',{name:'Finish'}).click();
+ await page.locator('[data-sound=rain]').click();assert.equal(await page.locator('[data-sound=rain]').getAttribute('aria-pressed'),'true');await page.locator('[data-sound=rain]').click();assert.equal(await page.locator('[data-sound][aria-pressed=true]').count(),0);
+ await page.evaluate(()=>openView('overview'));
  // People are lights: far ones waited longer, names never overlap, and Swasthi never records a talk by itself.
  await page.evaluate(()=>openView('people'));await page.locator('#peopleList .light').first().waitFor();await fits('people');
  assert.equal(await page.locator('#peopleTitle').textContent(),'Hear Ba’s voice today?');
@@ -172,7 +180,7 @@ module.exports=async function reviewUI(page,width,base){
     assert.equal(await page.evaluate(()=>document.activeElement.id),'taskTitle','Add task focuses the actual planner form');await page.keyboard.press('Escape');
     if(width<=780)assert.equal(await page.locator('.workspace-bottom-nav [data-open="tasks"]').getAttribute('aria-current'),'page','Mobile navigation follows the active planner');
    }
-   if(view==='healer')for(const control of ['#healerConsultBtn','#zenToggleBtn'])assert.ok(await contrast(control)>=4.5,`${theme} Care action text remains readable`);
+   if(view==='healer')assert.ok(await contrast('#careActs .sky-primary')>=4.5,`${theme} Care action text remains readable`);
    if(theme==='light')await capture(view);
   }
   await page.evaluate(()=>SaathiWorkspace.openNote(3));

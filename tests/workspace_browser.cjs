@@ -223,7 +223,7 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    assert.equal(await page.locator('#reminderRecurrence').inputValue(),'once');
    await page.locator('#reminderTitle').fill('Keep my draft');await page.keyboard.press('Escape');
    await page.evaluate(()=>openView('healer'));
-   await page.locator('#healer [data-schedule-checkin]').click();
+   await page.locator('#healer .care-more > summary').click();await page.locator('#healer [data-schedule-checkin]').click();await page.evaluate(()=>{document.querySelector('#healer .care-more').open=false});
    assert.equal(await page.locator('#reminderTitle').inputValue(),'Keep my draft');
    await page.evaluate(()=>{cancelReminderEdit();openView('account')});
    // Actual forms: off-by-default health consent, revoke and preview-before-save.
@@ -376,7 +376,7 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    await medication.getByText('Reviewed instruction',{exact:true}).first().waitFor();assert.equal(careEdits.length,1);
    assert.ok(await medication.evaluate(el=>el.getBoundingClientRect().width<=innerWidth));
    await medication.getByRole('button',{name:'Close',exact:true}).click();
-   await page.evaluate(()=>openView('healer'));assert.equal(await page.locator('#healer .care-more').evaluate(e=>e.open),false);assert.equal(await page.locator('#healer > .dw-care > *').count(),3);await page.locator('#healer .care-more > summary').click();await page.locator('[data-food-plan]').click();
+   await page.evaluate(()=>openView('healer'));assert.equal(await page.locator('#healer .care-more').evaluate(e=>e.open),false);await page.locator('#healer .care-more > summary').click();await page.locator('[data-food-plan]').click();
    const food=page.getByRole('dialog',{name:'Food choices',exact:true});
    await food.getByLabel('Meal name',{exact:true}).fill('My choice <script>unsafe</script>');await food.getByLabel('Known ingredients (one per line)',{exact:true}).fill('rice');await food.getByLabel('Estimated cost (optional)',{exact:true}).fill('20');
    await food.getByLabel('I checked the entered options and ingredients',{exact:true}).check();
