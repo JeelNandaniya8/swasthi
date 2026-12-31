@@ -335,7 +335,7 @@ def add_security_headers(response):
     if request.path.startswith("/api/attachments/") and request.path.endswith("/view"):
         response.headers["Content-Security-Policy"] = "sandbox; default-src 'none'; frame-ancestors 'none'"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    response.headers["Permissions-Policy"] = "camera=(), microphone=" + ("(self)" if request.path == "/chat" else "()") + ", geolocation=()"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=" + ("(self)" if request.path in ("/chat", "/dashboard") else "()") + ", geolocation=()"
     response.headers.setdefault("Content-Security-Policy", (
         "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; "
         "img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://accounts.google.com; "

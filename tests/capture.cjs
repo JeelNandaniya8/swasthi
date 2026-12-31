@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),{parse,ready}=require('../capture.js');
+const assert=require('node:assert/strict'),{parse,ready,spoken}=require('../capture.js');
 const now='2027-01-05T10:00'; // Tuesday
 const check=(text,want)=>{const got=parse(text,now);for(const [key,value] of Object.entries(want))assert.deepEqual(got[key],value,`${text}: ${key} is ${JSON.stringify(got[key])}`)};
 check('Electricity bill 1240 on 10 January every month',{kind:'bill',title:'Electricity bill',amount:'1240',day:'2027-01-10',repeats:'monthly'});
@@ -46,6 +46,9 @@ for(const text of ['Buy sugar 2 kg','sugar 100 g','sugar 50 rs','Pay weight mach
 check('Passport is kept in the blue cupboard',{kind:'thing',title:'Passport',place:'the blue cupboard'});check('I kept the spare keys under the lamp',{kind:'thing',title:'Spare keys',place:'under the lamp'});
 check('પાસપોર્ટ કબાટમાં મૂક્યો છે',{kind:'thing',title:'પાસપોર્ટ કબાટમાં મૂક્યો'});check('Fridge warranty 12 March 2028',{kind:'thing',title:'Fridge warranty',day:'2028-03-12'});check('Passport expires on 5 June 2027',{kind:'thing',day:'2027-06-05'});
 check('Ravi is in the hospital',{kind:'task'});
+// Spoken numbers become digits only where a time or a date needs them.
+for(const [said,shown] of [['કાલે સાંજે પાંચ વાગ્યે ડૉક્ટર','કાલે સાંજે 5 વાગ્યે ડૉક્ટર'],['સાડા દસ વાગ્યે મીટિંગ','10:30 વાગ્યે મીટિંગ'],['કાલે ૫ વાગ્યે','કાલે 5 વાગ્યે'],['कल शाम साढ़े पाँच बजे डॉक्टर','कल शाम 5:30 बजे डॉक्टर'],['कल सुबह पौने नौ बजे क्लास','कल सुबह 8:45 बजे क्लास'],['ढाई बजे फ़ोन','2:30 बजे फ़ोन'],['पंद्रह जनवरी बिजली बिल','15 जनवरी बिजली बिल'],['doctor tomorrow at half past five','doctor tomorrow at 5:30'],['Class at five','Class at 5'],['call three friends','call three friends'],['meet at one place','meet at one place'],['એક મિત્રને મળવું','એક મિત્રને મળવું']])assert.equal(spoken(said),shown);
+check(spoken('પંદર જાન્યુઆરીએ લાઇટ બિલ'),{kind:'bill',title:'લાઇટ બિલ',day:'2027-01-15'});check(spoken('કાલે સાંજે સાડા પાંચ વાગ્યે ડૉક્ટર'),{kind:'meeting',title:'ડૉક્ટર',clock:'17:30'});
 assert.equal(ready('spent',parse('chai',now)),false);
 console.log('PASS capture box: money spent, bills, meetings, people, reminders, tasks, notes and care in English, Gujarati and Hindi');
 

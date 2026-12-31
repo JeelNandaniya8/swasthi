@@ -219,6 +219,7 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
 <form class="capture" id="captureForm" autocomplete="off">
   <label for="captureText">What is on your mind?</label>
   <input id="captureText" class="capture-text" type="text" maxlength="1000" placeholder="Doctor tomorrow at 5" enterkeyhint="done" aria-describedby="captureHelp">
+  <button id="captureSpeak" class="capture-speak" type="button" aria-pressed="false" hidden><i aria-hidden="true"></i><span>Speak</span></button>
   <p class="capture-help" id="captureHelp">Write it the way you would say it. Swasthi finds the right place for it.</p>
   <div id="captureCare" role="status" hidden><p class="care-line"><span data-ui-text>If things feel too heavy, talk to a person now. Tele-MANAS is free, day and night.</span> <a href="tel:14416" data-ui-text>Call 14416</a></p></div>
   <div class="capture-preview" id="capturePreview" hidden>

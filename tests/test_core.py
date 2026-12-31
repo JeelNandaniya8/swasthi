@@ -930,7 +930,7 @@ def test_private_pages_are_not_cached_and_voice_permission_is_chat_only(backend)
         response = client.get(path)
         assert response.status_code == 200
         assert response.headers['Cache-Control'] == 'no-store'
-        assert ('microphone=(self)' in response.headers['Permissions-Policy']) == (path == '/chat')
+        assert ('microphone=(self)' in response.headers['Permissions-Policy']) == (path in ('/chat', '/dashboard'))
     with backend.app.test_request_context('/api/conversations/1/messages/stream'):
         response = backend.add_security_headers(backend.Response('x', content_type='application/x-ndjson; charset=utf-8'))
         assert 'no-transform' in response.headers['Cache-Control']

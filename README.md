@@ -37,7 +37,7 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 
 ## What it looks after
 
-- **The day.** Write "doctor tomorrow at 5" the way you would say it, and it finds the right place. In the morning Swasthi tells you when the day becomes yours again, and can read it aloud.
+- **The day.** Write or say "doctor tomorrow at 5" in English, Gujarati or Hindi, and it finds the right place. In the morning Swasthi tells you when the day becomes yours again, and can read it aloud.
 - **Study.** Ask about a photo or a PDF and get answers tied to its pages. Make mock tests, mind maps and flashcards, and see again only what you got wrong.
 - **Calendar.** A month of real moons. A day turns gold when something is waiting there, whether it is a task, a meeting, a bill, a birthday or an exam.
 - **Family.** One press says "I am well" and a light comes on in the window that your family sees. Each person chooses what the other can see. No location, no last seen, no tracking.
@@ -111,7 +111,7 @@ bash scripts/check_javascript.sh   # browser code
 
 Swasthi is young and free, and runs on free hosting. The first visit after a quiet spell can take about a minute to wake. Alerts are best effort, so use a separate alarm for anything you must not miss. Payments are switched off.
 
-Next come talking instead of typing, a gentle look back at each week, and an Android app. What changed so far is in [docs/HISTORY.md](docs/HISTORY.md).
+Next come a gentle look back at each week and an Android app. What changed so far is in [docs/HISTORY.md](docs/HISTORY.md).
 
 Found something wrong, or something unkind? [Open an issue](https://github.com/JeelNandaniya8/swasthi/issues/new/choose). For a security problem, read [SECURITY.md](SECURITY.md) first. To help build it, start with [CONTRIBUTING.md](CONTRIBUTING.md).
 

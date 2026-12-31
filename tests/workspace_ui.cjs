@@ -129,6 +129,11 @@ module.exports=async function reviewUI(page,width,base){
  await page.locator('#familyList .light',{hasText:'a.deliberately'}).click();assert.match(await page.locator('#familyTitle').textContent(),/is not here yet/);assert.equal(await page.locator('#familyShared').isVisible(),false);await fits('family invitation');
  await page.locator('#familyAdd').click();assert.equal(await page.evaluate(()=>document.activeElement.id),'familyEmail');for(const box of await page.locator('.family-choice input').all())assert.equal(await box.isChecked(),false);await page.keyboard.press('Escape');
  await page.evaluate(()=>openView('overview'));
+ // Speaking fills the box as words arrive, saves nothing by itself, and says plainly who hears the sound.
+ await page.evaluate(()=>{window.SpeechRecognition=class{start(){window.ear=this;setTimeout(()=>this.onresult({results:[[{transcript:'doctor tomorrow at half past five'}]]}),30)}stop(){this.onend()}abort(){this.onerror({error:'aborted'})}};const button=document.getElementById('captureSpeak'),fresh=button.cloneNode(true);fresh.hidden=true;button.replaceWith(fresh);SaathiCapture.hear()});
+ await page.locator('#captureSpeak').click();assert.match(await page.locator('#captureHelp').textContent(),/never keeps the sound/);await page.waitForFunction(()=>captureText.value==='doctor tomorrow at 5:30');await fits('speaking');assert.equal(await page.locator('#captureHelp').isVisible(),true);
+ await page.locator('#captureSpeak').click();assert.equal(await page.evaluate(()=>document.activeElement.id),'captureSave');assert.equal(await page.locator('#captureSpeak').getAttribute('aria-pressed'),'false');
+ await page.locator('#captureSpeak').click();await page.evaluate(()=>window.ear.onerror({error:'not-allowed'}));assert.equal(await page.locator('#captureSpeak').getAttribute('aria-pressed'),'false');await page.evaluate(()=>{captureText.value='';SaathiCapture.show()});
  // Calendar: each day wears its real moon, and only a day that holds something turns gold.
  await page.evaluate(()=>openView('calendar'));await page.locator('.moon.chosen').waitFor();await fits('calendar');
  assert.equal(await page.locator('.moon').count(),31);assert.deepEqual(await page.locator('.moon.full-day').evaluateAll(nodes=>nodes.map(node=>node.dataset.date)),['2027-01-05','2027-01-22']);

@@ -1591,5 +1591,10 @@ window.SaathiI18n.register({
   "{title} at {at}. It is {kind}.": "{at} बजे {title}। यह {kind} है।",
   "Nothing waiting": "कुछ बाकी नहीं",
   "And {count} more": "और {count}",
-  "Someone in your family is thinking of you.": "परिवार में कोई आपको याद कर रहा है।"
+  "Someone in your family is thinking of you.": "परिवार में कोई आपको याद कर रहा है।",
+  "Speak": "बोलें",
+  "The microphone is blocked. Allow it in your browser, or type instead.": "माइक्रोफ़ोन बंद है। ब्राउज़र में अनुमति दें, या लिखें।",
+  "The speech service cannot be reached. Please type it instead.": "बोलकर लिखने की सेवा नहीं मिल रही। कृपया लिखें।",
+  "Nothing was heard. Please try once more.": "कुछ सुनाई नहीं दिया। एक बार फिर बोलें।",
+  "Listening. Your browser turns the sound into words, and its maker may process it. Swasthi never keeps the sound.": "सुन रहा है। आपका ब्राउज़र आवाज़ को शब्दों में बदलता है, और उसे बनाने वाली कंपनी आवाज़ पर काम कर सकती है। Swasthi आवाज़ कभी नहीं रखता।"
 },'hi');
