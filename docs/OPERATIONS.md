@@ -265,7 +265,7 @@ Forward fixes are safer than hand-written destructive rollback SQL for additive 
 - photo and PDF analysis is available in a limited free beta; richer document workflows and larger Plus limits are planned
 - background Web Push requires VAPID configuration, an authenticated scheduler and device permission; browser/OS delivery is best effort
 - email reminders require a separately configured scheduler and can still fail
-- Family Bridge currently records invitations and consent boundaries; it does not expose or deliver another user's private data
+- Family shows another person only what they switched on themselves (a light, coming bills without amounts, things at home, the health card). Journal, chats, check-ins, notes and money are never shared
 - translations cover the most important workspace navigation and AI reply preference, not every sentence on every page
 - automated tests do not replace a staging test against the configured PostgreSQL, Gemini and Brevo services
 - Swasthi can make mistakes and cannot replace qualified professional or emergency help

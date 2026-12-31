@@ -116,6 +116,19 @@ module.exports=async function reviewUI(page,width,base){
  delete stored.client_id;assert.deepEqual(stored,{title:'Keys',place:'Under the lamp',next_on:null,every_months:null,remind_days:7});await page.unroute('**/api/home');
  await page.locator('#homeAllSection summary').click();await page.locator('#homeFind').fill('steel');assert.equal(await page.locator('#homeRows .sky-row').count(),1);await page.locator('#homeFind').fill('zzz');assert.ok(await page.locator('#homeNone').isVisible());await fits('home search');await page.locator('#homeFind').fill('');
  await page.evaluate(()=>openView('overview'));
+ // Family: a window is lit only by the one who lives there, and each person chooses what the other can see.
+ await page.evaluate(()=>openView('family'));await page.locator('#familyList .light').first().waitFor();await fits('family');
+ assert.equal(await page.locator('#familyTitle').textContent(),'Are you well today?');assert.match(await page.locator('#familySay').textContent(),/nobody has to wonder/);assert.equal(await page.locator('#familyList .light').count(),4);
+ const homes=await page.evaluate(()=>{const spots=[...document.querySelectorAll('#familyList .light')].map(node=>node.getBoundingClientRect());return spots.some((a,i)=>spots.slice(i+1).some(b=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1))});assert.equal(homes,false,'Homes stay apart at '+width);
+ let lamp=null;await page.route('**/api/family/light',route=>{lamp=route.request().postDataJSON();return route.fulfill({contentType:'application/json',body:'{"ok":true}'})});
+ await page.getByRole('button',{name:'I am well',exact:true}).click();await page.waitForFunction(()=>document.activeElement?.id==='familyTitle');assert.deepEqual(lamp,{words:''});await page.unroute('**/api/family/light');
+ await page.locator('#familyList .light',{hasText:'Ba'}).click();await page.locator('#familyShared').waitFor();assert.match(await page.locator('#familyRows').textContent(),/Electricity.*Tomorrow.*Passport.*Blue cupboard.*B\+.*130\/85/);await fits('family shared');
+ await page.locator('#familyMore').click();await page.getByRole('button',{name:'What they see'}).click();await fits('family choices');assert.equal(await page.locator('#share-light').isChecked(),true);assert.equal(await page.locator('#share-health').isChecked(),false);
+ let allowed=null;await page.route('**/api/family/1',route=>{allowed=route.request().postDataJSON();return route.fulfill({contentType:'application/json',body:'{"ok":true}'})});
+ await page.locator('#share-bills').check();await page.locator('#familySave').click();await page.waitForFunction(()=>document.activeElement?.id==='familyTitle');assert.deepEqual(allowed,{share:{light:true,bills:true,home:false,health:false}});await page.unroute('**/api/family/1');
+ await page.locator('#familyList .light',{hasText:'a.deliberately'}).click();assert.match(await page.locator('#familyTitle').textContent(),/is not here yet/);assert.equal(await page.locator('#familyShared').isVisible(),false);await fits('family invitation');
+ await page.locator('#familyAdd').click();assert.equal(await page.evaluate(()=>document.activeElement.id),'familyEmail');for(const box of await page.locator('.family-choice input').all())assert.equal(await box.isChecked(),false);await page.keyboard.press('Escape');
+ await page.evaluate(()=>openView('overview'));
  // People are lights: far ones waited longer, names never overlap, and Swasthi never records a talk by itself.
  await page.evaluate(()=>openView('people'));await page.locator('#peopleList .light').first().waitFor();await fits('people');
  assert.equal(await page.locator('#peopleTitle').textContent(),'Hear Ba’s voice today?');

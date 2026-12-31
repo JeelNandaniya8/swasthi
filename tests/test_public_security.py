@@ -83,7 +83,7 @@ def test_daily_tool_and_preferences_routes_are_registered(client):
         "/api/habits/<int:habit_id>",
         "/api/journal",
         "/api/journal/<int:entry_id>",
-        "/api/trusted-contacts",
+        "/api/family",
         "/api/preferences",
         "/api/attachments/<int:attachment_id>",
         "/api/conversations/<int:conversation_id>/messages/stream",

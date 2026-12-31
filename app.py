@@ -56,6 +56,7 @@ import alerts
 import bills
 import body
 import people
+import family
 import household
 import meetings
 import money
@@ -1114,6 +1115,7 @@ def public_styles():
 @app.get("/money.js")
 @app.get("/body.js")
 @app.get("/home.js")
+@app.get("/family.js")
 @app.get("/people.js")
 @app.get("/capture.js")
 @app.get("/sky.js")
@@ -4846,153 +4848,6 @@ def update_preferences():
     return jsonify({"user": user_to_dict(user)})
 
 
-def trusted_contact_to_dict(row, direction):
-    return {
-        "id": row["id"],
-        "direction": direction,
-        "name": row.get("contact_name") or row.get("owner_name") or "Swasthi user",
-        "email": row.get("invited_email") if direction == "sent" else row.get("owner_email"),
-        "status": row["status"],
-        "allow_tasks": row["allow_tasks"],
-        "allow_reminders": row["allow_reminders"],
-        "updated_at": row["updated_at"].isoformat(),
-    }
-
-
-@app.route("/api/trusted-contacts", methods=["GET", "POST"])
-def trusted_contacts():
-    user_id = require_user_id()
-    if not user_id:
-        return jsonify({"error": "Please log in first."}), 401
-    conn = get_db()
-    cur = conn.cursor()
-    cur.execute("SELECT email FROM users WHERE id = %s", (user_id,))
-    current_email = cur.fetchone()["email"]
-    if request.method == "GET":
-        cur.execute(
-            """
-            SELECT contact.*, invited.name AS contact_name
-            FROM trusted_contacts AS contact
-            LEFT JOIN users AS invited ON invited.id = contact.contact_user_id
-            WHERE contact.owner_user_id = %s ORDER BY contact.updated_at DESC
-            """,
-            (user_id,),
-        )
-        sent = cur.fetchall()
-        cur.execute(
-            """
-            SELECT contact.*, owner.name AS owner_name, owner.email AS owner_email
-            FROM trusted_contacts AS contact
-            JOIN users AS owner ON owner.id = contact.owner_user_id
-            WHERE contact.invited_email = %s ORDER BY contact.updated_at DESC
-            """,
-            (current_email,),
-        )
-        incoming = cur.fetchall()
-        cur.close()
-        conn.close()
-        return jsonify({
-            "sent": [trusted_contact_to_dict(row, "sent") for row in sent],
-            "incoming": [trusted_contact_to_dict(row, "incoming") for row in incoming],
-            "boundary": "Contacts never receive chats, journal entries, check-ins, or memories.",
-        })
-    data = request.get_json(force=True, silent=True) or {}
-    invited_email = str(data.get("email") or "").strip().lower()
-    if not EMAIL_RE.match(invited_email) or invited_email == current_email:
-        cur.close()
-        conn.close()
-        return jsonify({"error": "Enter a different valid email address."}), 400
-    limit_response = limited("trusted_contact_invite", str(user_id), 10, 1440)
-    if limit_response:
-        cur.close()
-        conn.close()
-        return limit_response
-    now = datetime.now(timezone.utc)
-    cur.execute("SELECT id FROM users WHERE email = %s", (invited_email,))
-    matched = cur.fetchone()
-    cur.execute(
-        """
-        INSERT INTO trusted_contacts
-            (owner_user_id, invited_email, contact_user_id, status, allow_tasks,
-             allow_reminders, created_at, updated_at)
-        VALUES (%s, %s, %s, 'pending', FALSE, FALSE, %s, %s)
-        ON CONFLICT (owner_user_id, invited_email) DO UPDATE
-        SET contact_user_id = EXCLUDED.contact_user_id, status = 'pending',
-            allow_tasks = FALSE, allow_reminders = FALSE, updated_at = EXCLUDED.updated_at
-        RETURNING *
-        """,
-        (user_id, invited_email, matched["id"] if matched else None, now, now),
-    )
-    row = cur.fetchone()
-    conn.commit()
-    cur.close()
-    conn.close()
-    return jsonify({
-        "contact": trusted_contact_to_dict(row, "sent"),
-        "message": "Invitation saved. The contact must sign in with that email and accept before anything can be shared.",
-    }), 201
-
-
-@app.route("/api/trusted-contacts/<int:contact_id>", methods=["PATCH", "DELETE"])
-def trusted_contact_detail(contact_id):
-    user_id = require_user_id()
-    if not user_id:
-        return jsonify({"error": "Please log in first."}), 401
-    conn = get_db()
-    cur = conn.cursor()
-    cur.execute("SELECT email FROM users WHERE id = %s", (user_id,))
-    current_email = cur.fetchone()["email"]
-    cur.execute(
-        "SELECT * FROM trusted_contacts WHERE id = %s AND (owner_user_id = %s OR invited_email = %s)",
-        (contact_id, user_id, current_email),
-    )
-    contact = cur.fetchone()
-    if not contact:
-        cur.close()
-        conn.close()
-        return jsonify({"error": "Trusted contact invitation not found."}), 404
-    if request.method == "DELETE":
-        cur.execute(
-            "DELETE FROM trusted_contacts WHERE id = %s AND (owner_user_id = %s OR invited_email = %s)",
-            (contact_id, user_id, current_email),
-        )
-        conn.commit()
-        cur.close()
-        conn.close()
-        return jsonify({"ok": True})
-    if contact["invited_email"] != current_email:
-        cur.close()
-        conn.close()
-        return jsonify({"error": "Only the invited person can choose these consent settings."}), 403
-    data = request.get_json(force=True, silent=True) or {}
-    action = data.get("action")
-    if action not in ("accept", "decline"):
-        cur.close()
-        conn.close()
-        return jsonify({"error": "Choose accept or decline."}), 400
-    allow_tasks = data.get("allow_tasks", False) if action == "accept" else False
-    allow_reminders = data.get("allow_reminders", False) if action == "accept" else False
-    if not isinstance(allow_tasks, bool) or not isinstance(allow_reminders, bool):
-        cur.close()
-        conn.close()
-        return jsonify({"error": "Use valid sharing choices."}), 400
-    cur.execute(
-        """
-        UPDATE trusted_contacts
-        SET contact_user_id = %s, status = %s, allow_tasks = %s,
-            allow_reminders = %s, updated_at = %s
-        WHERE id = %s RETURNING *
-        """,
-        (user_id, "accepted" if action == "accept" else "declined", allow_tasks,
-         allow_reminders, datetime.now(timezone.utc), contact_id),
-    )
-    updated = cur.fetchone()
-    conn.commit()
-    cur.close()
-    conn.close()
-    return jsonify({"contact": trusted_contact_to_dict(updated, "incoming")})
-
-
 # --------------------------------------------------------------------
 # PROFILE, PASSWORD, EXPORT, AND ACCOUNT CONTROL
 # --------------------------------------------------------------------
@@ -5201,6 +5056,9 @@ def export_data():
         ("personal_context_fields", "SELECT category,field,value,source,use_in_ai,version,reviewed_at FROM personal_context_fields WHERE user_id=%s ORDER BY category,field"),
         ("classroom_connections", "SELECT selected_courses,last_sync,submission_sync_at,last_error,created_at,auto_sync_enabled,next_sync_at,last_attempt,sync_failures FROM classroom_connections WHERE user_id=%s"),
         ("classroom_assignments", "SELECT * FROM classroom_assignments WHERE user_id=%s ORDER BY id"),
+        ("family_shares", "SELECT * FROM family_shares WHERE user_id=%s ORDER BY contact_id"),
+        ("family_lights", "SELECT lit_at,words FROM family_lights WHERE user_id=%s"),
+        ("family_thoughts", "SELECT contact_id,sent_at FROM family_thoughts WHERE from_user=%s ORDER BY id"),
         ("food_plans", "SELECT * FROM food_plans WHERE user_id=%s ORDER BY id"),
         ("care_shares", "SELECT * FROM care_shares WHERE owner_id=%s OR recipient_id=%s ORDER BY id"),
         ("exam_plans", "SELECT id,client_id::text,title,exam_date::text,timezone,daily_minutes,topics,created_at FROM exam_plans WHERE user_id=%s ORDER BY id"),
@@ -5266,7 +5124,8 @@ def export_data():
         "habit_entries": [clean(row) for row in habit_entry_rows],
         "journal_entries": [clean(row) for row in journal_rows],
         "ai_usage_events": [clean(row) for row in ai_usage_rows],
-        "trusted_contacts": [clean(row) for row in trusted_contact_rows],
+        # The one who asked is never told of a refusal, here as on the Family page.
+        "trusted_contacts": [{**clean(row), "status": "pending" if row["status"] == "declined" and row["owner_user_id"] == user_id else row["status"]} for row in trusted_contact_rows],
     }
     filename = f"saathi-data-{datetime.now(timezone.utc).date().isoformat()}.json"
     return Response(
@@ -5962,6 +5821,7 @@ people.register(app, globals())
 meetings.register(app, globals())
 money.register(app, globals())
 household.register(app, globals())
+family.register(app, globals())
 body.register(app, globals())
 
 

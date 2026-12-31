@@ -2,23 +2,16 @@
    Numbers are kept as they are. Nothing here says whether one is good or bad. */
 (function(){
   'use strict';
-  const {t,el,own,action,say,more,lights,sentence,field,choices,sheet,watch,small,focus,reload}=window.SaathiSky,$=id=>document.getElementById(id);
+  const {t,el,own,action,say,more,lights,sentence,field,choices,sheet,watch,small,focus,reload,health}=window.SaathiSky,$=id=>document.getElementById(id);
   const FACTS=['blood','allergies','conditions','medicines'],GROUPS=['A+','A-','B+','B-','AB+','AB-','O+','O-'];
-  const NAMES={temperature:'Temperature',allergies:'Allergies',pressure:'Blood pressure',blood:'Blood group',medicines:'Medicines',conditions:'Conditions',sugar:'Blood sugar',weight:'Weight',oxygen:'Oxygen'};
+  const {names:NAMES,shown,meal,count}=health;
   // Where each star stands on the figure, and which stars are joined.
   const PLACES={temperature:[.5,0],allergies:[.18,.24],pressure:[.5,.31],blood:[.82,.24],medicines:[.13,.6],conditions:[.5,.62],sugar:[.87,.6],weight:[.3,1],oxygen:[.7,1]};
   const LINES=[['temperature','pressure'],['pressure','allergies'],['pressure','blood'],['allergies','medicines'],['blood','sugar'],['pressure','conditions'],['conditions','weight'],['conditions','oxygen']];
   let data=null,chosen=null,open=false,settled=null,kind='pressure',clientId=null;
   const lang=()=>document.documentElement.lang||'en';
   const all=name=>data.readings.filter(item=>item.kind===name),last=name=>all(name)[0],known=name=>FACTS.includes(name)?Boolean(data.facts[name]):Boolean(last(name));
-  const count=value=>new Intl.NumberFormat(lang()+'-IN',{maximumFractionDigits:2,useGrouping:false}).format(value);
   const when=value=>new Intl.DateTimeFormat(lang()+'-IN',{timeZone:window.SaathiClock.zone?.()||undefined,day:'numeric',month:'long'}).format(new Date(value));
-  function shown(item){
-    const value=count(item.value);
-    if(item.kind==='pressure')return value+'/'+count(item.second);
-    return value+{sugar:' mg/dL',weight:' kg',temperature:Number(item.value)>50?' °F':' °C',oxygen:'%'}[item.kind];
-  }
-  const meal=item=>item.meal?t(item.meal==='fasting'?'before food':'after food'):'';
   const answer=name=>FACTS.includes(name)?data.facts[name]||'':last(name)?shown(last(name)):'';
 
   function draw(){

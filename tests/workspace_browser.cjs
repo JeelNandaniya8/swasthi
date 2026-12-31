@@ -46,7 +46,8 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
      else if(pathname==='/api/overview')data={pending_tasks:1,conversations:1,active_reminders:0,active_memories:0};
      else if(pathname==='/api/memories')data={memories:[]};
      else if(pathname==='/api/journal')data={entries:[]};
-     else if(pathname==='/api/trusted-contacts')data={sent:[],incoming:[]};
+     else if(pathname==='/api/family')data={light:null,people:[{id:1,state:'close',name:'Ba',email:'',mine:{light:true,bills:false,home:false,health:false},theirs:{light:true,bills:true,home:true,health:true},light:{at:'2027-01-05T02:40:00Z',days:0,words:'A deliberately long line about the garden and the new neighbours'},thought:false,sent_today:false},{id:2,state:'invited',name:'',email:'a.deliberately.long.address@example.com',mine:{light:true,bills:false,home:false,health:false},theirs:{},light:null,thought:false,sent_today:false},{id:3,state:'close',name:'Riya with a long family name',email:'',mine:{light:false,bills:false,home:false,health:false},theirs:{light:true},light:{at:'2027-01-01T02:40:00Z',days:4,words:''},thought:false,sent_today:true}]};
+     else if(pathname==='/api/family/1/shared')data={bills:[{title:'Electricity',day:'2027-01-06',days:1}],home:[{title:'Passport',place:'Blue cupboard',day:null,days:null}],health:{facts:{blood:'B+'},readings:[{kind:'pressure',value:'130',second:'85',meal:'',taken_at:'2027-01-05T04:00:00Z'}]}};
      else if(pathname==='/api/tasks')data={tasks:fixtureTasks};
      else if(pathname==='/api/tasks/1'){fixtureTasks[0]={...fixtureTasks[0],...body()};data={task:fixtureTasks[0]}}
      else if(pathname==='/api/check-ins')data={check_ins:[{id:1,created_at:'2026-10-08T09:00:00Z',mood:3,energy:4,note:'Private summary fixture'}]};
