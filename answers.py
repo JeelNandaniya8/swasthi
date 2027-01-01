@@ -21,6 +21,7 @@ import trips
 import supplies
 import someday
 import cycles
+import daysoff
 import bring
 import water
 import week
@@ -477,7 +478,31 @@ def cycle(cur, uid, words, ask, now, zone):
     return {'items': [cycles.cycle_dict(row) for row in rows[:1]], 'now': cycles.shape(rows, now.astimezone(zone).date())}
 
 
-ANSWERS = {'cycle': cycle, 'someday': one_day, 'bring': to_bring, 'care': cared, 'gift': given, 'chance': chances, 'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
+def rest(cur, uid, words, ask, now, zone):
+    """The next days off, or whether one day is off."""
+    today = now.astimezone(zone).date()
+    wanted = day_of(ask.get('from')) if ask.get('from') else None
+    first, last = (wanted, wanted) if wanted else (today, today + timedelta(days=400))
+    cur.execute('SELECT * FROM days_off WHERE user_id=%s AND until_on>=%s AND from_on<=%s ORDER BY from_on,id LIMIT 3', (uid, first, last))
+    return {'day': wanted and wanted.isoformat(), 'items': [daysoff.off_dict(row) for row in cur.fetchall()]}
+
+
+def now_do(cur, uid, words, ask, now, zone):
+    """One thing for this moment: what starts next today, one task that fits before it, and something pleasant when nothing waits."""
+    local = now.astimezone(zone)
+    today, clock = local.date(), local.strftime('%H:%M')
+    fixed = [item for item in month.gather(cur, uid, today, today, zone, today) if item['time'] and item['time'] >= clock and item['kind'] in ('meeting', 'class', 'reminder', 'trip', 'chance')]
+    cur.execute('''SELECT id,title,due_at FROM tasks WHERE user_id=%s AND NOT completed ORDER BY (due_at IS NULL OR due_at>=%s),due_at NULLS LAST,
+        CASE priority WHEN 'high' THEN 0 WHEN 'medium' THEN 1 ELSE 2 END,id LIMIT 1''', (uid, datetime.combine(today + timedelta(days=1), datetime.min.time(), zone)))
+    task = cur.fetchone()
+    cur.execute('SELECT kind,title FROM someday WHERE user_id=%s AND lived_on IS NULL ORDER BY random() LIMIT 1', (uid,))
+    wish, first = cur.fetchone(), fixed[0] if fixed else None
+    minutes = first and (int(first['time'][:2]) * 60 + int(first['time'][3:]) - local.hour * 60 - local.minute)
+    return {'next': first and {'title': first['title'], 'time': first['time'], 'minutes': minutes}, 'task': task and {'id': task['id'], 'title': task['title'], 'today': bool(task['due_at'] and task['due_at'].astimezone(zone).date() <= today)},
+            'wish': wish and dict(wish), 'hour': local.hour}
+
+
+ANSWERS = {'rest': rest, 'now_do': now_do, 'cycle': cycle, 'someday': one_day, 'bring': to_bring, 'care': cared, 'gift': given, 'chance': chances, 'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
 
 
 def register(app, b):

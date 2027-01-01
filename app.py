@@ -66,6 +66,7 @@ import food
 import supplies
 import someday
 import cycles
+import daysoff
 import bring
 import daily
 import results
@@ -1145,6 +1146,7 @@ def public_styles():
 @app.get("/market.js")
 @app.get("/wish-words.js")
 @app.get("/cycle-words.js")
+@app.get("/day-words.js")
 @app.get("/places.js")
 @app.get("/trouble.js")
 @app.get("/bank-words.js")
@@ -5217,6 +5219,7 @@ def export_data():
         ("supplies", "SELECT * FROM supplies WHERE user_id=%s ORDER BY id"),
         ("bring_items", "SELECT id,name,amount,brought_at,created_at FROM bring_items WHERE user_id=%s ORDER BY id"),
         ("someday", "SELECT id,kind,title,told_by,lived_on,created_at FROM someday WHERE user_id=%s ORDER BY id"),
+        ("days_off", "SELECT id,from_on,until_on,words,created_at FROM days_off WHERE user_id=%s ORDER BY from_on,id"),
         ("cycles", "SELECT id,began_on,ended_on,note,created_at FROM cycles WHERE user_id=%s ORDER BY began_on"),
         ("daily_comers", "SELECT * FROM daily_comers WHERE user_id=%s ORDER BY id"),
         ("daily_terms", "SELECT t.* FROM daily_terms t JOIN daily_comers c ON c.id=t.comer_id WHERE c.user_id=%s ORDER BY t.comer_id,t.from_day"),
@@ -6020,6 +6023,7 @@ food.register(app, globals())
 supplies.register(app, globals())
 someday.register(app, globals())
 cycles.register(app, globals())
+daysoff.register(app, globals())
 bring.register(app, globals())
 daily.register(app, globals())
 results.register(app, globals())
