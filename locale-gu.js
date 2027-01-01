@@ -1175,6 +1175,7 @@ window.SaathiI18n.register({
   "{title}: {place}.": "{title}: {place}.",
   "{when}: nothing is written as come in.": "{when}: આવેલા પૈસા લખ્યા નથી.",
   "{when}: {amount} came in.": "{when}: {amount} આવ્યા.",
+  "{title}: {day}.": "{title}: {day}.",
   "Full moon": "પૂર્ણ ચંદ્ર",
   "New moon": "ચંદ્ર વગરની રાત",
   "One thing": "એક વાત",
