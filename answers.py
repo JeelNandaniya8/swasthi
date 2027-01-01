@@ -21,6 +21,7 @@ import trips
 import supplies
 import someday
 import cycles
+import kin
 import daysoff
 import bring
 import water
@@ -502,7 +503,21 @@ def now_do(cur, uid, words, ask, now, zone):
             'wish': wish and dict(wish), 'hour': local.hour}
 
 
-ANSWERS = {'rest': rest, 'now_do': now_do, 'cycle': cycle, 'someday': one_day, 'bring': to_bring, 'care': cared, 'gift': given, 'chance': chances, 'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
+def at_home(cur, uid, words, ask, now, zone):
+    """What was seen in someone this person looks after. The name may be written in another script."""
+    people = {one['id']: one for one in kin.load(cur, uid, now.astimezone(zone).date())}
+    # "Dikra" and "dikro" are one child.
+    likely = meant(cur, {number: one['name'] for number, one in people.items()}, words) if words else []
+    if not likely:
+        return {'items': [], 'name': ' '.join(words)}
+    one = people[likely[0]]
+    kind = ask.get('kind') or 'all'
+    # How someone is comes before what is always true of them.
+    notes = sorted(one['notes'], key=lambda note: note['kind'] in kin.FACTS) if kind == 'all' else [note for note in one['notes'] if note['kind'] == kind]
+    return {'name': one['name'], 'id': one['id'], 'items': notes[:4], 'next': one['next'], 'born_on': one['born_on']}
+
+
+ANSWERS = {'kin': at_home, 'rest': rest, 'now_do': now_do, 'cycle': cycle, 'someday': one_day, 'bring': to_bring, 'care': cared, 'gift': given, 'chance': chances, 'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
 
 
 def register(app, b):

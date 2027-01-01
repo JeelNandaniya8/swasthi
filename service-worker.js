@@ -1,8 +1,8 @@
-const CACHE_NAME = "saathi-shell-8ea3212dfd";
+const CACHE_NAME = "saathi-shell-c657f66dee";
 const APP_SHELL = [
   "/", "/privacy", "/terms",
-  "/limitations", "/support", "/offline.html", "/account-clock.js?v=c1380b9f30", "/care-words.js?v=c1380b9f30", "/market.js?v=c1380b9f30", "/wish-words.js?v=c1380b9f30", "/cycle-words.js?v=c1380b9f30", "/day-words.js?v=c1380b9f30", "/places.js?v=c1380b9f30", "/trouble.js?v=c1380b9f30", "/away.js?v=c1380b9f30", "/lock.js?v=c1380b9f30", "/manifest.webmanifest",
-  "/saathi-icon.svg", "/public.css?v=c1380b9f30", "/theme.js?v=c1380b9f30", "/site-theme.css?v=c1380b9f30"
+  "/limitations", "/support", "/offline.html", "/account-clock.js?v=c61e887de2", "/care-words.js?v=c61e887de2", "/market.js?v=c61e887de2", "/wish-words.js?v=c61e887de2", "/cycle-words.js?v=c61e887de2", "/kin-words.js?v=c61e887de2", "/day-words.js?v=c61e887de2", "/places.js?v=c61e887de2", "/trouble.js?v=c61e887de2", "/away.js?v=c61e887de2", "/lock.js?v=c61e887de2", "/manifest.webmanifest",
+  "/saathi-icon.svg", "/public.css?v=c61e887de2", "/theme.js?v=c61e887de2", "/site-theme.css?v=c61e887de2"
 ];
 
 // Pages we never want to cache (auth/account pages)
@@ -19,6 +19,7 @@ const CARE_ALERTS={
   meeting:{url:'/dashboard#meetings',en:'A meeting is coming up. Open Swasthi to see it.',gu:'તમારી એક મુલાકાત આવી રહી છે. જોવા માટે Swasthi ખોલો.',hi:'आपकी एक मुलाकात आने वाली है। देखने के लिए Swasthi खोलें।'},
   birthday:{url:'/dashboard#people',en:'Someone close to you has a birthday today. Open Swasthi to see who.',gu:'આજે તમારા એક પોતાના માણસનો જન્મદિવસ છે. કોનો, એ જોવા Swasthi ખોલો.',hi:'आज आपके किसी अपने का जन्मदिन है। किसका, यह देखने के लिए Swasthi खोलें।'},
   home:{url:'/dashboard#home',en:'Something at home needs you. Open Swasthi to see what.',gu:'ઘરની એક વાત યાદ રાખવાની છે. શું, એ જોવા Swasthi ખોલો.',hi:'घर की एक बात याद रखनी है। क्या, यह देखने के लिए Swasthi खोलें।'},
+  kin:{url:'/dashboard#kin',en:'Tomorrow a child at home is old enough for the next vaccines. Open Swasthi to see them.',gu:'કાલથી ઘરના બાળકની પછીની રસીનો સમય થાય છે. જોવા Swasthi ખોલો.',hi:'कल से घर के बच्चे के अगले टीकों का समय है। देखने के लिए Swasthi खोलें।'},
   chance:{url:'/dashboard#applications',en:'Tomorrow is a day you wrote down for something you asked for. Open Swasthi to see it.',gu:'તમે જેના માટે અરજી કરી છે, એનો લખેલો દિવસ કાલે છે. જોવા Swasthi ખોલો.',hi:'जिसके लिए आपने आवेदन किया है, उसका लिखा हुआ दिन कल है। देखने के लिए Swasthi खोलें।'},
   trip:{url:'/dashboard#trips',en:'You leave tomorrow. Open Swasthi to see what is still to be taken.',gu:'કાલે નીકળવાનું છે. હજી શું લેવાનું બાકી છે, એ જોવા Swasthi ખોલો.',hi:'कल निकलना है। अभी क्या लेना बाक़ी है, यह देखने के लिए Swasthi खोलें।'},
   supply:{url:'/dashboard#supplies',en:'Something at home will run out soon. Open Swasthi to see what.',gu:'ઘરમાં એક વસ્તુ ખૂટવા આવી છે. કઈ, એ જોવા Swasthi ખોલો.',hi:'घर में एक चीज़ ख़त्म होने वाली है। कौन सी, यह देखने के लिए Swasthi खोलें।'},

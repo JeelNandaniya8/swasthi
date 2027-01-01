@@ -21,7 +21,7 @@ for(const line of ['OTP nathi aavto','KYC karavvanu che bank ma','school mathi m
 assert.equal(parse('dada padi gaya ane behosh che',now).urgent,true);assert.equal(parse('mare marvu che',now).danger,true);assert.equal(parse('mare marvu che',now).trouble,null);
 assert.equal(asked('phone chori thai gayo',now,parse)?.about||null,null);
 // Someone else's fever is not written down as one's own.
-assert.equal(parse('dadi ne taav che 102',now).kind,'note');assert.equal(parse('mummy has fever 101',now).kind,'note');assert.equal(parse('mane 102 taav che',now).reading.value,'102');assert.equal(parse('balak ne taav 103',now).kind,'note');assert.equal(parse('mane taav che 102',now).reading.kind,parse('fever 102',now).reading.kind);
+assert.deepEqual([parse('dadi ne taav che 102',now).kind,parse('dadi ne taav che 102',now).reading],['kin',null]);assert.deepEqual([parse('mummy has fever 101',now).kind,parse('mummy has fever 101',now).reading],['kin',null]);assert.equal(parse('mane 102 taav che',now).reading.value,'102');assert.deepEqual([parse('balak ne taav 103',now).kind,parse('balak ne taav 103',now).reading],['kin',null]);assert.equal(parse('mane taav che 102',now).reading.kind,parse('fever 102',now).reading.kind);
 // A lost thing that no one must be told about is looked for in what was kept.
 assert.equal(asks('ghar ni chavi khovai gai'),true);assert.equal(asks('chashma kho gaya'),true);assert.equal(asks('dada khovai gaya'),false);
 for(const [kind,way] of Object.entries(WAYS)){assert.ok(way.name&&way.steps.length>=4,kind);for(const [,...ways] of way.steps)for(const go of ways){assert.ok(go.label);assert.ok(go.view||WAYS[go.way]||/^(tel:\d{3,5}|https:\/\/)/.test(go.href),kind)}}
