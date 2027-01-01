@@ -15,6 +15,7 @@ import month
 import people
 import daily
 import results
+import trips
 import supplies
 import water
 import week
@@ -406,7 +407,16 @@ def marks(cur, uid, words, ask, now, zone):
     return {'items': [{'id': one['id'], 'title': one['name'], 'last': one['tests'][-1] if one['tests'] else None, **{key: one[key] for key in ('total', 'aim', 'got', 'out_of', 'percent', 'left', 'need', 'best')}} for one in rows[:SHOWN]]}
 
 
-ANSWERS = {'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
+def journey(cur, uid, words, ask, now, zone):
+    """The journeys still to come, and what is not in the bag yet."""
+    today = now.astimezone(zone).date()
+    known = {one['id']: one for one in trips.load(cur, uid, today)}
+    rows = [known[number] for number in meant(cur, {number: one['place'] for number, one in known.items()}, words)] if words else list(known.values())
+    return {'items': [{'id': one['id'], 'title': one['place'], 'day': one['leaves_on'], 'back_on': one['back_on'], 'days': (date.fromisoformat(one['leaves_on']) - today).days,
+                       'things': len(one['things']), 'left': [thing['name'] for thing in one['things'] if not thing['done']][:12]} for one in rows[:SHOWN]]}
+
+
+ANSWERS = {'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
 
 
 def register(app, b):

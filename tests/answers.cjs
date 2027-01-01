@@ -60,4 +60,6 @@ for(const text of ['mara paisa kya gaya aa mahine','where did my money go'])asse
 for(const [text,id] of [['kale ekadashi che ke nahi','agiyaras'],['is it ekadashi tomorrow','agiyaras'],['કાલે પૂનમ છે કે નહીં','punam'],['kya aaj diwali hai','diwali']])assert.deepEqual(ask(text),{about:'festival',id},text);assert.notEqual(ask('diwali ni safai karvani che')?.about,'festival');
 for(const [text,words] of [['maths ma ketla marks aavya hata',['maths']],['what is my cgpa',['cgpa']],['mare pass thava ketla joiye maths ma',['maths']],['how many marks do i need in physics',['physics']],['ગણિતમાં કેટલા માર્ક્સ આવ્યા?',['ગણિત']]])assert.deepEqual(ask(text),{about:'marks',words},text);
 for(const text of ['pass kya che','light bill ketlu aavyu','maths nu result kyare aavse','mara paisa ketla che'])assert.notEqual(ask(text)?.about,'marks',text);
+for(const [text,words] of [['trip kyare che',[]],['goa kyare javanu che',['goa']],['trip mate su levanu baki che',[]],['when is my trip',[]],['ગોવા ક્યારે જવાનું છે?',['ગોવા']],['गोवा कब जाना है',['गोवा']]])assert.deepEqual(ask(text),{about:'trip',words},text);
+for(const text of ['kyare exam che','doctor pase kyare javanu che','bag levani che'])assert.notEqual(ask(text)?.about,'trip',text);
 console.log('PASS questions: money, lending, people, days, health and sleep in English, Gujarati and Hindi');
