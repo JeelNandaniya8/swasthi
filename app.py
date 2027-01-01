@@ -5213,6 +5213,7 @@ def export_data():
         ("result_subjects", "SELECT * FROM result_subjects WHERE user_id=%s ORDER BY id"),
         ("results", "SELECT r.* FROM results r JOIN result_subjects s ON s.id=r.subject_id WHERE s.user_id=%s ORDER BY r.subject_id,r.day,r.id"),
         ("gifts", "SELECT * FROM gifts WHERE user_id=%s ORDER BY id"),
+        ("home_events", "SELECT * FROM home_events WHERE user_id=%s ORDER BY id"),
         ("applications", "SELECT * FROM applications WHERE user_id=%s ORDER BY id"),
         ("trips", "SELECT * FROM trips WHERE user_id=%s ORDER BY id"),
         ("trip_things", "SELECT g.* FROM trip_things g JOIN trips t ON t.id=g.trip_id WHERE t.user_id=%s ORDER BY g.trip_id,g.id"),

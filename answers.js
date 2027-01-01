@@ -35,7 +35,7 @@
   const THERE=/^(?:attend\p{L}*|ha+ja+ri|bunk\p{L}*|હાજરી|બંક|हाज़िरी|हाजिरी|बंक)$/u,SAVED=/^(?:saved?|savings?|bhega|bhegu|bachav\p{L}*|bachaye|jama|ભેગ[\p{L}\p{M}]*|બચાવ[\p{L}\p{M}]*|જમા|बचाए|बचाये|जमा|इकट्ठ[\p{L}\p{M}]*)$/u,NEED=/^(?:need|joie|joiye|joiae|joishe|chahiye|જોઈએ|જોઈશે|चाहिए)$/u;
   // What is left after these is the name that was asked about.
   const SMALL=new Set(`a an the i we me my mine our you is are am was were be been do does did done have has had will would should could can to for on in of at by with from and or it its this that these those there so far total all any ever long ago since until due date day time up any get got give gave pay paid return back next last still left much many need owe been
-    aa e te tena maari maara maaru maaro maru maro mari mara mare mane hu ame amaru apnu apna tu che chhe chu chhu hatu hati hato hata thayu thayo thay thai thayi thaya gayu gayo gaya gai kari karyu karyo karvo karvu karvi karva karvanu karvani karvano karvana aapvana levana bharvanu bharvani bharvana bharva no ni nu na ne e pan par upar ma maa mate pachhal sathe saathe jode pase thi kyo kul badha badhu sudhi vise
+    aa e te tena maari maara maaru maaro maru maro mari mara mare mane hu ame amaru apnu apna tu che chhe chu chhu hatu hati hato hata thayu thayo thay thai thayi thaya gayu gayo gaya gai kari karyu karyo karavani karavanu karavvani karavvanu karavvi karvo karvu karvi karva karvanu karvani karvano karvana aapvana levana bharvanu bharvani bharvana bharva no ni nu na ne e pan par upar ma maa mate pachhal sathe saathe jode pase thi kyo kul badha badhu sudhi vise
     hai hain hoon hu tha thi the hua hui huye kiya ki ka ke ko se me mein mai main par pe liye sath saath kul sab mera meri mere mujhe humne maine hamara raha rahi gaya gayi bharna bharni karna karni kitne kitna
     આ એ તે મારું મારો મારી મારા મારે મને હું અમે છે છું હતું હતી હતો હતા થયું થયો થયા થાય થઈ થઇ ગયું ગયો ગયા ગઈ કરી કર્યો કર્યું કરવું કરવો કરવી કરવાનું કરવાની કરવાનો આપવાના લેવાના ભરવાનું ભરવાની ભરવાના નો ની નું ના ને પણ પર ઉપર માં માટે પાછળ સાથે જોડે પાસે પાસેથી થી કુલ બધા બધું
     यह ये वह वो इस उस is us मेरा मेरी मेरे मुझे मैं मैंने हम हमने है हैं हूँ हूं था थी थे हुआ हुई हुए किया की का के को से में पर लिए साथ पास कुल सब रहा रही गया गई भरना भरनी करना करनी देना लेना`.split(/\s+/));
@@ -132,11 +132,20 @@
     const words=line.replace(new RegExp(start+'(?:'+[TRIP,WHEN,GO,PACK,WHAT].join('|')+'|i|am|is|are|do|we|my|the|for|to|in|on|a|have|need|still|mare|mari|maro|maru|mane|ame|amare|mujhe|meri|mera|hume|mate|maate|ni|no|nu|ki|ka|ke|liye|ma|me|che|chhe|hai|hain|after|મારે|મારી|અમારે|માટે|ની|નો|છે|मुझे|मेरी|हमें|के|लिए|की|में|है|हैं)'+edge,'gu'),' ').split(/\s+/).filter(Boolean);
     return words.length<4?{about:'trip',words}:null;
   }
+  /** "Gadi ketla km chali?", "what is broken at home". */
+  function ofCare(text){
+    const line=say(text).replace(/[?!.।,]+/gu,' ').replace(/\s+/g,' ').trim();if(line.length>80||/\d/.test(line))return null;
+    if(/^(?:what(?:'s| is)? (?:broken|not working)(?: (?:at home|in the house|now))?|(?:ghar ?ma |ghar mein |atyare |ઘરમાં |घर में )?(?:shu |su |shun |kya |kai kai |શું |क्या )+(?:bagdy[aou]|bagdel[uo]|kharab|band|bandh|બગડ્યું|બગડેલું|ખરાબ|બંધ|ख़राब|खराब|बंद|बिगड़ा)(?: (?:padyu|che|chhe|hai|છે|પડ્યું|है|पड़ा))*)$/u.test(line))return {about:'care',kind:'broken',words:[]};
+    if(!/(?<![\p{L}\p{M}])(?:km|kms|kilometers?|kilometres?|કિમી|કિલોમીટર|किमी|किलोमीटर)(?![\p{L}\p{M}])/u.test(line)||!/(?<![\p{L}\p{M}])(?:how many|how much|ket?l[aiou]|kitn[aei]|when|kyare|kab|next|કેટલ[\p{M}]*|ક્યારે|कितन[\p{M}]*|कब)(?![\p{L}\p{M}])/u.test(line)||/(?<![\p{L}\p{M}])(?:walk|walked|run|ran|chalyo|dodyo|door|far|dur|chalvu|doda|ચાલ્યો|દૂર|दूर|चलना)(?![\p{L}\p{M}])/u.test(line)&&!/(?<![\p{L}\p{M}])(?:car|bike|gadi|scooter|activa|ગાડી|કાર|બાઇક|गाड़ी|कार|बाइक)/u.test(line))return null;
+    const words=(line.match(/[\p{L}\p{M}]+/gu)||[]).map(word=>word.replace(/(?<=[\p{L}\p{M}]{2})(?:ની|નું|નો|ના|ને)$/u,'')).filter(word=>!SMALL.has(word)&&!/^(?:km|kms|kilomet.*|how|when|ket?l[aiou]|kitn[aei]|kyare|kab|next|servic.*|chal.*|run|ran|driven|gone|reading|meter|કિમી|કિલોમીટર|કેટલ.*|ક્યારે|ચાલ.*|સર્વિસ|किमी|किलोमीटर|कितन.*|कब|चल.*|सर्विस)$/u.test(word));
+    return words.length&&words.length<4?{about:'care',kind:'km',words}:null;
+  }
   function asked(text,now,parse){
     text=String(text).replace(/(?<![\p{L}])aa?j ?na (?:divas|din)(?: ?ma| ?me)?(?![\p{L}])/iu,'aaje').replace(/આજના દિવસ(?:માં|ે)?/u,'આજે').replace(/आज के दिन(?: में)?/u,'आज');
     const feast=(typeof module!=='undefined'?require('./festivals.js'):window.SwasthiFestivals)?.asked(text,now.slice(0,10));if(feast)return feast;
     const now_=ofNow(text);if(now_)return now_;
     const score=ofMarks(text);if(score)return score;
+    const care=ofCare(text);if(care)return care;
     const gift=ofGift(text);if(gift)return gift;
     const chance=ofChance(text);if(chance)return chance;
     const trip=ofTrip(text);if(trip)return trip;
@@ -243,7 +252,7 @@
   const READING={pressure:'Blood pressure',sugar:'Blood sugar',temperature:'Temperature',weight:'Weight',oxygen:'Oxygen'},UNIT={sugar:'mg/dL',weight:'kg',oxygen:'%'};
   const NAMED={plan:'{title}: {day}.',exam:'{title} is on {day}.',meeting:'{title} is on {day}.',class:'{title} is on {day}.',supply:'{title} runs out on {day}.',birthday:'{title}’s birthday is on {day}.',bill:'{title} is to be paid by {day}.'};
   const NONE={plan:'No meeting is waiting.',exam:'No exam is written here.',meeting:'No meeting is waiting.',class:'No class is written here.',birthday:'No birthday is written here yet.',bill:'No bill is waiting.',supply:'Nothing is being counted yet.'};
-  const PLACE={marks:['results','Results'],trip:['trips','Journeys'],chance:['applications','Applications'],gift:['gifts','Gift book'],daily:['daily','Comes every day'],times:['habits','Habits'],water:['habits','Habits'],number:['people','Your people'],ate:['food','Food'],glad:['moments','Good moments'],plan:['calendar','Calendar'],came:['money','Money'],last:['calendar','Calendar'],where:['home','Home'],now:['calendar','Calendar'],sum:['',''],attendance:['classes','Classes'],saved:['dreams','Dreams'],festival:['calendar','Calendar'],spent:['money','Money'],left:['money','Money'],owed:['debts','Lent and borrowed'],talked:['people','Your people'],reading:['body','Health'],hurt:['body','Health'],past:['week','Your week'],slept:['sleep','Sleep'],waiting:['tasks','Planner'],day:['calendar','Calendar'],exam:['exams','Exams'],meeting:['meetings','Meetings'],class:['classes','Classes'],birthday:['people','Your people'],bill:['bills','Bills'],supply:['supplies','What runs out'],hello:['chat','']};
+  const PLACE={marks:['results','Results'],trip:['trips','Journeys'],chance:['applications','Applications'],gift:['gifts','Gift book'],care:['home','Home'],daily:['daily','Comes every day'],times:['habits','Habits'],water:['habits','Habits'],number:['people','Your people'],ate:['food','Food'],glad:['moments','Good moments'],plan:['calendar','Calendar'],came:['money','Money'],last:['calendar','Calendar'],where:['home','Home'],now:['calendar','Calendar'],sum:['',''],attendance:['classes','Classes'],saved:['dreams','Dreams'],festival:['calendar','Calendar'],spent:['money','Money'],left:['money','Money'],owed:['debts','Lent and borrowed'],talked:['people','Your people'],reading:['body','Health'],hurt:['body','Health'],past:['week','Your week'],slept:['sleep','Sleep'],waiting:['tasks','Planner'],day:['calendar','Calendar'],exam:['exams','Exams'],meeting:['meetings','Meetings'],class:['classes','Classes'],birthday:['people','Your people'],bill:['bills','Bills'],supply:['supplies','What runs out'],hello:['chat','']};
   /** The sentence, a few smaller lines under it, and whether anything was found. */
   function told(ask,got){
     if(ask.thanks)return {found:true,line:t('Always here for you.'),more:[]};
@@ -303,6 +312,12 @@
       const month=date(got.month+'-01').replace(/^.*$/,()=>window.SaathiClock.say(got.month+'-01T00:00Z',{month:'long'},'UTC')),away=item=>item.away?fill(item.away===1?'1 day missed.':'{count} days missed.',{count:number(item.away)}):t('No day was missed.');
       const line=item=>item.monthly?item.title+': '+away(item):fill('{title}, {month}: {amount}.',{title:item.title,month,amount:rupees(item.total)});
       return {found:true,line:line(first),more:[...(items.length===1?[first.monthly?fill('The pay for {month} is {amount}.',{month,amount:rupees(first.total)}):[number(first.count),first.unit].filter(Boolean).join(' ')+'. '+away(first)]:items.slice(1).map(line))]};
+    }
+    if(got.about==='care'){
+      if(got.kind==='broken')return first?{found:true,line:fill('{title}: not working since {day}.',{title:first.title,day:date(first.day)}),more:items.slice(1).map(item=>fill('{title}: not working since {day}.',{title:item.title,day:date(item.day)}))}:{found:true,line:t('Everything you wrote about is working.'),more:[]};
+      if(!first)return {found:false,line:'',more:[]};
+      const far=item=>fill('{title}: {km} km on {day}.',{title:item.title,km:number(item.km),day:date(item.km_on)}),next=item=>item.km_next?[fill('Next service at {km} km',{km:number(item.km_next)})+(item.km_near?', '+fill('around {day}',{day:date(item.km_near)}):'')+'.']:[];
+      return {found:true,line:far(first),more:[...next(first),...items.slice(1).map(far)]};
     }
     if(got.about==='gift'){
       if(!first)return {found:false,line:'',more:[]};
