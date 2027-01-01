@@ -65,7 +65,7 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 
 ## What it looks after
 
-- **The day.** Write or say "doctor tomorrow at 5" in English, Gujarati or Hindi, and it finds the right place. In the morning Swasthi tells you when the day becomes yours again, and can read it aloud.
+- **The day.** Write or say "doctor tomorrow at 5" in English, Gujarati or Hindi, and it finds the right place. "Petrol 250" is money spent, "Riya ne 300 aapvana che" is money you owe her, "Papa no birthday 14 March" goes beside his name, and "aaj mood kharab hai" becomes a page only you can read. Plain rules on your device, no AI. In the morning Swasthi tells you when the day becomes yours again, and can read it aloud.
 - **Where is it?** Ask "where did I keep the passport?" or "passport kya che?" and the answer comes from what you wrote yourself: the blue file, the steel cupboard. Plain search over your own things, no AI.
 - **Study.** Ask about a photo or a PDF and get answers tied to its pages. Make mock tests, mind maps and flashcards. What you missed comes back when it is time, one question at a time.
 - **Classes.** Each class is a kite with a lamp in it. The dotted line is the attendance the college asks for, so you see how many you can still miss, or how many bring it back.

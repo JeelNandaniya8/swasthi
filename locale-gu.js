@@ -1924,5 +1924,7 @@ window.SaathiI18n.register({
   "Another night is already written for these hours.": "આ કલાકો માટે બીજી રાત લખેલી છે.",
   "Three short nights in a row. Tonight can begin a little earlier.": "સળંગ ત્રણ રાત ઓછી ઊંઘ. આજની રાત થોડી વહેલી શરૂ થઈ શકે.",
   "See your nights": "તમારી રાતો જુઓ",
-  "Note down {title}": "{title} ની નોંધ લખો"
+  "Note down {title}": "{title} ની નોંધ લખો",
+  "A page only you can read.": "ફક્ત તમે વાંચી શકો એવું પાનું.",
+  "every {count} months": "દર {count} મહિને"
 });
