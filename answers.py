@@ -14,6 +14,7 @@ import money
 import month
 import people
 import supplies
+import water
 import week
 from together import read_all
 from workspace_hub import other_names, search_pattern
@@ -48,6 +49,8 @@ def named(column, words):
 
 
 def spent(cur, uid, words, ask, now, zone):
+    if ask.get('kind') == 'most':
+        return heaviest(cur, uid, ask, now, zone)
     first, last = day_of(ask.get('from')), day_of(ask.get('to'))
     if not timedelta(0) <= last - first <= WIDEST:
         raise ValueError('Choose a valid date.')
@@ -61,6 +64,19 @@ def spent(cur, uid, words, ask, now, zone):
         (f'SELECT COALESCE(SUM(p.amount),0) AS amount FROM bill_payments p JOIN bills b ON b.id=p.bill_id WHERE p.user_id=%s AND p.paid_at>=%s AND p.paid_at<%s{title}', (uid, since, until, *more)),
     ])
     return {'amount': str(total[0]['amount']), 'many': total[0]['many'], 'bills': str(paid[0]['amount']), 'items': [{'title': row['note'], 'amount': str(row['amount'])} for row in most]}
+
+
+def heaviest(cur, uid, ask, now, zone):
+    """What took the most, a paid bill standing among the rest."""
+    first, last = day_of(ask.get('from')), day_of(ask.get('to'))
+    if not timedelta(0) <= last - first <= WIDEST:
+        raise ValueError('Choose a valid date.')
+    since, until = (datetime.combine(day, time(), zone) for day in (first, last + timedelta(days=1)))
+    cur.execute("""SELECT MIN(title) AS title,SUM(amount) AS amount FROM (
+            SELECT note,amount FROM money_entries WHERE user_id=%s AND kind='spent' AND note<>'' AND happened_on BETWEEN %s AND %s
+            UNION ALL SELECT b.title,p.amount FROM bill_payments p JOIN bills b ON b.id=p.bill_id WHERE p.user_id=%s AND p.amount>0 AND p.paid_at>=%s AND p.paid_at<%s
+        ) AS gone(title,amount) GROUP BY LOWER(title) ORDER BY 2 DESC,1 LIMIT 4""", (uid, first, last, uid, since, until))
+    return {'kind': 'most', 'items': [{'title': row['title'], 'amount': str(row['amount'])} for row in cur.fetchall()]}
 
 
 def owed(cur, uid, words, ask, now, zone):
@@ -134,12 +150,16 @@ def past(cur, uid, words, ask, now, zone):
     wanted = day_of(ask.get('from'))
     if not timedelta(0) <= now.astimezone(zone).date() - wanted <= WIDEST:
         raise ValueError('Choose a valid date.')
-    since, until = (datetime.combine(one, time(), zone) for one in (wanted, wanted + timedelta(days=1)))
+    end = day_of(ask.get('to')) if ask.get('to') else wanted
+    if not timedelta(0) <= end - wanted <= timedelta(days=31):
+        raise ValueError('Choose a valid date.')
+    since, until = (datetime.combine(one, time(), zone) for one in (wanted, end + timedelta(days=1)))
     done, money_out, pages = read_all(cur, [
-        (week.FINISHED, {'uid': uid, 'start': wanted, 'end': wanted, 'since': since, 'until': until, 'shown': 60}),
-        ("SELECT COALESCE(SUM(amount),0) AS amount FROM money_entries WHERE user_id=%s AND kind='spent' AND happened_on=%s", (uid, wanted)),
-        ('SELECT content FROM journal_entries WHERE user_id=%s AND entry_date=%s ORDER BY id LIMIT 3', (uid, wanted))])
-    return {'day': wanted.isoformat(), 'spent': str(money_out[0]['amount']), 'pages': [shorten(row['content'], 160, placeholder='…') for row in pages],
+        (week.FINISHED, {'uid': uid, 'start': wanted, 'end': end, 'since': since, 'until': until, 'shown': 60}),
+        ("SELECT COALESCE(SUM(amount),0) AS amount FROM money_entries WHERE user_id=%s AND kind='spent' AND happened_on BETWEEN %s AND %s", (uid, wanted, end)),
+        ('SELECT content FROM journal_entries WHERE user_id=%s AND entry_date BETWEEN %s AND %s ORDER BY entry_date DESC,id LIMIT 3', (uid, wanted, end))])
+    return {'day': wanted.isoformat(), 'spent': str(money_out[0]['amount']), # A whole week is told without the journal: a heavy page is not put before someone who asked only what they did.
+            'pages': [shorten(row['content'], 160, placeholder='…') for row in pages] if end == wanted else [],
             'items': [{'kind': row['kind'], 'title': row['title']} for row in done if row['title'] and row['kind'] != 'journal'][:12]}
 
 
@@ -289,7 +309,42 @@ def where(cur, uid, words, ask, now, zone):
     return {'items': [{'title': row['title'], 'place': row['place']} for row in cur.fetchall()]}
 
 
-ANSWERS = {'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
+def times(cur, uid, words, ask, now, zone):
+    """On how many days a habit was kept, and when it last was."""
+    first, last = day_of(ask.get('from')), day_of(ask.get('to'))
+    if not timedelta(0) <= last - first <= WIDEST:
+        raise ValueError('Choose a valid date.')
+    name, values = named('h.name', words)
+    cur.execute(f"""SELECT h.name,COUNT(e.id) FILTER (WHERE e.entry_date>=%s) AS many,MAX(e.entry_date) AS day FROM habits h LEFT JOIN habit_entries e ON e.habit_id=h.id AND e.entry_date<=%s
+        WHERE h.user_id=%s AND (h.active OR %s){name} GROUP BY h.id,h.name ORDER BY many DESC,h.id LIMIT 6""", (first, last, uid, bool(words), *values))
+    return {'items': [{'title': row['name'], 'many': row['many'], 'day': row['day'] and row['day'].isoformat()} for row in cur.fetchall()]}
+
+
+def number(cur, uid, words, ask, now, zone):
+    """Somebody's telephone number, or a number that was kept as a place: the locker, the account."""
+    if not words:
+        raise ValueError('Ask it in another way.')
+    name, values = named('name', words)
+    cur.execute(f'SELECT name,phone FROM people WHERE user_id=%s{name} ORDER BY phone=%s,id LIMIT %s', (uid, *values, '', SHOWN))
+    items = [{'title': row['name'], 'phone': row['phone']} for row in cur.fetchall()]
+    if not any(item['phone'] for item in items):
+        title, values = named('title', words)
+        cur.execute(f"SELECT title,place FROM home_things WHERE user_id=%s AND place ~ '[0-9]'{title} ORDER BY id DESC LIMIT %s", (uid, *values, SHOWN))
+        items = [{'title': row['title'], 'place': row['place']} for row in cur.fetchall()] or items
+    return {'items': items}
+
+
+def glad(cur, uid, words, ask, now, zone):
+    """What was good once. Three of them by chance, so the answer is not always the same."""
+    cur.execute('SELECT words,MAX(day) AS day FROM moments WHERE user_id=%s GROUP BY words ORDER BY random() LIMIT 3', (uid,))
+    return {'items': [{'title': row['words'], 'day': row['day'].isoformat()} for row in cur.fetchall()]}
+
+
+def drank(cur, uid, words, ask, now, zone):
+    return water.drunk(cur, uid, now.astimezone(zone).date())
+
+
+ANSWERS = {'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
 
 
 def register(app, b):

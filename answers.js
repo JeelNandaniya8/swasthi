@@ -69,6 +69,28 @@
     const one=()=>{if(bits[n]==='-'){n++;return -one()}if(bits[n]==='('){n++;const inside=plus();if(bits[n++]!==')')throw 0;return inside}const value=Number(bits[n++]);if(Number.isNaN(value))throw 0;return value},times=()=>{let value=one();while(bits[n]==='*'||bits[n]==='/')value=bits[n++]==='*'?value*one():value/one();return value},plus=()=>{let value=times();while(bits[n]==='+'||bits[n]==='-')value=bits[n++]==='+'?value+times():value-times();return value};
     try{const value=plus();return n===bits.length&&Number.isFinite(value)?{about:'sum',value:Number(value.toFixed(4))}:null}catch{return null}
   }
+  /** What took the most, how often, how much water, whose number, what was good, and a whole week looked back on. */
+  function ofMore(text,words,now){
+    const line=say(text).replace(/[?।.!]+\s*$/u,'').replace(/\s+/g,' ').trim(),clean=list=>list.filter(word=>!SMALL.has(word)&&!Object.values(SPAN).some(re=>re.test(word))&&!BEFORE.test(word)&&!/^\d+$/.test(word)).map(word=>word.replace(/(?<=[\p{L}\p{M}]{2})(?:ને|નો|ની|નું|ના|માં|એ)$/u,'')).slice(0,4),many=words.some(word=>W.much.test(word));
+    // "Sauthi vadhare kharch shema thayo?"
+    if(/(?:^| )(?:most|sauthi|sab ?se|સૌથી|सबसे)(?= )/u.test(line)&&(words.some(word=>W.spend.test(word))||/(?:^| )(?:money|paisa|paise|પૈસા|पैसे|पैसा)(?= |$)/u.test(line)&&/(?:^| )(?:go|went|goes|gay[aou]|gaye|ગયા|गए|गये)(?= |$)/u.test(line))&&!/\d{3}/.test(line)){const got=span(words,now);return {about:'spent',kind:'most',...got,words:[]}}
+    if(many&&!/(?:^| )(?:should|must|can|need|joie|joiye|chahiye|pivu|pivanu|જોઈએ|चाहिए)(?= |$)/u.test(line)&&/(?:^| )(?:water|paa?ni|પાણી|पानी)(?= |$)/u.test(line)&&/(?:^| )(?:drink|drank|drunk|pi+dh\p{L}*|piy[aeou]\p{L}*|પીધ[\p{L}\p{M}]*|पिय[\p{L}\p{M}]*|पी)(?= |$)/u.test(line))return {about:'water'};
+    // "Ravi no number shu che?" A roll number is not a telephone, and is looked for among the things that were given a place.
+    const whose=/^(?:what(?:s| is) )?(?:my |the )?(.{2,40}?)(?: (?:no|nu|na|ka|ki)|નો|ના| નો| का)? (?:(?:phone|mobile|contact|whatsapp|ફોન|મોબાઇલ|फ़ोन|फोन|मोबाइल) )?(?:number|nambar|nambr|નંબર|नंबर)(?: (?:(?:shu|su|shun|kya|kayo|aap|aapo|apo|batav|batavo|bata|batao|do|de|shodh|શું|કયો|આપો|આપ|બતાવો|क्या|दो|बताओ)|che|chhe|hai|છે|है))*$/u.exec(line);
+    if(whose&&(words.some(word=>W.what.test(word))||/(?:aap|apo|aapo|batav\p{L}*|bata|batao|do|de|shodh|આપો|આપ|બતાવો|दो|बताओ)$/u.test(line)||/\?\s*$/.test(text))){const named=plainly(clean(whose[1].split(' ')));if(named.length)return {about:'number',words:named}}
+    if(/^(?:what (?:made|makes) me (?:happy|glad|smile)|what do i (?:like|love)|(?:mane|mne|mujhe) (?:shu |su |shun |kya )+(?:gam[et]\p{L}*|gamtu|achh?a lag\p{L}*|pasand)(?: (?:che|chhe|hatu|hai|tha))?|(?:hu|main) (?:kyare|shema|kab|kisme) khush (?:hato|hati|thayo|thai|tha|thi)|મને શું (?:ગમે|ગમતું)(?: (?:છે|હતું))?|मुझे क्या (?:पसंद|अच्छा लगता)(?: (?:है|था))?)$/u.test(line))return {about:'glad'};
+    // "Gaya athvadiye shu karyu?" looks back on all of its days.
+    if(words.some(word=>SPAN.week.test(word))&&/(?:^| )(?:what (?:did i do|have i done|happened)|(?:me |mane )?(?:shu |su |shun )+(?:kary[ua]|kidhu|thayu)|(?:kya )+(?:kiya|hua)|(?:શું )+(?:કર્યું|કર્યુ|થયું|કીધું)|(?:क्या )+(?:किया|हुआ))(?= |$)/u.test(line)){const got=span(words,now);return {about:'past',from:got.from,to:got.to,when:got.when}}
+    // "Gym ketli vaar gayo aa mahine?" With no stretch named, a month is meant.
+    const often=/(?:^| )(?:how many (?:times|days)|how often|ket?l[aiou] (?:divas|divso|vaa?r|vakhat)|kitn[aei] (?:din|baar|bar)|કેટલા દિવસ|કેટલી (?:વાર|વખત)|कितने दिन|कितनी बार)(?= |$)/u.exec(line);
+    if(often&&!/(?:^| )(?:since|left|until|till|baki|bachya|chal\p{L}*|last|thi|se|pachhi|pachi|until|thase|thashe|che|chhe|hai|than|bunk\p{L}*|miss\p{L}*|vaat|baat|talk\p{L}*|sut\p{L}*|slept|leave|leaves|raja|બાકી|ચાલ[\p{L}\p{M}]*|થી|પછી|છે|बाकी|चल[\p{L}\p{M}]*|से|है|बात|વાત)(?= |$)/u.test(line)&&/(?:^| )(?:did|have|go|went|gay[aou]|gai|gaye|kary[aou]|kari|thai|thayu|thayo|kidh[aiou]|kiya|ki|kiye|hui|hua|ગયો|ગઈ|ગયા|કર્યું|કર્યો|કરી|થઈ|થયું|गया|गई|किया|की|हुई|हुआ)(?= |$)/u.test(line)){
+      const got=span(words,now),spoken=Object.entries(SPAN).some(([name,re])=>name!=='tomorrow'&&words.some(word=>re.test(word))),names=clean(words.filter(word=>!W.much.test(word)&&!W.days.test(word)&&!/^(?:how|often|times?|vaa?r|vakhat|baar|bar|habits?|go|went|going|વાર|વખત|આદત|बार|आदत|ગયો|गया)$/u.test(word)));
+      return names.length||/habit|આદત|आदत/iu.test(line)?{about:'times',...(spoken?got:span(['month'],now)),words:names}:null;
+    }
+    // "Ketla divas thi kasrat nathi kari?" asks when it last was.
+    if(/(?:^| )(?:ket?la (?:divas|time|samay) ?thi|kitne din ?se|how long|કેટલા (?:દિવસ|સમય) ?થી|कितने दिन ?से)(?= )/u.test(line)&&/(?:^| )(?:nathi|nahi|nahin|haven’t|haven't|have not|નથી|नहीं)(?= )/u.test(line)&&!['talk','sleep'].some(name=>words.some(word=>W[name].test(word)))){const names=clean(words.filter(word=>!W.much.test(word)&&!W.days.test(word)&&!/^(?:thi|se|nathi|nahi|nahin|samay|time|haven|t|not|how|long|gay[aou]|gai|ki|kiya|done|been|થી|નથી|સમય|से|नहीं|गया|की)$/u.test(word)));return names.length&&names.length<4?{about:'last',words:names}:null}
+    return null;
+  }
   /** What is being asked, or null when it is not one of the things Swasthi can answer in a sentence. */
   function asked(text,now,parse){
     const feast=(typeof module!=='undefined'?require('./festivals.js'):window.SwasthiFestivals)?.asked(text,now.slice(0,10));if(feast)return feast;
@@ -79,7 +101,7 @@
     if(new RegExp('^(?:help|madad|મદદ|मदद)$|^(?:'+self+' )?(?:(?:tu|tame|tum|aap|તું|તમે|तुम|आप) )?(?:mane |mujhe )?(?:shu|su|shun|kya|kai rite|શું|क्या) (?:shu |kya )?(?:madad )?(?:kari shak\\p{L}*|kare che|karo cho|kar sakt\\p{L}*|કરી શક[\\p{L}\\p{M}]*|કરે છે|કરો છો|कर सकत[\\p{L}\\p{M}]*)(?: (?:che|hai|ho|છે|है|हो))?(?: '+self+')?$|^what can (?:you|swasthi|i) (?:do|write|say|ask)(?: here)?$|^how (?:do i|to|does) (?:use )?(?:this|swasthi|it)(?: work)?$|^(?:ahi|ahiya|ahi ya|yaha|yahan|અહીં|यहाँ|यहां) (?:shu|su|kya|શું|क्या) (?:lakh\\p{L}*|likh\\p{L}*|લખ[\\p{L}\\p{M}]*|लिख[\\p{L}\\p{M}]*)(?: (?:che|hai|છે|है))?$','iu').test(plain))return {about:'hello',lost:true};
     // "Chaavi kya che?" If a place was written, it is said at once.
     const lost=/^(?:where (?:is|are|did i (?:keep|put|leave)|have i (?:kept|put)) )(?:the |my )?(.{2,50}?)[?.!]*$/iu.exec(text.trim())||/^(?:(?:mari|maru|maro|mara|meri|mera|mere|મારી|મારું|મારો|मेरी|मेरा) )?(.{2,50}?) (?:(?:me |mane |મેં |मैंने )?(?:kya+n?|kaha+n?|kidhar|ક્યાં|कहाँ|कहां|किधर)) (?:(?:muk|rakh|ra+kh|mu+k|park kar)\p{L}*|che|chhe|hai|hain|chhe|મ[ૂુ]ક[\p{L}\p{M}]*|રાખ[\p{L}\p{M}]*|છે|रख[\p{L}\p{M}]*|है|हैं)(?: (?:che|chhe|hai|hain|hati|hatu|hato|tha|thi|છે|હતી|હતું|હતો|है|हैं|था|थी))?[?.!]*$/iu.exec(text.trim());
-    if(lost){const named=(say(lost[1]).match(/[\p{L}\p{M}\p{N}]+/gu)||[]).filter(word=>!SMALL.has(word));if(named.length&&named.length<5)return {about:'where',words:named}}
+    if(lost&&!/(?:^|\s)(?:number|nambar|nambr|નંબર|नंबर)$/iu.test(lost[1])){const named=(say(lost[1]).match(/[\p{L}\p{M}\p{N}]+/gu)||[]).filter(word=>!SMALL.has(word));if(named.length&&named.length<5)return {about:'where',words:named}}
     // "Friday shu che?" and "24 january e shu che?" ask for that day.
     const which=/^(?:what(?:’s|'s| is) (?:on |there on )?)(.{3,30}?)[?.!]*$/iu.exec(text.trim())||/^(.{3,30}?)(?: ?(?:e|ae|ne|ko|ma|na)|એ| એ| ને| को)? (?:shu|su|shun|kya|શું|क्या)(?: (?:shu|kya))? (?:che|chhe|hai|plan|છે|है)(?: (?:che|hai))?[?.!]*$/iu.exec(text.trim());
     if(which&&!/(?:week|month|year|athvadi|haft|mahin|varsh|અઠવાડ|મહિન|વર્ષ|हफ़|हफ्|महीन|साल)/iu.test(which[1])){const got=parse?.(which[1],now);if(got?.day&&got.day>=now.slice(0,10)&&!got.clock&&got.title.replace(/[\s.?]/g,'').toLocaleLowerCase()===which[1].replace(/[\s.?]/g,'').toLocaleLowerCase())return {about:'day',from:got.day}}
@@ -87,6 +109,7 @@
     if(/^(?:thanks|thank you|thank u|thx|love you|i love you|aabhar|abhar|dhanyavad|dhanyavaad|shukriya|આભાર|ધન્યવાદ|शुक्रिया|धन्यवाद)(?: (?:swasthi|so much|a lot|ji|yaar|bhai))*$/iu.test(plain))return {about:'hello',thanks:true};
     const words=say(text).match(/[\p{L}\p{M}\p{N}]+/gu)||[];if(words.length<2||words.length>14||/^how to /iu.test(text))return null;
     const has=(...names)=>names.some(name=>words.some(word=>W[name].test(word)));
+    const more_=ofMore(text,words,now);if(more_)return more_;
     if(words.some(word=>/^(?:ask|remind|yaad|yad|puch\p{L}*|poochh?\p{L}*|plan|buy|યાદ|પૂછ[\p{L}\p{M}]*|याद|पूछ[\p{L}\p{M}]*)$/u.test(word)))return null;
     // What is left over names the one thing meant.
     const rest=(...names)=>words.filter(word=>!SMALL.has(word)&&!names.some(name=>W[name].test(word))&&!Object.values(SPAN).some(re=>re.test(word))&&!BEFORE.test(word)&&!/^\d+$/.test(word)&&!/^(?:taarikh|tarikh|તારીખ|तारीख)$/u.test(word)).map(word=>word.replace(/(?<=[\p{L}\p{M}]{2})(?:ને|નો|ની|નું|ના|માં|એ)$/u,'')).filter(Boolean).slice(0,4);
@@ -166,7 +189,7 @@
   const READING={pressure:'Blood pressure',sugar:'Blood sugar',temperature:'Temperature',weight:'Weight',oxygen:'Oxygen'},UNIT={sugar:'mg/dL',weight:'kg',oxygen:'%'};
   const NAMED={plan:'{title}: {day}.',exam:'{title} is on {day}.',meeting:'{title} is on {day}.',class:'{title} is on {day}.',supply:'{title} runs out on {day}.',birthday:'{title}’s birthday is on {day}.',bill:'{title} is to be paid by {day}.'};
   const NONE={plan:'No meeting is waiting.',exam:'No exam is written here.',meeting:'No meeting is waiting.',class:'No class is written here.',birthday:'No birthday is written here yet.',bill:'No bill is waiting.',supply:'Nothing is being counted yet.'};
-  const PLACE={plan:['calendar','Calendar'],came:['money','Money'],last:['calendar','Calendar'],where:['home','Home'],now:['calendar','Calendar'],sum:['',''],attendance:['classes','Classes'],saved:['dreams','Dreams'],festival:['calendar','Calendar'],spent:['money','Money'],left:['money','Money'],owed:['debts','Lent and borrowed'],talked:['people','Your people'],reading:['body','Health'],hurt:['body','Health'],past:['week','Your week'],slept:['sleep','Sleep'],waiting:['tasks','Planner'],day:['calendar','Calendar'],exam:['exams','Exams'],meeting:['meetings','Meetings'],class:['classes','Classes'],birthday:['people','Your people'],bill:['bills','Bills'],supply:['supplies','What runs out'],hello:['chat','']};
+  const PLACE={times:['habits','Habits'],water:['habits','Habits'],number:['people','Your people'],glad:['moments','Good moments'],plan:['calendar','Calendar'],came:['money','Money'],last:['calendar','Calendar'],where:['home','Home'],now:['calendar','Calendar'],sum:['',''],attendance:['classes','Classes'],saved:['dreams','Dreams'],festival:['calendar','Calendar'],spent:['money','Money'],left:['money','Money'],owed:['debts','Lent and borrowed'],talked:['people','Your people'],reading:['body','Health'],hurt:['body','Health'],past:['week','Your week'],slept:['sleep','Sleep'],waiting:['tasks','Planner'],day:['calendar','Calendar'],exam:['exams','Exams'],meeting:['meetings','Meetings'],class:['classes','Classes'],birthday:['people','Your people'],bill:['bills','Bills'],supply:['supplies','What runs out'],hello:['chat','']};
   /** The sentence, a few smaller lines under it, and whether anything was found. */
   function told(ask,got){
     if(ask.thanks)return {found:true,line:t('Always here for you.'),more:[]};
@@ -183,6 +206,25 @@
     if(ask.about==='now'){const at=new Date();return ask.kind==='time'?{found:true,line:window.SaathiClock.say(at,{hour:'numeric',minute:'2-digit'})+'.',more:[window.SaathiClock.say(at,{weekday:'long',day:'numeric',month:'long'})+'.']}:{found:true,line:window.SaathiClock.say(at,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.',more:(window.SwasthiFestivals?.on(window.SaathiClock.date())||[]).map(item=>window.SwasthiFestivals.named(item,document.documentElement.lang)+'.')}}
     if(ask.about==='sum')return {found:true,line:new Intl.NumberFormat((document.documentElement.lang||'en')+'-IN',{maximumFractionDigits:4}).format(ask.value),more:[]};
     const word=(ask.words||[]).join(' '),items=got.items||[],first=items[0];
+    if(got.about==='spent'&&got.kind==='most'){
+      const when=t(ask.when);if(!first)return {found:true,line:fill('{when}: nothing is written as spent.',{when}),more:[]};
+      return {found:true,line:fill('{when}: most went on {title}, {amount}.',{when,title:first.title,amount:rupees(first.amount)}),more:items.slice(1).map(item=>item.title+': '+rupees(item.amount)),note:'Only what you wrote down is counted.'};
+    }
+    if(got.about==='times'){
+      if(!first)return {found:!word,line:t('No habit is written here yet.'),more:[]};
+      const when=t(ask.when),line=item=>fill(item.many===1?'{title}: 1 day.':'{title}: {count} days.',{title:item.title,count:number(item.many)}),seen=first.day?fill('The last time was {day}.',{day:date(first.day)}):'';
+      return {found:true,line:when+'. '+line(first),more:items.length>1?items.slice(1).map(line):[seen].filter(Boolean)};
+    }
+    if(got.about==='water'){
+      const glasses=value=>fill(value===1?'1 glass':'{count} glasses',{count:number(value)});
+      return {found:true,line:got.today?fill('{amount} of water so far today.',{amount:glasses(got.today)}):t('No water is written for today yet.'),more:got.days.length?got.days.slice(0,3).map(item=>date(item.day)+': '+glasses(item.glasses)):got.today?[]:[t('Say “I drank a glass of water” each time, and Swasthi counts.')]};
+    }
+    if(got.about==='number'){
+      if(!first)return {found:false,line:'',more:[]};
+      if(!first.phone&&!first.place)return {found:true,line:fill('{name}’s number is not written here yet.',{name:first.title}),more:[t('It can be added on the Your people page.')]};
+      const line=item=>item.title+': '+(item.phone||item.place);return {found:true,line:line(first),more:items.slice(1).filter(item=>item.phone||item.place).map(line),call:first.phone&&first};
+    }
+    if(got.about==='glad')return first?{found:true,line:first.title,more:[date(first.day,first.day.slice(0,4)!==window.SaathiClock.date().slice(0,4)),...items.slice(1).map(item=>item.title)]}:{found:true,line:t('No good moment is kept here yet.'),more:[t('When something small goes well, tell me. I will keep it for a harder day.')]};
     if(got.about==='spent'){
       const amount=Number(got.amount),bills=Number(got.bills),when=t(ask.when);if(!amount&&!bills)return {found:!word,line:fill('{when}: nothing is written as spent.',{when}),more:[]};
       const more=items.length>1||first&&first.title.toLocaleLowerCase()!==word?items.map(item=>item.title+': '+rupees(item.amount)):[];if(amount&&bills)more.push(fill('Bills paid: {amount}',{amount:rupees(bills)}));
@@ -245,7 +287,7 @@
       return {found:true,line:got.day===window.SaathiClock.date()?fill('Last night you slept {time}.',{time:long(got.last)}):fill('You slept {time}, up to {day}.',{time:long(got.last),day:date(got.day)}),more:got.nights>1?[fill('About {time} a night, over {count} nights.',{time:long(got.usual),count:number(got.nights)})]:[]};
     }
     if(got.about==='past'){
-      const day=date(got.day),SAID={task:'Finished: {title}',bill:'{title} is paid.',talk:'You talked to {title}.',story:'A story from {title}.'},more=[...new Set(items.map(item=>SAID[item.kind]?fill(SAID[item.kind],{title:item.title}):item.title))];
+      const day=ask.to&&ask.to!==ask.from?t(ask.when):date(got.day),SAID={task:'Finished: {title}',bill:'{title} is paid.',talk:'You talked to {title}.',story:'A story from {title}.'},more=[...new Set(items.map(item=>SAID[item.kind]?fill(SAID[item.kind],{title:item.title}):item.title))];
       if(Number(got.spent))more.push(fill('{amount} was spent.',{amount:rupees(got.spent)}));
       if(!more.length&&!got.pages.length)return {found:true,line:fill('{day}: nothing is written.',{day}),more:[]};
       // A page of the journal is shown, and never read out: others may be in the room.

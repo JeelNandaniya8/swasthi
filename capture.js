@@ -107,7 +107,11 @@
 
   /** now is the person's local "YYYY-MM-DDTHH:MM". Returns a guess; the person confirms it. */
   const whereabouts=text=>/(?:^| )(?:kya+n?|kaha+n?|kidhar|where|ક્યાં|कहाँ|कहां|किधर)(?= |$)/iu.test(text);
+  // "Mahina na chhella divase rent" falls on the 31st, the 30th or the 28th, whichever the month has.
+  const MONTH_END=/(?<![\p{L}\p{M}])(?:(?:on )?(?:the )?last day of (?:the|every|each|this) month|(?:(aa|this|आ|इस) )?(?:dar |har )?mahina ?na chhell?[ae] divas[ea]?|(?:(?:dar|har|दर|हर|દર) )?(?:મહિનાના છેલ્લા દિવસે|महीने के (?:आख़िरी|आखिरी) दिन|mahine ke aakhri din)|(?:every |at |at the )?month ?end)(?![\p{L}\p{M}])/iu;
   function parse(raw,now){
+    const end=MONTH_END.exec(raw);
+    if(end){const [y,m]=now.split('-').map(Number),day=new Date(Date.UTC(y,m,0)).getUTCDate(),once=/^(?:aa|on the last day of this|the last day of this|last day of this|इस) /iu.test(end[0]),got=parse(String(raw).replace(end[0],(once?'':'dar mahine ')+day+' tarikhe'),now);if(got)return {...got,month_end:!once,text:String(raw).replace(/\s+/g,' ').trim()}}
     // A copied WhatsApp message starts with its time and sender. A note keeps them; everything else reads only the message.
     const whole=String(raw).replace(/\s+/g,' ').trim(),original=whole.replace(/^\[[^\]]*\d{1,2}[:.]\d{2}[^\]]*\] [^:]{1,60}: (?=\S)/u,'').replace(/^(remind me (?:(?:today|tomorrow|tonight) )?)(?=\d{1,2}(?::\d\d)? to [a-z])/iu,'$1at '),today=now.slice(0,10);
     const bank=BANK?.read(raw,today);if(bank)return {...parse('spent 1 tea',now),...(bank.code?{kind:'note',title:'•••',name:'•••',amount:null,code:true}:{...bank,name:bank.title,bank:true}),text:whole};
@@ -159,6 +163,8 @@
     measure('sugar','sugar|blood sugar|diabetes|glucose|સુગર|શુગર|ડાયાબિટીસ|शुगर|ग्लूकोज','(\\d{2,3})(?![\\d.])',40,900,'(?! ?(?:kg|kilo|g|gm|gram|rs|rupees|rupiya|₹|કિલો|ગ્રામ|રૂપિયા|किलो|ग्राम|रुपये))');
     measure('temperature','fever|temperature|tav|taav|bukhar|તાવ|बुखार','(\\d{2,3}(?:\\.\\d)?)(?![\\d.])',35,110);
     measure('weight','weight|vajan|vajn|વજન|वज़न|वजन','(\\d{1,3}(?:\\.\\d{1,2})?)(?![\\d.])',2,300);
+    // Nobody buys "72 kg" of nothing. Said alone, it is what the scale showed.
+    if(!reading&&!asked&&!kindWord){const scale=/^(?:aaje |aaj |today )?(\d{2,3}(?:\.\d{1,2})?) ?(?:kg|kgs|kilo|કિલો|किलो)[.।]?$/iu.exec(text.trim());if(scale&&+scale[1]>=25&&+scale[1]<=250)reading={kind:'weight',value:scale[1],second:null}}
     measure('oxygen','oxygen|spo2|ઓક્સિજન|ऑक्सीजन','(\\d{2,3})(?!\\d)',50,100);
     if(reading)reading.meal=reading.kind!=='sugar'?'':/fasting|before food|khali pet|bhukhya|ભૂખ્યા|ખાલી પેટ|खाली पेट/iu.test(text)?'fasting':/after (?:food|lunch|dinner|breakfast|eating)|jamya pachi|khane ke baad|જમ્યા પછી|खाने के बाद/iu.test(text)?'after':'';
     // "Ba nu bp 150/90" is Ba's number. It must never stand among one's own, so it is kept as a note.
@@ -171,6 +177,8 @@
     const expires=!reading&&/(?<![\p{L}\p{M}])(?:vimo|insurance|licen[cs]e|passport|puc|policy|visa|subscription|pass|card|વીમો|લાઇસન્સ|પાસપોર્ટ|પીયુસી|પૉલિસી|પોલિસી|बीमा|लाइसेंस|पासपोर्ट|पॉलिसी) .*(?:(?:pur[oi]|khatam|khalas) th[\p{L}]*|pat[ei] (?:che|chhe|jay|jashe)|khatam ho\p{L}*|પૂર[ોી] થ[\p{L}\p{M}]*|ખતમ થ[\p{L}\p{M}]*|खत्म हो|ख़त्म हो)/iu.test(original)||!reading&&/(?:^|[^\p{L}\p{M}])(?:expires?|expiry|warranty|guarantee|valid till|valid until|પૂરી થાય|વોરંટી|એક્સપાયર|वारंटी|एक्सपायर|समाप्त)(?![\p{L}\p{M}])/iu.test(text);
     let repeats=null;
     for(const name of ['daily','weekly','monthly','yearly'])if(!repeats&&find(W[name]))repeats=name;
+    // A wedding day comes back every year, though nobody says so.
+    if(!repeats&&!asked&&!/[₹?]|(?<![\d])\d{3}(?!\d)|(?<![\p{L}])(?:gift|party|cake|book|buy|plan|card|ભેટ|પાર્ટી|गिफ्ट)(?![\p{L}])/iu.test(original)&&/(?<![\p{L}\p{M}])(?:anniversary|lagna ?tithi|lagn ?tithi|punya ?tithi|shaadi ki saalgirah|saalgirah|salgirah|લગ્નતિથિ|લગ્ન તિથિ|પુણ્યતિથિ|એનિવર્સરી|सालगिरह|पुण्यतिथि)(?![\p{L}\p{M}])/iu.test(original)&&new RegExp('\\d{1,2}|(?:'+MONTHS.join('|')+')','iu').test(original))repeats='yearly';
     if(!repeats&&!asked&&find('(?:every|dar|har|દર|हर) \\d{1,2} (?:hours?|hrs?|kalake?|ghante|કલાકે?|घंटे)',false))repeats='daily';
     if(!repeats&&!asked){const weeks=find('(?:every|dar|har|દર|हर) (\\d{1,2}) (?:weeks?|athvadiy[ae]|haft[ae]|અઠવાડિયે|हफ़्ते|हफ्ते)');if(weeks&&+weeks[1]>=1&&+weeks[1]<=52)repeats=+weeks[1]*7}
     // "Goli divas ma 2 var" is every day.
@@ -598,7 +606,7 @@
       habit:()=>['/api/habits',{name:title,frequency:g.repeats==='weekly'||g.repeats===7?'weekly':'daily'}],
       reminder:()=>['/api/reminders',{title,note:g.long?g.text.slice(0,500):'',next_run_at:at(),recurrence:['daily','weekly'].includes(g.repeats)?g.repeats:'once',email_enabled:false}],
       meeting:()=>['/api/meetings',{title,place:'',starts_at:at(),minutes:g.minutes||60,repeats:g.repeats==='weekly'?'weekly':'once',remind_minutes:60}],
-      bill:()=>['/api/bills',{title,amount:g.amount,due_date:g.day,repeats:['monthly','yearly'].includes(g.repeats)?g.repeats:'once',remind_days:1}],
+      bill:()=>['/api/bills',{title,amount:g.amount,due_date:g.day,repeats:['monthly','yearly'].includes(g.repeats)?g.repeats:'once',remind_days:1,...(g.month_end?{month_end:true}:{})}],
       class:()=>['/api/classes',{name:title.slice(0,80),place:'',need:0,held:0,there:0,times:g.meets.map(weekday=>({weekday,starts:g.clock}))}],
       spent:()=>['/api/money/entries',{kind:'spent',amount:g.amount,note:title.slice(0,80),day:g.day&&g.day<window.SaathiClock.date()?g.day:window.SaathiClock.date()}],
       came:()=>['/api/money/entries',{kind:'came',amount:g.amount,note:title.slice(0,80),day:g.day&&g.day<window.SaathiClock.date()?g.day:window.SaathiClock.date()}],

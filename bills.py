@@ -117,7 +117,7 @@ def register(app, b):
                         raise ValueError('You have reached the limit for saved bills.')
                     cur.execute('''INSERT INTO bills(user_id,client_id,title,amount,due_date,due_day,repeats,remind_days) VALUES(%s,%s,%s,%s,%s,%s,%s,%s)
                         ON CONFLICT(user_id,client_id) DO UPDATE SET client_id=EXCLUDED.client_id RETURNING *''',
-                                (uid, client_id, title, amount, due, due.day, repeats, remind))
+                                (uid, client_id, title, amount, due, 31 if data.get('month_end') is True and repeats == 'monthly' and (due + timedelta(days=1)).day == 1 else due.day, repeats, remind))
                     row = cur.fetchone()
                     schedule(cur, uid, row)
                 conn.commit()
