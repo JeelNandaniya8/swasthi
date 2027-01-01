@@ -2390,5 +2390,6 @@ window.SaathiI18n.register({
   "Your day on the home screen": "હોમ સ્ક્રીન પર તમારો દિવસ",
   "The next thing, a bill that is near, someone to call. Never amounts or medicines. Anyone who picks up this phone can read it.": "હવે પછીનું કામ, નજીક આવેલું બિલ, કોને ફોન કરવો. રકમ કે દવા ક્યારેય નહીં. આ ફોન હાથમાં લેનાર કોઈ પણ એ વાંચી શકે.",
   "Show it there": "ત્યાં બતાવો",
-  "Take it away": "ત્યાંથી હટાવો"
+  "Take it away": "ત્યાંથી હટાવો",
+  "This is a secret code. Give it to nobody, not even someone who says they are from the bank. Swasthi does not keep it.": "આ ખાનગી કોડ છે. કોઈને ન આપો, બેંકમાંથી બોલું છું એમ કહે તેને પણ નહીં. Swasthi એ રાખતું નથી."
 });
