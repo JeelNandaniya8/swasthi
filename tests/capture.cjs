@@ -1,6 +1,13 @@
-const assert=require('node:assert/strict'),{parse,ready,spoken}=require('../capture.js');
+const assert=require('node:assert/strict'),{parse,ready,spoken,treeFor,asks}=require('../capture.js');
 const now='2027-01-05T10:00'; // Tuesday
 const check=(text,want)=>{const got=parse(text,now);for(const [key,value] of Object.entries(want))assert.deepEqual(got[key],value,`${text}: ${key} is ${JSON.stringify(got[key])}`)};
+// A question about something kept is looked for. A plan or a place to go is not.
+for(const text of ['Where did I keep the passport?','where is the gas card','passport kya che','passport kyaa mukyo','passport kahan hai','પાસપોર્ટ ક્યાં છે?','પાસપોર્ટ ક્યાં મૂક્યો','पासपोर्ट कहाँ है','चाबी कहां रखी','what did the doctor say'])assert.ok(asks(text),text);
+for(const text of ['Doctor tomorrow at 5','ask where to pay fees','passport blue file ma mukyo','kya baat hai','aaj kya karna hai','buy milk','when Ba comes, make tea'])assert.ok(!asks(text),text);
+// Money put aside grows a tree. Shopping, rent to pay and a promise for tomorrow stay what they were.
+for(const [text,name,amount] of [['put 500 aside for the laptop','laptop','500'],['I saved ₹1,200 for my laptop today.','laptop','1200'],['laptop mate 500 bachavya','laptop','500'],['aaje laptop mate 500 rupiya baju par mukya','laptop','500'],['500 bachavya laptop mate','laptop','500'],['laptop ke liye 500 bachaye','laptop','500'],['લેપટોપ માટે ૫૦૦ રૂપિયા બચાવ્યા','લેપટોપ','500'],['मेरे लैपटॉप के लिए 500 अलग रखे','लैपटॉप','500'],['Goa trip mate ₹750.50 alag rakhya','Goa trip','750.50']])check(text,{kind:'dream',aside:{name,amount},amount});
+for(const text of ['keep 500 for the milkman','buy a bag for the laptop 500','save 500 for the laptop tomorrow','remind me to put 500 aside for the laptop','Ravi ne 500 udhar aapya','pay rent 500 on 10 January'])check(text,{aside:null});
+{const some=[{id:1,name:'Laptop'},{id:2,name:'Goa with friends'},{id:3,name:'Cycle for Meera'},{id:4,name:'Cycle'}];for(const [name,id] of [['laptop',1],['new laptop',1],['goa',2],['cycle',4],['lap',null],['house',null]])assert.equal(treeFor(name,some)?.id??null,id,name)}
 check('Electricity bill 1240 on 10 January every month',{kind:'bill',title:'Electricity bill',amount:'1240',day:'2027-01-10',repeats:'monthly'});
 check('Pay rent ₹8,500 on 1st',{kind:'bill',title:'Pay rent',amount:'8500',day:'2027-02-01'});
 check('લાઇટ બિલ ₹૧૨૪૦ ૧૦ તારીખે દર મહિને',{kind:'bill',title:'લાઇટ બિલ',amount:'1240',day:'2027-01-10',repeats:'monthly'});

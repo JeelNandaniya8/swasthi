@@ -110,5 +110,5 @@
   }});
   sheet({dialog:$('debtPartSheet'),form:$('debtPartForm'),error:$('debtPartError'),close:$('debtPartClose'),back:$('debtsAdd'),save:async()=>{await back(parting,(paise(parting.returned)+paise(some.value))/100);$('debtPartSheet').close();$('debtsTitle').focus()}});
   watch($('debtsSky'),$('debtsStage'),()=>requestAnimationFrame(draw));
-  window.SaathiDebts={render};
+  window.SaathiDebts={show:pick,render};
 })();

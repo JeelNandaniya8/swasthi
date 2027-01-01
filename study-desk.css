@@ -403,6 +403,7 @@ button.day-line:hover b { text-decoration: underline; text-decoration-thickness:
 .capture:has(.capture-preview:not([hidden])) .capture-help { display: none; }
 .study-desk #captureCare .care-line { margin: 18px 0 0; }
 .capture-preview { margin-top: 20px; }
+.capture-trees { margin-top: 14px; } .capture-trees[hidden] { display: none; } .capture-trees p { margin: 0 0 2px; color: var(--muted); font-size: calc(17px*var(--text,1)); } .capture-trees button { overflow-wrap: anywhere; text-align: left; }
 .capture-kinds { display: flex; flex-wrap: wrap; gap: 4px 22px; }
 .capture-kinds button { min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--muted); font-size: calc(18px*var(--text,1)); }
 .capture-kinds button:hover { color: var(--ink); }

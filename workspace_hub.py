@@ -1,4 +1,5 @@
 """Small owned queries and a server-clock focus timer; no AI requests."""
+import re
 from contextlib import contextmanager
 from datetime import datetime, time, timedelta, timezone
 from functools import wraps
@@ -24,11 +25,74 @@ def focus_elapsed(row, now):
     return min(row['duration_seconds'], elapsed)
 
 
+# Words that only ask. What is left of "where did I keep the passport?" is "passport".
+ASKING = frozenset("""where what when which who how is are was the my our did do does i kept keep put find me mine say said called
+    kahyu kidhu kya kyaa kyan che chhe hatu hati rakhyu rakhyo rakhya rakhi mukyu mukyo mukya muki maro mari maru mara kyare ketla
+    kaha kahan kidhar kab hai hain rakha rakhe mera meri mere ne ko no ni nu na
+    ક્યાં ક્યારે શું છે રાખ્યું રાખ્યો રાખી રાખ્યા મૂક્યું મૂક્યો મૂકી મૂક્યા મુક્યું મારો મારી મારું મારા કહ્યું કીધું
+    कहाँ कहां कहा कब क्या है हैं रखा रखी रखे मेरा मेरी मेरे ने को का के की से""".split())
+ENDING = re.compile('(?<=..)(?:ને|નો|ની|નું|નાં|ના|એ)$')
+SEARCH_LIMIT = 24
+
+
 def search_pattern(value):
+    return '%' + value.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_') + '%'
+
+
+def search_words(value):
+    """Up to six words that must all be there, in any order."""
     query = value.strip()
     if not 2 <= len(query) <= 100:
         raise ValueError('Search using 2 to 100 characters.')
-    return '%' + query.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_') + '%'
+    words = [word.strip('?.,!।"\'()') for word in query.split()]
+    # Gujarati joins "of", "to" and "by" to the name: બાને and બાએ are both about બા.
+    words = [ENDING.sub('', word) for word in words]
+    return ([word for word in words if word and word.lower() not in ASKING] or [query])[:6]
+
+
+# kind, table, id, title, where else to look, a line to show, a day or a moment, an amount, what counts as still there
+SOURCES = (
+    ('note', 'quick_notes', 'id', 'title', 'content', 'content', 'NULL', 'NULL', 'TRUE'),
+    ('task', 'tasks', 'id', 'title', 'details', 'details', 'NULL', 'NULL', 'TRUE'),
+    ('thing', 'home_things', 'id', 'title', 'place', 'place', 'next_on::text', 'NULL', 'TRUE'),
+    ('key', 'home_keys', '0', 'kind', "''", 'words', 'NULL', 'NULL', 'TRUE'),
+    ('bill', 'bills', 'id', 'title', "''", "''", 'due_date::text', 'amount::text', 'active'),
+    ('reminder', 'reminders', 'id', 'title', 'note', 'note', 'next_run_at', 'NULL', "active AND kind='general'"),
+    ('meeting', 'meetings', 'id', 'title', 'place', 'place', 'starts_at', 'NULL', 'TRUE'),
+    ('person', 'people', 'id', 'name', "''", "''", 'NULL', 'NULL', 'TRUE'),
+    ('debt', 'debts', 'id', 'name', 'note', 'note', 'since::text', '(amount-returned)::text', 'closed IS NULL'),
+    ('dream', 'dreams', 'id', 'name', "''", "''", 'NULL', 'amount::text', 'TRUE'),
+    ('journal', 'journal_entries', 'id', 'title', 'content', 'content', 'entry_date::text', 'NULL', 'TRUE'),
+    ('moment', 'moments', 'id', 'words', "''", 'day::text', 'NULL', 'NULL', 'TRUE'),
+)
+
+
+def search_query(uid, words):
+    """One question to the database, whatever the number of places. Table and column names come only from SOURCES."""
+    patterns, parts, values = [search_pattern(word) for word in words], [], []
+    every = lambda text: ' AND '.join(f'{text} ILIKE %s' for _ in patterns)
+    # The line starts a little before the word that was asked for.
+    near = lambda text: f"CASE WHEN POSITION(LOWER(%s) IN LOWER({text}))>41 THEN '…'||REGEXP_REPLACE(SUBSTRING({text} FROM POSITION(LOWER(%s) IN LOWER({text}))-40 FOR 160),'^\\S*\\s+','') ELSE LEFT({text},160) END"
+    parts.append(f"""(SELECT 'conversation' AS kind,c.id,c.title,COALESCE((SELECT {near('m.content')} FROM messages m WHERE m.conversation_id=c.id
+        AND m.user_id=%s AND {every('m.content')} ORDER BY m.id DESC LIMIT 1),'') AS excerpt,NULL::text AS at,NULL::text AS amount,c.updated_at,{every('c.title')} AS named
+        FROM conversations c WHERE c.user_id=%s AND ({every('c.title')} OR EXISTS(SELECT 1 FROM messages m WHERE m.conversation_id=c.id AND m.user_id=%s AND {every('m.content')}))
+        ORDER BY named DESC,c.updated_at DESC LIMIT 6)""")
+    values += [words[0], words[0], uid, *patterns, *patterns, uid, *patterns, uid, *patterns]
+    for kind, table, number, title, more, line, at, amount, still in SOURCES:
+        text = f"CONCAT_WS(' ',{title},{more})" if kind != 'key' else 'words'
+        shown = line if line.endswith('::text') or line == "''" else near(line)
+        when = f"TO_CHAR({at} AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')" if at.endswith('_at') else at + '::text'
+        changed = {'reminders': 'created_at'}.get(table, 'updated_at')
+        parts.append(f"(SELECT '{kind}',{number},{title},{shown},{when},{amount}::text,{changed},{every(title)} AS named FROM {table} WHERE user_id=%s AND {still} AND {every(text)} ORDER BY named DESC,{changed} DESC LIMIT 6)")
+        values += [*([words[0]] * 2 if shown != line else []), *patterns, uid, *patterns]
+    told = "CONCAT_WS(' ',p.name,s.who,s.question,s.words)"
+    parts.append(f"(SELECT 'story',s.id,COALESCE(p.name,s.who),{near('s.words')},NULL,NULL,s.updated_at,FALSE FROM stories s LEFT JOIN people p ON p.id=s.person_id WHERE s.user_id=%s AND {every(told)} ORDER BY s.id DESC LIMIT 6)")
+    values += [words[0], words[0], uid, *patterns]
+    # What was decided in a meeting that is over.
+    said = "CONCAT_WS('. ',n.note,n.next_step)"
+    parts.append(f"(SELECT 'meeting',n.meeting_id,m.title,{near(said)},TO_CHAR(n.held_at AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"'),NULL,n.held_at,FALSE FROM meeting_notes n JOIN meetings m ON m.id=n.meeting_id WHERE m.user_id=%s AND {every("CONCAT_WS(' ',m.title," + said + ')')} AND {said} ILIKE ANY(%s) ORDER BY n.held_at DESC LIMIT 6)")
+    values += [words[0], words[0], uid, *patterns, patterns]
+    return f"SELECT * FROM ({' UNION ALL '.join(parts)}) found ORDER BY named DESC,updated_at DESC LIMIT {SEARCH_LIMIT}", values
 
 
 def register(app, b):
@@ -59,29 +123,10 @@ def register(app, b):
     @app.get('/api/workspace/search')
     @private
     def search(uid):
-        pattern = search_pattern(request.args.get('q', ''))
+        query, values = search_query(uid, search_words(request.args.get('q', '')))
         with db() as (_, cur):
-            cur.execute('''SELECT * FROM (
-                (SELECT 'conversation' AS kind,c.id,c.title,
-                    COALESCE((SELECT LEFT(m.content,160) FROM messages m WHERE m.conversation_id=c.id
-                        AND m.user_id=%s AND m.content ILIKE %s ORDER BY m.id DESC LIMIT 1),'') AS excerpt,c.updated_at
-                    FROM conversations c WHERE c.user_id=%s AND (c.title ILIKE %s OR EXISTS(
-                        SELECT 1 FROM messages m WHERE m.conversation_id=c.id AND m.user_id=%s AND m.content ILIKE %s))
-                    ORDER BY c.updated_at DESC LIMIT 6)
-                UNION ALL
-                (SELECT 'note',id,title,LEFT(content,160),updated_at FROM quick_notes
-                    WHERE user_id=%s AND (title ILIKE %s OR content ILIKE %s) ORDER BY updated_at DESC LIMIT 6)
-                UNION ALL
-                (SELECT 'task',id,title,LEFT(details,160),updated_at FROM tasks
-                    WHERE user_id=%s AND (title ILIKE %s OR details ILIKE %s) ORDER BY updated_at DESC LIMIT 6)
-                UNION ALL
-                (SELECT 'moment',id,words,day::text,updated_at FROM moments WHERE user_id=%s AND words ILIKE %s ORDER BY id DESC LIMIT 6)
-                UNION ALL
-                (SELECT 'story',s.id,COALESCE(p.name,s.who),LEFT(s.words,160),s.updated_at FROM stories s LEFT JOIN people p ON p.id=s.person_id
-                    WHERE s.user_id=%s AND (s.words ILIKE %s OR s.question ILIKE %s OR s.who ILIKE %s) ORDER BY s.id DESC LIMIT 6)
-                ) found ORDER BY updated_at DESC LIMIT 24''',
-                (uid, pattern, uid, pattern, uid, pattern, uid, pattern, pattern, uid, pattern, pattern, uid, pattern, uid, pattern, pattern, pattern))
-            items = [{**dict(row), 'updated_at': row['updated_at'].isoformat()} for row in cur.fetchall()]
+            cur.execute(query, values)
+            items = [{key: value.isoformat() if key == 'updated_at' else value for key, value in row.items() if key != 'named'} for row in cur.fetchall()]
         return jsonify(items=items)
 
     @app.get('/api/workspace/today')

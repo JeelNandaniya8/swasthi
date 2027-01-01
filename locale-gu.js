@@ -1881,5 +1881,13 @@ window.SaathiI18n.register({
   "Some": "ઠીકઠીક",
   "A good amount": "સારી એવી",
   "Plenty": "ભરપૂર",
-  "Energy": "ઊર્જા"
+  "Energy": "ઊર્જા",
+  "Which one is it for?": "આ શેના માટે છે?",
+  "Something new": "કંઈક નવું",
+  "Nothing is growing yet. Plant it first.": "હજી કંઈ વાવ્યું નથી. પહેલાં એ વાવો.",
+  "Your coursework and its dates, if you connect it.": "જોડો તો તમારું ક્લાસનું કામ અને એની તારીખો.",
+  "A word is enough. Ask where the passport is, or what Ba said.": "એક શબ્દ પૂરતો છે. પાસપોર્ટ ક્યાં છે કે બાએ શું કહ્યું હતું, એમ પૂછો.",
+  "Where is the passport?": "પાસપોર્ટ ક્યાં છે?",
+  "Find it": "શોધો",
+  "Swasthi will look in everything you have kept.": "તમે સાચવેલા બધામાં Swasthi શોધશે."
 });

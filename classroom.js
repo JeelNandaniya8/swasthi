@@ -98,7 +98,7 @@ async function open(){
  }
  progress.textContent=t('working');try{await load();if(callbackResult){error.textContent=t(callbackResult);callbackResult=null}}catch(e){error.textContent=failure(e);body.append(button(t('retry'),()=>run(load)))}finally{progress.textContent=''}
 }
-function labels(){document.querySelectorAll('[data-classroom]').forEach(b=>b.textContent=t('open'))}
+function labels(){document.querySelectorAll('[data-classroom]').forEach(b=>(b.querySelector('b')||b).textContent=t('open'))}
 function connect(options){({api,notify,refreshTasks}=options);document.querySelectorAll('[data-classroom]').forEach(b=>b.onclick=open);labels();const url=new URL(location.href),result=url.searchParams.get('classroom_result');if(result){callbackResult=({missing_classroom_permissions:'callbackPermissions',expired:'callbackExpired',cancelled:'callbackCancelled',file_cancelled:'fileCancelled',file_failed:'fileFailed'})[result]||'callbackFailed';url.searchParams.delete('classroom_result');history.replaceState(history.state,'',url.pathname+url.search+url.hash);open()}}
 new MutationObserver(labels).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});window.SaathiClassroom={connect};
 })();

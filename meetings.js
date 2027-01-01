@@ -2,7 +2,7 @@
 (function(){
   'use strict';
   const {t,el,own,action,say,more,lights,sentence,field,choices,sheet,watch,small,focus,reload}=window.SaathiSky,$=id=>document.getElementById(id),clock=window.SaathiClock;
-  let data=null,chosen=null,writing=null,editing=null,clientId=null,open=false,told=null,wanted=null,draft='',sending=false;
+  let data=null,chosen=null,writing=null,editing=null,clientId=null,open=false,told=null,wanted=null,old=null,draft='',sending=false;
   const lang=()=>document.documentElement.lang||'en';
   const format=(at,options)=>clock.say(at,options);
   const time=at=>format(at,{hour:'numeric',minute:'2-digit'});
@@ -85,7 +85,7 @@
   }
   function render(value){
     if(value?.meetings)data=value;if(!data)return;
-    if(wanted!==null&&value){const past=data.past.find(item=>item.meeting_id===wanted&&item.open);if(past)writing=key(past);else if(data.meetings.some(item=>item.id===wanted))chosen=wanted;wanted=null}
+    if(wanted!==null&&value){const past=data.past.find(item=>item.meeting_id===wanted&&item.open);if(past)writing=key(past);else if(data.meetings.some(item=>item.id===wanted))chosen=wanted;else old=wanted;wanted=null}
     // A half-written note survives a refresh or a language change.
     if(!value&&[...document.querySelectorAll('.meeting-note :is(textarea,input)')].some(node=>node.value!==node.defaultValue)&&writing!==null)return;
     if(!value&&writing===null&&[...document.querySelectorAll('.meeting-note :is(textarea,input)')].some(node=>node.value!==node.defaultValue))return;
@@ -97,7 +97,7 @@
     $('meetingLater').replaceChildren(...later.map(meeting=>{const row=el('button',null,'sky-row');row.type='button';row.append(own(el('b',meeting.title)),own(el('span',day(meeting.starts_at)+', '+time(meeting.starts_at))));row.onclick=()=>{chosen=meeting.id;writing=null;told=null;render();focus($('meetingsTitle'),$('meetingsSky'))};return row}));
     $('meetingPastSection').hidden=!data.past.length;
     $('meetingPast').replaceChildren(...data.past.map(past=>{
-      const row=el('div',null,'sky-row tall'),change=action(past.note||past.next_step?'Edit note':'Add a note',()=>{writing=key(past);told=null;render();focus($('meetingsTitle'),$('meetingsSky'))});change.setAttribute('aria-label',change.textContent+': '+past.title);
+      const row=el('div',null,'sky-row tall');row.dataset.meeting=past.meeting_id;const change=action(past.note||past.next_step?'Edit note':'Add a note',()=>{writing=key(past);told=null;render();focus($('meetingsTitle'),$('meetingsSky'))});change.setAttribute('aria-label',change.textContent+': '+past.title);
       row.append(own(el('b',past.title)),own(el('span',day(past.held_at)+', '+time(past.held_at))),change);if(past.note)row.append(own(el('p',past.note)));if(past.next_step){const step=el('p',t('Next step')+': ');step.append(own(el('span',past.next_step)));row.append(step)}return row;
     }));
   }
@@ -120,6 +120,9 @@
   }});
   watch($('meetingsSky'),$('meetingStage'),()=>requestAnimationFrame(()=>{if(!$('meetingsNote').contains(document.activeElement))render()}));
   // Today asks "how did it go?" or "what do you want to ask?", and the answer is written here.
-  async function show(id){wanted=id;writing=chosen=told=null;draft='';await reload('meetings');const input=$('meetingsNote').querySelector('textarea,input');(input||$('meetingsTitle')).focus()}
+  async function show(id){wanted=id;writing=chosen=told=null;draft='';old=null;await reload('meetings');
+    // A meeting that is over is read where it was kept.
+    const kept=old!==null&&$('meetingPast').querySelector(`[data-meeting="${old}"]`);if(kept){$('meetingPastSection').open=true;kept.scrollIntoView({block:'center'});kept.querySelector('button').focus({preventScroll:true});return}
+    const input=$('meetingsNote').querySelector('textarea,input');(input||$('meetingsTitle')).focus()}
   window.SaathiMeetings={render,show};
 })();

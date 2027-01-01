@@ -78,5 +78,5 @@
     chosen=saved.thing?.id??null;settled=null;open=false;$('homeSheet').close();await reload('home');$('homeTitle').focus();
   }});
   watch($('homeSky'),$('homeStage'),()=>render());
-  window.SaathiHome={render};
+  window.SaathiHome={show:pick,render};
 })();
