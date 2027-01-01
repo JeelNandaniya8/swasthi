@@ -51,6 +51,7 @@
     $('monthList').replaceChildren(...rows);
     if(chosen>=data.today)acts.append(action('Add to this day',()=>write(),things.length?'sky-secondary':'sky-primary'));
     if(chosen!==data.today)acts.append(action('Back to today',()=>go(data.today.slice(0,7),data.today)));
+    else if(data.items.length)acts.append(action('Put it in my phone’s calendar',()=>$('phoneSheet').showModal()));
   }
   async function go(month,day){
     const mine=++asking;if(!kept.has(month))try{const found=await api('/api/calendar?month='+month);if(mine!==asking)return;kept.set(month,found)}catch(error){if(mine===asking)toast(t(error.message),'error');return}
@@ -60,6 +61,7 @@
     if(value?.items){kept.clear();kept.set(value.month,value);const stay=chosen&&!chosen.startsWith(value.month)?chosen:null;data=value;if(!chosen)chosen=value.today;if(stay){go(stay.slice(0,7),stay);return}}
     if(!data)return;draw();mark();words();phrase();$('monthBack').setAttribute('aria-label',t('The month before'));$('monthNext').setAttribute('aria-label',t('The month after'));
   }
+  $('phoneClose').onclick=()=>$('phoneSheet').close();$('phoneTake').onclick=()=>setTimeout(()=>{$('phoneSheet').close();$('monthTitle').focus()},300);
   $('monthBack').onclick=()=>go(moved(data.month,-1));$('monthNext').onclick=()=>go(moved(data.month,1));
   $('monthDays').onkeydown=event=>{
     const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[event.key];if(!step)return;event.preventDefault();

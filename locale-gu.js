@@ -1740,5 +1740,10 @@ window.SaathiI18n.register({
   "Keep it under 280 characters.": "280 અક્ષરથી ઓછામાં લખો.",
   "One flower, for a day that is dark.": "અંધારા દિવસ માટે એક ફૂલ.",
   "A good moment": "એક સારી ક્ષણ",
-  "Read something good you kept": "તમે સાચવેલી એક સારી વાત વાંચો"
+  "Read something good you kept": "તમે સાચવેલી એક સારી વાત વાંચો",
+  "Put it in my phone’s calendar": "મારા ફોનના કેલેન્ડરમાં મૂકો",
+  "Let your phone remember too": "તમારા ફોનને પણ યાદ રાખવા દો",
+  "The next six months go into one file. Open it with your phone’s calendar, and the calendar can remind you even when Swasthi is closed.": "આવતા છ મહિના એક ફાઇલમાં આવે છે. એને ફોનના કેલેન્ડરમાં ખોલો, પછી Swasthi બંધ હોય તોય કેલેન્ડર યાદ કરાવી શકે.",
+  "Names and times only, no amounts. Your class timetable stays here. The file does not change by itself, so take a new one when plans change.": "ફક્ત નામ અને સમય, રકમ નહીં. ક્લાસનું ટાઇમટેબલ અહીં જ રહે છે. ફાઇલ પોતે બદલાતી નથી, એટલે યોજના બદલાય ત્યારે નવી લો.",
+  "Take the file": "ફાઇલ લો"
 });

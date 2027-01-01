@@ -1,10 +1,11 @@
 """The calendar only gathers what already exists, on the right local day."""
 import os
 import uuid
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 import pytest
-from month import bounds
+from month import bounds, phone_calendar
 from test_database_flows import db_app
 from test_hub_database import insert, switch
 
@@ -61,3 +62,29 @@ def test_the_week_ahead_is_seven_days_from_today_and_holds_no_amounts(db_app):
         insert(db, 'INSERT INTO bills(user_id,client_id,title,due_date,due_day,repeats,amount) VALUES(1,%s,%s,%s,1,%s,777)', (str(uuid.uuid4()), title, today + timedelta(days=days), 'once'))
     found = client.get('/api/ahead')
     assert [item['title'] for item in found.json['items']] == ['Now', 'Sixth'] and '777' not in found.text
+
+
+def test_a_calendar_file_keeps_its_letters_whole_and_its_lines_short():
+    now, zone = datetime(2027, 1, 5, 4, tzinfo=timezone.utc), ZoneInfo('Asia/Kolkata')
+    item = lambda kind, title, **more: {'kind': kind, 'id': 1, 'title': title, 'day': '2027-01-06', 'time': None, 'every': None, 'minutes': None, 'early': None, **more}
+    text = phone_calendar([item('bill', 'લાઇટ બિલ, ઘર; નવું\r\nBEGIN:VEVENT ' + 'લાંબું ' * 20), item('reminder', 'Plants', time='09:00', every='daily'), item('reminder', 'Plants', day='2027-01-07', time='09:00', every='daily'),
+                           item('meeting', 'Viva', time='10:30', minutes=45, early=60), item('class', 'Chemistry', time='11:00')], 'gu', zone, now)
+    assert all(len(line.encode()) <= 75 for line in text.split('\r\n')) and '\n' not in text.replace('\r\n', '')
+    whole = text.replace('\r\n ', '')
+    assert whole.count('\r\nBEGIN:VEVENT') == whole.count('\r\nEND:VEVENT') == 3 and 'SUMMARY:ભરવાનું: લાઇટ બિલ\\, ઘર\\; નવું BEGIN' in whole
+    assert 'DTSTART;VALUE=DATE:20270106' in whole and 'DTSTART:20270106T090000\r\nDURATION:PT15M\r\nRRULE:FREQ=DAILY' in whole
+    assert 'DTSTART:20270106T103000\r\nDURATION:PT45M' in whole and 'TRIGGER:-PT60M' in whole and 'Chemistry' not in whole
+
+
+@database
+def test_the_calendar_file_holds_only_the_askers_own_days_and_no_amounts(db_app):
+    module, client, db = db_app
+    today = date.fromisoformat(client.get('/api/ahead').json['today'])
+    for who, title in ((1, 'Rent'), (2, 'Theirs')):
+        insert(db, "INSERT INTO bills(user_id,client_id,title,due_date,due_day,repeats,amount) VALUES(%s,%s,%s,%s,%s,'monthly',7777)", (who, str(uuid.uuid4()), title, today, today.day))
+    insert(db, "INSERT INTO meetings(user_id,client_id,title,starts_at,minutes,repeats) VALUES(1,%s,'Class',%s,60,'weekly')", (str(uuid.uuid4()), datetime.now(timezone.utc) + timedelta(hours=30)))
+    found = client.get('/api/calendar.ics')
+    assert found.mimetype == 'text/calendar' and 'swasthi.ics' in found.headers['Content-Disposition'] and 'no-store' in found.headers['Cache-Control']
+    assert found.text.count('Pay: Rent') in (6, 7) and found.text.count('SUMMARY:Class') == 1 and 'RRULE:FREQ=WEEKLY' in found.text
+    assert '7777' not in found.text and 'Theirs' not in found.text
+    assert module.app.test_client().get('/api/calendar.ics').status_code == 401

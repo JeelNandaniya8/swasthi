@@ -1,0 +1,245 @@
+{
+ "/api/memories": {
+  "memories": [
+   {
+    "id": 1,
+    "active": true,
+    "label": "My bus leaves at 7:40",
+    "content": "My bus leaves at 7:40",
+    "created_at": "2027-01-04T04:00:00+00:00",
+    "updated_at": "2027-01-04T04:00:00+00:00"
+   },
+   {
+    "id": 2,
+    "active": true,
+    "label": "A deliberately long name that somebody wrote in a hurry",
+    "content": "A deliberately long name that somebody wrote in a hurry",
+    "created_at": "2027-01-04T04:00:00+00:00",
+    "updated_at": "2027-01-04T04:00:00+00:00"
+   },
+   {
+    "id": 3,
+    "active": true,
+    "label": "Ba lives with us",
+    "content": "Ba lives with us",
+    "created_at": "2027-01-04T04:00:00+00:00",
+    "updated_at": "2027-01-04T04:00:00+00:00"
+   },
+   {
+    "id": 4,
+    "active": true,
+    "label": "I am vegetarian",
+    "content": "I am vegetarian",
+    "created_at": "2027-01-04T04:00:00+00:00",
+    "updated_at": "2027-01-04T04:00:00+00:00"
+   },
+   {
+    "id": 5,
+    "active": false,
+    "label": "Study goal",
+    "content": "Study goal",
+    "created_at": "2027-01-04T04:00:00+00:00",
+    "updated_at": "2027-01-04T04:00:00+00:00"
+   },
+   {
+    "id": 6,
+    "active": true,
+    "label": "Home city",
+    "content": "Home city",
+    "created_at": "2027-01-04T04:00:00+00:00",
+    "updated_at": "2027-01-04T04:00:00+00:00"
+   }
+  ]
+ },
+ "/api/journal": {
+  "entries": [
+   {
+    "id": 1,
+    "title": "Rain on the terrace",
+    "content": "We sat with tea and said almost nothing. We sat with tea and said almost nothing. We sat with tea and said almost nothing. We sat with tea and said almost nothing. We sat with tea and said almost nothing. We sat with tea and said almost nothing. ",
+    "entry_date": "2027-01-04",
+    "created_at": "2027-01-04T04:00:00+00:00",
+    "updated_at": "2027-01-04T04:00:00+00:00"
+   },
+   {
+    "id": 2,
+    "title": "A deliberately long name that somebody wrote in a hurry",
+    "content": "We sat with tea and said almost nothing. We sat with tea and said almost nothing. We sat with tea and said almost nothing. We sat with tea and said almost nothing. We sat with tea and said almost nothing. We sat with tea and said almost nothing. ",
+    "entry_date": "2027-01-03",
+    "created_at": "2027-01-04T04:00:00+00:00",
+    "updated_at": "2027-01-04T04:00:00+00:00"
+   },
+   {
+    "id": 3,
+    "title": "",
+    "content": "We sat with tea and said almost nothing. We sat with tea and said almost nothing. We sat with tea and said almost nothing. We sat with tea and said almost nothing. We sat with tea and said almost nothing. We sat with tea and said almost nothing. ",
+    "entry_date": "2027-01-02",
+    "created_at": "2027-01-04T04:00:00+00:00",
+    "updated_at": "2027-01-04T04:00:00+00:00"
+   }
+  ]
+ },
+ "/api/reminders": {
+  "reminders": [
+   {
+    "id": 1,
+    "active": true,
+    "title": "Call Dadi",
+    "note": "",
+    "recurrence": "once",
+    "email_enabled": false,
+    "next_run_at": "2027-01-04T18:25:00+00:00",
+    "created_at": "2027-01-04T04:00:00+00:00"
+   },
+   {
+    "id": 2,
+    "active": true,
+    "title": "A deliberately long name that somebody wrote in a hurry",
+    "note": "",
+    "recurrence": "daily",
+    "email_enabled": false,
+    "next_run_at": "2027-01-05T13:00:00+00:00",
+    "created_at": "2027-01-04T04:00:00+00:00"
+   },
+   {
+    "id": 3,
+    "active": true,
+    "title": "Water the plants",
+    "note": "",
+    "recurrence": "weekly",
+    "email_enabled": false,
+    "next_run_at": "2027-01-09T13:00:00+00:00",
+    "created_at": "2027-01-04T04:00:00+00:00"
+   }
+  ]
+ },
+ "/api/habits": {
+  "habits": [
+   {
+    "id": 1,
+    "active": true,
+    "name": "Walk after dinner",
+    "frequency": "daily",
+    "completed_today": false,
+    "recent_dates": [
+     "2027-01-03"
+    ],
+    "created_at": "2027-01-04T04:00:00+00:00",
+    "updated_at": "2027-01-04T04:00:00+00:00"
+   },
+   {
+    "id": 2,
+    "active": true,
+    "name": "A deliberately long name that somebody wrote in a hurry",
+    "frequency": "weekdays",
+    "completed_today": true,
+    "recent_dates": [
+     "2027-01-05",
+     "2027-01-03"
+    ],
+    "created_at": "2027-01-04T04:00:00+00:00",
+    "updated_at": "2027-01-04T04:00:00+00:00"
+   },
+   {
+    "id": 3,
+    "active": false,
+    "name": "Read two pages",
+    "frequency": "weekly",
+    "completed_today": false,
+    "recent_dates": [
+     "2027-01-03"
+    ],
+    "created_at": "2027-01-04T04:00:00+00:00",
+    "updated_at": "2027-01-04T04:00:00+00:00"
+   }
+  ]
+ },
+ "/api/mock-tests/history": {
+  "tests": [
+   {
+    "id": 1,
+    "topic": "Optics",
+    "score": 4,
+    "accuracy": 80,
+    "attempted_at": "2027-01-04T04:00:00+00:00",
+    "created_at": "2027-01-04T04:00:00+00:00",
+    "difficulty": "medium",
+    "excluded_questions": 0,
+    "graded_count": 5,
+    "question_count": 5,
+    "language": null,
+    "time_limit_minutes": 15
+   },
+   {
+    "id": 2,
+    "topic": "A deliberately long name that somebody wrote in a hurry",
+    "score": null,
+    "accuracy": null,
+    "attempted_at": null,
+    "created_at": "2027-01-04T04:00:00+00:00",
+    "difficulty": "medium",
+    "excluded_questions": 0,
+    "graded_count": 10,
+    "question_count": 10,
+    "language": null,
+    "time_limit_minutes": 15
+   },
+   {
+    "id": 3,
+    "topic": "Tenses",
+    "score": 13,
+    "accuracy": 65,
+    "attempted_at": "2027-01-04T04:00:00+00:00",
+    "created_at": "2027-01-04T04:00:00+00:00",
+    "difficulty": "medium",
+    "excluded_questions": 0,
+    "graded_count": 20,
+    "question_count": 20,
+    "language": null,
+    "time_limit_minutes": 15
+   }
+  ]
+ },
+ "/api/mindmaps/history": {
+  "ok": true,
+  "mindmaps": [
+   {
+    "id": 1,
+    "topic": "The water cycle",
+    "created_at": "2027-01-04T04:00:00+00:00"
+   },
+   {
+    "id": 2,
+    "topic": "A deliberately long name that somebody wrote in a hurry",
+    "created_at": "2027-01-04T04:00:00+00:00"
+   },
+   {
+    "id": 3,
+    "topic": "Human heart",
+    "created_at": "2027-01-04T04:00:00+00:00"
+   }
+  ]
+ },
+ "/api/subject-spaces": {
+  "spaces": [
+   {
+    "id": 1,
+    "name": "Biology",
+    "color": "blue",
+    "item_count": 6
+   },
+   {
+    "id": 2,
+    "name": "A deliberately long name that somebody wrote in a hurry",
+    "color": "blue",
+    "item_count": 0
+   },
+   {
+    "id": 3,
+    "name": "History",
+    "color": "blue",
+    "item_count": 1
+   }
+  ]
+ }
+}
