@@ -1,7 +1,9 @@
 """Timings ownership, retention and completion history in real PostgreSQL."""
 import os
 import uuid
+from datetime import date
 import pytest
+import week
 from test_database_flows import db_app, one
 
 pytestmark = pytest.mark.skipif(not os.environ.get('TEST_DATABASE_URL'), reason='Requires isolated PostgreSQL test service')
@@ -38,7 +40,7 @@ def test_timings_are_owned_idempotent_bounded_exportable_and_deletable(db_app):
     assert client.post('/api/response-timings', json={**payload, 'error_code': []}).status_code == 400
     with client.session_transaction() as session:
         session.clear()
-    for path in ('/api/response-timings', '/api/week'):
+    for path in ('/api/response-timings', '/api/week', '/api/week/year'):
         assert client.get(path).status_code == 401
 
 
@@ -102,3 +104,27 @@ def test_weekly_completion_is_not_redated_by_edits_and_reopen_is_excluded(db_app
     client.patch(path, json={'completed': False})
     assert one(db, 'SELECT completed_at FROM tasks WHERE id=%s', (task,))['completed_at'] is None
     assert finished() == []
+
+
+def test_a_year_is_twelve_whole_months_in_any_month():
+    for today, back, start, after in ((date(2027, 1, 1), 0, '2026-02-01', '2027-02-01'), (date(2026, 12, 31), 0, '2026-01-01', '2027-01-01'), (date(2028, 2, 29), 1, '2026-03-01', '2027-03-01')):
+        assert tuple(day.isoformat() for day in week.year_window(today, back)) == (start, after)
+
+
+def test_year_counts_each_part_of_life_by_day_and_names_who_was_met_most(db_app):
+    _, client, db = db_app
+    with db() as conn, conn.cursor() as cur:
+        cur.execute("INSERT INTO users(id,name,username,email,password_hash,created_at) VALUES(2,'Other','other','other@example.com','x',NOW()) ON CONFLICT DO NOTHING")
+        people = []
+        for owner, name in ((1, 'Ba'), (1, 'Riya'), (2, 'Hidden')):
+            cur.execute("INSERT INTO people(user_id,client_id,name,phone,every_days,since) VALUES(%s,gen_random_uuid(),%s,'',7,'2020-01-01') RETURNING id", (owner, name))
+            people.append((owner, cur.fetchone()['id']))
+        for (owner, person), times in zip(people, (4, 2, 9)):
+            cur.execute("INSERT INTO person_talks(user_id,person_id,talked_on) SELECT %s,%s,CURRENT_DATE-n FROM generate_series(1,%s) n", (owner, person, times))
+        cur.execute("INSERT INTO moments(user_id,client_id,words,day) VALUES(1,gen_random_uuid(),'The first rain',CURRENT_DATE-1),(1,gen_random_uuid(),'Long ago',CURRENT_DATE-800)")
+    found = client.get('/api/week/year').json
+    assert found['days'] in (365, 366) and found['name'] == 'Ba' and sum(month['count'] for month in found['months'].values()) == 7
+    assert sum(month['talks'] for month in found['months'].values()) == 6 and 'The first rain' in [month['good'] for month in found['months'].values()]
+    assert sorted({ring for _, ring, _ in found['marks']}) == [0, 1] and sum(many for _, _, many in found['marks']) == 7
+    assert all(0 <= day < found['days'] for day, _, _ in found['marks']) and 'Hidden' not in str(found) and 'Riya' not in str(found)
+    assert client.get('/api/week/year?back=1').json['months'] == {} and client.get('/api/week/year?back=10').status_code == client.get('/api/week/year?back=x').status_code == 400

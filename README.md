@@ -61,6 +61,9 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 <td><img src="docs/images/week.webp" alt="Your week. Twenty-six finished things as stars, joined into one constellation above the names of seven days."><br><b>Your week.</b> Everything you finished becomes a star at its own hour, and the stars join into a figure that only this week could draw. Nothing you left undone is counted. A quiet week is called a quiet week.</td>
 <td><img src="docs/images/sleep.webp" alt="Sleep. Six nights hang like hammocks between the hour of lying down and the hour of getting up, from dusk on the left to dawn on the right."><br><b>Sleep.</b> Each night hangs between two hours. Time runs from dusk to first light, and nothing is graded.</td>
 </tr>
+<tr>
+<td colspan="2"><img src="docs/images/year.webp" alt="The whole year. Trails of light circle one still star: people nearest the middle, then good moments, habits, home and work, with the names of twelve months around them."><br><b>The whole year.</b> The sky with the shutter left open. Everything you finished leaves a line of light around one still star, and the people you talked with are nearest to it.</td>
+</tr>
 </table>
 
 ## What it looks after
@@ -72,7 +75,7 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 - **Before and after.** Write what you want to ask the doctor, or what to carry to the exam, as it comes to you. The day before, Swasthi checks that nothing is missing. Afterwards it asks how it went.
 - **Without the internet.** If you say yes once, the coming week stays readable on your phone: names and times, no amounts. Words you write while the line is down wait there until they find their place.
 - **Calendar.** A month of real moons. A day turns gold when something is waiting there, whether it is a task, a meeting, a bill, a birthday or an exam. One press puts the next six months into your phone’s own calendar, so it can remind you even when Swasthi is closed.
-- **Your week.** A look back without a score. Each finished thing is a star you can press, and one line about the week can go into your journal.
+- **Your week.** A look back without a score. Each finished thing is a star you can press, and one line about the week can go into your journal. **The whole year** is one long look: every finished thing leaves a line of light around a still star, and the picture can be kept without a single name in it.
 - **Family.** One press says "I am well" and a light comes on in the window that your family sees. Each person chooses what the other can see. Invite a parent in their own language, and Swasthi opens for them in large letters. No location, no last seen, no tracking.
 - **Lent and borrowed.** Money between two people is a lamp-boat on a river, and it is wherever the money is. Swasthi can word a gentle message for you, and it never reminds anyone on its own.
 - **Dreams.** A laptop, a journey, a wedding. Each is a tree that grows with what you put aside, and the money for each day changes with it. Swasthi holds no money; it only remembers.

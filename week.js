@@ -48,6 +48,7 @@
     const said=!count?t('Nothing was written down here, and that is all it means.'):[t(count===1?'One thing was finished.':'{count} things were finished.').replace('{count}',count),talks?t(talks===1?'One of them was a talk with someone close.':'{count} of them were talks with people close to you.').replace('{count}',talks):''].filter(Boolean).join(' ');
     own(line).textContent=span()+'. '+said;
     if(!data.back)acts.append(action('Keep one line about it',()=>write(),'sky-primary'),action('Days ahead',()=>openView('calendar')));
+    if(!data.back)acts.append(action('The whole year',async()=>{await window.SaathiTools.load('year');await window.SaathiYear.open()}));
     if(data.earlier)acts.append(action('The week before',()=>go(data.back+1)));if(data.back)acts.append(action('The week after',()=>go(data.back-1)));
   }
   function list(){
@@ -57,7 +58,7 @@
   async function go(back){
     const mine=++asking,found=await api('/api/week?back='+back);if(mine!==asking)return;data=found;chosen=null;render();$('weekTitle').focus();
   }
-  function render(value){if(value?.stars){data=value;chosen=null}if(!data)return;words();draw();list();phrase()}
+  function render(value){window.SaathiYear?.close();if(value?.stars){data=value;chosen=null}if(!data)return;words();draw();list();phrase()}
 
   const text=field('input','weekLine',{maxLength:400,required:true,autocomplete:'off'});
   function phrase(){text.placeholder=t('the evening walk with Ba');text.setAttribute('aria-label',t('What do you want to remember?'));sentence($('weekSentence'),'From this week I want to remember {text}.',{text})}
