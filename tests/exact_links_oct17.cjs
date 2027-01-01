@@ -33,7 +33,7 @@ for(const lang of ['en','gu','hi'])for(const [kind,view] of Object.entries({note
  assert.deepEqual(mapReads,[62,62],'Cold startup must resolve the ID even when the history list omits it');
  for(const [kind,collection] of [['habit','habits'],['journal','entries'],['checkin','check_ins']]){
   const calls=[],opened=[],list=new Element('div'),record={id:42,title:'Exact owned record'};
-  const ctx={URLSearchParams,location:{search:'?'+kind+'=42'},state:{},api:async url=>{calls.push(url);return {[collection]:[record]}},toast:()=>assert.fail('Owned ID should resolve'),editHabit:r=>opened.push(r.id),editJournal:r=>opened.push(r.id),checkinItem:r=>{opened.push(r.id);return new Element('article')},document:{querySelector:()=>null},$:()=>list,requestAnimationFrame:fn=>fn()};vm.createContext(ctx);vm.runInContext(source.slice(source.indexOf('async function openLinkedRecord('),source.indexOf('function openView(')),ctx);
+  const ctx={URLSearchParams,location:{search:'?'+kind+'=42'},state:{},api:async url=>{calls.push(url);return {[collection]:[record]}},toast:()=>assert.fail('Owned ID should resolve'),editHabit:r=>opened.push(r.id),editJournal:r=>opened.push(r.id),showCheckin:r=>opened.push(r.id),document:{querySelector:()=>null},$:()=>list,requestAnimationFrame:fn=>fn()};vm.createContext(ctx);vm.runInContext(source.slice(source.indexOf('async function openLinkedRecord('),source.indexOf('function openView(')),ctx);
   await ctx.openLinkedRecord(kind,[{id:7,title:'Another record'}]);assert.deepEqual(opened,[42]);assert.ok(calls[0].endsWith('?id=42'),'A truncated or filtered list cannot redirect the link to another record');
  }
  console.log('PASS exact receipt destinations in EN/GU/HI and owned ID recovery beyond loaded lists');

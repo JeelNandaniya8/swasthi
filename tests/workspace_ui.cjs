@@ -186,7 +186,7 @@ module.exports=async function reviewUI(page,width,base){
  await page.unroute('**/api/**',fill);await page.evaluate(()=>state.loadedSections?.clear());
  // Without the internet: the kept week opens in the person's language, and words written there wait to be sorted.
  const offlineContext=await page.context().browser().newContext({viewport:page.viewportSize(),serviceWorkers:'block'}),away=await offlineContext.newPage(),disk=require('node:fs');await away.clock.setFixedTime(new Date('2027-01-05T06:30:00Z'));
- await away.route('**/*',route=>{const name=new URL(route.request().url()).pathname;return name==='/'||!/^\/(offline\.html|away\.js|vendor\/[a-z-]+\.woff2)$/.test(name)?route.abort():route.fulfill({contentType:name.endsWith('.html')?'text/html':name.endsWith('.js')?'text/javascript':'font/woff2',body:disk.readFileSync('.'+name)})});
+ await away.route('**/*',route=>{const name=new URL(route.request().url()).pathname;return name==='/'||!/^\/(offline\.html|away\.js|account-clock\.js|vendor\/[a-z-]+\.woff2)$/.test(name)?route.abort():route.fulfill({contentType:name.endsWith('.html')?'text/html':name.endsWith('.js')?'text/javascript':'font/woff2',body:disk.readFileSync('.'+name)})});
  const wide=async label=>assert.ok(await away.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),label+' fits');
  await away.goto('http://localhost:8765/offline.html');assert.equal(await away.locator('h1').textContent(),'You are offline.');await wide('offline');assert.equal(await away.evaluate(()=>localStorage.getItem('swasthi-was-away')),'true');
  await away.fill('#awayText','  Ravi ne 500   udhar aapya ');await away.press('#awayText','Enter');await away.fill('#awayText','<b>Tea</b>');await away.press('#awayText','Enter');

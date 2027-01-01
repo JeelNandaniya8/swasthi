@@ -7,7 +7,7 @@
   let data=null,chosen=null,asking=0;
   const lang=()=>document.documentElement.lang||'en';
   const format=(day,options)=>new Intl.DateTimeFormat(lang()+'-IN',{timeZone:'UTC',...options}).format(new Date(day+'T00:00:00Z'));
-  const clock=minute=>minute===null?'':new Intl.DateTimeFormat(lang()+'-IN',{timeZone:'UTC',hour:'numeric',minute:'2-digit'}).format(new Date(minute*6e4));
+  const clock=minute=>minute===null?'':window.SaathiClock.say(minute*6e4,{hour:'numeric',minute:'2-digit'},'UTC');
   const plus=(day,by)=>new Date(Date.parse(day)+by*864e5).toISOString().slice(0,10),days=()=>Array.from({length:7},(_,n)=>plus(data.start,n));
   const named=star=>star.kind==='story'?t('A story from {name}').replace('{name}',star.title):star.title||t(WORDS[star.kind]),span=()=>format(data.start,{day:'numeric',month:'long'})+' – '+format(data.end,{day:'numeric',month:'long'});
 

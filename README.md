@@ -54,6 +54,10 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 <td><img src="docs/images/debts.webp" alt="Lent and borrowed. Four lamp-boats on a river at night; 1,300 rupees is with others."><br><b>Lent and borrowed.</b> Each amount is a lamp-boat, on the side of the river where the money is.</td>
 </tr>
 <tr>
+<td><img src="docs/images/notes.webp" alt="Notes. Four birds sit on wires under an evening sky, each holding one thing that was written down."><br><b>Notes.</b> Each thing you write down is a bird that lands on a wire, placed by the hour it came.</td>
+<td><img src="docs/images/journal.webp" alt="Journal. Footprints along a beach at dusk; the nearest is Rain on the terrace, 1 January 2027."><br><b>Journal.</b> A walk by the sea. Each page you keep is one footprint, and the older ones are further down the shore.</td>
+</tr>
+<tr>
 <td colspan="2"><img src="docs/images/week.webp" alt="Your week. Twenty-six finished things as stars, joined into one constellation above the names of seven days."><br><b>Your week.</b> Everything you finished becomes a star at its own hour, and the stars join into a figure that only this week could draw. Nothing you left undone is counted. A quiet week is called a quiet week.</td>
 </tr>
 </table>
