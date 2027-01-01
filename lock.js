@@ -31,7 +31,7 @@ html[data-locked] [popover]{display:none!important}`;
     try{
       const me=await fetch('/api/me',{credentials:'same-origin'});
       if(me.ok){const {csrf_token}=await me.json(),out=await fetch('/api/logout',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf_token||''},body:'{}'});if(!out.ok)throw Error()}else if(me.status!==401)throw Error();
-      window.SaathiRecovery?.forgetAccount();try{localStorage.removeItem(KEY)}catch(_){}location.replace('/');
+      window.SaathiRecovery?.forgetAccount();try{localStorage.removeItem(KEY)}catch(_){}if(window.SwasthiPhone?.forget())await new Promise(done=>setTimeout(done,900));location.replace('/');
     }catch(_){wrong.textContent=words()[5]}
   }
   function close(){

@@ -1,0 +1,22 @@
+<resources>
+    <string name="speak">Speak</string>
+    <string name="write">Write</string>
+    <string name="give">Give to Swasthi</string>
+    <string name="say_it">Say it, and Swasthi keeps it.</string>
+    <string name="widget_name">Your day</string>
+    <string name="widget_about">The next thing in your day, and one button to speak.</string>
+    <string name="quiet">Nothing more today.</string>
+    <string name="morning">Good morning</string>
+    <string name="afternoon">Good afternoon</string>
+    <string name="evening">Good evening</string>
+    <string name="night">A calm night</string>
+    <string name="today">Today</string>
+    <string name="tomorrow">Tomorrow</string>
+    <string name="in_two_days">In two days</string>
+    <string name="late">Still waiting</string>
+    <string name="birthday">Birthday today</string>
+    <string name="call">A call today?</string>
+    <string name="shown">Your day will come to the home screen.</string>
+    <string name="by_hand">Hold a finger on the home screen, choose Widgets, then Swasthi.</string>
+    <string name="taken">The home screen has forgotten your day.</string>
+</resources>

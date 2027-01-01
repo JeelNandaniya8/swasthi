@@ -1,0 +1,8 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="speak" android:icon="@drawable/shortcut_speak" android:shortcutShortLabel="@string/speak">
+        <intent android:action="android.intent.action.ASSIST" android:targetPackage="io.github.jeelnandaniya8.swasthi" android:targetClass="io.github.jeelnandaniya8.swasthi.SpeakActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="write" android:icon="@drawable/shortcut_write" android:shortcutShortLabel="@string/write">
+        <intent android:action="io.github.jeelnandaniya8.swasthi.WRITE" android:targetPackage="io.github.jeelnandaniya8.swasthi" android:targetClass="io.github.jeelnandaniya8.swasthi.OpenActivity" />
+    </shortcut>
+</shortcuts>
