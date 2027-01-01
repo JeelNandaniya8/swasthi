@@ -4,7 +4,10 @@
      The words are understood here, on this device; the server is asked only which bill, person or task has that name. */
   const word=text=>new RegExp('(?:^|(?<= ))(?:'+text+')(?: (?:gay?[aiou]|lidh[aiou]|didh[aiou]|li|liya|che|chhe|hai|ગઈ|ગયું|ગયો|લીધી|લીધું|દીધું|દીધી|છે|गई|गया|ली|लिया|है))*(?= |$)','u');
   // What was done. The first one that fits is taken, so "gave back" is looked at before "gave".
+  const SORE="head|headache|migraine|stomach|tummy|belly|stomachache|back|backache|knees?|tooth|toothache|teeth|throat|eyes?|ears?|earache|legs?|foot|feet|hands?|arms?|neck|shoulders?|chest|fever|cough|cold|flu|pain|ache|acidity|dizziness|vomiting|nausea|swelling|mathu|matha|mathano|pet|kamar|ghu?n?tan|dant|daant|galu|gala|aankh|ankh|kaan|pag|haath|hath|khabho|gardan|dok|tav|taav|sh?ardi|udhras|khaa?nsi|chakkar|ulti|dukhav[oa]|dard|bukhaa?r|zukaa?m|jukaa?m|sir|ghutn[ae]|daa?nt|soj[oi]|માથું|માથા|પેટ|કમર|ઘૂંટણ|દાંત|ગળું|આંખ|કાન|પગ|હાથ|ખભો|ડોક|તાવ|શરદી|ઉધરસ|ખાંસી|ચક્કર|દુખાવો|સોજો|सिर|पेट|कमर|घुटना|घुटने|दाँत|दांत|गला|आँख|आंख|कान|पैर|हाथ|कंधा|गर्दन|बुखार|बुख़ार|सर्दी|ज़ुकाम|जुकाम|खाँसी|खांसी|चक्कर|दर्द|सूजन",PAINED=new RegExp('(?:^| )(?:'+SORE+')(?:નો|ની|નું|નો)?(?= |$)','u'),PAIN=/^(?:pain|ache|dukhav[oa]|dard|hurting|feels?|feeling|completely|much|દુખાવો|दर्द)$/u;
   const DID=[
+    // Something that hurt and no longer does. Only said of the body: "the milk is gone" is another matter.
+    ['eased',word("(?:is |has |have |feels? )?(?:completely |all |much )?(?:gone(?: away)?|stopped(?: hurting)?|better|cured|healed)|(?:mati|mti|utri|utari|sara|saru|saro|sari|band|ochh?u|ochh?o) (?:thai |thay )?(?:gay?[aiou]|che)|maty[aou]|utry[ao]|saru|(?:theek|thik|band|khatam) (?:ho )?(?:gay[aei]|hai)|utar gaya|chala gaya|(?:મટી|ઊતરી|ઉતરી|સારું થઈ|સારો થઈ|બંધ થઈ) (?:ગયું|ગયો|ગઈ)|મટ્યું|મટ્યો|(?:ठीक हो|उतर|चला|बंद हो) (?:गया|गई|गए)")],
     ['back',word("(?:gave|paid|returned|sent)(?: me| it)? back|returned|(?:pacha|pachha|pachu|pachhu|pachi|wapas|vapas|wapis)(?: (?:aapya|apya|apyu|aapyu|aapi didha|aapi gay?[aiou]|mali gay?[aiou]|malya|diya|diye|de diy[ae]|mil gay[ae]|aay[ae]))|lauta diy[ae]|પાછા (?:આપ્યા|આપી દીધા|મળ્યા|મળી ગયા)|(?:वापस|वापिस) (?:दिए|किए|दे दिए|मिल गए|मिले|कर दिए)|लौटा दिए")],
     ['talked',word("^(?:i |we |just |have |had )*(?:talked|spoke|spoken|called|phoned|rang)(?: to| with)?|(?:vaa?t|vato|baa?t|phone|call)(?: (?:thai|thayi|thay?i gay?i|kari|kari lidhi|kidhi|karyo|karyu|kari lidho|ki|hui|ho gay?i|kar li|kiya|kar liya))|(?:વાત|ફોન) (?:થઈ|થઇ|થઈ ગઈ|થઇ ગઇ|કરી|કરી લીધી|કર્યો|કરી લીધો)|(?:बात|फ़ोन|फोन) (?:हुई|हो गई|की|कर ली|किया|कर लिया)")],
     ['paid',word("(?:i |we |have |already |just )*paid(?: off)?|(?:is |are )?paid|(?:bhari|chukvi|chukavi|aapi|api) (?:didh[aiou]|nakhy?[aiou]|lidh[aiou])|bhary[aou]|(?:bhar|chuka|de|jama kar) (?:diy[ae]|diya|di)|(?:ભરી|ચૂકવી|આપી) (?:દીધું|દીધો|દીધી|દીધા|નાખ્યું|લીધું)|ભર્યું|ભર્યો|ભરાઈ ગયું|(?:भर|चुका|दे|जमा कर) (?:दिया|दी|दिए)")],
@@ -30,13 +33,14 @@
     const text=digits(String(raw)).toLocaleLowerCase().replace(/(\d),(?=\d{2,3})/g,'$1').replace(/[₹"“”]/g,' ₹ ').replace(/[.,!।;:]+(?= |$)/gu,' ').replace(/[’']s(?![\p{L}])/gu,'').replace(/\s+/g,' ').trim();
     if(!text||text.split(' ').length>10||NOT.test(text)||OTHER.test(text))return null;
     for(const [kind,said] of DID){
-      if(!said.test(text))continue;
+      if(!said.test(text)||kind==='eased'&&!PAINED.test(text))continue;
       const left=text.replace(said,' ').replace(/(\d)(?=[\p{L}])/gu,'$1 ').split(/\s+/).filter(Boolean),number=left.find(item=>/^\d{1,8}(?:\.\d{1,2})?$/.test(item)),rupees=/₹|\b(?:rs|rupees?|rupiya|rupaye)\b|રૂપિયા|रुपये|रुपए/u.test(text);
       const named=left.filter(item=>!SMALL.has(item)&&item!=='₹'&&!/^\d/.test(item)).map(item=>item.replace(/(?<=[\p{L}\p{M}]{2})(?:ને|નો|ની|નું|ના|એ)$/u,'')),bill=named.some(item=>BILL.test(item));
       if(kind==='paid'){
         // "Paid 200 for the rickshaw" is money that went out, not a bill.
         if(number&&!bill)return null;const words=named.filter(item=>!PLAIN.test(item));if(!words.length&&!bill)return null;return {kind,words:words.slice(0,4)};
       }
+      if(kind==='eased')return number||rupees?null:{kind,words:named.filter(item=>!PAIN.test(item)).slice(0,4)};
       const words=kind==='more'||kind==='ate'?named.filter(item=>!UNIT.test(item)):named;if(!words.length||words.length>6)return null;
       if(kind==='back')return {kind,words:plainly(words).slice(0,3),...(number?{amount:number}:{})};
       if(kind==='more')return rupees?null:{kind,words,...(number?{amount:number}:{})};
@@ -56,8 +60,9 @@
   const t=value=>window.SaathiI18n?.t(value)||value,fill=(text,values)=>Object.entries(values).reduce((line,[key,value])=>line.replaceAll('{'+key+'}',value),t(text));
   const lang=()=>document.documentElement.lang||'en',rupees=value=>new Intl.NumberFormat(lang()+'-IN',{style:'currency',currency:'INR',minimumFractionDigits:Number(value)%1?2:0}).format(value);
   const date=day=>window.SaathiClock.say(day+'T00:00Z',{weekday:'long',day:'numeric',month:'long'},'UTC');
-  const PAGE={paid:['bills','Bills'],talked:['people','Your people'],more:['supplies','What runs out'],ate:['food','Food'],back:['debts','Lent and borrowed'],finished:['tasks','Planner']};
+  const PAGE={paid:['bills','Bills'],talked:['people','Your people'],more:['supplies','What runs out'],ate:['food','Food'],back:['debts','Lent and borrowed'],finished:['tasks','Planner'],eased:['body','Health']};
   const ALREADY={paid:'{title} is already marked as paid.',talked:'Your talk with {title} is already written for today.',ate:'{title} is already written for today.'};
+  const lasted=days=>t(days===1?'It was there for 1 day.':'It was there for {count} days.').replace('{count}',new Intl.NumberFormat(lang()+'-IN').format(days));
   const node=(tag,text,name)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(name)el.className=name;return el};
   /** One thing that was done: how to mark it, how to take that back, and the sentence that says it. */
   function steps(deed,item){
@@ -68,6 +73,7 @@
       const clock=window.SaathiClock.input(new Date()),hour=Number(clock.slice(11,13)),meal={on:clock.slice(0,10),meal:hour<11?'morning':hour<17?'noon':'evening'};
       return {now:send('/api/food/'+item.id+'/eaten','POST',meal),undo:()=>send('/api/food/'+item.id+'/eaten','DELETE',meal),line:()=>fill('{title} is written for today.',{title:item.title}),more:()=>[]};
     }
+    if(deed.kind==='eased')return {now:send('/api/body/aches/'+item.id,'PUT',{ended:true}),undo:()=>send('/api/body/aches/'+item.id,'PUT',{ended:false}),line:()=>fill('{title}: it stopped today.',{title:item.title}),more:got=>[lasted(got.ache.days)]};
     if(deed.kind==='more'){
       const added=Number(deed.amount)>0?deed.amount:item.bought;
       return {now:send('/api/supplies/'+item.id+'/more','POST',{amount:added,ends_on:item.ends_on}),undo:()=>send('/api/supplies/'+item.id,'PUT',{name:item.title,unit:item.unit,amount:item.left,filled:item.filled,bought:item.bought,used:item.used,every_days:item.every_days,remind_days:item.remind_days}),

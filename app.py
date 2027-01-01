@@ -5088,6 +5088,8 @@ def export_data():
     body_fact_rows = cur.fetchall()
     cur.execute("SELECT * FROM body_readings WHERE user_id = %s ORDER BY id", (user_id,))
     body_reading_rows = cur.fetchall()
+    cur.execute("SELECT * FROM body_aches WHERE user_id = %s ORDER BY id", (user_id,))
+    body_ache_rows = cur.fetchall()
     cur.execute("SELECT * FROM home_things WHERE user_id = %s ORDER BY id", (user_id,))
     home_rows = cur.fetchall()
     cur.execute("SELECT * FROM classes WHERE user_id = %s ORDER BY id", (user_id,))
@@ -5213,6 +5215,7 @@ def export_data():
         "money_entries": [clean(row) for row in money_entry_rows],
         "body_facts": [clean(row) for row in body_fact_rows],
         "body_readings": [clean(row) for row in body_reading_rows],
+        "body_aches": [clean(row) for row in body_ache_rows],
         "home_things": [clean(row) for row in home_rows],
         "classes": [clean(row) for row in class_rows],
         "debts": [clean(row) for row in debt_rows],

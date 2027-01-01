@@ -53,7 +53,18 @@ SEARCH_LIMIT = 24
 
 
 # One thing has many names at home. Whoever asks for the light bill finds the one saved as Electricity, in any of the three languages.
-NAMES = [group.split(',') for group in '''electricity,electric,light,lite,vijli,vijali,bijli,વીજળી,લાઇટ,લાઈટ,इलेक्ट्रिसिटी,बिजली,लाइट
+NAMES = [group.split(',') for group in '''headache,head,mathu,matha,mathano,sir,sar,migraine,માથું,માથા,सिर,सर,माथा
+stomach,stomachache,tummy,belly,pet,પેટ,पेट
+back,backache,kamar,કમર,कमर
+knee,knees,ghutan,ghuntan,ghutna,ghutne,ઘૂંટણ,ઘુંટણ,घुटना,घुटने,घुटनों
+tooth,teeth,toothache,dant,daant,daat,દાંત,दाँत,दांत
+throat,galu,gala,ગળું,ગળા,गला,गले
+eye,eyes,aankh,ankh,આંખ,आँख,आंख
+leg,legs,foot,feet,pag,paav,પગ,पैर,पाँव
+fever,tav,taav,bukhar,તાવ,बुखार,बुख़ार
+cough,udhras,khansi,khaansi,ઉધરસ,ખાંસી,खाँसी,खांसी
+cold,sardi,shardi,zukam,jukam,શરદી,सर्दी,ज़ुकाम,जुकाम
+electricity,electric,light,lite,vijli,vijali,bijli,વીજળી,લાઇટ,લાઈટ,इलेक्ट्रिसिटी,बिजली,लाइट
 bill,bills,બિલ,बिल
 rent,bhadu,kiraya,ભાડું,ભાડુ,किराया
 water,pani,paani,પાણી,पानी

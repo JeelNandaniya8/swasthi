@@ -13,7 +13,7 @@ from together import read_all
 from workspace_hub import other_names, search_pattern
 
 READINGS = ('pressure', 'sugar', 'weight', 'temperature', 'oxygen')
-DEEDS = ('paid', 'talked', 'more', 'ate', 'back', 'finished')
+DEEDS = ('paid', 'talked', 'more', 'ate', 'back', 'finished', 'eased')
 COMING = ('bill', 'birthday', 'exam', 'meeting', 'class', 'supply')
 WIDEST = timedelta(days=366)
 SHOWN = 4
@@ -152,7 +152,7 @@ def done(cur, uid, words, ask, now, zone):
     """Which bill, person or task was meant by "I paid the light bill". It only finds them: marking is the work of their own addresses."""
     today = now.astimezone(zone).date()
     kind = ask.get('kind')
-    if kind not in DEEDS or not words and kind != 'paid':
+    if kind not in DEEDS or not words and kind not in ('paid', 'eased'):
         raise ValueError('Ask it in another way.')
     if kind == 'paid':
         title, values = named('b.title', words)
@@ -175,6 +175,10 @@ def done(cur, uid, words, ask, now, zone):
         name, values = named('name', words)
         cur.execute(f'SELECT id,name,way,amount,returned FROM debts WHERE user_id=%s AND closed IS NULL AND amount>returned{name} ORDER BY since,id LIMIT 6', (uid, *values))
         rows = [{'id': row['id'], 'title': row['name'], 'way': row['way'], 'amount': str(row['amount']), 'returned': str(row['returned'])} for row in cur.fetchall()]
+    elif kind == 'eased':
+        said, values = named('words', words)
+        cur.execute(f'SELECT id,words FROM body_aches WHERE user_id=%s AND ended_on IS NULL{said} ORDER BY began_on DESC,id DESC LIMIT 6', (uid, *values))
+        rows = [{'id': row['id'], 'title': row['words']} for row in cur.fetchall()]
     else:
         title, values = named('title', words)
         cur.execute(f'SELECT id,title FROM tasks WHERE user_id=%s AND NOT completed{title} ORDER BY due_at NULLS LAST,id LIMIT 6', (uid, *values))

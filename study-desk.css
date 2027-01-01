@@ -401,7 +401,7 @@ button.day-line:hover b { text-decoration: underline; text-decoration-thickness:
 .workspace-polish.study-desk #overview .capture-text:focus-visible { outline: 0; border-bottom-width: 4px; padding-bottom: 6px; }
 .workspace-polish.study-desk .capture-help { max-width: 62ch; margin: 12px 0 0; color: var(--muted); font-size: calc(17px*var(--text,1)); line-height: 1.5; }
 .capture:has(.capture-preview:not([hidden]),.capture-answer:not([hidden])) .capture-help { display: none; }
-.study-desk #captureCare .care-line { margin: 18px 0 0; }
+.study-desk #captureCare .care-line, .study-desk #captureUrgent .care-line { margin: 18px 0 0; }
 .capture-preview { margin-top: 20px; }
 .capture-trees { margin-top: 14px; } .capture-trees[hidden] { display: none; } .capture-trees p { margin: 0 0 2px; color: var(--muted); font-size: calc(17px*var(--text,1)); } .capture-trees button { overflow-wrap: anywhere; text-align: left; }
 .capture-kinds { display: flex; flex-wrap: wrap; gap: 4px 22px; }
@@ -958,7 +958,7 @@ html[data-view="simple"] .workspace-polish.study-desk .back-to-today:not([hidden
 .sky-sheet.body-card { width: min(820px,calc(100vw - 24px)); background: #fff; color: #0b1d27; }
 .workspace-polish.study-desk .body-card h2 { margin: 0 0 24px; color: #0b1d27; font-size: clamp(28px,5vw,40px); font-weight: 600; outline: 0; }
 .body-card dl { margin: 0; } .body-card dt { color: #3f5560; font-size: calc(18px*var(--text,1)); } .body-card dd { margin: 0 0 20px; font-size: calc(26px*var(--text,1)); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
-.body-card dd span { display: block; } .body-card dd span+span { font-size: calc(20px*var(--text,1)); font-weight: 400; }
+.body-card dd span { display: block; } .body-card dd span+span:not(.sore) { font-size: calc(20px*var(--text,1)); font-weight: 400; }
 .workspace-polish.study-desk .body-card>p { margin: 0; color: #3f5560; font-size: calc(17px*var(--text,1)); }
 .workspace-polish.study-desk .body-card .sky-primary { background: #14414f; color: #fff; } .workspace-polish.study-desk .body-card .sky-link { color: #0b1d27; }
 .workspace-polish.study-desk .body-card dd .heard-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -1369,3 +1369,5 @@ html:is([lang="gu"],[lang="hi"]) .workspace-polish.study-desk :is(.balloon-room,
 @media (max-width:780px) { #foodStage { min-height: 400px; } .bowl b { font-size: calc(15px*var(--text,1)); } .bowl.chosen b { font-size: calc(17px*var(--text,1)); } .bowl i { height: 48px; } .bowl i::before { width: 44px; height: 44px; } }
 @media (prefers-reduced-motion:reduce) { .bowl.offered i::before { animation: none; } }
 .chat-polish.study-desk .mode-select { font-family: inherit; }
+/* A raised hand, where something hurts: an ember, not an alarm. */
+.light.star.sore i::before { background: #ffb27a; box-shadow: 0 0 0 5px #ff9a5626, 0 0 22px #ff9a5699; }
