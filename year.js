@@ -62,7 +62,7 @@
   }
   function list(){
     const held=months().filter(month=>data.months[month]).reverse();$('yearBelow').hidden=!held.length;
-    $('yearRows').replaceChildren(...held.map(month=>{const row=el('div',null,'sky-row');row.append(own(el('b',full(month))),own(el('span',told(data.months[month]))));return row}));
+    $('yearRows').replaceChildren(el('p',t('From the middle outwards: people, good moments, habits, home, work.')),...held.map(month=>{const row=el('div',null,'sky-row');row.append(own(el('b',full(month))),own(el('span',told(data.months[month]))));return row}));
   }
   /** A picture for the wall or for a friend. It holds light and two dates, and nobody's name. */
   async function picture(){
