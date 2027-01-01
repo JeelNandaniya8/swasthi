@@ -11,14 +11,15 @@ timeout 240 "$(type -P adb)" shell 'while [ "$(getprop sys.boot_completed)" != 1
 adb shell 'svc wifi disable; svc data disable; settings put global window_animation_scale 0'
 adb install -r app/build/outputs/apk/release/app-release.apk
 adb logcat -c
-look() { echo "- $1"; sleep 6; adb exec-out screencap -p > "$out/$1.png"; adb shell dumpsys activity activities | grep -m1 -i 'ResumedActivity' || true; }
+look() { echo "- $1"; sleep 6; adb exec-out screencap -p > "$out/$1.png"; adb shell dumpsys activity activities | grep -i 'topResumedActivity' || true; }
 adb shell "am start -a android.intent.action.VIEW -d swasthi://day -p $app --es key WzEsMV0.abcdefghijkl_mnop-qrstuv"; look home-screen
 # Android asks where to put the day. Say yes, the way a finger would.
 adb shell uiautomator dump /sdcard/seen.xml >/dev/null
-add=$(adb shell cat /sdcard/seen.xml | tr '>' '\n' | grep -iE 'text="(add|add automatically|add to home screen)"' | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | head -1 | tr -c '0-9' ' ')
+add=$(adb shell cat /sdcard/seen.xml | tr '>' '\n' | grep -iE 'text="(add|add automatically|add to home screen)"' | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | head -1 | tr -c '0-9' ' ' || true)
 if [ -n "$add" ]; then read -r a b c d <<< "$add"; adb shell input tap $(((a + c) / 2)) $(((b + d) / 2)); sleep 3; fi
 adb shell input keyevent HOME; look placed
-adb shell dumpsys jobscheduler | grep -q "$app/.DayJob" || { echo 'The day was never asked for'; exit 1; }
+jobs=$(adb shell dumpsys jobscheduler)
+[[ $jobs == *"$app/.DayJob"* ]] || { echo 'The day was never asked for'; exit 1; }
 adb shell "dumpsys appwidget" | grep -A3 "$app" | head -8 || true
 adb shell "am start -a android.intent.action.PROCESS_TEXT -t text/plain -n $app/.GiveActivity --es android.intent.extra.PROCESS_TEXT milk"; look words
 adb shell "am start -a android.intent.action.ASSIST -n $app/.SpeakActivity"; look speak
