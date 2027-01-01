@@ -15,6 +15,7 @@ import month
 import people
 import daily
 import results
+import applications
 import trips
 import supplies
 import water
@@ -416,7 +417,14 @@ def journey(cur, uid, words, ask, now, zone):
                        'things': len(one['things']), 'left': [thing['name'] for thing in one['things'] if not thing['done']][:12]} for one in rows[:SHOWN]]}
 
 
-ANSWERS = {'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
+def chances(cur, uid, words, ask, now, zone):
+    """What was asked for, and how far each has come. A no is told only when that one is asked about by its name."""
+    known = {one['id']: one for one in applications.load(cur, uid)}
+    rows = [known[number] for number in meant(cur, {number: one['place'] for number, one in known.items()}, words)] if words else [one for one in known.values() if one['stage'] in applications.OPEN]
+    return {'items': [{'id': one['id'], 'title': one['place'], 'stage': one['stage'], 'day': one['day'], 'sent_on': one['sent_on'] or one['moved_on']} for one in rows[:SHOWN]]}
+
+
+ANSWERS = {'chance': chances, 'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
 
 
 def register(app, b):

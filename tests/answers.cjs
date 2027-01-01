@@ -62,4 +62,6 @@ for(const [text,words] of [['maths ma ketla marks aavya hata',['maths']],['what 
 for(const text of ['pass kya che','light bill ketlu aavyu','maths nu result kyare aavse','mara paisa ketla che'])assert.notEqual(ask(text)?.about,'marks',text);
 for(const [text,words] of [['trip kyare che',[]],['goa kyare javanu che',['goa']],['trip mate su levanu baki che',[]],['when is my trip',[]],['ગોવા ક્યારે જવાનું છે?',['ગોવા']],['गोवा कब जाना है',['गोवा']]])assert.deepEqual(ask(text),{about:'trip',words},text);
 for(const text of ['kyare exam che','doctor pase kyare javanu che','bag levani che'])assert.notEqual(ask(text)?.about,'trip',text);
+for(const [text,words] of [['TCS nu application shu thayu',['tcs']],['kya kya apply karyu che',[]],['which applications are open',[]],['મારી અરજીનું શું થયું',null],['मेरे आवेदन का क्या हुआ',[]]])if(words)assert.deepEqual(ask(text),{about:'chance',words},text);
+for(const text of ['how to write an application','leave application kyare aapvani che'])assert.notEqual(ask(text)?.about,'chance',text);
 console.log('PASS questions: money, lending, people, days, health and sleep in English, Gujarati and Hindi');
