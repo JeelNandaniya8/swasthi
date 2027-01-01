@@ -391,6 +391,12 @@ module.exports=async function reviewUI(page,width,base){
  await page.getByRole('button',{name:'Bill',exact:true}).click();assert.equal(await page.locator('#captureKinds [aria-pressed=true]').textContent(),'Bill');assert.equal(kept,null);
  await page.locator('[data-kind=meeting]').click();await page.locator('#captureTitle').fill('Dr Shah');await page.locator('#captureSave').click();
  await page.waitForFunction(()=>captureText.value===''&&capturePreview.hidden);assert.equal(kept.title,'Dr Shah');assert.match(kept.starts_at,/T11:30:00/);assert.equal(kept.remind_minutes,60);
+ // Money put aside finds its tree. An unknown name asks which one, and never guesses.
+ let given=null;await page.route('**/api/dreams/1/moves',route=>{given=route.request().postDataJSON();return route.fulfill({status:201,contentType:'application/json',body:'{"dream":{},"move":1}'})});
+ await page.getByLabel('What is on your mind?').fill('laptop mate 500 bachavya');await page.locator('#captureTreeList [aria-pressed=true]').waitFor();assert.equal(await page.locator('#captureDetail').textContent(),'₹500, Laptop');await fits('capture tree');
+ await page.getByLabel('What is on your mind?').fill('put 500 aside for the scooter');assert.ok(await page.locator('#captureSave').isDisabled());await page.locator('#captureTreeList button',{hasText:'Laptop'}).click();await page.locator('#captureSave').click();
+ await page.waitForFunction(()=>captureText.value===''&&capturePreview.hidden);assert.equal(given.amount,'500');assert.equal(given.way,'in');assert.ok(given.client_id);await page.unroute('**/api/dreams/1/moves');
+ await page.getByLabel('What is on your mind?').fill('put 500 aside for the scooter');await page.getByRole('button',{name:'Something new'}).click();await page.waitForFunction(()=>dreamName.value==='scooter'&&document.activeElement===dreamAmount);await page.keyboard.press('Escape');await page.evaluate(()=>openView('overview'));
  await page.getByLabel('What is on your mind?').fill('I want to die');assert.equal(await page.locator('#captureCare a').getAttribute('href'),'tel:14416');assert.ok(await page.locator('#captureCare').isVisible());
  await page.getByLabel('What is on your mind?').fill('');await page.unroute('**/api/meetings');
  // Closing the day: one unfinished item, one decision, then a clear end.

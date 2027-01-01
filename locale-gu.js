@@ -1881,5 +1881,8 @@ window.SaathiI18n.register({
   "Some": "ઠીકઠીક",
   "A good amount": "સારી એવી",
   "Plenty": "ભરપૂર",
-  "Energy": "ઊર્જા"
+  "Energy": "ઊર્જા",
+  "Which one is it for?": "આ શેના માટે છે?",
+  "Something new": "કંઈક નવું",
+  "Nothing is growing yet. Plant it first.": "હજી કંઈ વાવ્યું નથી. પહેલાં એ વાવો."
 });

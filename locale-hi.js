@@ -1881,5 +1881,8 @@ window.SaathiI18n.register({
   "Some": "ठीक-ठाक",
   "A good amount": "अच्छी-ख़ासी",
   "Plenty": "भरपूर",
-  "Energy": "ऊर्जा"
+  "Energy": "ऊर्जा",
+  "Which one is it for?": "यह किसके लिए है?",
+  "Something new": "कुछ नया",
+  "Nothing is growing yet. Plant it first.": "अभी कुछ बोया नहीं है। पहले उसे बोइए।"
 },'hi');

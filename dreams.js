@@ -107,5 +107,5 @@
     last={id:moving.id,name:moving.name,move:saved.move,way};chosen=moving.id;open=false;$('dreamStep').close();await again();
   }});
   watch($('dreamsSky'),$('dreamsStage'),()=>requestAnimationFrame(draw));
-  window.SaathiDreams={render};
+  window.SaathiDreams={render,plant(words){write(null);if(words){name.value=words.slice(0,80);amount.focus()}}};
 })();
