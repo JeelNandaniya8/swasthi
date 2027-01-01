@@ -749,9 +749,13 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
     assert.ok(await page.locator('#heroCta').isVisible(),'Primary action remains visible');
     assert.ok(await page.locator('#navCta').isVisible(),'The way in stays in the header');
    }
+   await page.locator('[data-ask="ba"]').click();
+   assert.equal(await page.locator('[data-told]:visible .sentence').textContent(),'You last talked to Ba on Sunday, 20 December.','One question shows its one answer');
+   assert.deepEqual(await page.locator('[data-ask]:visible').evaluateAll(all=>all.map(one=>one.dataset.ask)),['gas','food'],'The other questions stay in reach');
    await page.locator('[data-lang="gu"]').click();
    await page.waitForFunction(()=>document.getElementById('navCta').textContent==='Swasthi ખોલો');
    assert.match(await page.locator('#heroH1').textContent(),/શાંત જગ્યા/);assert.equal(await page.locator('#morning h2').textContent(),'એક વાક્ય પૂરતું છે.');
+   assert.match(await page.locator('[data-told]:visible .sentence').textContent(),/^બા સાથે છેલ્લે/,'An open answer follows the chosen language');
    assert.equal(await page.locator('#people img').getAttribute('src'),'/landing-people-gu.webp','Screens follow the chosen language');
    await page.locator('[data-lang="hi"]').click();
    assert.equal(await page.locator('#navCta').textContent(),'Swasthi खोलें');
