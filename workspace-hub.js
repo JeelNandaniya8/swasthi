@@ -274,7 +274,7 @@
     const box=document.getElementById('todayNoticed');if(!box)return;
     let hushed={};try{hushed=JSON.parse(localStorage.getItem(HUSHED)||'{}')||{}}catch(_){}
     const today=clock().date(),key=item=>item.kind+(item.id||''),quiet=item=>Date.parse(today)-Date.parse(hushed[key(item)]||0)<14*864e5;
-    const item=hushed.last===today?null:(data.noticed||[]).find(item=>!quiet(item));box.hidden=!item;if(!item){box.replaceChildren();return}
+    const away=window.SaathiAway?.missed()?[{kind:'away'}]:[],item=hushed.last===today?null:[...away,...(data.noticed||[])].find(item=>!quiet(item));box.hidden=!item;if(!item){box.replaceChildren();return}
     const names=window.SaathiSky.health.names,ways={
       heavy:['These days have been heavy. You do not have to carry them alone.','Call someone',()=>state.openView('people')],
       went:['How did {title} go?','Write a line',()=>meetingsAt(item.id)],
@@ -283,13 +283,18 @@
       full:['Tomorrow already holds {count} things. One of them may be able to wait.','Look at tomorrow',()=>state.openView('tasks')],
       late:['{count} nights this week ran past midnight. Tonight can end a little earlier.','Rest for a minute',()=>state.openView('healer')],
       measure:['You usually write down your {what}. The last time was {count} days ago.','Write it',()=>state.openView('body')],
-      waiting:['{title} has waited {count} days. It is all right to let it go.','Decide now',()=>openItem({kind:'task',id:item.id})]
+      waiting:['{title} has waited {count} days. It is all right to let it go.','Decide now',()=>openItem({kind:'task',id:item.id})],
+      away:['The internet went away for a while. Your week can stay on this phone for next time.','Keep it here',async()=>{const kept=await window.SaathiAway.keep(true,state.user.id);state.notify(t(kept?'Your week now opens without the internet too.':'This phone could not keep it.'),kept?'success':'error');box.hidden=true;awaySwitch()}]
     },way=ways[item.kind];if(!way){box.hidden=true;return}
     const words=node('p',null,'noticed-words');window.SaathiSky.say(words,way[0],{count:String(item.count??''),what:document.createTextNode(t(names[item.what]||'').toLocaleLowerCase()),title:item.title||''});
     box.replaceChildren(words,button(way[1],way[2],'sky-link noticed-way'),button('Not now',()=>{try{localStorage.setItem(HUSHED,JSON.stringify({...hushed,last:today,[key(item)]:today}))}catch(_){}box.hidden=true;document.getElementById('captureText')?.focus({preventScroll:true})},'sky-link'));
   }
+  function awaySwitch(){
+    const box=document.getElementById('keepWeek'),away=window.SaathiAway;if(!box||!away)return;box.checked=away.keeping();
+    box.onchange=async()=>{const kept=await away.keep(box.checked,state.user.id);if(box.checked)state.notify(t(kept?'Your week now opens without the internet too.':'This phone could not keep it.'),kept?'success':'error');if(!kept&&box.checked){box.checked=false;away.keep(false)}};
+  }
   function renderToday(data){
-    latestToday=data;renderPlain(data);renderNoticed(data);
+    latestToday=data;renderPlain(data);renderNoticed(data);awaySwitch();window.SaathiAway?.refresh(state.user?.id);window.SaathiCapture?.waiting?.();
     renderStars();renderDay(data.day);renderAreas(data);
     renderTasks(data);
     const revision=document.getElementById('todayRevision'),resume=document.getElementById('todayResume'),recent=data.recent_chat;

@@ -389,4 +389,9 @@ def test_place_is_available_only_where_urgent_help_lives():
     assert "geolocation=(self)" in client.get("/dashboard").headers["Permissions-Policy"]
     for path in ("/", "/privacy", "/offline.html"):
         assert "geolocation=()" in client.get(path).headers["Permissions-Policy"], path
-    assert "removeItem('swasthi-urgent')" in (ROOT / "recovery.js").read_text(encoding="utf-8")
+    # Logging out forgets every copy that was kept on the device.
+    recovery = (ROOT / "recovery.js").read_text(encoding="utf-8")
+    forget = recovery[recovery.index("function forgetAccount"):].split("\n", 1)[0]
+    assert "removeItem(key)" in forget
+    for key in ("swasthi-urgent", "swasthi-week", "swasthi-keep-week", "swasthi-later", "swasthi-was-away"):
+        assert f"'{key}'" in forget, key

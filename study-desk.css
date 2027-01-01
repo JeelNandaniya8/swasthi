@@ -415,6 +415,7 @@ button.day-line:hover b { text-decoration: underline; text-decoration-thickness:
 .workspace-polish.study-desk .capture-end .primary { flex: none; min-width: 112px; min-height: 52px; font-size: calc(18px*var(--text,1)); }
 .study-desk .capture button:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 /* Life areas read as plain words with their current state, not as icon tiles. */
+.study-desk #captureLater .care-line { margin: 20px 0 0; } .capture #captureLater .sky-link { margin-left: 14px; }
 .study-desk .care-line { margin: 0 0 28px; color: var(--ink); font-size: calc(18px*var(--text,1)); line-height: 1.5; }
 .workspace-polish.study-desk .care-line .sky-link { min-height: 44px; padding: 8px 0; color: var(--ink); font-size: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .care-line a { display: inline-block; padding: 8px 0; color: inherit; font-weight: 600; text-underline-offset: 4px; white-space: nowrap; }

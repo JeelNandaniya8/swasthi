@@ -2,7 +2,7 @@
 (function(){
   'use strict';
   const {t,el,own,action,sentence,field,choices,sheet,reload}=window.SaathiSky,$=id=>document.getElementById(id);
-  const WORDS={task:'To do',meeting:'Meeting',reminder:'Reminder',bill:'Bill',birthday:'Birthday',home:'Home',exam:'Exam'};
+  const WORDS={task:'To do',meeting:'Meeting',reminder:'Reminder',bill:'Bill',birthday:'Birthday',home:'Home',exam:'Exam',class:'Class'};
   const kept=new Map();let data=null,chosen=null,open=false,clientId=null,asking=0;
   const lang=()=>document.documentElement.lang||'en',pad=value=>String(value).padStart(2,'0');
   const say=(day,options)=>new Intl.DateTimeFormat(lang()+'-IN',{timeZone:'UTC',...options}).format(new Date(day+'T00:00:00Z'));

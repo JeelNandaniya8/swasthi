@@ -1660,5 +1660,15 @@ window.SaathiI18n.register({
   "{title} is tomorrow. What do you want to ask?": "{title} कल है। क्या पूछना है?",
   "{title} is today. What do you want to ask?": "{title} आज है। क्या पूछना है?",
   "Write it in up to 200 characters.": "200 अक्षरों तक में लिखें।",
-  "That is a full list. Finish or remove one first.": "सूची भर गई है। पहले एक पूरा करें या हटाएँ।"
+  "That is a full list. Finish or remove one first.": "सूची भर गई है। पहले एक पूरा करें या हटाएँ।",
+  "Class": "क्लास",
+  "When the internet goes away": "जब इंटरनेट चला जाए",
+  "The coming week stays readable on this phone: names and times, no amounts. Anyone who can open this phone can see it.": "आने वाला हफ़्ता इस फ़ोन पर पढ़ा जा सकेगा: नाम और समय, रकम नहीं। जो यह फ़ोन खोल सकता है, वह इसे देख सकेगा।",
+  "Keep it here": "यहीं रखें",
+  "The internet went away for a while. Your week can stay on this phone for next time.": "इंटरनेट कुछ देर के लिए चला गया था। अगली बार के लिए आपका हफ़्ता इस फ़ोन पर रह सकता है।",
+  "Your week now opens without the internet too.": "अब आपका हफ़्ता इंटरनेट के बिना भी खुलेगा।",
+  "This phone could not keep it.": "यह फ़ोन इसे रख नहीं सका।",
+  "Written without the internet:": "बिना इंटरनेट के लिखा:",
+  "Find its place": "इसकी जगह ढूँढें",
+  "No internet now. Your words are kept on this phone.": "अभी इंटरनेट नहीं है। आपके शब्द इस फ़ोन पर रखे हैं।"
 },'hi');
