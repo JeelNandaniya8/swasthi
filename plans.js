@@ -105,7 +105,7 @@
   }});
   for(const kind of ['task','reminder']){const dialog=$(kind+'Editor');$(kind+'Close').onclick=()=>dialog.close();$(kind+'Cancel').addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{const id=state[kind+'EditingId'];if(id)window[kind==='task'?'cancelTaskEdit':'cancelReminderEdit']()})}
   /* A check-in is where the sun stood that day. There is no average and no verdict. */
-  const moods=['Very low','Low','Okay','Good','Great'];
+  const moods=['Very low','A bit low','Okay','Good','Great'];
   const powers=['Almost none','A little','Some','A good amount','Plenty'];let chosenDay=null;
   /** How much energy there is shows in the light of the sun, and in a word. Never as a mark out of five. */
   function energy(){const value=Number($('energyInput').value);$('energyValue').textContent=t(powers[value-1]);$('energyInput').setAttribute('aria-valuetext',t(powers[value-1]));$('checkinSky').style.setProperty('--energy',value)}
