@@ -58,6 +58,7 @@ node --check kin-words.js
 node --check day-words.js
 node --check places.js
 node tests/places.cjs
+node --check everyday.js
 node --check trouble.js
 node tests/trouble.cjs
 node --check bank-words.js

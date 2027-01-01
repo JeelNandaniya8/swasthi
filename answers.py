@@ -1,4 +1,5 @@
 """One question about your own life, answered from what you wrote. Plain reads of owned rows; no AI and nothing stored."""
+import re
 from datetime import date, datetime, time, timedelta, timezone
 from textwrap import shorten
 
@@ -34,6 +35,8 @@ DEEDS = ('off', 'move', 'out', 'away', 'paid', 'talked', 'more', 'ate', 'back', 
 COMING = ('plan', 'bill', 'birthday', 'exam', 'meeting', 'class', 'supply')
 WIDEST = timedelta(days=366)
 SHOWN = 4
+# What has to be done by its day. A birthday or a meeting only happens.
+DATED = ('bill', 'task', 'exam', 'closing', 'home', 'reminder')
 
 
 def day_of(value):
@@ -517,7 +520,149 @@ def at_home(cur, uid, words, ask, now, zone):
     return {'name': one['name'], 'id': one['id'], 'items': notes[:4], 'next': one['next'], 'born_on': one['born_on']}
 
 
-ANSWERS = {'kin': at_home, 'rest': rest, 'now_do': now_do, 'cycle': cycle, 'someday': one_day, 'bring': to_bring, 'care': cared, 'gift': given, 'chance': chances, 'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
+def ahead(cur, uid, words, ask, now, zone):
+    """Everything with a day in a stretch of days. What comes every day, and the timetable, would bury it and are left out."""
+    since, until = day_of(ask.get('from')), day_of(ask.get('to'))
+    today = now.astimezone(zone).date()
+    if not timedelta(0) <= until - since <= timedelta(days=31) or not timedelta(0) <= since - today <= WIDEST:
+        raise ValueError('Choose a valid date.')
+    items = [item for item in month.gather(cur, uid, since, until, zone, today) if not item['quiet'] and item['kind'] != 'class']
+    late = []
+    if ask.get('kind') == 'due':
+        items = [item for item in items if item['kind'] in DATED]
+    if since == today:
+        late = [{'title': title, 'days': (on - today).days} for title, on in
+                [(row['title'], row['due_date']) for row in read_all(cur, [('SELECT title,due_date FROM bills WHERE user_id=%s AND active AND due_date<%s ORDER BY due_date LIMIT 3', (uid, today))])[0]]]
+    return {'items': [{key: item[key] for key in ('title', 'day', 'time', 'kind')} for item in items[:24]], 'more': max(0, len(items) - 24), 'late': late}
+
+
+def cook(cur, uid, words, ask, now, zone):
+    """The dishes of this home that have waited longest and belong to this meal."""
+    if ask.get('kind') not in food.MEALS:
+        raise ValueError('Choose when it is eaten.')
+    today = now.astimezone(zone).date()
+    wanted = [dish for dish in food.dishes(cur, uid) if 'any' in (dish['meal'], ask.get('kind')) or dish['meal'] == ask.get('kind')]
+    eaten = {dish['id']: max((one['on'] for one in dish['eaten']), default=None) for dish in wanted}
+    wanted.sort(key=lambda dish: (eaten[dish['id']] or dish['since'], dish['id']))
+    return {'items': [{'title': dish['name'], 'needs': dish['needs'], 'days': eaten[dish['id']] and max(0, (today - date.fromisoformat(eaten[dish['id']])).days)} for dish in wanted[:3]]}
+
+
+def study(cur, uid, words, ask, now, zone):
+    """The next piece of an exam plan, or the exam that comes first."""
+    today = now.astimezone(zone).date()
+    exams, piece = read_all(cur, [
+        ('SELECT title,exam_date FROM exam_plans WHERE user_id=%s AND exam_date>=%s ORDER BY exam_date,id LIMIT 3', (uid, today)),
+        ('''SELECT t.title,p.title AS exam,p.exam_date FROM exam_plan_tasks e JOIN exam_plans p ON p.id=e.plan_id JOIN tasks t ON t.id=e.task_id
+            WHERE p.user_id=%s AND t.user_id=%s AND NOT t.completed AND p.exam_date>=%s ORDER BY t.due_at NULLS LAST,t.id LIMIT 1''', (uid, uid, today))])
+    found = [{'title': row['title'], 'day': row['exam_date'].isoformat(), 'days': (row['exam_date'] - today).days} for row in exams]
+    if not found:
+        found = coming(cur, uid, [], {'kind': 'exam'}, now, zone)['items']
+    if piece:
+        found = [{'title': piece[0]['exam'], 'day': piece[0]['exam_date'].isoformat(), 'days': (piece[0]['exam_date'] - today).days}]
+    return {'task': piece[0]['title'] if piece else None, 'items': found}
+
+
+def felt(cur, uid, words, ask, now, zone):
+    """How the days were, one line for a day, from the check-ins. The last one of a day speaks for it."""
+    since, until = day_of(ask.get('from')), day_of(ask.get('to'))
+    if not timedelta(0) <= until - since <= timedelta(days=31):
+        raise ValueError('Choose a valid date.')
+    cur.execute('SELECT mood,note,created_at FROM check_ins WHERE user_id=%s AND created_at>=%s AND created_at<%s ORDER BY created_at DESC LIMIT 200',
+                (uid, datetime.combine(since, time(), zone), datetime.combine(until + timedelta(days=1), time(), zone)))
+    days = {}
+    for row in cur.fetchall():
+        days.setdefault(row['created_at'].astimezone(zone).date().isoformat(), {'mood': row['mood'], 'note': shorten(row['note'], 120, placeholder='…')})
+    return {'items': [{'day': day, **one} for day, one in days.items()][:7]}
+
+
+def story(cur, uid, words, ask, now, zone):
+    if not words:
+        raise ValueError('Ask it in another way.')
+    who, values = named('who', words)
+    cur.execute(f'SELECT who,words,day FROM stories WHERE user_id=%s{who} ORDER BY day DESC,id DESC LIMIT 3', (uid, *values))
+    return {'items': [{'who': row['who'], 'title': shorten(row['words'], 90 if place else 900, placeholder='…'), 'day': row['day'].isoformat()} for place, row in enumerate(cur.fetchall())]}
+
+
+def fact(cur, uid, words, ask, now, zone):
+    """The words of the person, as they stand on their own health page."""
+    if ask.get('kind') not in body.FACTS:
+        raise ValueError('Ask it in another way.')
+    cur.execute('SELECT value FROM body_facts WHERE user_id=%s AND kind=%s', (uid, ask.get('kind')))
+    row = cur.fetchone()
+    return {'kind': ask.get('kind'), 'words': row and row['value']}
+
+
+DOSE = r'\mdav|\mdaw|\mgoli|tablet|medicine|\mpills?\M|insulin|દવા|ગોળી|दवा|गोली'
+WAKING = re.compile(r'wake|alarm|\bu+th|ઉઠ|ઊઠ|જગાડ|उठ|जगा', re.I)
+
+
+def wake(cur, uid, words, ask, now, zone):
+    """The hour set for waking, the first thing of tomorrow and how long a night usually is."""
+    tomorrow = now.astimezone(zone).date() + timedelta(days=1)
+    cur.execute("SELECT title,next_run_at FROM reminders WHERE user_id=%s AND kind='general' AND active AND next_run_at>=%s AND next_run_at<%s ORDER BY next_run_at LIMIT 60", (uid, now, now + timedelta(days=2)))
+    call = next((row['next_run_at'].astimezone(zone) for row in cur.fetchall() if WAKING.search(row['title'])), None)
+    first = next((item for item in month.gather(cur, uid, tomorrow, tomorrow, zone, tomorrow - timedelta(days=1)) if item['time'] and not WAKING.search(item['title'])), None)
+    return {'wake': call and {'day': call.date().isoformat(), 'time': call.strftime('%H:%M')}, 'first': first and {'title': first['title'], 'time': first['time']}, 'usual': slept(cur, uid, [], ask, now, zone)['usual']}
+
+
+def listed(cur, uid, words, ask, now, zone):
+    """Whether something is already on the list for the market, or among the tasks."""
+    if not words:
+        raise ValueError('Ask it in another way.')
+    title, values = named('title', words)
+    cur.execute(f'SELECT title FROM tasks WHERE user_id=%s AND NOT completed{title} ORDER BY id LIMIT 3', (uid, *values))
+    tasks = [{'title': row['title']} for row in cur.fetchall()]
+    waiting_ = dict(enumerate(one['name'] for one in bring.waiting(cur, uid)))
+    return {'items': [{'title': waiting_[number]} for number in meant(cur, waiting_, words)][:3] + tasks}
+
+
+
+def did(cur, uid, words, ask, now, zone):
+    """When something was last done by what is written, and whether it still waits."""
+    today = now.astimezone(zone).date()
+    title, values = named('title', words)
+    if ask.get('kind') == 'dose':
+        cur.execute(f'''SELECT title,MAX(day) AS day FROM (SELECT h.name AS title,e.entry_date AS day FROM habit_entries e JOIN habits h ON h.id=e.habit_id WHERE h.user_id=%s
+                UNION ALL SELECT title,(completed_at AT TIME ZONE %s)::date FROM tasks WHERE user_id=%s AND completed AND completed_at IS NOT NULL) AS things
+            WHERE day<=%s AND title ~* %s{title} GROUP BY title ORDER BY 2 DESC LIMIT 1''', (uid, str(zone), uid, today, DOSE, *values))
+        taken = cur.fetchone()
+        return {'done': taken and {'title': taken['title'], 'day': taken['day'].isoformat(), 'days': (today - taken['day']).days}, 'open': None}
+    if not words:
+        raise ValueError('Ask it in another way.')
+    if ask.get('kind') == 'bill':
+        # "Electric current" in a study plan is not the light bill. Money is looked for only where money is kept.
+        cur.execute(f'SELECT title,due_date AS day FROM bills WHERE user_id=%s AND active{title} ORDER BY due_date,id LIMIT 1', (uid, *values))
+        due = cur.fetchone()
+        cur.execute(f'''SELECT title,day FROM (SELECT b.title,(p.paid_at AT TIME ZONE %s)::date AS day FROM bill_payments p JOIN bills b ON b.id=p.bill_id WHERE p.user_id=%s
+                UNION ALL SELECT note,happened_on FROM money_entries WHERE user_id=%s AND kind='spent') AS things WHERE day<=%s{title} ORDER BY day DESC LIMIT 1''', (str(zone), uid, uid, today, *values))
+        paid = cur.fetchone()
+        return {'done': paid and {'title': paid['title'], 'day': paid['day'].isoformat(), 'days': (today - paid['day']).days}, 'open': due and {'title': due['title'], 'day': due['day'].isoformat(), 'late': due['day'] < today}}
+    cur.execute(f"""SELECT title,day FROM (SELECT title,due_date AS day FROM bills WHERE user_id=%s AND active
+            UNION ALL SELECT title,(due_at AT TIME ZONE %s)::date FROM tasks WHERE user_id=%s AND NOT completed) AS things WHERE TRUE{title} ORDER BY day NULLS LAST LIMIT 1""", (uid, str(zone), uid, *values))
+    open_ = cur.fetchone()
+    done_ = last(cur, uid, words, ask, now, zone)['items']
+    return {'done': done_[0] if done_ else None, 'open': open_ and {'title': open_['title'], 'day': open_['day'] and open_['day'].isoformat(), 'late': bool(open_['day'] and open_['day'] < today)}}
+
+
+def person(cur, uid, words, ask, now, zone):
+    """One person, from every page that knows the name."""
+    if not words:
+        raise ValueError('Ask it in another way.')
+    of, values = named('name', words)
+    cur.execute(f'SELECT name FROM kin WHERE user_id=%s{of} ORDER BY id LIMIT 1', (uid, *values))
+    near = cur.fetchone()
+    return {'kin': near and near['name'], 'talked': talked(cur, uid, words, ask, now, zone), 'coming': coming(cur, uid, words, {'kind': 'birthday'}, now, zone),
+            'owed': owed(cur, uid, words, ask, now, zone), 'gift': given(cur, uid, words, ask, now, zone)}
+
+
+def habits(cur, uid, words, ask, now, zone):
+    """The habits of today, and which of them are done."""
+    cur.execute("""SELECT h.name,EXISTS(SELECT 1 FROM habit_entries e WHERE e.habit_id=h.id AND e.entry_date=%s) AS done FROM habits h
+        WHERE h.user_id=%s AND h.active ORDER BY h.id LIMIT 30""", (now.astimezone(zone).date(), uid))
+    return {'items': [{'title': row['name'], 'done': row['done']} for row in cur.fetchall()]}
+
+
+ANSWERS = {'did': did, 'person': person, 'habits': habits, 'week': ahead, 'cook': cook, 'study': study, 'felt': felt, 'story': story, 'fact': fact, 'wake': wake, 'listed': listed, 'kin': at_home, 'rest': rest, 'now_do': now_do, 'cycle': cycle, 'someday': one_day, 'bring': to_bring, 'care': cared, 'gift': given, 'chance': chances, 'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
 
 
 def register(app, b):

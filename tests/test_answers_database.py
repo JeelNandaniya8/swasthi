@@ -280,3 +280,74 @@ def test_a_plan_is_found_to_be_moved_or_taken_off(db_app):
     got = ask(c, 'done', kind='move', words='dentist')['items']
     assert {(one['title'], one['of'], one['time']) for one in got} == {('Dentist', 'task', '20:00'), ('Call the dentist', 'task', None), ('Dentist papers', 'reminder', '09:00')}
     assert c.get('/api/answer', query_string={'about': 'done', 'kind': 'off'}).status_code == 400
+
+
+def test_the_small_questions_of_a_day(db_app):
+    _, c, db = db_app
+    now = datetime.now(ZONE)
+    today = now.date()
+    day = lambda n: (today + timedelta(days=n)).isoformat()
+    at = lambda days, hour: (now + timedelta(days=days)).replace(hour=hour, minute=0, second=0, microsecond=0).isoformat()
+    ahead = {'from': day(0), 'to': day(6)}
+
+    assert ask(c, 'week', **ahead) == {'about': 'week', 'items': [], 'more': 0, 'late': []}
+    made(c, '/api/bills', title='Rent', amount='8000', due_date=day(3), repeats='once', remind_days=1)
+    made(c, '/api/meetings', title='Project talk', place='', starts_at=at(2, 17), minutes=30, repeats='once', remind_minutes=60)
+    c.post('/api/reminders', json={'title': 'Wake', 'note': '', 'next_run_at': at(1, 6), 'recurrence': 'once', 'email_enabled': False})
+    c.post('/api/tasks', json={'title': 'Call the library', 'details': '', 'due_at': at(1, 11), 'priority': 'medium'})
+    got = ask(c, 'week', **ahead)['items']
+    assert [(one['title'], one['day']) for one in got] == [('Wake', day(1)), ('Call the library', day(1)), ('Project talk', day(2)), ('Rent', day(3))]
+    assert [one['title'] for one in ask(c, 'week', kind='due', **ahead)['items']] == ['Wake', 'Call the library', 'Rent']
+    assert c.get('/api/answer', query_string={'about': 'week', 'from': day(0), 'to': day(60)}).status_code == 400
+
+    got = ask(c, 'wake')
+    assert got['wake'] == {'day': day(1), 'time': '06:00'} and got['first'] == {'title': 'Call the library', 'time': '11:00'} and got['usual'] is None
+
+    assert ask(c, 'cook', kind='evening')['items'] == []
+    dishes = made(c, '/api/food', dishes=[{'name': 'Khichdi', 'meal': 'evening', 'needs': ['rice', 'dal']}, {'name': 'Poha', 'meal': 'morning'}, {'name': 'Thepla'}])['dishes']
+    assert c.post(f"/api/food/{dishes[2]['id']}/eaten", json={'on': day(0), 'meal': 'noon'}).status_code == 200
+    got = ask(c, 'cook', kind='evening')['items']
+    assert {one['title'] for one in got} == {'Khichdi', 'Thepla'} and next(one for one in got if one['title'] == 'Khichdi') == {'title': 'Khichdi', 'needs': ['rice', 'dal'], 'days': None}
+    assert next(one for one in got if one['title'] == 'Thepla')['days'] == 0
+
+    assert ask(c, 'study') == {'about': 'study', 'task': None, 'items': []}
+    with db() as conn, conn.cursor() as cur:
+        cur.execute("INSERT INTO exam_plans(user_id,client_id,title,exam_date,timezone,daily_minutes,topics) SELECT id,%s,'Physics',%s,'Asia/Kolkata',30,'[]' FROM users ORDER BY id LIMIT 1", (str(uuid4()), day(9)))
+    assert ask(c, 'study')['items'] == [{'title': 'Physics', 'day': day(9), 'days': 9}]
+
+    assert ask(c, 'felt', **{'from': day(-6), 'to': day(0)})['items'] == []
+    for mood in (4, 2):
+        assert c.post('/api/check-ins', json={'mood': mood, 'energy': 3, 'note': 'Long day'}).status_code in (200, 201)
+    assert ask(c, 'felt', **{'from': day(0), 'to': day(0)})['items'] == [{'day': day(0), 'mood': 2, 'note': 'Long day'}]
+
+    assert ask(c, 'fact', kind='blood')['words'] is None
+    assert c.put('/api/body/facts/blood', json={'value': 'B+'}).status_code == 200
+    assert ask(c, 'fact', kind='blood')['words'] == 'B+'
+    assert ask(c, 'listed', words='milk')['items'] == []
+    assert [one['title'] for one in ask(c, 'listed', words='library')['items']] == ['Call the library']
+    assert c.get('/api/answer', query_string={'about': 'story'}).status_code == 400
+
+
+def test_did_i_who_is_this_and_what_is_left_today(db_app):
+    _, c, db = db_app
+    today = datetime.now(ZONE).date()
+    day = lambda n: (today + timedelta(days=n)).isoformat()
+    assert ask(c, 'did', kind='dose') == {'about': 'did', 'done': None, 'open': None}
+    for name in ('BP ni goli', 'Gym'):
+        assert c.post('/api/habits', json={'name': name, 'frequency': 'daily'}).status_code in (200, 201)
+    habit = {one['name']: one['id'] for one in c.get('/api/habits', query_string={'date': day(0)}).json['habits']}
+    assert [(one['title'], one['done']) for one in ask(c, 'habits')['items']] == [('BP ni goli', False), ('Gym', False)]
+    with db() as conn, conn.cursor() as cur:
+        cur.execute("INSERT INTO habit_entries(habit_id,user_id,entry_date,note,created_at) SELECT id,user_id,CASE name WHEN 'Gym' THEN %s::date ELSE %s::date END,'',NOW() FROM habits WHERE id IN %s", (day(-2), day(0), tuple(habit.values())))
+    assert ask(c, 'did', kind='dose')['done'] == {'title': 'BP ni goli', 'day': day(0), 'days': 0}
+    assert ask(c, 'did', words='gym')['done']['days'] == 2
+    bill = made(c, '/api/bills', title='Electricity', amount='900', due_date=day(3), repeats='monthly', remind_days=1)['bill']
+    c.post('/api/tasks', json={'title': 'Learn electric current', 'details': '', 'due_at': None, 'priority': 'medium'})
+    assert ask(c, 'did', kind='bill', words='light') == {'about': 'did', 'done': None, 'open': {'title': 'Electricity', 'day': day(3), 'late': False}}
+    assert c.post(f"/api/bills/{bill['id']}/payment", json={'due_date': day(3), 'paid': True}).status_code == 200
+    got = ask(c, 'did', kind='bill', words='light')
+    assert got['done']['days'] == 0 and got['open']['day'] > day(20)
+    made(c, '/api/people', name='Ramesh', phone='+919876500000', every_days=7, since=day(-3))
+    got = ask(c, 'person', words='ramesh')
+    assert got['talked']['items'][0]['title'] == 'Ramesh' and got['owed']['items'] == [] and got['kin'] is None
+    assert ask(c, 'person', words='nobody')['talked']['items'] == []

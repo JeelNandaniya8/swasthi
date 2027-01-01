@@ -1161,6 +1161,7 @@ def public_styles():
 @app.get("/kin-words.js")
 @app.get("/day-words.js")
 @app.get("/places.js")
+@app.get("/everyday.js")
 @app.get("/trouble.js")
 @app.get("/bank-words.js")
 @app.get("/festivals.js")
