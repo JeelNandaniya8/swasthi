@@ -8,6 +8,10 @@
   const fields=['journalTitle','journalDate','journalContent'],values=()=>({title:$('journalTitle').value,entry_date:$('journalDate').value,content:$('journalContent').value}),draftKey=()=>$('journalId').value||'new';
   const fill=item=>{$('journalTitle').value=item.title||'';$('journalDate').value=item.entry_date||localDate();$('journalContent').value=item.content||'';care()};
 
+  /** A page is for today and has no name, until someone asks for more. What they chose is never hidden. */
+  let asked=false;
+  function when(){const now=values(),more=asked||!!$('journalId').value||!!now.title||!!now.entry_date&&now.entry_date!==localDate();$('journalFoot').hidden=!more;$('journalWhenLine').hidden=more;$('journalToday').textContent=day(now.entry_date||localDate())}
+
   function read(entry){if(!reading&&!$('journalId').value)keep();reading=entry;open=false;fresh=null;words();draw();focus($('journalName'),$('journalSky'))}
   function write(entry){reading=null;$('journalId').value=entry?.id||'';const draft=window.SaathiRecovery?.getDraft('journal',draftKey());fill(draft||entry||{});words();draw();$('journalContent').focus()}
   /** What is typed stays on this device for a day, so a closed page or a lost line cannot take it. */
@@ -15,7 +19,7 @@
   function words(){
     const form=$('journalForm'),page=$('journalRead'),editing=!!$('journalId').value,acts=$('journalActs');form.hidden=!!reading;page.hidden=!reading;$('journalNew').hidden=!reading;
     $('journalHead').textContent=t(editing?'The same page, in better words':'What stayed with you today?');$('journalSave').textContent=t(editing?'Save changes':'Keep this page');$('journalCancel').hidden=!editing;
-    $('journalDate').max=localDate();$('journalSaid').textContent=fresh?t('It is kept. One more step along the shore.'):'';
+    $('journalDate').max=localDate();when();$('journalSaid').textContent=fresh?t('It is kept. One more step along the shore.'):'';
     if(!reading)return;
     own($('journalName')).textContent=reading.title;own($('journalDay')).textContent=day(reading.entry_date);own($('journalWords')).textContent=reading.content.startsWith(reading.title)&&!/\n/.test(reading.content.trim())&&reading.content.trim()===reading.title?'':reading.content;
     acts.replaceChildren(action('Edit',()=>write(reading),'sky-secondary'),...more('journalMore',reading.title,open,()=>{open=!open;words()},[action('Delete',async()=>{const gone=reading;await deleteJournal(gone.id);if(!state.journal.some(item=>item.id===gone.id)){reading=null;words();draw();$('journalHead').focus()}})]));
@@ -59,11 +63,12 @@
     try{
       const {entry}=await api(id?'/api/journal/'+id:'/api/journal',{method:id?'PATCH':'POST',body:JSON.stringify(sent)});
       state.journal=[entry,...state.journal.filter(item=>item.id!==entry.id)].sort((a,b)=>b.entry_date.localeCompare(a.entry_date)||b.id-a.id);window.SaathiRecovery?.removeDraft('journal',key);state.loadedSections?.delete('week');
-      $('journalId').value='';fill({});reading=id?entry:null;fresh=id?null:entry.id;renderJournal();focus(id?$('journalName'):$('journalHead'),$('journalSky'));
+      $('journalId').value='';asked=false;fill({});reading=id?entry:null;fresh=id?null:entry.id;renderJournal();focus(id?$('journalName'):$('journalHead'),$('journalSky'));
     }catch(error){toast(t(error.message),'error')}finally{busy=false;button.disabled=false}
   });
   for(const id of fields)$(id).addEventListener('input',()=>{$('journalSaid').textContent='';keep()});
   $('journalCancel').onclick=()=>{window.SaathiRecovery?.removeDraft('journal',draftKey());const was=state.journal.find(item=>item.id===Number($('journalId').value));$('journalId').value='';fill(window.SaathiRecovery?.getDraft('journal','new')||{});was?read(was):renderJournal()};
+  $('journalWhen').onclick=()=>{asked=true;when();$('journalTitle').focus()};
   $('journalNew').onclick=()=>write(null);
   watch($('journalSky'),$('journalStage'),()=>requestAnimationFrame(draw));
   Object.assign(window,{renderJournal,editJournal:write});

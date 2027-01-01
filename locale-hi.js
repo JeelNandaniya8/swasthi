@@ -1863,6 +1863,7 @@ window.SaathiI18n.register({
   "The same page, in better words": "वही पन्ना, थोड़े बेहतर शब्दों में",
   "Keep this page": "यह पन्ना सहेजें",
   "It is kept. One more step along the shore.": "सहेज लिया। किनारे पर एक क़दम और।",
+  "Another day, or a name": "कोई और दिन, या एक नाम",
   "A name, if you like": "चाहें तो एक नाम",
   "Write a new page": "नया पन्ना लिखें",
   "Pages you wrote": "आपके लिखे पन्ने",
