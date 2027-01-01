@@ -4,6 +4,11 @@ const check=(text,want)=>{const got=parse(text,now);for(const [key,value] of Obj
 check('Electricity bill 1240 on 10 January every month',{kind:'bill',title:'Electricity bill',amount:'1240',day:'2027-01-10',repeats:'monthly'});
 check('Pay rent ₹8,500 on 1st',{kind:'bill',title:'Pay rent',amount:'8500',day:'2027-02-01'});
 check('લાઇટ બિલ ₹૧૨૪૦ ૧૦ તારીખે દર મહિને',{kind:'bill',title:'લાઇટ બિલ',amount:'1240',day:'2027-01-10',repeats:'monthly'});
+// Good things are kept as they were said. A wish, a greeting, a purchase or pain is never taken for one.
+for(const [text,glad,day] of [['good: Ba laughed today','Ba laughed today','2027-01-05'],['સારું: બા હસ્યાં','બા હસ્યાં',null],['अच्छा: माँ ने फोन किया','माँ ने फोन किया',null],['I am grateful for Ravi','I am grateful for Ravi',null],['aaje cricket ma maja aavi','aaje cricket ma maja aavi','2027-01-05'],['maja aavi kale picnic ma','maja aavi kale picnic ma','2027-01-04'],['आज बहुत अच्छा लगा','आज बहुत अच्छा लगा','2027-01-05']])check(text,{kind:'good',glad,day});
+for(const [text,kind] of [['buy good shoes','task'],['happy birthday Meet','task'],['good: I want to die','task'],['kale maja aavi jaay evu kaam','task']])check(text,{kind,glad:null});
+check('movie ma maja aavi 300 kharchya',{kind:'spent'});
+check('kale maja aavi jaay evu kaam',{day:'2027-01-06'});
 check('light bill 850 rupiya 8 tarikh',{kind:'bill',title:'light bill',amount:'850',day:'2027-01-08'});
 for(const [text,title,amount,way,note] of [['I lent 500 to Ravi for cinema tickets','Ravi','500','lent','cinema tickets'],['Ravi ne 500 udhar aapya','Ravi','500','lent',''],['Kaka pase thi 2000 udhar lidha','Kaka','2000','took',''],['રવિને ₹૫૦૦ ઉધાર આપ્યા','રવિ','500','lent',''],['કાકા પાસેથી ₹2,000 ઉધાર લીધા','કાકા','2000','took',''],['रवि को 500 रुपये उधार दिए','रवि','500','lent',''],['मीरा से ₹300 उधार लिए','मीरा','300','took','']])check(text,{kind:'debt',title,amount,owed:{way,note}});
 check('lent Ravi my book',{kind:'task',owed:null});
