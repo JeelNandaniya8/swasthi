@@ -1,5 +1,6 @@
 const assert=require('assert'),{read,WAYS}=require('../trouble.js'),{parse,asks}=require('../capture.js'),{asked}=require('../answers.js');
 const now='2027-01-05T10:00',said={
+  gas:['gas leak thay che','gas ni smell aave che','gas chalu rahi gayo','I left the gas on','i smell gas','ગેસ ચાલુ રહી ગયો','ગેસની વાસ આવે છે','गैस लीक हो रही है','chulha khula reh gaya'],
   trick:['OTP mangyo koi e','koi OTP mange che','mane link aavi che KYC ni','KYC ni link aavi che','lottery lagi che','khatu bandh thai jase evo phone aavyo','someone asked for my otp','કોઈએ OTP માંગ્યો'],
   fall:['dada padi gaya','Ba bathroom ma padi gaya','papa gir gaye','balak padi gayu','grandma fell down','mummy dadar parthi padi gai'.replace('parthi','par thi'),'દાદા પડી ગયા','બા બાથરૂમમાં પડી ગયા','दादी गिर गई','Dad had a fall','papa bathroom me gir gaye hai'],
   fell:['hu padi gayo','hu bathroom ma lapsi ne padi gai','main gir gaya','I fell down the stairs','હું પડી ગયો','मैं गिर गया'],
@@ -17,6 +18,7 @@ const now='2027-01-05T10:00',said={
 for(const [kind,lines] of Object.entries(said))for(const line of lines){assert.equal(read(line),kind,line);const g=parse(line,now);assert.equal(g.trouble,kind,line);assert.ok(['page','ache'].includes(g.kind),line+' '+g.kind);}
 // Ordinary days stay ordinary.
 for(const line of ['OTP nathi aavto','KYC karavvanu che bank ma','school mathi message aavyo','bank mathi call aavyo hato','phone aavyo','papa bimar padi gaya','bhav padi gaya','raat padi gai','ba ne khabar padi gai','hu modo padi gayo','nana fell asleep','i fell in love','phone kharidvo che','card aavi gayu','phone mali gayo','maro phone khovai gayo hato pan mali gayo','phone khovai na jay','aadhar card update karavvu che','purse levanu che','account ma paisa aavya','khata mathi EMI katai gayi','light bill bharvanu che','dada ne phone karvo che','kutra ne khavdavvu','dog food levanu','bike service karavvi','2 varas pehla bike chori thai hati','gaadi dhovdavvi','otp kone apvo nahi','my number 9876543210','car loan','whatsapp par msg karvo','hu thaki gayo','papa na paisa aavya','lost 2 kg','paper lost my interest'.slice(0,5),'police station javu che','fire safety class kal 5 vage','rasoi ma dudh bali gayu','match hari gaya','dil gir gaya','insurance for stolen phone','ulti ni dava levi'])assert.equal(read(line),null,line);
+assert.equal(parse('gas leak ane mummy behosh che',now).urgent,true);for(const line of ['gas no bottle lagavyo','gas bill bharvanu che','pet ma gas thay che','gas bandh karvanu yaad karavje'])assert.equal(read(line),null,line);
 // An hour of danger still goes first, and words about not living are never a list of steps.
 assert.equal(parse('dada padi gaya ane behosh che',now).urgent,true);assert.equal(parse('mare marvu che',now).danger,true);assert.equal(parse('mare marvu che',now).trouble,null);
 assert.equal(asked('phone chori thai gayo',now,parse)?.about||null,null);
