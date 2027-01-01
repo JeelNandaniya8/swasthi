@@ -1,8 +1,8 @@
-const CACHE_NAME = "saathi-shell-6ffc15013c";
+const CACHE_NAME = "saathi-shell-8ea3212dfd";
 const APP_SHELL = [
   "/", "/privacy", "/terms",
-  "/limitations", "/support", "/offline.html", "/account-clock.js?v=61c362d608", "/care-words.js?v=61c362d608", "/market.js?v=61c362d608", "/wish-words.js?v=61c362d608", "/cycle-words.js?v=61c362d608", "/places.js?v=61c362d608", "/trouble.js?v=61c362d608", "/away.js?v=61c362d608", "/lock.js?v=61c362d608", "/manifest.webmanifest",
-  "/saathi-icon.svg", "/public.css?v=61c362d608", "/theme.js?v=61c362d608", "/site-theme.css?v=61c362d608"
+  "/limitations", "/support", "/offline.html", "/account-clock.js?v=c1380b9f30", "/care-words.js?v=c1380b9f30", "/market.js?v=c1380b9f30", "/wish-words.js?v=c1380b9f30", "/cycle-words.js?v=c1380b9f30", "/day-words.js?v=c1380b9f30", "/places.js?v=c1380b9f30", "/trouble.js?v=c1380b9f30", "/away.js?v=c1380b9f30", "/lock.js?v=c1380b9f30", "/manifest.webmanifest",
+  "/saathi-icon.svg", "/public.css?v=c1380b9f30", "/theme.js?v=c1380b9f30", "/site-theme.css?v=c1380b9f30"
 ];
 
 // Pages we never want to cache (auth/account pages)

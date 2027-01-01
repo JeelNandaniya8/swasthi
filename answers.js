@@ -162,6 +162,7 @@
     const score=ofMarks(text);if(score)return score;
     const care=ofCare(text);if(care)return care;
     if((typeof module!=='undefined'?require('./market.js'):window.SwasthiMarket)?.asked(text))return {about:'bring'};
+    const free_=(typeof module!=='undefined'?require('./day-words.js'):window.SwasthiDays)?.asked(text,now.slice(0,10),words=>parse('dentist '+words,now).day);if(free_)return free_;
     const moon=(typeof module!=='undefined'?require('./cycle-words.js'):window.SwasthiCycle)?.asked(text);if(moon)return {about:'cycle',...moon};
     const free=(typeof module!=='undefined'?require('./wish-words.js'):window.SwasthiWishes)?.asked(text);if(free)return {about:'someday',...free};
     const gift=ofGift(text);if(gift)return gift;
@@ -270,7 +271,7 @@
   const READING={pressure:'Blood pressure',sugar:'Blood sugar',temperature:'Temperature',weight:'Weight',oxygen:'Oxygen'},UNIT={sugar:'mg/dL',weight:'kg',oxygen:'%'};
   const NAMED={plan:'{title}: {day}.',exam:'{title} is on {day}.',meeting:'{title} is on {day}.',class:'{title} is on {day}.',supply:'{title} runs out on {day}.',birthday:'{title}’s birthday is on {day}.',bill:'{title} is to be paid by {day}.'};
   const NONE={plan:'No meeting is waiting.',exam:'No exam is written here.',meeting:'No meeting is waiting.',class:'No class is written here.',birthday:'No birthday is written here yet.',bill:'No bill is waiting.',supply:'Nothing is being counted yet.'};
-  const PLACE={marks:['results','Results'],trip:['trips','Journeys'],chance:['applications','Applications'],cycle:['cycle','Cycle'],someday:['someday','Someday'],bring:['bring','To bring'],gift:['gifts','Gift book'],care:['home','Home'],daily:['daily','Comes every day'],times:['habits','Habits'],water:['habits','Habits'],number:['people','Your people'],ate:['food','Food'],glad:['moments','Good moments'],plan:['calendar','Calendar'],came:['money','Money'],last:['calendar','Calendar'],where:['home','Home'],now:['calendar','Calendar'],sum:['',''],attendance:['classes','Classes'],saved:['dreams','Dreams'],festival:['calendar','Calendar'],spent:['money','Money'],left:['money','Money'],owed:['debts','Lent and borrowed'],talked:['people','Your people'],reading:['body','Health'],hurt:['body','Health'],past:['week','Your week'],slept:['sleep','Sleep'],waiting:['tasks','Planner'],day:['calendar','Calendar'],exam:['exams','Exams'],meeting:['meetings','Meetings'],class:['classes','Classes'],birthday:['people','Your people'],bill:['bills','Bills'],supply:['supplies','What runs out'],hello:['chat','']};
+  const PLACE={marks:['results','Results'],trip:['trips','Journeys'],chance:['applications','Applications'],rest:['calendar','Calendar'],now_do:['tasks','Planner'],cycle:['cycle','Cycle'],someday:['someday','Someday'],bring:['bring','To bring'],gift:['gifts','Gift book'],care:['home','Home'],daily:['daily','Comes every day'],times:['habits','Habits'],water:['habits','Habits'],number:['people','Your people'],ate:['food','Food'],glad:['moments','Good moments'],plan:['calendar','Calendar'],came:['money','Money'],last:['calendar','Calendar'],where:['home','Home'],now:['calendar','Calendar'],sum:['',''],attendance:['classes','Classes'],saved:['dreams','Dreams'],festival:['calendar','Calendar'],spent:['money','Money'],left:['money','Money'],owed:['debts','Lent and borrowed'],talked:['people','Your people'],reading:['body','Health'],hurt:['body','Health'],past:['week','Your week'],slept:['sleep','Sleep'],waiting:['tasks','Planner'],day:['calendar','Calendar'],exam:['exams','Exams'],meeting:['meetings','Meetings'],class:['classes','Classes'],birthday:['people','Your people'],bill:['bills','Bills'],supply:['supplies','What runs out'],hello:['chat','']};
   /** The sentence, a few smaller lines under it, and whether anything was found. */
   function told(ask,got){
     if(ask.thanks)return {found:true,line:t('Always here for you.'),more:[]};
@@ -338,6 +339,19 @@
       return {found:true,line:far(first),more:[...next(first),...items.slice(1).map(far)]};
     }
     if(got.about==='bring')return {found:true,line:first?fill(items.length===1?'1 thing to bring':'{count} things to bring',{count:number(items.length)})+'.':t('Nothing is waiting to be brought.'),more:items.slice(0,20).map(item=>[item.title,item.amount].filter(Boolean).join(', '))};
+    if(got.about==='rest'){
+      const day=value=>window.SaathiClock.say(value+'T00:00Z',{weekday:'long',day:'numeric',month:'long'},'UTC'),span=item=>(item.words?item.words+': ':'')+(item.from===item.until?day(item.from):fill('{from} to {until}',{from:day(item.from),until:day(item.until)})),feasts=(window.SwasthiFestivals?.ahead(window.SaathiClock.date(),1)||[]).map(item=>fill('The next festival is {name}, {day}.',{name:window.SwasthiFestivals.named(item,document.documentElement.lang||'en'),day:day(item.day)}));
+      if(got.day)return first?{found:true,line:fill('Yes, {day} is a day off.',{day:day(got.day)}),more:items.map(span)}:{found:true,line:fill('No day off is written for {day}.',{day:day(got.day)}),more:[...(window.SwasthiFestivals?.on(got.day)||[]).map(item=>window.SwasthiFestivals.named(item,document.documentElement.lang||'en')+'.'),t('If it is one, tell me: “Tomorrow is a holiday”.')]};
+      return first?{found:true,line:span(first)+'.',more:[...items.slice(1).map(span),...feasts]}:{found:true,line:t('No day off is written yet.'),more:feasts,tries:['Tomorrow is a holiday'].map(line=>t(line))};
+    }
+    if(got.about==='now_do'){
+      // One thing, never a list. Someone who asks this has enough in the head already.
+      const next=got.next,at=next&&window.SaathiClock.say('2024-01-01T'+next.time+':00Z',{hour:'numeric',minute:'2-digit'},'UTC'),soon=next&&fill('{title} is at {time}.',{title:next.title,time:at}),late=got.hour>=22||got.hour<5;
+      if(next&&next.minutes<=30)return {found:true,line:next.minutes?fill('Get ready for {title}. It is in {count} minutes.',{title:next.title,count:number(next.minutes)}):fill('{title} is now.',{title:next.title}),more:[]};
+      if(late)return {found:true,line:t('Sleep. Nothing here needs you at this hour.'),more:got.task?[fill('{title} will still be here in the morning.',{title:got.task.title})]:[]};
+      if(got.task)return {found:true,line:fill('Begin with this: {title}.',{title:got.task.title}),more:[...(next?[soon]:[]),t('Ten minutes are enough to begin. Say “timer 10 minute” and I will light a candle.')]};
+      return {found:true,line:next?soon+' '+t('Until then the time is yours.'):t('Nothing is waiting. The time is yours.'),more:got.wish?[fill('You once wanted this: {title}.',{title:got.wish.title})]:[t('Step outside, drink some water, or call someone you have missed.')]};
+    }
     if(got.about==='cycle'){
       const now=got.now;if(!now)return {found:true,line:t('No period is written down yet.'),more:[t('Tell me when one begins. After two of them I can start to say when to expect the next.')],tries:['My period began today'].map(line=>t(line))};
       const day=value=>window.SaathiClock.say(value+'T00:00Z',{day:'numeric',month:'long'},'UTC'),days=count=>fill(count===1?'1 day':'{count} days',{count:number(count)}),began=fill('Your last period began on {day}.',{day:day(first.began_on)}),since=fill('Today is day {day}.',{day:number(now.day)});

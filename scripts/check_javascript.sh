@@ -54,6 +54,7 @@ node --check care-words.js
 node --check market.js
 node --check wish-words.js
 node --check cycle-words.js
+node --check day-words.js
 node --check places.js
 node tests/places.cjs
 node --check trouble.js

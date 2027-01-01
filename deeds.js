@@ -82,6 +82,8 @@
   function did(raw,read){
     read??=typeof window!=='undefined'&&window.SaathiCapture?.parse?words=>window.SaathiCapture.parse(words,window.SaathiClock.input(new Date())):null;
     if(/[?\n¶]/.test(raw))return null;
+    // "Office no message aavyo ke meeting 4 vage che" tells of something to come.
+    if((typeof module!=='undefined'?require('./day-words.js'):window.SwasthiDays)?.inner(raw))return null;
     const text=digits(String(raw)).toLocaleLowerCase().replace(/(\d),(?=\d{2,3})/g,'$1').replace(/[₹"“”]/g,' ₹ ').replace(/[.,!।;:]+(?= |$)/gu,' ').replace(/[’']s(?![\p{L}])/gu,'').replace(/\s+/g,' ').trim();
     const bed=text&&(NIGHT.test(text)?'night':UP.test(text)?'morning':'');if(bed)return {kind:bed,words:[]};
     const sip=text&&drank(text);if(sip)return sip;

@@ -58,11 +58,13 @@ def clock(value):
 def load(cur, uid, now, zone):
     local = now.astimezone(zone)
     today, first = local.date(), local.date() - timedelta(days=BACK)
-    rows, times, totals, marks = read_all(cur, [
+    rows, times, totals, marks, off = read_all(cur, [
         ('SELECT * FROM classes WHERE user_id=%s ORDER BY LOWER(name),id', (uid,)),
         ('SELECT t.* FROM class_times t JOIN classes c ON c.id=t.class_id WHERE c.user_id=%s ORDER BY t.weekday,t.starts,t.class_id', (uid,)),
         ("SELECT m.class_id,m.state,COUNT(*) AS n FROM class_marks m JOIN classes c ON c.id=m.class_id WHERE c.user_id=%s AND m.state<>'off' GROUP BY m.class_id,m.state", (uid,)),
-        ('SELECT m.* FROM class_marks m JOIN classes c ON c.id=m.class_id WHERE c.user_id=%s AND m.day>=%s', (uid, first))])
+        ('SELECT m.* FROM class_marks m JOIN classes c ON c.id=m.class_id WHERE c.user_id=%s AND m.day>=%s', (uid, first)),
+        ('SELECT from_on,until_on FROM days_off WHERE user_id=%s AND until_on>=%s AND from_on<=%s', (uid, first, today))])
+    closed = lambda on: any(row['from_on'] <= on <= row['until_on'] for row in off)
     count = {(row['class_id'], row['state']): row['n'] for row in totals}
     marked = {(row['class_id'], row['day'], row['starts']): row['state'] for row in marks}
     classes, born = [], {}
@@ -80,19 +82,23 @@ def load(cur, uid, now, zone):
             if slot['weekday'] != on.weekday():
                 continue
             state = marked.get((slot['class_id'], on, slot['starts']))
+            # Nobody is asked about a class on a day off. What was already marked stays.
+            if not state and closed(on):
+                continue
             item = {'class_id': slot['class_id'], 'day': on.isoformat(), 'starts': slot['starts'].strftime('%H:%M'), 'state': state}
             if not back:
                 day.append({**item, 'begun': slot['starts'] <= local.time().replace(tzinfo=None)})
             elif not state and on >= born[slot['class_id']]:
                 left.append(item)
-    return {'classes': classes, 'today': today.isoformat(), 'weekday': today.weekday(), 'day': day, 'left': left}
+    return {'classes': classes, 'today': today.isoformat(), 'weekday': today.weekday(), 'day': day, 'left': left, 'closed': closed(today)}
 
 
 def today(cur, uid, local_date, zone):
     """What meets today, for the sky on Today. A class that did not happen is left out."""
     cur.execute('''SELECT c.id,c.name,c.place,t.starts FROM class_times t JOIN classes c ON c.id=t.class_id
         WHERE c.user_id=%s AND t.weekday=%s AND NOT EXISTS(SELECT 1 FROM class_marks m WHERE m.class_id=c.id AND m.day=%s AND m.starts=t.starts AND m.state='off')
-        ORDER BY t.starts,c.id LIMIT 12''', (uid, local_date.weekday(), local_date))
+        AND NOT EXISTS(SELECT 1 FROM days_off o WHERE o.user_id=c.user_id AND %s BETWEEN o.from_on AND o.until_on)
+        ORDER BY t.starts,c.id LIMIT 12''', (uid, local_date.weekday(), local_date, local_date))
     return [{'kind': 'class', 'id': row['id'], 'title': row['name'] + (', ' + row['place'] if row['place'] else ''), 'at': datetime.combine(local_date, row['starts'], zone).isoformat()} for row in cur.fetchall()]
 
 

@@ -2,7 +2,7 @@
 (function(){
   'use strict';
   const {t,el,own,action,sentence,field,choices,sheet,reload}=window.SaathiSky,$=id=>document.getElementById(id);
-  const WORDS={task:'To do',meeting:'Meeting',reminder:'Reminder',bill:'Bill',birthday:'Birthday',home:'Home',exam:'Exam',trip:'Journey',chance:'They meet you',closing:'Last day to apply',supply:'Runs out',class:'Class'};
+  const WORDS={task:'To do',meeting:'Meeting',reminder:'Reminder',bill:'Bill',birthday:'Birthday',home:'Home',exam:'Exam',trip:'Journey',chance:'They meet you',closing:'Last day to apply',supply:'Runs out',class:'Class',off:'Day off'};
   const kept=new Map();let data=null,chosen=null,open=false,clientId=null,asking=0;
   const lang=()=>document.documentElement.lang||'en',pad=value=>String(value).padStart(2,'0');
   const say=(day,options)=>new Intl.DateTimeFormat(lang()+'-IN',{timeZone:'UTC',...options}).format(new Date(day+'T00:00:00Z'));
@@ -33,7 +33,7 @@
     const month=data.month,first=new Date(month+'-01T00:00:00Z').getUTCDay(),list=$('monthDays');weekdays();
     $('monthName').textContent=say(month+'-01',{month:'long',year:'numeric'});
     list.replaceChildren(...Array.from({length:length(month)},(_,index)=>{
-      const day=month+'-'+pad(index+1),seen=sky(day),things=of(day),loud=things.filter(item=>!item.quiet).length,item=el('li'),button=el('button',null,'moon'+(loud?' full-day':'')+(day===data.today?' today':'')+(day<data.today?' gone':'')+(feasts(day).length?' feast':''));
+      const day=month+'-'+pad(index+1),seen=sky(day),things=of(day),loud=things.filter(item=>!item.quiet).length,item=el('li'),button=el('button',null,'moon'+(loud?' full-day':'')+(day===data.today?' today':'')+(day<data.today?' gone':'')+(feasts(day).length?' feast':'')+(things.some(item=>item.kind==='off')?' rest':''));
       if(!index)item.style.gridColumnStart=first+1;
       button.type='button';button.dataset.date=day;if(day===data.today)button.setAttribute('aria-current','date');
       button.innerHTML=face(seen.angle);button.append(own(el('b',new Intl.NumberFormat(lang()+'-IN',{numberingSystem:'latn'}).format(index+1))));
@@ -47,13 +47,17 @@
     const things=of(chosen),seen=sky(chosen),title=$('monthTitle'),line=$('monthSay'),acts=$('monthActs');acts.replaceChildren();
     own(title).textContent=say(chosen,{weekday:'long',day:'numeric',month:'long'});
     own(line).textContent=[...feasts(chosen).map(name=>name+'.'),seen.name&&seen.name+'.',things.length?'':t(chosen<data.today?'Nothing is left here.':'Nothing is waiting. The day is yours.')].filter(Boolean).join(' ');line.hidden=!line.textContent;
-    const rows=(open||things.length<7?things:things.slice(0,5)).map(item=>{const row=el('button',null,'month-row');row.type='button';row.append(own(el('span',item.time?clock(item.time):t(WORDS[item.kind]))),own(el('b',item.title)));row.setAttribute('aria-label',[item.time&&clock(item.time),!item.time&&t(WORDS[item.kind]),item.title,item.time&&t(WORDS[item.kind])].filter(Boolean).join(', '));row.setAttribute('data-user-content','');row.onclick=()=>openView(item.view);return row});
-    if(rows.length<things.length)rows.push(action(t('And {count} more').replace('{count}',things.length-rows.length),()=>{open=true;words()}));
+    const rest=things.find(item=>item.kind==='off');if(rest){title.append(' ',own(el('small',rest.title||t('Day off'))))}
+    const shown=things.filter(item=>item.kind!=='off'),rows=(open||shown.length<7?shown:shown.slice(0,5)).map(item=>{const row=el('button',null,'month-row');row.type='button';row.append(own(el('span',item.time?clock(item.time):t(WORDS[item.kind]))),own(el('b',item.title)));row.setAttribute('aria-label',[item.time&&clock(item.time),!item.time&&t(WORDS[item.kind]),item.title,item.time&&t(WORDS[item.kind])].filter(Boolean).join(', '));row.setAttribute('data-user-content','');row.onclick=()=>openView(item.view);return row});
+    if(rows.length<shown.length)rows.push(action(t('And {count} more').replace('{count}',shown.length-rows.length),()=>{open=true;words()}));
     $('monthList').replaceChildren(...rows);
     if(chosen>=data.today)acts.append(action('Add to this day',()=>write(),things.length?'sky-secondary':'sky-primary'));
+    if(rest)acts.append(action('This is not a day off',()=>closed('/'+rest.id,'DELETE')));
+    else if(chosen>=data.today)acts.append(action('Make it a day off',()=>closed('','POST',{client_id:crypto.randomUUID(),from:chosen,until:chosen,words:''})));
     if(chosen!==data.today)acts.append(action('Back to today',()=>go(data.today.slice(0,7),data.today)));
     else if(data.items.length)acts.append(action('Put it in my phone’s calendar',()=>$('phoneSheet').showModal()));
   }
+  async function closed(path,method,body){await api('/api/days-off'+path,{method,...(body?{body:JSON.stringify(body)}:{})});kept.clear();state.loadedSections?.delete('classes');await reload('calendar');$('monthTitle').focus({preventScroll:true})}
   async function go(month,day){
     const mine=++asking;if(!kept.has(month))try{const found=await api('/api/calendar?month='+month);if(mine!==asking)return;kept.set(month,found)}catch(error){if(mine===asking)toast(t(error.message),'error');return}
     data=kept.get(month);chosen=day||(data.today.startsWith(month)?data.today:month+'-01');open=false;render();

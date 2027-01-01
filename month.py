@@ -37,7 +37,7 @@ def gather(cur, uid, first, last, zone, today, marked=False):
         add(kind, local.date(), row['title'], view, local.time(), row=row)
 
     begin, end = (datetime.combine(day, time(), zone).astimezone(timezone.utc) for day in (first, last + timedelta(days=1)))
-    tasks, timed_meetings, reminders, due_bills, birthdays, house, exams, lessons, called_off, ending, away, asked = read_all(cur, [
+    tasks, timed_meetings, reminders, due_bills, birthdays, house, exams, lessons, called_off, ending, away, asked, closed = read_all(cur, [
         ('SELECT id,title,due_at FROM tasks WHERE user_id=%s AND NOT completed AND due_at>=%s AND due_at<%s ORDER BY due_at LIMIT %s', (uid, begin, end, SHOWN)),
         ("SELECT id,title,starts_at,repeats,minutes,remind_minutes FROM meetings WHERE user_id=%s AND starts_at<%s AND (repeats='weekly' OR starts_at>=%s) LIMIT %s", (uid, end, begin, SHOWN)),
         ("SELECT id,title,next_run_at,recurrence FROM reminders WHERE user_id=%s AND kind='general' AND active AND next_run_at<%s LIMIT %s", (uid, end, SHOWN)),
@@ -50,7 +50,17 @@ def gather(cur, uid, first, last, zone, today, marked=False):
         (f'SELECT id,name AS title,{supplies.ENDS} AS day FROM supplies WHERE user_id=%s AND {supplies.ENDS} BETWEEN %s AND %s LIMIT %s', (uid, first, last, SHOWN)),
         ('SELECT id,place AS title,leaves_on,leaves_at FROM trips WHERE user_id=%s AND leaves_on BETWEEN %s AND %s LIMIT %s', (uid, first, last, SHOWN)),
         ("SELECT id,place AS title,stage,day,at FROM applications WHERE user_id=%s AND stage IN ('ready','called') AND day BETWEEN %s AND %s LIMIT %s", (uid, first, last, SHOWN)),
+        ('SELECT id,from_on,until_on,words FROM days_off WHERE user_id=%s AND until_on>=%s AND from_on<=%s ORDER BY from_on LIMIT %s', (uid, first, last, SHOWN)),
     ])
+    shut = {}
+    for row in closed:
+        day = max(first, row['from_on'])
+        while day <= min(last, row['until_on']):
+            shut.setdefault(day, row)
+            day += timedelta(days=1)
+    for day, row in shut.items():
+        add('off', day, row['words'], 'calendar', quiet=True, row=row)
+        found[-1]['id'] = row['id']
     for row in tasks:
         timed('task', row, 'tasks')
     for row in timed_meetings:
@@ -97,13 +107,14 @@ def gather(cur, uid, first, last, zone, today, marked=False):
     for row in lessons:
         day = max(first, today) + timedelta(days=(row['weekday'] - max(first, today).weekday()) % 7)
         while day <= last:
-            if (row['id'], day, row['starts']) not in off:
+            if (row['id'], day, row['starts']) not in off and day not in shut:
                 add('class', day, row['name'], 'classes', row['starts'], True)
             day += WEEK
     return sorted(found, key=lambda item: (item['day'], item['time'] or '', item['title'].lower()))
 
 
 NAMED = {
+    'off': {'en': 'Day off {title}', 'gu': 'રજા {title}', 'hi': 'छुट्टी {title}'},
     'bill': {'en': 'Pay: {title}', 'gu': 'ભરવાનું: {title}', 'hi': 'भरना है: {title}'},
     'birthday': {'en': '{title}: birthday', 'gu': '{title}: જન્મદિવસ', 'hi': '{title}: जन्मदिन'},
     'supply': {'en': '{title}: runs out', 'gu': '{title}: ખૂટશે', 'hi': '{title}: ख़त्म'},
@@ -148,7 +159,7 @@ def phone_calendar(items, language, zone, now):
             when = [f'DTSTART;VALUE=DATE:{day}', 'TRANSP:TRANSPARENT']
             early = 'PT9H'
         lines += ['BEGIN:VEVENT', f'UID:{name}@swasthi', f'DTSTAMP:{now:%Y%m%dT%H%M%SZ}', *when, *([f'RRULE:FREQ={rhythm.upper()}'] if rhythm else []),
-                  'SUMMARY:' + plain(title.replace('{title}', item['title'])), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Swasthi', f'TRIGGER:{early}', 'END:VALARM', 'END:VEVENT']
+                  'SUMMARY:' + plain(title.replace('{title}', item['title']).strip()), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Swasthi', f'TRIGGER:{early}', 'END:VALARM', 'END:VEVENT']
     return '\r\n'.join(fold(line) for line in [*lines, 'END:VCALENDAR']) + '\r\n'
 
 
