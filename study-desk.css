@@ -476,6 +476,7 @@ html:is([lang="gu"],[lang="hi"]) .workspace-polish.study-desk .sky-words h1 { fo
 .workspace-polish.study-desk .sky-secondary { background: rgb(255 255 255/.12); color: #fff; }
 .workspace-polish.study-desk .sky-secondary:hover { background: rgb(255 255 255/.2); }
 .workspace-polish.study-desk .sky-link { min-height: 48px; padding: 0; border: 0; background: transparent; color: #dbe8ee; font-size: calc(18px*var(--text,1)); }
+.workspace-polish.study-desk a.sky-link:not([hidden]) { display: inline-flex; align-items: center; }
 .workspace-polish.study-desk .sky-link:hover { color: #fff; text-decoration: underline; text-underline-offset: 6px; }
 .sky-more { display: flex; flex-wrap: wrap; gap: 4px 22px; flex-basis: 100%; }
 [hidden]:is(.sky-secondary,.sky-primary,.sky-link) { display: none !important; }
@@ -1216,6 +1217,21 @@ html[data-view="simple"] .workspace-polish.study-desk .back-to-today:not([hidden
 #dreamsRows { margin-top: 0; padding-top: 30px; }
 @media (max-width:780px) { #dreamsStage { min-height: 400px; } }
 @media (forced-colors:active) { .dream-art .wood path,.dream-art .sprout { stroke: CanvasText; } .dream-art :is(.leaves circle,.leaf-shape) { fill: CanvasText; } }
+/* Keys for home: eight brass keys on threads that come down out of the dark. An empty place is an outline. */
+.sky-page[data-scene="keys"] { background: linear-gradient(180deg,#060b12 0%,#0c1a22 48%,#1b2a2b 76%,#3a3526 100%); } .sky-page[data-scene="keys"]::after { display: none; }
+.key-art .thread { fill: none; stroke: url(#keyThread); stroke-width: 1.4; } .key-art .halo { fill: none; } .key-art .hung .halo,.key-art .chosen .halo { fill: url(#keyGlow); }
+.key-art .hung .shape { fill: url(#keyMetal); } .key-art .dull .shape { fill: url(#keyDull); } .key-art .empty .shape { fill: none; stroke: #c9d8dd; stroke-opacity: .46; stroke-width: 1.2; }
+.key-art .chosen .shape { stroke: #fff3d0; stroke-opacity: 1; stroke-width: 1.6; } .key-art .sway { animation: key-sway 7s ease-in-out infinite alternate; } .key-art .empty .sway { animation: none; }
+@keyframes key-sway { from { transform: rotate(-.9deg); } to { transform: rotate(.9deg); } } .key-art .fresh .sway { animation: key-land 2.2s cubic-bezier(.3,.6,.4,1) both; }
+@keyframes key-land { 0% { transform: rotate(-9deg) translateY(-26px); opacity: 0; } 30% { opacity: 1; transform: rotate(7deg); } 55% { transform: rotate(-4deg); } 78% { transform: rotate(2deg); } 100% { transform: none; } }
+.light.doorkey i { height: var(--key,106px); } .light.doorkey i::before { display: none; } .light.doorkey b { overflow: visible; margin-top: 8px; font-weight: 600; text-align: center; white-space: normal; } .light.doorkey.bare b { color: #c5d5dc; font-weight: 400; } .light.doorkey small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.workspace-polish.study-desk .key-note { max-width: 56ch; margin: 10px 0 0; color: #b9ced9; font-size: calc(18px*var(--text,1)); line-height: 1.55; }
+.workspace-polish.study-desk .sky-sheet textarea.key-words { width: 100%; min-height: 132px; max-height: 42vh; margin: 14px 0 0; padding: 8px 2px; border: 0; border-bottom: 1.5px solid #f6cf7a; border-radius: 0; background: none; color: #fff; font: inherit; font-size: calc(20px*var(--text,1)); line-height: 1.5; resize: none; field-sizing: content; } .workspace-polish.study-desk .sky-sheet textarea.key-words::placeholder { color: #a9bac4; opacity: 1; }
+@media (max-width:780px) { .workspace-polish.study-desk .sky-page[data-scene="keys"] .sky-stage { min-height: 560px; } }
+@media (max-width:359px) { .workspace-polish.study-desk .sky-page[data-scene="keys"] .sky-stage { min-height: 640px; } }
+@media (prefers-reduced-motion:reduce) { .key-art .sway,.key-art .fresh .sway { animation: none; } }
+@media print { .story-book.key-page h1 { margin: 0; text-align: left; break-after: auto; } .key-page>p { margin: 0 0 20pt; color: #555; } .key-page div { margin: 0 0 16pt; break-inside: avoid; } }
+
 /* Stories: a fire on a winter night, two people beside it, and an ember for each thing that was told. */
 .sky-page[data-scene="stories"] { background: linear-gradient(180deg,#05080f 0%,#0b1220 46%,#1d1a22 78%,#2a1c1a 100%); }
 .sky-page[data-scene="stories"]::after { display: none; } #storiesStage { align-self: end; height: min(100%,720px); }

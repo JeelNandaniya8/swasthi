@@ -249,7 +249,7 @@
   }
   // Words built from counts and dates need another pass once a language file arrives.
   let latestToday=null;
-  function relabel(){if(latestToday)renderToday(latestToday);window.SaathiBills?.render();window.SaathiMoney?.render();window.SaathiBody?.render();window.SaathiCare?.render();window.SaathiHome?.render();window.SaathiFamily?.render();window.SaathiMonth?.render();window.SaathiWeek?.render();window.SaathiKnown?.render();window.SaathiSelf?.render();window.SaathiStudy?.render();window.SaathiTests?.render();window.SaathiMaps?.render();window.SaathiPeople?.render();window.SaathiUrgent?.render();window.SaathiReal?.render?.();window.SaathiClasses?.render();window.SaathiDebts?.render();window.SaathiDreams?.render();window.SaathiMoments?.render();window.SaathiStories?.render();window.SaathiMeetings?.render();window.SaathiCapture?.show();window.SaathiPlans?.relabel();window.SaathiWorkspace?.relabel?.()}
+  function relabel(){if(latestToday)renderToday(latestToday);window.SaathiBills?.render();window.SaathiMoney?.render();window.SaathiBody?.render();window.SaathiCare?.render();window.SaathiHome?.render();window.SaathiFamily?.render();window.SaathiMonth?.render();window.SaathiWeek?.render();window.SaathiKnown?.render();window.SaathiSelf?.render();window.SaathiStudy?.render();window.SaathiTests?.render();window.SaathiMaps?.render();window.SaathiPeople?.render();window.SaathiUrgent?.render();window.SaathiReal?.render?.();window.SaathiClasses?.render();window.SaathiDebts?.render();window.SaathiDreams?.render();window.SaathiMoments?.render();window.SaathiStories?.render();window.SaathiKeys?.render();window.SaathiMeetings?.render();window.SaathiCapture?.show();window.SaathiPlans?.relabel();window.SaathiWorkspace?.relabel?.()}
   // Simple view: the people to call, as buttons a thumb cannot miss. After a call it asks once whether they talked.
   let calling=null;
   function renderPlain(data){
@@ -288,9 +288,10 @@
       late:['{count} nights this week ran past midnight. Tonight can end a little earlier.','Rest for a minute',()=>state.openView('healer')],
       measure:['You usually write down your {what}. The last time was {count} days ago.','Write it',()=>state.openView('body')],
       waiting:['{title} has waited {count} days. It is all right to let it go.','Decide now',()=>openItem({kind:'task',id:item.id})],
+      keys:['It is a year since you looked at {title}. Is it still true?','Look at it',async()=>{await state.openView('keys');window.SaathiKeys?.show(item.key)}],
       away:['The internet went away for a while. Your week can stay on this phone for next time.','Keep it here',async()=>{const kept=await window.SaathiAway.keep(true,state.user.id);state.notify(t(kept?'Your week now opens without the internet too.':'This phone could not keep it.'),kept?'success':'error');box.hidden=true;awaySwitch()}]
     },way=ways[item.kind];if(!way){box.hidden=true;return}
-    const words=node('p',null,'noticed-words');window.SaathiSky.say(words,way[0],{count:String(item.count??''),what:document.createTextNode(t(names[item.what]||'').toLocaleLowerCase()),title:item.title||''});
+    const words=node('p',null,'noticed-words');window.SaathiSky.say(words,way[0],{count:String(item.count??''),what:document.createTextNode(t(names[item.what]||'').toLocaleLowerCase()),title:item.key?t({call:'Who to call first',papers:'Where the papers are',bank:'Bank and savings',cover:'Insurance and pension',owed:'What is owed',runs:'What runs by itself',accounts:'Photos and accounts',letter:'Words for them'}[item.key]):item.title||''});
     const light=item.light?[button('Read something good you kept',async()=>{await state.openView('moments');await window.SaathiMoments?.another()},'sky-link')]:[];
     box.replaceChildren(words,button(way[1],way[2],'sky-link noticed-way'),...light,button('Not now',()=>{try{localStorage.setItem(HUSHED,JSON.stringify({...hushed,last:today,[key(item)]:today}))}catch(_){}box.hidden=true;document.getElementById('captureText')?.focus({preventScroll:true})},'sky-link'));
   }

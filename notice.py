@@ -29,7 +29,7 @@ def small_things(cur, uid, now, zone):
     local = now.astimezone(zone)
     today = local.date()
     start = datetime.combine(today + timedelta(days=1), time(), zone)
-    moods, nights, tomorrow, measures, waiting, before, held, ahead, kept = read_all(cur, [
+    moods, nights, tomorrow, measures, waiting, before, held, ahead, kept, keys = read_all(cur, [
         ('SELECT mood FROM check_ins WHERE user_id=%s AND created_at>=%s ORDER BY created_at DESC,id DESC LIMIT 3', (uid, now - timedelta(days=8))),
         ('''SELECT COUNT(DISTINCT (completed_at AT TIME ZONE %s)::date) AS n FROM tasks WHERE user_id=%s AND completed AND completed_at>=%s
             AND (completed_at AT TIME ZONE %s)::time<TIME '04:00' ''', (zone.key, uid, now - timedelta(days=7), zone.key)),
@@ -48,7 +48,8 @@ def small_things(cur, uid, now, zone):
             AND NOT EXISTS(SELECT 1 FROM meeting_notes n WHERE n.meeting_id=m.id) ORDER BY m.starts_at DESC,m.id LIMIT 5''', (uid, now - timedelta(hours=30), now)),
         ('''SELECT m.id,m.title,m.starts_at FROM meetings m WHERE m.user_id=%s AND m.repeats='once' AND m.starts_at>%s AND m.starts_at<%s
             AND NOT EXISTS(SELECT 1 FROM meeting_asks a WHERE a.meeting_id=m.id) ORDER BY m.starts_at,m.id LIMIT 20''', (uid, now, start + timedelta(days=1))),
-        ('SELECT EXISTS(SELECT 1 FROM moments WHERE user_id=%s) AS any', (uid,))])
+        ('SELECT EXISTS(SELECT 1 FROM moments WHERE user_id=%s) AS any', (uid,)),
+        ('SELECT kind FROM home_keys WHERE user_id=%s AND checked_at<%s ORDER BY checked_at,kind LIMIT 1', (uid, now - timedelta(days=365)))])
     found = []
     if len(moods) == 3 and all(row['mood'] <= 2 for row in moods):
         found.append({'kind': 'heavy', 'light': True} if kept[0]['any'] else {'kind': 'heavy'})
@@ -65,6 +66,8 @@ def small_things(cur, uid, now, zone):
     if nights[0]['n'] >= LATE:
         found.append({'kind': 'late', 'count': nights[0]['n']})
     found += missed_measure(measures, now)
+    if keys:
+        found.append({'kind': 'keys', 'key': keys[0]['kind']})
     if waiting:
         found.append({'kind': 'waiting', 'id': waiting[0]['id'], 'title': waiting[0]['title'], 'count': (now - waiting[0]['created_at']).days})
     return found
