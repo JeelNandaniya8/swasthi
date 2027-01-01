@@ -175,6 +175,22 @@ def register(app, b):
             now = state(cur, uid, today)
         return jsonify(period=now), 201
 
+    @app.delete('/api/money/period/<int:period_id>')
+    @private
+    def unsay(uid, period_id):
+        """Takes back the newest count. What was written since then returns to the count before it."""
+        with db() as (conn, cur):
+            cur.execute('SELECT id,starts_on,ends_on FROM money_periods WHERE user_id=%s ORDER BY id DESC LIMIT 2 FOR UPDATE', (uid,))
+            rows = cur.fetchall()
+            if rows and rows[0]['id'] == period_id:
+                before = rows[1] if len(rows) > 1 else None
+                if before:
+                    cur.execute('UPDATE money_entries SET period_id=%s WHERE user_id=%s AND period_id=%s AND happened_on BETWEEN %s AND %s',
+                                (before['id'], uid, period_id, before['starts_on'], before['ends_on']))
+                cur.execute('DELETE FROM money_periods WHERE id=%s AND user_id=%s', (period_id, uid))
+                conn.commit()
+        return jsonify(ok=True)
+
     @app.post('/api/money/entries')
     @private
     def enter(uid):
