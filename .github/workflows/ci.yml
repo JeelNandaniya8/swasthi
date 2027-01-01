@@ -93,7 +93,7 @@ jobs:
         if: matrix.review == ''
         env:
           NODE_PATH: /tmp/saathi-browser-tests/node_modules
-        run: node tests/workspace_browser.cjs
+        run: node tests/lock_browser.cjs && node tests/workspace_browser.cjs
 
       - name: Check signed-in UI layout and contrast
         if: matrix.review == '1'

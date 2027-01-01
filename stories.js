@@ -59,7 +59,7 @@
   }
   function list(){
     const groups=new Map();for(const item of data.stories){if(!groups.has(item.who))groups.set(item.who,[]);groups.get(item.who).push(item)}
-    $('storiesRows').replaceChildren(...[...groups].map(([name,items])=>{const box=el('section'),all=el('ul');box.append(own(el('h3',name)),all);for(const item of items){const entry=el('li'),row=el('button',null,'sky-row');row.type='button';row.dataset.story=item.id;row.append(own(el('b',item.question||item.words.slice(0,90))),el('span',day(item.day)));row.onclick=()=>read(item);entry.append(row);all.append(entry)}return box}));
+    $('storiesRows').replaceChildren(...[...groups].map(([name,items])=>{const box=el('section'),all=el('ul');box.append(own(el('h3',name)),all);for(const item of items){const entry=el('li'),row=el('button',null,'sky-row');row.type='button';row.dataset.story=item.id;row.append(own(el('b',item.question||item.words.slice(0,90))),el('span',day(item.day)));row.onclick=()=>{read(item);$('storiesSky').scrollIntoView()};entry.append(row);all.append(entry)}return box}));
     $('storiesBelow').hidden=!data.stories.length;$('storiesOlder').hidden=!data.more;
   }
   function render(value){if(value?.stories)data=value;if(!data)return;words();draw();list();phrase()}

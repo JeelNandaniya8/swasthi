@@ -22,7 +22,7 @@
     }catch(_){return false}
   }
   function clearDrafts(){try{for(const name of Object.keys(localStorage))if(name.startsWith(prefix()))localStorage.removeItem(name)}catch(_){}}
-  function forgetAccount(){const user=state.user?.id;clearDrafts();try{for(const key of ['swasthi-urgent','swasthi-week','swasthi-keep-week','swasthi-later','swasthi-was-away'])localStorage.removeItem(key)}catch(_){}state.user=null;try{localStorage.setItem('saathi-draft-logout',JSON.stringify({user,at:Date.now()}))}catch(_){}}
+  function forgetAccount(){const user=state.user?.id;clearDrafts();try{for(const key of ['swasthi-urgent','swasthi-week','swasthi-keep-week','swasthi-later','swasthi-was-away','swasthi-lock'])localStorage.removeItem(key)}catch(_){}state.user=null;try{localStorage.setItem('saathi-draft-logout',JSON.stringify({user,at:Date.now()}))}catch(_){}}
   window.addEventListener('storage',event=>{if(event.key!=='saathi-draft-logout')return;try{if(JSON.parse(event.newValue||'{}').user===state.user?.id){clearDrafts();state.user=null}}catch(_){}});
   function id(){if(window.crypto?.randomUUID)return window.crypto.randomUUID();const bytes=window.crypto.getRandomValues(new Uint8Array(16));bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;return Array.from(bytes,(b,i)=>([4,6,8,10].includes(i)?'-':'')+b.toString(16).padStart(2,'0')).join('')}
   const clock=()=>window.performance?.now?.()??Date.now();

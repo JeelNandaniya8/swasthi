@@ -42,6 +42,14 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 <td><img src="docs/images/focus.webp" alt="Focus. A single candle in a dark room, with 23 minutes left."><br><b>Focus.</b> One candle that burns lower as the time passes. A pause puts it out, and there are no digits to watch.</td>
 </tr>
 <tr>
+<td><img src="docs/images/stories.webp" alt="Stories. Two people beside a fire at night with embers above it; a story from Dada about the road to school is open."><br><b>Stories.</b> One question to ask someone you love. What they answer rises from the fire as an ember and stays.</td>
+<td><img src="docs/images/moments.webp" alt="Good moments. Eleven white parijat flowers open on a bough at night."><br><b>Good moments.</b> Parijat opens only in the dark. One good line makes one flower, kept for a day that needs it.</td>
+</tr>
+<tr>
+<td><img src="docs/images/dreams.webp" alt="Dreams. Four trees on a hill at dusk; Goa with friends is in full golden bloom at 12,000 rupees."><br><b>Dreams.</b> What you are saving for is a tree. It grows with what you put aside and blooms when it is enough.</td>
+<td><img src="docs/images/classes.webp" alt="Classes. Six kites at night; the dotted line is the attendance each class asks for, and Chemistry lab is below it."><br><b>Classes.</b> Each class is a kite. The dotted line is the attendance it asks for.</td>
+</tr>
+<tr>
 <td colspan="2"><img src="docs/images/week.webp" alt="Your week. Twenty-six finished things as stars, joined into one constellation above the names of seven days."><br><b>Your week.</b> Everything you finished becomes a star at its own hour, and the stars join into a figure that only this week could draw. Nothing you left undone is counted. A quiet week is called a quiet week.</td>
 </tr>
 </table>
@@ -74,6 +82,7 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 
 - **No streaks, scores or guilt.** A missed day is a day, not a failure. Swasthi never tells you that you have fallen behind.
 - **No quiet reading.** Your journal, notes, check-ins and health numbers are not given to the AI on their own. You choose what it may see and what it may remember.
+- **No open door on a shared phone.** One press puts a lock on Swasthi that opens with the phone's own fingerprint, face or code. It hides the screen from someone holding your phone; it is not a second password.
 - **No names on the lock screen.** An alert says that a bill is due or someone is waiting. Who and how much stay inside.
 - **No doctor's coat.** Swasthi is not a doctor, a therapist or an emergency service, and its AI can be wrong.
 - **No locked door.** Export everything, or delete the account and all of it, whenever you like.

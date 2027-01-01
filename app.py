@@ -1118,6 +1118,7 @@ def public_styles():
 @app.get("/landing-meta.json")
 @app.get("/saathi-social.png")
 @app.get("/theme.js")
+@app.get("/lock.js")
 @app.get("/chat-actions.js")
 @app.get("/chat-study.js")
 @app.get("/account-clock.js")
