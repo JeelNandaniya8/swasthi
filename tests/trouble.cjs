@@ -1,0 +1,27 @@
+const assert=require('assert'),{read,WAYS}=require('../trouble.js'),{parse,asks}=require('../capture.js'),{asked}=require('../answers.js');
+const now='2027-01-05T10:00',said={
+  fall:['dada padi gaya','Ba bathroom ma padi gaya','papa gir gaye','balak padi gayu','grandma fell down','mummy dadar parthi padi gai'.replace('parthi','par thi'),'દાદા પડી ગયા','બા બાથરૂમમાં પડી ગયા','दादी गिर गई','Dad had a fall','papa bathroom me gir gaye hai'],
+  fell:['hu padi gayo','hu bathroom ma lapsi ne padi gai','main gir gaya','I fell down the stairs','હું પડી ગયો','मैं गिर गया'],
+  money:['khata mathi 20000 katai gaya','mere account se paise kat gaye','someone took money from my account','mari sathe fraud thayo','mere saath fraud ho gaya','i got scammed','otp aapi didho','maine otp bata diya','money gone from my bank account','મારી સાથે છેતરપિંડી થઈ','मेरे साथ धोखा हुआ','ખાતામાંથી પૈસા કપાઈ ગયા'],
+  phone:['phone chori thai gayo','maro phone khovai gayo','phone lost','lost my phone','someone stole my phone','mera phone kho gaya','ફોન ચોરી થઈ ગયો','मेरा फोन खो गया','phone chori ho gaya'],
+  card:['atm card khovai gayu','card kho gaya','purse chori thai gayu','lost my wallet','પાકીટ ખોવાઈ ગયું','मेरा पर्स चोरी हो गया'],
+  papers:['aadhar card khovai gayu','passport lost','pan card kho gaya','lost my driving licence','marksheet khovai gai','આધાર કાર્ડ ખોવાઈ ગયું','आधार कार्ड खो गया'],
+  account:['whatsapp hack thai gayu','maru insta hack thayu','my whatsapp is hacked','whatsapp hack ho gaya','વોટ્સએપ હેક થઈ ગયું','व्हाट्सएप हैक हो गया'],
+  vehicle:['bike chori thai gai','maru activa chori thai gayu','my car was stolen','ગાડી ચોરી થઈ ગઈ','गाड़ी चोरी हो गई'],
+  bite:['kutro kardyo','mane kutru karadyu'.replace('karadyu','kardyu'),'kutte ne kaat liya','dog bite','bitten by a dog','કૂતરો કરડ્યો','कुत्ते ने काट लिया'],
+  burn:['haath dazi gayo','mummy no hath dazi gayo','haath jal gaya','burnt my hand','garam tel padyu','હાથ દાઝી ગયો','हाथ जल गया'],
+  sick:['aaje 3 vaar ulti thai','jhada thai gaya che','vomiting since morning','ulti ho rahi hai','ઊલટી થાય છે','दस्त हो रहे हैं'],
+  numbers:['ambulance number','police no number','emergency number su che','એમ્બ્યુલન્સનો નંબર','एम्बुलेंस का नंबर']
+};
+for(const [kind,lines] of Object.entries(said))for(const line of lines){assert.equal(read(line),kind,line);const g=parse(line,now);assert.equal(g.trouble,kind,line);assert.ok(['page','ache'].includes(g.kind),line+' '+g.kind);}
+// Ordinary days stay ordinary.
+for(const line of ['phone aavyo','papa bimar padi gaya','bhav padi gaya','raat padi gai','ba ne khabar padi gai','hu modo padi gayo','nana fell asleep','i fell in love','phone kharidvo che','card aavi gayu','phone mali gayo','maro phone khovai gayo hato pan mali gayo','phone khovai na jay','aadhar card update karavvu che','purse levanu che','account ma paisa aavya','khata mathi EMI katai gayi','light bill bharvanu che','dada ne phone karvo che','kutra ne khavdavvu','dog food levanu','bike service karavvi','2 varas pehla bike chori thai hati','gaadi dhovdavvi','otp kone apvo nahi','my number 9876543210','car loan','whatsapp par msg karvo','hu thaki gayo','papa na paisa aavya','lost 2 kg','paper lost my interest'.slice(0,5),'police station javu che','fire safety class kal 5 vage','rasoi ma dudh bali gayu','match hari gaya','dil gir gaya','insurance for stolen phone','ulti ni dava levi'])assert.equal(read(line),null,line);
+// An hour of danger still goes first, and words about not living are never a list of steps.
+assert.equal(parse('dada padi gaya ane behosh che',now).urgent,true);assert.equal(parse('mare marvu che',now).danger,true);assert.equal(parse('mare marvu che',now).trouble,null);
+assert.equal(asked('phone chori thai gayo',now,parse)?.about||null,null);
+// Someone else's fever is not written down as one's own.
+assert.equal(parse('dadi ne taav che 102',now).kind,'note');assert.equal(parse('mummy has fever 101',now).kind,'note');assert.equal(parse('mane 102 taav che',now).reading.value,'102');assert.equal(parse('balak ne taav 103',now).kind,'note');assert.equal(parse('mane taav che 102',now).reading.kind,parse('fever 102',now).reading.kind);
+// A lost thing that no one must be told about is looked for in what was kept.
+assert.equal(asks('ghar ni chavi khovai gai'),true);assert.equal(asks('chashma kho gaya'),true);assert.equal(asks('dada khovai gaya'),false);
+for(const [kind,way] of Object.entries(WAYS)){assert.ok(way.name&&way.steps.length>=4,kind);for(const [,...ways] of way.steps)for(const go of ways){assert.ok(go.label);assert.ok(go.view||WAYS[go.way]||/^(tel:\d{3,5}|https:\/\/)/.test(go.href),kind)}}
+console.log('trouble ok');

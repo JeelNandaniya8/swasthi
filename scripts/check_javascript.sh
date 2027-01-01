@@ -51,6 +51,8 @@ node tests/chat_actions.cjs
 
 node --check account-clock.js
 node --check care-words.js
+node --check trouble.js
+node tests/trouble.cjs
 node --check bank-words.js
 node --check festivals.js
 node tests/festivals.cjs

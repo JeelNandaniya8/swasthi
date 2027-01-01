@@ -54,8 +54,10 @@ for(const [text,day,clock] of [['bus savare 8 ni che kale','2027-01-06','08:00']
 check('raate 2 goli levani',{clock:'21:00'});check('dinner at 8',{clock:'20:00'});check('call Ba at 6:45 tomorrow',{clock:'18:45'});
 for(const text of ['raat ko neend nahi aati','ekla padi gayo chu','koi mane samajtu nathi','padhai ma man nathi lagtu','મને ઊંઘ નથી આવતી','मुझे अकेला लगता है'])check(text,{kind:'page',clock:null});
 for(const text of ['kale exam che ane kai vanchyu nathi','tomorrow is my exam and I have not studied anything','ba ne yaad aave che','aaje kai j karvanu man nathi','bus chuki gayo'])check(text,{kind:'page',clock:null});
-for(const text of ['kale paper vanchvanu che','exam form bharvanu baki che','pagar nathi aavyo haju','phone khovai gayo'])assert.notEqual(parse(text,now).kind,'page',text);
-for(const text of ['paan card kho gaya','bahu kaam che e kale karvanu','nal bagdi gayo'])assert.notEqual(parse(text,now).kind,'page',text);
+for(const text of ['kale paper vanchvanu che','exam form bharvanu baki che','pagar nathi aavyo haju'])assert.notEqual(parse(text,now).kind,'page',text);
+// Lost papers and phones now get a way through it, and the line stays in the journal.
+for(const text of ['phone khovai gayo','paan card kho gaya'])assert.ok(parse(text,now).trouble,text);
+for(const text of ['bahu kaam che e kale karvanu','nal bagdi gayo'])assert.notEqual(parse(text,now).kind,'page',text);
 check('pension aavi 12000',{kind:'came',amount:'12000'});
 // What hurts, since when. Medicine, questions and plans are other things.
 for(const [text,words,began] of [['mathu dukhe che','Mathu dukhe che','2027-01-05'],['kal thi pet ma dukhe che','Pet ma dukhe che','2027-01-04'],['my knee hurts since yesterday','Knee hurts','2027-01-04'],['i have a headache','Headache','2027-01-05'],['headache for 3 days','Headache','2027-01-02'],['2 divas thi tav che','Tav che','2027-01-03'],['i have a bad cough','Bad cough','2027-01-05'],['pain in my back','Pain in my back','2027-01-05'],['માથું દુખે છે','માથું દુખે છે','2027-01-05'],['૩ દિવસથી તાવ છે','તાવ છે','2027-01-02'],['कल से सिर में दर्द है','सिर में दर्द है','2027-01-04'],['मुझे बुखार है','बुखार है','2027-01-05'],['back pain','Back pain','2027-01-05'],['ek athvadiya thi kamar dukhe che','Kamar dukhe che','2026-12-29'],['chakkar aave che','Chakkar aave che','2027-01-05'],['pet ma dukhe che ane tav che','Pet ma dukhe che ane tav che','2027-01-05']])check(text,{kind:'ache',ache:{words,began},urgent:false});
