@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7f6f1">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/saathi-icon.svg" type="image/svg+xml">
+<link rel="icon" href="/saathi-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png">
 <title>Your workspace · Swasthi</title>
 <script src="/theme.js?v=20261014f"></script>
 <style>
@@ -80,7 +80,6 @@ body{background:radial-gradient(circle at 78% -10%,color-mix(in srgb,var(--accen
 .upgrade-cta .primary{width:100%;font-size:14px;min-height:48px;border-radius:14px}
 .upgrade-cta .secondary{width:100%;font-size:13px}
 /* Confetti canvas */
-#confettiCanvas{position:fixed;inset:0;z-index:9999;pointer-events:none}
 /* CSP-safe Audio indicator */
 @keyframes soundRipple{0%{transform:scale(.6);opacity:.8}100%{transform:scale(1.6);opacity:0}}
 
@@ -310,46 +309,45 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
 <dialog class="sky-sheet" id="familySheet" aria-labelledby="familySheetTitle"><form id="familyForm"><h2 id="familySheetTitle">Only what you choose</h2><p class="sky-sentence" id="familySentence"></p><div class="family-choices"><label class="family-choice"><input type="checkbox" id="share-light"><span><b data-ui-text>When I am well</b><small data-ui-text>The light you switch on yourself, and your words with it.</small></span></label><label class="family-choice"><input type="checkbox" id="share-bills"><span><b data-ui-text>Bills that are coming</b><small data-ui-text>Names and dates. Never the amounts.</small></span></label><label class="family-choice"><input type="checkbox" id="share-home"><span><b data-ui-text>Things at home</b><small data-ui-text>What it is, where it is kept, and its date.</small></span></label><label class="family-choice"><input type="checkbox" id="share-health"><span><b data-ui-text>My health card</b><small data-ui-text>Blood group, allergies, conditions, medicines and the latest numbers.</small></span></label></div><p class="sky-promise">Your journal, chats, check-ins, notes and money are never shown to anyone. You can change this at any time, and they are not told.</p><p class="sky-error" id="familyError" role="alert"></p><div class="sky-acts"><button class="sky-primary" id="familySave" type="submit">Save</button><button class="sky-link" id="familyClose" type="button">Close</button></div></form></dialog>
 <dialog class="sky-sheet" id="familyWordsSheet" aria-labelledby="familyWordsTitle"><form id="familyWordsForm"><h2 id="familyWordsTitle">With your light</h2><p class="sky-sentence" id="familyWordsLine"></p><p class="sky-error" id="familyWordsError" role="alert"></p><div class="sky-acts"><button class="sky-primary" type="submit">Save</button><button class="sky-link" id="familyWordsClose" type="button">Close</button></div></form></dialog></section>
 
-<section class="view" id="account"><header class="section-head"><h1>Your space stays yours.</h1><p>Your details, your data and your choices.</p></header>
-<div class="grid2">
-<article class="panel"><div class="profile-card"><span class="avatar" id="profileAvatar">S</span><div><h2 id="profileDisplayName">Swasthi user</h2><p id="profileEmail">—</p></div></div><form id="profileForm"><div class="form-grid"><label class="field">Name<input id="profileName" maxlength="50" required></label><label class="field">Username<input id="profileUsername" maxlength="20" required></label></div><div class="form-actions"><button class="primary" type="submit">Save profile</button></div></form></article>
-<article class="panel plan-card"><span class="plan-badge" id="planBadge">Free plan</span><div class="panel-head"><div><h2 style="margin-top:14px" id="planHeaderTitle" data-ui-text>Your Swasthi plan</h2><p id="planStatus">Active</p></div></div><p id="planDescription">Your saved chats, daily tools and wellbeing space are included. Explore Plus for higher study limits.</p><div class="form-actions" id="planActions"><button class="primary" id="upgradeBtnAccount" type="button" onclick="openUpgradeModal()" >Plus plans · Coming soon</button></div></article>
+<section class="view" id="account"><div class="sky-page" id="selfSky" data-scene="self">
+<canvas class="sky-dust" aria-hidden="true"></canvas>
+<div class="sky-words"><h1 id="selfTitle" tabindex="-1">Everything here goes around you.</h1><p id="selfSay"></p>
+<p class="sky-sentence" id="selfSpeak" data-part="all"><select class="language-select" id="languageSelect" aria-label="Language"><option value="en">English</option><option value="gu">ગુજરાતી</option><option value="hi">हिन्दी</option></select></p>
+<div class="self-part" data-part="you" hidden>
+<form id="profileForm"><p class="sky-sentence" id="profileSentence"><input id="profileName" maxlength="50" required aria-label="Name" autocomplete="name"><input id="profileUsername" maxlength="20" required aria-label="Username" autocomplete="username"></p><div class="sky-acts"><button class="sky-primary" type="submit">Keep this</button></div></form>
+<details><summary>Change password</summary><form id="passwordForm"><label>Current password<input id="currentPassword" type="password" autocomplete="current-password" required></label><label>New password<input id="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="64" required></label><button class="sky-primary" type="submit">Change password</button></form></details>
+<details id="planDetails"><summary id="planBadge">Free plan</summary><p id="planDescription"></p><div id="planActions"></div></details>
+<details class="invite"><summary>Invite a friend</summary><p id="inviteSay"></p><p class="self-link" id="inviteLink" data-user-content></p><div class="sky-acts"><button class="sky-primary" type="button" onclick="shareReferral()">Share the link</button><button class="sky-link" type="button" onclick="claimReferralRewards(this)">Check my bonus days</button></div></details>
 </div>
-<div class="grid2" style="margin-top:12px">
-<article class="panel"><div class="panel-head"><div><span class="eyebrow">Security</span><h2>Change password</h2></div></div><form id="passwordForm"><div class="form-grid"><label class="field">Current password<input id="currentPassword" type="password" autocomplete="current-password" required></label><label class="field">New password<input id="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="64" required></label></div><div class="form-actions"><button class="primary" type="submit">Change password</button></div></form></article>
-<article class="panel"><div class="setting-row"><div><b>Your rhythm</b><p id="dailyPreferenceSummary">Choose your timezone, quiet hours and browser alert schedule.</p></div><button class="secondary" id="dailySettings" type="button">Change</button></div><div class="setting-row"><div><b>Make it yours</b><p>A language, a goal and a place to begin.</p></div><button class="secondary" id="personaliseWorkspace" type="button">Personalise</button></div><div class="panel-head"><div><span class="eyebrow">Your controls</span><h2>Data and appearance</h2></div></div><div class="setting-row"><div><b>Language</b><p>Swasthi's main workspace and AI replies follow your saved choice.</p></div><select class="language-select" id="languageSelect" aria-label="Language"><option value="en">English</option><option value="gu">ગુજરાતી</option><option value="hi">हिन्दी</option></select></div><div class="setting-row"><div><b data-personal-label="profile">Personal context</b><p data-personal-label="optional">Optional, with your permission</p></div><button type="button" class="secondary" data-personal-context="care" data-personal-label="review">Review</button></div><div class="setting-row"><div><b>Download your data</b><p>Export account data, chats, reminders, tasks, habits, journal, check-ins and memory as JSON.</p></div><a class="secondary" href="/api/export-data">Export</a></div><div class="setting-row"><div><b>Privacy and policies</b><p>Review how Swasthi stores data and what the AI can and cannot do.</p></div><a class="secondary" href="/privacy">Review</a></div><div class="setting-row"><div><b>Background reminder alerts</b><p data-push-status>Checking notification support…</p></div><div class="dw-actions"><button type="button" class="secondary" data-push-toggle disabled>Checking…</button><button type="button" class="secondary" data-push-test disabled>Send test alert</button></div></div><div class="setting-row"><div><b>Appearance</b><p>Use light or dark mode on this device.</p></div><button class="secondary" id="accountThemeButton" data-theme-toggle data-theme-label type="button">Change</button></div><div class="setting-row"><div><b data-i18n="textSize">Text size</b><p data-i18n="textSizeHint">Larger reading text on this device, including chat.</p></div><button class="secondary" type="button" data-large-text aria-pressed="false">Use larger text</button></div><div class="setting-row"><div><b data-ui-text>Simple view</b><p data-ui-text>One thing at a time in large letters, with buttons to call your people. Good for a parent’s or grandparent’s phone.</p></div><button class="secondary" type="button" data-simple-view></button></div><div class="setting-row"><div><b>Completion sounds</b><p>Play a short chime after completing a habit or practice test on this device.</p></div><label><input id="completionSounds" type="checkbox" onchange="localStorage.setItem('saathi-sounds',this.checked?'on':'off')"> Enable</label></div><div class="setting-row"><div><b>Install Swasthi</b><p>Add the web app to supported devices.</p></div><button class="secondary" id="accountInstallButton" type="button" disabled>Not available</button></div><div class="setting-row"><div><b>Sign out</b><p>End this browser session.</p></div><button class="secondary" id="logoutButton" type="button">Log out</button></div></article>
+<div class="self-part" data-part="look" hidden>
+<div class="self-row"><div><b>Light or dark</b><p>Only on this device.</p></div><button class="sky-link" type="button" id="accountThemeButton" data-theme-toggle data-theme-label>Change</button></div>
+<div class="self-row"><div><b data-i18n="textSize">Text size</b><p data-i18n="textSizeHint">Larger reading text on this device, including chat.</p></div><button class="sky-link" type="button" data-large-text aria-pressed="false">Use larger text</button></div>
+<div class="self-row"><div><b>Simple view</b><p>One thing at a time in large letters, with buttons to call your people. Good for a parent’s or grandparent’s phone.</p></div><button class="sky-link" type="button" data-simple-view></button></div>
+<div class="self-row"><div><b>On your home screen</b><p>Swasthi opens like an app and needs no app store.</p></div><button class="sky-link" type="button" id="accountInstallButton" disabled>Not available</button></div>
 </div>
-<article class="panel" style="margin-top:12px"><div class="setting-row"><div><b>Log out all devices</b><p>Immediately invalidate every Swasthi login for this account, including this browser. Use this after signing in on a shared or lost device.</p></div><button class="secondary" id="logoutAllButton" type="button">Log out everywhere</button></div></article>
-<article class="panel danger-zone" style="margin-top:12px"><div class="setting-row"><div><b>Delete account permanently</b><p>This removes conversations, reminders, tasks, habits, journal, check-ins, trusted contacts and saved memory. It cannot be undone.</p></div><button class="danger-button" id="deleteAccountButton" type="button">Delete account</button></div></article>
-<details class="referral-banner"><summary>Invite a friend</summary>
-  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap">
-    <div>
-      <span class="badge-pill accent" style="margin-bottom:8px">Student invitations</span>
-      <h2 style="font-size:20px;margin:4px 0 6px;color:var(--ink)">Invite friends · Unlock study bonuses</h2>
-      <p style="font-size:13px;color:var(--muted);max-width:540px;margin:0;line-height:1.55">
-        Invite a friend. Unlock 7 days of higher study limits after they verify their email, wait one day and complete a task or mock test. Up to 28 bonus days. This is a free study bonus, not a paid Plus subscription. Plus subscriptions are coming soon.
-      </p>
-    </div>
-    <div style="display:flex;gap:10px;align-items:center">
-      <div style="text-align:center;padding:10px 16px;background:var(--paper);border:1px solid var(--line);border-radius:14px;min-width:85px">
-        <span style="font-size:11px;color:var(--muted);display:block">Invited</span>
-        <strong id="overviewRefCount" style="font-size:20px;color:var(--ink)">0</strong>
-      </div>
-      <div style="text-align:center;padding:10px 16px;background:var(--paper);border:1px solid var(--line);border-radius:14px;min-width:85px">
-        <span style="font-size:11px;color:var(--muted);display:block">Bonus Days</span>
-        <strong id="overviewRefDays" style="font-size:20px;color:var(--accent)">0d</strong>
-      </div>
-    </div>
-  </div>
-  <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center">
-    <div style="flex:1;min-width:240px">
-      <input id="overviewRefInput" aria-label="Your invitation link" readonly style="width:100%;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font-size:13px;font-family:monospace;color:var(--ink)" value="Loading your link…">
-    </div>
-    <button type="button" class="secondary" onclick="claimReferralRewards(this)">Check my rewards</button><button type="button" class="primary" onclick="copyReferralLink()" style="height:44px;padding:0 18px;border-radius:12px;font-size:13px">Copy Link</button>
-    <button type="button" class="secondary" onclick="shareReferralWhatsApp()" style="height:44px;padding:0 18px;border-radius:12px;background:var(--paper);color:var(--ink);border-color:var(--line);font-size:13px">Share on WhatsApp</button>
-  </div>
-</details>
-<div class="account-more"><button class="secondary" type="button" data-response-timings>Reply performance</button><button class="secondary" type="button" data-clear-drafts>Clear browser drafts</button><p class="helper">Unsent chat and note drafts can recover on this device for up to 24 hours. Browser copies clear when you log out.</p></div></section>
+<div class="self-part" data-part="voice" hidden>
+<div class="self-row"><div><b>Your rhythm</b><p id="dailyPreferenceSummary"></p></div><button class="sky-link" type="button" id="dailySettings">Change</button></div>
+<div class="self-row"><div><b>Alerts on this device</b><p data-push-status>Checking notification support…</p></div><button class="sky-link" type="button" data-push-toggle disabled>Checking…</button></div>
+<div class="self-row"><div><b>Hear one now</b><p>A test alert shows whether they reach you.</p></div><button class="sky-link" type="button" data-push-test disabled>Send test alert</button></div>
+<div class="self-row"><div><b>A soft sound</b><p>One short chime when a habit or a test is done.</p></div><label class="self-check"><input id="completionSounds" type="checkbox" onchange="localStorage.setItem('saathi-sounds',this.checked?'on':'off')"><span>Play it</span></label></div>
+<div class="self-row"><div><b>Begin again</b><p>Choose your language and what you want help with.</p></div><button class="sky-link" type="button" id="personaliseWorkspace">Choose</button></div>
+</div>
+<div class="self-part" data-part="keeps" hidden>
+<div class="self-row"><div><b data-personal-label="profile">About your health and life</b><p data-personal-label="optional">Optional, with your permission</p></div><button type="button" class="sky-link" data-personal-context="care" data-personal-label="review">Review</button></div>
+<div class="self-row"><div><b>What you told Swasthi</b><p>Each thing can sleep or be let go.</p></div><button class="sky-link" type="button" onclick="openView('memory')">Open</button></div>
+<div class="self-row"><div><b>Take it all with you</b><p>One file with everything you have written here.</p></div><a class="sky-link" href="/api/export-data">Download</a></div>
+<div class="self-row"><div><b>The promises</b><p>What is stored, for how long, and what the AI can never do.</p></div><a class="sky-link" href="/privacy">Read</a></div>
+<div class="self-row"><div><b>Unsent words</b><p>Words you typed but did not send stay on this device for a day.</p></div><button class="sky-link" type="button" data-clear-drafts>Clear them</button></div>
+<div class="self-row"><div><b>How quickly it answers</b><p>Times only, never your words.</p></div><button class="sky-link" type="button" data-response-timings>Look</button></div>
+</div>
+<div class="self-part" data-part="leave" hidden>
+<div class="self-row"><div><b>Log out here</b><p>Everything stays safe for when you return.</p></div><button class="sky-link" type="button" id="logoutButton">Log out</button></div>
+<div class="self-row"><div><b>Log out everywhere</b><p>For a lost phone or a computer that others use.</p></div><button class="sky-link" type="button" id="logoutAllButton">Log out everywhere</button></div>
+<div class="self-row"><div><b>Delete account permanently</b><p>Everything you wrote here is removed. It cannot be undone.</p></div><button class="sky-link" type="button" id="deleteAccountButton">Delete account</button></div>
+</div>
+<div class="sky-acts"><button class="sky-link" id="selfBack" type="button" hidden>All of it</button></div></div>
+<div class="sky-stage" id="selfStage"><svg class="sky-lines" id="selfRings" aria-hidden="true"></svg><ul class="sky-lights" id="selfList" aria-label="Your space"></ul><span id="selfAvatar" hidden><span class="avatar" id="profileAvatar">S</span></span></div>
+</div></section>
 
 <section class="view" id="mocktests">
 <div class="sky-part" id="mockTestCreatorBox"><div class="sky-page" id="testSky" data-scene="test">
@@ -465,7 +463,6 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
   <button type="button" data-quick-notes aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/></svg><span data-i18n="notes">Notes</span></button>
   <button type="button" data-open="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18"/></svg><span data-i18n="planner">Planner</span></button>
 </nav>
-<canvas id="confettiCanvas"></canvas>
 
 <script src="/i18n.js?v=20270101c"></script>
 <script src="/lazy-tools.js?v=20270101c"></script>
@@ -571,12 +568,12 @@ function setUser(user){
   SaathiWorkspace.renderAvatar($('sideAvatar'),user);SaathiWorkspace.renderAvatar($('profileAvatar'),user);$('sideName').textContent=user.name;
   const paid=['plus','family'].includes(user.plan);
   $('sidePlan').textContent=user.plan_label||(paid?'Study access':'Free plan');$('planBadge').textContent=$('sidePlan').textContent;
-  $('profileDisplayName').textContent=user.name;$('profileEmail').textContent=user.email;$('profileName').value=user.name;$('profileUsername').value=user.username;
-  if($('planHeaderTitle'))$('planHeaderTitle').textContent='Your Swasthi plan';
-  if($('planDescription'))$('planDescription').textContent=paid?'20 mock tests and 20 mindmaps per day. Up to 50 file uploads daily.':'Chat, planning and wellbeing tools. One mock test and two mindmaps each day.';
-  const actions=$('planActions');if(actions){actions.replaceChildren();const label=document.createElement('p');label.className='helper';
-    label.textContent=paid&&user.subscription_end_at?'Access until '+new Date(user.subscription_end_at).toLocaleDateString()+'. No automatic renewal.':'Free tools remain available.';actions.append(label);
-    const button=document.createElement('button');button.className='secondary';button.type='button';button.textContent=state.paymentEnabled?'Explore Plus':'Plus plans · Coming soon';button.onclick=openUpgradeModal;actions.append(button)}
+  $('profileName').value=user.name;$('profileUsername').value=user.username;
+  $('planDescription').textContent=paid?'20 mock tests and 20 mindmaps per day. Up to 50 file uploads daily.':'Everything in Swasthi is open to you. One mock test and two mind maps can be made each day.';
+  const actions=$('planActions');actions.replaceChildren();
+  if(paid&&user.subscription_end_at){const until=document.createElement('p');until.textContent='Access until '+new Date(user.subscription_end_at).toLocaleDateString()+'. No automatic renewal.';actions.append(until)}
+  if(state.paymentEnabled){const button=document.createElement('button');button.className='sky-link';button.type='button';button.textContent='Explore Plus';button.onclick=openUpgradeModal;actions.append(button)}
+  window.SaathiSelf?.render();
   applyLanguage(user.language||'en');
 }
 
@@ -615,7 +612,7 @@ function checkDueReminders(){
   const now=Date.now();
   state.reminders.filter(item=>item.active&&new Date(item.next_run_at).getTime()<=now).forEach(item=>{
     const key=item.id+':'+item.next_run_at;if(state.notified.has(key))return;
-    try{new Notification('Swasthi reminder',{body:'A reminder you scheduled is due. Open Swasthi to review it.',icon:'/saathi-icon.svg',tag:'saathi-'+item.id});state.notified.add(key)}catch(error){/* The schedule remains visible if this browser cannot display alerts. */}
+    try{new Notification('Swasthi reminder',{body:'A reminder you scheduled is due. Open Swasthi to review it.',icon:'/icon-192.png',badge:'/icon-badge.png',tag:'saathi-'+item.id});state.notified.add(key)}catch(error){/* The schedule remains visible if this browser cannot display alerts. */}
   });
 }
 async function requestNotifications(){
@@ -777,60 +774,6 @@ function playChime(){
   }catch(e){}
 }
 
-function blastConfetti(){
-  if(!window.SaathiDaily?.celebrationsEnabled())return;
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const canvas=$('confettiCanvas');
-  if(!canvas)return;
-  const ctx=canvas.getContext('2d');
-  canvas.width=window.innerWidth;
-  canvas.height=window.innerHeight;
-  const pieces=[];
-  const colors=['#f1d97f','#5b7cfa','#567364','#e08b82','#ae9af4','#45a7b8','#ffd166'];
-  for(let i=0;i<70;i++){
-    pieces.push({
-      x:canvas.width/2+(Math.random()-0.5)*300,
-      y:canvas.height/2+(Math.random()-0.5)*80,
-      vx:(Math.random()-0.5)*14,
-      vy:-Math.random()*12-4,
-      size:Math.random()*9+4,
-      color:colors[Math.floor(Math.random()*colors.length)],
-      rotation:Math.random()*360,
-      vRot:(Math.random()-0.5)*12,
-      opacity:1
-    });
-  }
-  let frame=0;
-  function step(){
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-    let alive=false;
-    for(const p of pieces){
-      p.x+=p.vx;
-      p.y+=p.vy;
-      p.vy+=0.38;
-      p.rotation+=p.vRot;
-      p.opacity-=0.014;
-      if(p.opacity>0){
-        alive=true;
-        ctx.save();
-        ctx.translate(p.x,p.y);
-        ctx.rotate((p.rotation*Math.PI)/180);
-        ctx.fillStyle=p.color;
-        ctx.globalAlpha=Math.max(0,p.opacity);
-        ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size);
-        ctx.restore();
-      }
-    }
-    frame++;
-    if(alive&&frame<130){
-      requestAnimationFrame(step);
-    }else{
-      ctx.clearRect(0,0,canvas.width,canvas.height);
-    }
-  }
-  requestAnimationFrame(step);
-}
-
 let selectedPlanKey='plus_monthly';
 
 function selectPlan(key,el){
@@ -885,34 +828,22 @@ async function startPayment(){
   }catch(error){toast(error.message,'error');done()}
 }
 
-/* ── Viral Referral Frontend Engine ────────────────────────── */
+/* An invitation is a gift: it says what it is and what it gives. */
 function renderReferralData(){
-  const ref=state.referrals;
-  if(!ref)return;
-  if($('overviewRefCount'))$('overviewRefCount').textContent=ref.total_referrals||0;
-  if($('overviewRefDays'))$('overviewRefDays').textContent=(ref.bonus_days_earned||0)+'d';
-  if($('overviewRefInput'))$('overviewRefInput').value=ref.referral_url||'';
+  const ref=state.referrals,t=value=>window.SaathiI18n?.t(value)||value;if(!ref)return;
+  $('inviteLink').textContent=ref.referral_url||'';
+  $('inviteSay').textContent=t('When a friend joins, confirms their email and finishes one thing, you get 7 days with more mock tests and mind maps. Up to 28 days.')+(ref.bonus_days_earned?' '+t('Days so far: {count}.').replace('{count}',ref.bonus_days_earned):'');
 }
-
 async function claimReferralRewards(button){
   button.disabled=true;
   try{const data=await api('/api/referrals/claim',{method:'POST'});setUser(data.user);toast(data.message);state.referrals=await api('/api/referrals');renderReferralData()}
   catch(error){toast(error.message,'error')}finally{button.disabled=false}
 }
-function copyReferralLink(){
-  const url=state.referrals?.referral_url||$('overviewRefInput')?.value;
-  if(!url)return;
-  navigator.clipboard.writeText(url).then(()=>{
-    toast('Referral link copied! Share with friends ','success');
-  }).catch(()=>{
-    $('overviewRefInput').focus();$('overviewRefInput').select();toast('Copy is unavailable. Select and copy the link above.','info');
-  });
-}
-
-function shareReferralWhatsApp(){
-  const url=state.referrals?.referral_url||(location.origin+'/account');
-  const msg=encodeURIComponent(`Hey! I am using Swasthi to organize my day and study.\n\nJoin with my invite link to try the free study tools:\n${url}`);
-  window.open(`https://api.whatsapp.com/send?text=${msg}`,'_blank');
+async function shareReferral(){
+  const url=state.referrals?.referral_url,t=value=>window.SaathiI18n?.t(value)||value;if(!url)return;
+  const text=t('Swasthi is one calm place for a whole life. I thought of you.')+'\n'+url;
+  try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);toast(t('Copied. You can paste it in a message.'),'success')}}
+  catch(error){if(error.name!=='AbortError')toast(t('This phone could not share it.'),'error')}
 }
 
 async function init(){

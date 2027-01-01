@@ -1085,6 +1085,13 @@ def saathi_icon():
     return send_from_directory(".", "saathi-icon.svg", mimetype="image/svg+xml")
 
 
+@app.get("/icon-<name>.png")
+def app_icon(name):
+    if name not in {"180", "192", "512", "badge"}:
+        return public_file_response("404.html"), 404
+    return send_from_directory(".", f"icon-{name}.png", mimetype="image/png")
+
+
 @app.route("/public.css")
 def public_styles():
     return send_from_directory(".", "public.css", mimetype="text/css")
@@ -1119,6 +1126,7 @@ def public_styles():
 @app.get("/month.js")
 @app.get("/week.js")
 @app.get("/known.js")
+@app.get("/self.js")
 @app.get("/study.js")
 @app.get("/home.js")
 @app.get("/family.js")

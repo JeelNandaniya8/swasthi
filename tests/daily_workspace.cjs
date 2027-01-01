@@ -36,7 +36,7 @@ const pref={language:'en',goal:'explore',onboarding_done:true,timezone:'Asia/Kol
   throw Error('Unexpected '+path);
  };
  const e=setup(api);assert.equal(e.controller.allowImmediateAlerts(),false,'No browser alerts before preferences load');
- await e.controller.connect(e.options);assert.equal(e.controller.celebrationsEnabled(),false);assert.equal(e.controller.allowImmediateAlerts(),true);
+ await e.controller.connect(e.options);assert.equal(e.controller.allowImmediateAlerts(),true);
  await e.ids.careLightenPlan.onclick();assert.equal(careCalls,0,'Opening a preview never changes tasks');
  const d=e.body.children.find(x=>x.tag==='dialog'&&x.open),form=d.querySelector('form'),input=form.querySelector('input'),save=form.querySelector('button');
  assert.equal(input.checked,false);assert.equal(save.disabled,true,'No tasks are preselected');

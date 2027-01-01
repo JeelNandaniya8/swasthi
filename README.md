@@ -34,6 +34,14 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 <td><img src="docs/images/care.webp" alt="Care. One soft light that grows as you breathe in and rests as you breathe out."><br><b>Care.</b> A light that breathes with you. No timer to beat and no score at the end.</td>
 </tr>
 <tr>
+<td><img src="docs/images/study.webp" alt="Study. Four lamps along a path up a dark mountain; Biology holds the most and stands highest."><br><b>Study.</b> A lamp-lit path. The more a subject holds, the higher its lamp. What is slipping away comes back one question at a time.</td>
+<td><img src="docs/images/tests.webp" alt="Mock tests. Six rings of small stars; Optics has four of its five stars lit."><br><b>Mock tests.</b> One star for every question, lit once you know it. No percentage and no rank.</td>
+</tr>
+<tr>
+<td><img src="docs/images/mindmaps.webp" alt="Mind maps. Five trees with glowing buds on night hills, each named after a topic."><br><b>Mind maps.</b> Every map is a tree. The newest stands on the nearest hill.</td>
+<td><img src="docs/images/focus.webp" alt="Focus. A single candle in a dark room, with 23 minutes left."><br><b>Focus.</b> One candle that burns lower as the time passes. A pause puts it out, and there are no digits to watch.</td>
+</tr>
+<tr>
 <td colspan="2"><img src="docs/images/week.webp" alt="Your week. Twenty-six finished things as stars, joined into one constellation above the names of seven days."><br><b>Your week.</b> Everything you finished becomes a star at its own hour, and the stars join into a figure that only this week could draw. Nothing you left undone is counted. A quiet week is called a quiet week.</td>
 </tr>
 </table>
