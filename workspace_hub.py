@@ -35,6 +35,7 @@ ASKING = frozenset("""where what when which who how is are was the my our did do
     કેટલા કેટલું કેટલો કેટલી બાકી પાસે પાસેથી થી ભરવાનું ભરવાની ભરવાના આપવાના આપવાનું લેવાના થાય થશે આવશે આવ્યો છેલ્લું છેલ્લી
     कितना कितने कितनी बाकी पास भरना भरनी देने देना लेने लेना होगा आएगा आया आख़िरी आखिरी
     ક્યાં ક્યારે શું છે રાખ્યું રાખ્યો રાખી રાખ્યા મૂક્યું મૂક્યો મૂકી મૂક્યા મુક્યું મારો મારી મારું મારા કહ્યું કીધું
+    we eat ate eaten khadhi khadhu khadho khadha khaya khayi banavi banavyu ખાધી ખાધું ખાધો ખાધા બનાવી બનાવ્યું खाया खाई खाए बनाया बनाई
     कहाँ कहां कहा कब क्या है हैं रखा रखी रखे मेरा मेरी मेरे ने को का के की से""".split())
 # What people call the things that are kept without a title: a birthday, a blood group, a reading.
 BIRTHDAY = "CASE WHEN birthday IS NULL THEN '' ELSE 'birthday birth day janmdivas janamdivas janmadivas janmdin janamdin જન્મદિવસ जन्मदिन' END"
@@ -136,6 +137,10 @@ def search_query(uid, words):
     told = "CONCAT_WS(' ',p.name,s.who,s.question,s.words)"
     parts.append(f"(SELECT 'story',s.id,COALESCE(p.name,s.who),{near('s.words')},NULL,NULL,s.updated_at,FALSE FROM stories s LEFT JOIN people p ON p.id=s.person_id WHERE s.user_id=%s AND {every(told)} ORDER BY s.id DESC LIMIT 6)")
     values += [words[0], words[0], uid, *patterns]
+    # A dish stands with the last day it was eaten.
+    parts.append(f"""(SELECT 'dish',(dish->>'id')::int,dish->>'name','',dish->'eaten'->-1->>'on',NULL,created_at,TRUE
+        FROM food_plans,JSONB_ARRAY_ELEMENTS(COALESCE(inputs->'dishes','[]'::jsonb)) dish WHERE user_id=%s AND {every("(dish->>'name')")} ORDER BY 2 LIMIT 6)""")
+    values += [uid, *patterns]
     # Only the newest reading of each kind: the older ones stand on Health.
     parts.append(f"""(SELECT 'health',0,kind,TRIM_SCALE(value)::text||COALESCE('/'||TRIM_SCALE(second)::text,''),TO_CHAR(taken_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"'),NULL,taken_at,FALSE
         FROM (SELECT DISTINCT ON (kind) * FROM body_readings WHERE user_id=%s ORDER BY kind,taken_at DESC,id DESC) newest WHERE {every(HEALTH)})""")

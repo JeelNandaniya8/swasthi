@@ -1,4 +1,4 @@
-/* Small, on-demand recovery and insights. No chat/note text enters timing records. */
+/* Small, on-demand recovery, and how long answers take. No chat/note text enters timing records. */
 (function(){
   'use strict';
   const state={user:null,api:null,notify:()=>{}};
@@ -36,31 +36,19 @@
     Promise.resolve().then(()=>{if(sample.user===state.user?.id)return state.api('/api/response-timings',{method:'POST',body:JSON.stringify({request_id:sample.request_id,conversation_id:sample.conversation_id,first_text_ms:sample.first_text_ms,total_ms,outcome,error_code})})}).catch(()=>{});
   }
   function voiceFor(language){const voices=window.speechSynthesis?.getVoices?.()||[],base=String(language||'en').split('-')[0].toLowerCase();return voices.find(v=>v.lang?.toLowerCase()===String(language).toLowerCase())||voices.find(v=>v.lang?.toLowerCase().split('-')[0]===base)||null}
-  function copy(text,values={}){return(window.SaathiI18n?.t(text)||text).replace(/\{(\w+)\}/g,(match,key)=>Object.hasOwn(values,key)?String(values[key]):match)}
-  function node(tag,text,className){const el=document.createElement(tag);if(text!=null)el.textContent=typeof text==='string'?copy(text):text;if(className)el.className=className;return el}
-  function button(label,action){const el=node('button',label,'secondary');el.type='button';el.onclick=action;return el}
-  function metric(label,value){const card=node('article',null,'recovery-metric');card.append(node('span',label),node('strong',value));return card}
-  const seconds=value=>value==null?copy('No sample'):(value/1000).toFixed(1)+' s';
+  /** Two plain sentences about waiting. Only times are kept, and they can be forgotten. */
   async function insights(){
-    const dialog=node('dialog',null,'recovery-dialog'),header=node('header'),content=node('div');
-    const title=node('h2','Reply performance');title.id='recoveryDialogTitle';dialog.setAttribute('aria-labelledby',title.id);
-    const close=button('Close',()=>dialog.close());header.append(title,close);dialog.append(header,content);document.body.append(dialog);
-    dialog.addEventListener('close',()=>dialog.remove());dialog.showModal();close.focus();
+    const {t,el,action}=window.SaathiSky,fill=(text,values)=>t(text).replace(/\{(\w+)\}/g,(whole,key)=>values[key]??whole),seconds=value=>new Intl.NumberFormat(document.documentElement.lang||'en',{maximumFractionDigits:1}).format(value/1000);
+    const dialog=el('dialog',null,'sky-sheet'),title=el('h2',t('How quickly it answers')),wait=el('p',null,'sky-sentence'),came=el('p',null,'sky-promise'),acts=el('div',null,'sky-acts'),close=action('Close',()=>dialog.close(),'sky-primary');
+    title.id='waitTitle';dialog.setAttribute('aria-labelledby',title.id);wait.setAttribute('role','status');dialog.append(title,wait,came,acts);acts.append(close);document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove());
     async function load(){
-      content.replaceChildren(node('p','Loading…','helper'));
-      try{
-        const data=await state.api('/api/response-timings');if(!dialog.open)return;
-        const summary=data.summary,grid=node('div',null,'recovery-grid');content.replaceChildren();
-        content.append(node('p','Your latest 100 attempts within 30 days. Timings are measured in your browser and include network, server and AI waiting time.','helper'));
-        grid.append(metric('Typical first words',seconds(summary.first_text_ms)),metric('Typical full reply',seconds(summary.total_ms)),metric('Completed',summary.completed+'/'+summary.attempts),metric('Errors / stopped',summary.errors+' / '+summary.cancelled));
-        content.append(grid,node('p',summary.first_text_samples?copy('p95 first words: {time} · {count} completed replies with first-word timings. Completions without first words are excluded.',{time:seconds(summary.p95_first_text_ms),count:summary.first_text_samples}):'No completed reply has a first-word timing sample yet.','helper'));
-        const list=node('ul',null,'recovery-results');for(const item of data.recent)list.append(node('li',copy('{outcome} · first words {first} · total {total}',{outcome:copy({complete:'Completed',error:'Error',cancelled:'Stopped'}[item.outcome]||item.outcome),first:seconds(item.first_text_ms),total:seconds(item.total_ms)})+(item.error_code?' · '+item.error_code:'')));content.append(list);
-        content.append(node('p','Only durations, outcomes and error codes are recorded. Message and file contents are not included.','helper'));
-        content.append(button('Clear timing history',async()=>{try{await state.api('/api/response-timings',{method:'DELETE',body:'{}'});await load()}catch(error){state.notify(error.message,'error')}}));
-      }catch(error){content.replaceChildren(node('p',error.message,'helper'),button('Retry',load))}
+      const {summary}=await state.api('/api/response-timings');if(!dialog.open&&dialog.isConnected)dialog.showModal();
+      wait.textContent=!summary.attempts?t('You have not asked Swasthi anything lately, so there is nothing to tell.'):summary.first_text_ms==null||summary.total_ms==null?t('No answer has come all the way yet.'):fill('The first words usually come in {first} seconds, and the whole answer in {total}.',{first:seconds(summary.first_text_ms),total:seconds(summary.total_ms)});
+      came.textContent=(summary.attempts?fill('In the last 30 days {done} of {all} answers came all the way.',{done:summary.completed,all:summary.attempts})+' ':'')+t('Only times are kept, never your words.');
+      acts.replaceChildren(close,...(summary.attempts?[action('Forget these times',async()=>{await state.api('/api/response-timings',{method:'DELETE',body:'{}'});await load();close.focus()})]:[]));
     }
-    await load();
+    try{await load();close.focus()}catch(error){dialog.remove();state.notify(window.SaathiSky.t(error.message),'error')}
   }
-  function connect(options){Object.assign(state,options);document.querySelectorAll('[data-response-timings]').forEach(el=>{el.onclick=()=>insights('timings')});document.querySelectorAll('[data-clear-drafts]').forEach(el=>{el.onclick=()=>{clearDrafts();state.notify('Browser draft copies cleared. New typing will save a new draft.')}})}
+  function connect(options){Object.assign(state,options);document.querySelectorAll('[data-response-timings]').forEach(el=>{el.onclick=()=>insights()});document.querySelectorAll('[data-clear-drafts]').forEach(el=>{el.onclick=()=>{clearDrafts();state.notify('Browser draft copies cleared. New typing will save a new draft.')}})}
   window.SaathiRecovery={connect,getDraft,saveDraft,removeDraft,clearDrafts,forgetAccount,measureStart,measureDelta,measureEnd,voiceFor};
 })();
