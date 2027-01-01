@@ -16,7 +16,7 @@ def test_smoke_rejects_stale_or_unidentified_deploy(monkeypatch, actual, expecte
         elif path == '/api/plans':
             body = {'checkout_enabled': False}
         else:
-            return (200 if path in ('/', '/privacy', '/terms', '/limitations', '/support') else 404), b'', {'X-Content-Type-Options': 'nosniff'}
+            return (200 if path in ('/', '/privacy', '/terms', '/limitations', '/support', '/app') else 404), b'', {'X-Content-Type-Options': 'nosniff'}
         return 200, json.dumps(body).encode(), {}
     monkeypatch.setattr(smoke_test, 'fetch', fetch)
     failures = smoke_test.run('https://example.test', 1, expected_revision=expected)
