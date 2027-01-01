@@ -62,6 +62,7 @@ import classes
 import debts
 import dreams
 import moments
+import stories
 import meetings
 import money
 import month
@@ -484,7 +485,7 @@ def generate_otp():
 # --------------------------------------------------------------------
 # These answer with plain SELECTs. Without BEGIN and ROLLBACK each one saves two trips to a far database.
 READ_ONLY_PATHS = frozenset("/api/" + name for name in (
-    "workspace/today workspace/search workspace/preferences tasks bills money body calendar calendar.ics ahead week home classes debts dreams moments moments/any meetings people family "
+    "workspace/today workspace/search workspace/preferences tasks bills money body calendar calendar.ics ahead week home classes debts dreams moments moments/any stories meetings people family "
     "reminders habits journal check-ins memories revision mock-tests/history mindmaps/history conversations quick-notes me "
     "exam-plans chat-context push/config personal-context").split())
 
@@ -1051,7 +1052,7 @@ def join_waitlist():
 def account_page():
     if session.get("user_id") and require_user_id():
         destination = request.args.get("next", "/dashboard")
-        if not re.fullmatch(r"/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|calendar|week|money|body|home|bills|people|urgent|real|classes|debts|dreams|moments|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
+        if not re.fullmatch(r"/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|calendar|week|money|body|home|bills|people|urgent|real|classes|debts|dreams|moments|stories|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
             destination = "/dashboard"
         return redirect(destination)
     return send_from_directory(".", "account.html")
@@ -1148,6 +1149,7 @@ def public_styles():
 @app.get("/debts.js")
 @app.get("/dreams.js")
 @app.get("/moments.js")
+@app.get("/stories.js")
 @app.get("/family.js")
 @app.get("/people.js")
 @app.get("/urgent.js")
@@ -5059,6 +5061,8 @@ def export_data():
     dream_move_rows = cur.fetchall()
     cur.execute("SELECT * FROM moments WHERE user_id = %s ORDER BY id", (user_id,))
     moment_rows = cur.fetchall()
+    cur.execute("SELECT * FROM stories WHERE user_id = %s ORDER BY id", (user_id,))
+    story_rows = cur.fetchall()
     cur.execute("SELECT t.class_id, t.weekday, to_char(t.starts, 'HH24:MI') AS starts FROM class_times t JOIN classes c ON c.id = t.class_id WHERE c.user_id = %s ORDER BY t.class_id, t.weekday, t.starts", (user_id,))
     class_time_rows = cur.fetchall()
     cur.execute("SELECT m.class_id, m.day, to_char(m.starts, 'HH24:MI') AS starts, m.state FROM class_marks m JOIN classes c ON c.id = m.class_id WHERE c.user_id = %s ORDER BY m.day, m.starts, m.class_id", (user_id,))
@@ -5171,6 +5175,7 @@ def export_data():
         "dreams": [clean(row) for row in dream_rows],
         "dream_moves": [clean(row) for row in dream_move_rows],
         "moments": [clean(row) for row in moment_rows],
+        "stories": [clean(row) for row in story_rows],
         "class_times": [clean(row) for row in class_time_rows],
         "class_marks": [clean(row) for row in class_mark_rows],
         "people": [clean(row) for row in people_rows],
@@ -5887,6 +5892,7 @@ classes.register(app, globals())
 debts.register(app, globals())
 dreams.register(app, globals())
 moments.register(app, globals())
+stories.register(app, globals())
 family.register(app, globals())
 body.register(app, globals())
 
