@@ -411,7 +411,9 @@ module.exports=async function reviewUI(page,width,base){
   await page.evaluate(()=>SaathiWorkspace.openNotes());
   assert.notEqual(await page.evaluate(()=>document.activeElement.tagName),'TEXTAREA','Opening Notes does not request a typing keyboard');
   if(language!=='en')assert.notEqual(await page.locator('#quickNotesTitle').textContent(),'Your notes','Notes heading follows the saved language');
+  if(language!=='en'){await page.waitForTimeout(400);assert.doesNotMatch(await page.locator('#quickNotesTitle').locator('xpath=ancestor::dialog').evaluate(box=>[...box.querySelectorAll('.qn-status,.qn-empty,button,label')].map(el=>el.innerText).join(' ')),/saved|notes/i,'Notes leave no English behind')}
   await page.keyboard.press('Escape');
+  if(language!=='en'){await page.goto(base+'/chat');await page.waitForFunction(()=>state.ready);await page.evaluate(()=>showTitle('New conversation'));await page.waitForFunction(()=>document.getElementById('chatTitle').textContent!=='New conversation');await page.evaluate(()=>showTitle('My New conversation'));assert.equal(await page.locator('#chatTitle').textContent(),'My New conversation','A title the person wrote is left alone')}
   await page.goto(base+'/chat?conversation=7');
   await page.locator('.message.assistant .message-content').waitFor();
   for(const theme of ['light','dark']){

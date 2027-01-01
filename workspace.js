@@ -62,7 +62,7 @@
         if(revision!==notesRevision)return;
         state.notes=result.notes||[];state.loaded=true;renderList();
         if(force&&state.selected&&!state.dirty)selectNote(state.notes.find(note=>note.id===state.selected.id)||null,true);
-        else status(state.dirty?'Unsaved changes':state.notes.length+' saved notes.');
+        else status(state.dirty?'Unsaved changes':'');
       }catch(error){if(revision===notesRevision)status(error.message||'Notes could not load. Select Refresh to retry.',true)}
       finally{if(revision===notesRevision){notesRequest=null;ui.reload.disabled=false}}
     })();
