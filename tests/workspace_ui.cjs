@@ -95,6 +95,12 @@ module.exports=async function reviewUI(page,width,base){
  delete measured.client_id;assert.deepEqual(measured,{kind:'pressure',value:'126',second:'80',meal:''});await page.unroute('**/api/body/readings');
  await page.getByRole('button',{name:'Show the doctor'}).click();assert.match(await page.locator('#bodyCardList').textContent(),/B\+.*A deliberately long medicine name.*130\/85.*142.5 mg\/dL, after food/);await fits('doctor card');await page.locator('#bodyCardClose').click();
  await page.evaluate(()=>openView('overview'));
+ // One small thing is noticed in a day. Waving it away keeps that kind quiet, and nothing else takes its place today.
+ const noticed=await page.evaluate(()=>{localStorage.removeItem('swasthi-hushed');const base={tasks:[],day:[],stars:[]},say=items=>{SaathiHub.renderToday({...base,noticed:items});const box=document.getElementById('todayNoticed');return box.hidden?null:box.firstChild.textContent};
+  const all=['heavy','year','full','late'].map(kind=>say([{kind,count:3}])),first=say([{kind:'measure',what:'pressure',count:12},{kind:'late',count:4}]);document.querySelector('#todayNoticed button:last-child').click();
+  const after=say([{kind:'measure',what:'pressure',count:12},{kind:'late',count:4}]),saved=JSON.parse(localStorage.getItem('swasthi-hushed'));saved.last='2020-01-01';localStorage.setItem('swasthi-hushed',JSON.stringify(saved));
+  const next=say([{kind:'measure',what:'pressure',count:12},{kind:'late',count:4}]),title=say([{kind:'waiting',id:5,title:'<b>Old</b>',count:40}]);localStorage.removeItem('swasthi-hushed');return {all,first,after,next,title,none:say([])}});
+ assert.ok(noticed.all.every(line=>line&&!line.includes('{')));assert.equal(noticed.first,'You usually write down your blood pressure. The last time was 12 days ago.');assert.equal(noticed.after,null);assert.match(noticed.next,/^4 nights/);assert.equal(noticed.title,'<b>Old</b> has waited 40 days. It is all right to let it go.');assert.equal(noticed.none,null);
  // Urgent help: the calls are plain links, the place never leaves the phone by itself, and a copy is kept only when asked.
  await page.evaluate(()=>openView('urgent'));await page.locator('#urgentFacts dd').first().waitFor();await fits('urgent help');
  assert.deepEqual(await page.locator('#urgentSky .sky-words a').evaluateAll(nodes=>nodes.slice(0,2).map(node=>node.getAttribute('href'))),['tel:112','tel:108']);

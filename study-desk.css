@@ -596,6 +596,7 @@ button.sky-row:hover b { text-decoration: underline; text-underline-offset: 5px;
 .today-empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
 .today-quiet { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 32px; margin: 0 0 64px; }
 .today-quiet .sky-link { max-width: 100%; overflow-wrap: anywhere; }
+.today-quiet a.sky-link { padding: 11px 0; line-height: 26px; }
 .today-quiet b { font-weight: 600; }
 .today-quiet [hidden] { display: none !important; }
 .life-sky { position: relative; margin: 0 calc((100vw - 100%) / -2) -72px; padding: 88px calc((100vw - 100%) / 2) 84px; overflow: hidden; background: linear-gradient(180deg,#0a1f2d,#133343 62%,#3a4a52 86%,#7d6250); color: #f2f7f9; }
@@ -1089,3 +1090,8 @@ html[data-view="simple"] .workspace-polish.study-desk .back-to-today:not([hidden
 .workspace-polish.study-desk .urgent-below p { max-width: 44ch; color: #cfdfe7; font-size: calc(18px*var(--text,1)); }
 @media (max-width:780px) { .sky-page[data-scene="urgent"]:has(+.sky-below) { min-height: 0; padding-bottom: 40px; } .lighthouse { right: -34%; bottom: 84px; width: 120%; height: 62%; opacity: .6; } .sky-ground.urgent-where { margin-top: 34px; } }
 @media (prefers-reduced-motion:reduce) { .lighthouse .beam { animation: none; } }
+
+/* One small thing Swasthi noticed. A sentence, not a card. */
+.noticed { margin: 0 0 52px; } .noticed[hidden] { display: none; }
+.noticed-words { max-width: 30ch; margin: 0 0 8px; color: var(--ink); font-size: clamp(24px,3vw,34px); font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; text-wrap: balance; }
+.workspace-polish.study-desk #overview .noticed .sky-link { margin-right: 28px; color: var(--muted); } .workspace-polish.study-desk #overview .noticed .noticed-way { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 6px; }

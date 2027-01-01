@@ -267,8 +267,26 @@
       call.onclick=()=>{calling=person.id;setTimeout(()=>renderPlain(latestToday),900)};return call;
     }));
   }
+  // One small thing a day, said once. "Not now" keeps that kind quiet for two weeks, on this device.
+  const HUSHED='swasthi-hushed';
+  function renderNoticed(data){
+    const box=document.getElementById('todayNoticed');if(!box)return;
+    let hushed={};try{hushed=JSON.parse(localStorage.getItem(HUSHED)||'{}')||{}}catch(_){}
+    const today=clock().date(),key=item=>item.kind+(item.id||''),quiet=item=>Date.parse(today)-Date.parse(hushed[key(item)]||0)<14*864e5;
+    const item=hushed.last===today?null:(data.noticed||[]).find(item=>!quiet(item));box.hidden=!item;if(!item){box.replaceChildren();return}
+    const names=window.SaathiSky.health.names,ways={
+      heavy:['These days have been heavy. You do not have to carry them alone.','Call someone',()=>state.openView('people')],
+      year:[item.count===1?'A year ago today, you wrote something in your journal.':'{count} years ago today, you wrote something in your journal.','Read it',()=>state.openView('journal')],
+      full:['Tomorrow already holds {count} things. One of them may be able to wait.','Look at tomorrow',()=>state.openView('tasks')],
+      late:['{count} nights this week ran past midnight. Tonight can end a little earlier.','Rest for a minute',()=>state.openView('healer')],
+      measure:['You usually write down your {what}. The last time was {count} days ago.','Write it',()=>state.openView('body')],
+      waiting:['{title} has waited {count} days. It is all right to let it go.','Decide now',()=>openItem({kind:'task',id:item.id})]
+    },way=ways[item.kind];if(!way){box.hidden=true;return}
+    const words=node('p',null,'noticed-words');window.SaathiSky.say(words,way[0],{count:String(item.count??''),what:document.createTextNode(t(names[item.what]||'').toLocaleLowerCase()),title:item.title||''});
+    box.replaceChildren(words,button(way[1],way[2],'sky-link noticed-way'),button('Not now',()=>{try{localStorage.setItem(HUSHED,JSON.stringify({...hushed,last:today,[key(item)]:today}))}catch(_){}box.hidden=true;document.getElementById('captureText')?.focus({preventScroll:true})},'sky-link'));
+  }
   function renderToday(data){
-    latestToday=data;renderPlain(data);
+    latestToday=data;renderPlain(data);renderNoticed(data);
     renderStars();renderDay(data.day);renderAreas(data);
     renderTasks(data);
     const revision=document.getElementById('todayRevision'),resume=document.getElementById('todayResume'),recent=data.recent_chat;

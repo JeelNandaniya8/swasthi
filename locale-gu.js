@@ -1470,5 +1470,18 @@ window.SaathiI18n.register({
   "Take it off this phone": "આ ફોનમાંથી કાઢી નાખો",
   "This phone shows these names, numbers and health details without internet and without a login.": "આ ફોન આ નામ, નંબર અને આરોગ્યની વિગતો ઇન્ટરનેટ અને લૉગિન વિના બતાવે છે.",
   "Then it also opens without internet. Anyone who opens Swasthi on this phone could read it without a login.": "પછી તે ઇન્ટરનેટ વિના પણ ખૂલે છે. આ ફોન પર Swasthi ખોલનાર કોઈ પણ લૉગિન વિના તે વાંચી શકે.",
-  "This phone does not allow Swasthi to keep it.": "આ ફોન Swasthi ને તે રાખવા દેતો નથી."
+  "This phone does not allow Swasthi to keep it.": "આ ફોન Swasthi ને તે રાખવા દેતો નથી.",
+  "Swasthi noticed": "Swasthi ના ધ્યાનમાં આવ્યું",
+  "These days have been heavy. You do not have to carry them alone.": "આ દિવસો ભારે રહ્યા છે. બધું એકલા ઉપાડવાની જરૂર નથી.",
+  "A year ago today, you wrote something in your journal.": "એક વર્ષ પહેલાં આજના દિવસે તમે ડાયરીમાં કંઈક લખ્યું હતું.",
+  "{count} years ago today, you wrote something in your journal.": "{count} વર્ષ પહેલાં આજના દિવસે તમે ડાયરીમાં કંઈક લખ્યું હતું.",
+  "Read it": "વાંચો",
+  "Tomorrow already holds {count} things. One of them may be able to wait.": "કાલ માટે {count} કામ નક્કી છે. એમાંથી એકાદ રાહ જોઈ શકે.",
+  "Look at tomorrow": "કાલ જુઓ",
+  "{count} nights this week ran past midnight. Tonight can end a little earlier.": "આ અઠવાડિયે {count} રાત મધરાત પછી સુધી ચાલી. આજની રાત થોડી વહેલી પૂરી થઈ શકે.",
+  "Rest for a minute": "એક મિનિટ આરામ",
+  "You usually write down your {what}. The last time was {count} days ago.": "તમે સામાન્ય રીતે {what} લખી રાખો છો. છેલ્લે {count} દિવસ પહેલાં લખ્યું હતું.",
+  "{title} has waited {count} days. It is all right to let it go.": "{title} {count} દિવસથી રાહ જુએ છે. તેને જવા દો તો પણ ચાલે.",
+  "Decide now": "હમણાં નક્કી કરો",
+  "Call someone": "કોઈને ફોન કરો"
 });
