@@ -17,5 +17,6 @@
     <string name="birthday">Birthday today</string>
     <string name="call">A call today?</string>
     <string name="shown">Your day will come to the home screen.</string>
+    <string name="by_hand">Hold a finger on the home screen, choose Widgets, then Swasthi.</string>
     <string name="taken">The home screen has forgotten your day.</string>
 </resources>

@@ -17,5 +17,6 @@
     <string name="birthday">આજે જન્મદિવસ</string>
     <string name="call">આજે એક ફોન?</string>
     <string name="shown">તમારો દિવસ હોમ સ્ક્રીન પર આવશે.</string>
+    <string name="by_hand">હોમ સ્ક્રીન પર આંગળી દબાવી રાખો, Widgets પસંદ કરો, પછી Swasthi.</string>
     <string name="taken">હોમ સ્ક્રીન તમારો દિવસ ભૂલી ગઈ છે.</string>
 </resources>

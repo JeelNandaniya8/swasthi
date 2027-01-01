@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Toast;
 
 /** The person pressed "Show it there" or "Take it away" on the page. */
@@ -20,7 +21,6 @@ public class LinkActivity extends Activity {
             Day.keepKey(this, key);
             DayJob.ask(this, 0);
             placing = true;
-            say(R.string.shown);
         } else if ("away".equals(host)) {
             Day.forget(this);
             DayWidget.paint(this);
@@ -35,15 +35,20 @@ public class LinkActivity extends Activity {
         super.onWindowFocusChanged(inFront);
         if (!placing || !inFront) return;
         placing = false;
-        place();
-        getWindow().getDecorView().postDelayed(this::finish, A_MOMENT);
+        place(3);
     }
 
-    /** Android asks where to put it. The person can say no. */
-    private void place() {
+    /** Android asks where to put it. The person can say no. A home screen that is still waking is asked again. */
+    private void place(int tries) {
         AppWidgetManager home = AppWidgetManager.getInstance(this);
         ComponentName day = new ComponentName(this, DayWidget.class);
-        if (Build.VERSION.SDK_INT >= 26 && home.getAppWidgetIds(day).length == 0 && home.isRequestPinAppWidgetSupported()) home.requestPinAppWidget(day, null, null);
+        boolean there = home.getAppWidgetIds(day).length > 0;
+        boolean asked = there || Build.VERSION.SDK_INT >= 26 && home.isRequestPinAppWidgetSupported() && home.requestPinAppWidget(day, null, null);
+        if (there) say(R.string.shown);
+        else if (!asked && tries <= 1) say(R.string.by_hand);
+        View screen = getWindow().getDecorView();
+        if (asked || tries <= 1) screen.postDelayed(this::finish, A_MOMENT);
+        else screen.postDelayed(() -> place(tries - 1), A_MOMENT);
     }
 
     private void say(int words) {
