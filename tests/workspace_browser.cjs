@@ -387,6 +387,27 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    await medication.getByText('Reviewed instruction',{exact:true}).first().waitFor();assert.equal(careEdits.length,1);
    assert.ok(await medication.evaluate(el=>el.getBoundingClientRect().width<=innerWidth));
    await medication.getByRole('button',{name:'Close',exact:true}).click();
+   // A hard day: what can wait is set down by choice, and a match asks for two minutes only.
+   {const today=new Date(Date.now()+36e5).toISOString(),later=new Date(Date.now()+25*36e5).toISOString();let moves=[],finished=[],refuse=true,things=[{id:71,title:'Close <b>',due_at:today,proposed_at:later,priority:'medium'},{id:72,title:'Call the bank',due_at:today,proposed_at:later,priority:'low'}];
+   const json=(route,data,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});
+   await page.route('**/api/care/plan-preview',route=>json(route,{tasks:things,timezone:'Asia/Kolkata'}));
+   await page.route('**/api/care/lighten-plan',route=>{if(refuse){refuse=false;things=things.slice(0,1);return json(route,{error:'A selected task changed. Review the current plan before applying changes.'},409)}const {items}=route.request().postDataJSON();moves.push(items);return json(route,{ok:true,moved:items.length})});
+   await page.route('**/api/tasks',route=>json(route,{tasks:[{id:71,title:'Close <b>',due_at:today,completed:false}]}));
+   await page.route('**/api/tasks/71',route=>{finished.push(route.request().postDataJSON());return json(route,{task:{id:71,title:'Close <b>',completed:true}})});
+   await page.evaluate(()=>{openView('healer');document.querySelector('#healer .care-more').open=true});await page.locator('#careLightenPlan').click();
+   const air=page.locator('.balloon-room'),sacks=air.locator('.balloon-things button'),lift=()=>air.locator('.balloon').evaluate(e=>e.style.getPropertyValue('--lift')),go=air.getByRole('button',{name:'Until tomorrow',exact:true});await air.waitFor();
+   assert.equal(await sacks.count(),2);assert.equal(await sacks.first().locator('b').textContent(),'Close <b>');assert.equal(Number(await lift()),0);assert.equal(await go.isVisible(),false,'Nothing is chosen for the person');
+   await sacks.nth(0).click();await sacks.nth(1).click();assert.equal(Number(await lift()),1);assert.match(await sacks.nth(1).locator('span').textContent(),/^Tomorrow, /);await sacks.nth(1).click();assert.equal(Number(await lift()),.5);await sacks.nth(1).click();
+   await go.click();await air.getByRole('alert').getByText(/A selected task changed/).waitFor();await page.waitForFunction(()=>document.querySelectorAll('.balloon-things button').length===1);assert.equal(moves.length,0);
+   assert.ok(await air.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'The balloon room fits the screen');
+   await go.click();await air.getByRole('heading',{name:'Lighter now.'}).waitFor();assert.deepEqual(moves,[[{id:71,due_at:today,proposed_at:later}]]);assert.equal(await air.locator('p').first().textContent(),'One thing will wait until tomorrow.');
+   await air.getByRole('button',{name:'Close',exact:true}).click();await air.waitFor({state:'detached'});
+   things=[];await page.locator('#careLightenPlan').click();await air.getByRole('heading',{name:'Your day is already light.'}).waitFor();await page.keyboard.press('Escape');await air.waitFor({state:'detached'});
+   await page.locator('#careSmallStep').click();const dark=page.locator('.match-room');await dark.getByRole('heading',{name:'Close <b>: only two minutes.'}).waitFor();
+   await dark.getByRole('button',{name:'Something else'}).click();assert.equal(await dark.getByText('One small thing for the body. There is nothing to write down.').count(),1);
+   await dark.getByRole('button',{name:'Strike the match'}).click();assert.equal(await dark.locator('.match.lit').count(),1);await dark.getByRole('button',{name:'Blow it out'}).click();await dark.getByRole('heading',{name:'It is out. You began, and that counts.'}).waitFor();assert.equal(await dark.locator('.match.lit').count(),0);assert.equal(finished.length,0);
+   await page.keyboard.press('Escape');await dark.waitFor({state:'detached'});await page.locator('#careSmallStep').click();await dark.getByRole('button',{name:'Strike the match'}).click();await dark.getByRole('button',{name:'It is done'}).click();await dark.getByRole('heading',{name:'You did it.'}).waitFor();assert.deepEqual(finished,[{completed:true}]);assert.ok(await dark.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+   await dark.getByRole('button',{name:'Rest',exact:true}).click();await dark.waitFor({state:'detached'});for(const path of ['**/api/care/plan-preview','**/api/care/lighten-plan','**/api/tasks','**/api/tasks/71'])await page.unroute(path);await page.evaluate(()=>{document.querySelector('#healer .care-more').open=false;openView('overview')})}
    await page.evaluate(()=>openView('healer'));assert.equal(await page.locator('#healer .care-more').evaluate(e=>e.open),false);await page.locator('#healer .care-more > summary').click();await page.locator('[data-food-plan]').click();
    const food=page.getByRole('dialog',{name:'Food choices',exact:true});
    await food.getByLabel('Meal name',{exact:true}).fill('My choice <script>unsafe</script>');await food.getByLabel('Known ingredients (one per line)',{exact:true}).fill('rice');await food.getByLabel('Estimated cost (optional)',{exact:true}).fill('20');
