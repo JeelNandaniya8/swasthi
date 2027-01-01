@@ -408,6 +408,15 @@ button.day-line:hover b { text-decoration: underline; text-decoration-thickness:
 .capture-kinds button { min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--muted); font-size: calc(18px*var(--text,1)); }
 .capture-kinds button:hover { color: var(--ink); }
 .capture-kinds [aria-pressed="true"] { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 8px; }
+.capture-preview.many .capture-kinds { display: none; } .capture-list[hidden] { display: none; }
+.capture-list ul { margin: 0 0 6px; padding: 0; list-style: none; }
+.capture-list label { display: grid; grid-template-columns: 30px minmax(0,1fr); gap: 0 12px; align-items: center; min-height: 64px; padding: 9px 0; cursor: pointer; }
+.capture-list li + li label { border-top: 1px solid color-mix(in srgb,var(--ink) 14%,transparent); }
+.capture-list strong { color: var(--ink); font-size: calc(20px*var(--text,1)); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.capture-list span { grid-column: 2; color: var(--muted); font-size: calc(17px*var(--text,1)); line-height: 1.4; }
+.workspace-polish.study-desk #overview .capture-list input { width: 24px; height: 24px; min-height: 0; margin: 0; padding: 0; accent-color: var(--ink); }
+.capture-list label:has(input:not(:checked)) strong, .capture-list label:has(input:not(:checked)) span { opacity: .6; text-decoration: line-through; }
+.study-desk #overview .capture-list .sky-link { color: var(--ink); text-shadow: none; text-decoration: underline; text-underline-offset: 4px; }
 .capture-name { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 14px; margin-top: 14px; color: var(--muted); font-size: calc(17px*var(--text,1)); }
 .capture-name[hidden] { display: none; }
 .workspace-polish.study-desk #overview .capture-name input { width: 100%; min-height: 48px; padding: 0 14px; font-size: calc(19px*var(--text,1)); }
