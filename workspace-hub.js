@@ -311,6 +311,7 @@
       call.onclick=()=>{calling=person.id;setTimeout(()=>renderPlain(latestToday),900)};return call;
     }));
   }
+  async function year(){await state.openView('week');await window.loadViewSections('week');await window.SaathiTools.load('year');await window.SaathiYear.open()}
   // One small thing a day, said once. "Not now" keeps that kind quiet for two weeks, on this device.
   const HUSHED='swasthi-hushed';
   const meetingsAt=async id=>{await state.openView('meetings');await window.SaathiMeetings?.show(id)};
@@ -330,6 +331,7 @@
       went:['How did {title} go?','Write a line',()=>meetingsAt(item.id)],
       ready:[item.about==='exam'?(item.count?'{title} is tomorrow. Is everything to carry in one place?':'{title} is today. Is everything to carry with you?'):(item.count?'{title} is tomorrow. What do you want to ask?':'{title} is today. What do you want to ask?'),item.about==='exam'?'Make a small list':'Write it down',()=>meetingsAt(item.id)],
       year:[item.count===1?'A year ago today, you wrote something in your journal.':'{count} years ago today, you wrote something in your journal.','Read it',async()=>{await state.openView('journal');if(item.id)await window.SaathiJournal?.show(item.id)}],
+      turned:['A new year has begun. The last one left a lot of light.','See the whole year',()=>year()],
       full:['Tomorrow already holds {count} things. One of them may be able to wait.','Look at tomorrow',()=>state.openView('tasks')],
       late:['{count} nights this week ran past midnight. Tonight can end a little earlier.','Rest for a minute',()=>state.openView('healer')],
       short:['Three short nights in a row. Tonight can begin a little earlier.','See your nights',()=>state.openView('sleep')],
@@ -363,6 +365,6 @@
   }
   function connect(options){Object.assign(state,options);document.querySelectorAll('[data-workspace-search]').forEach(el=>el.onclick=search);document.querySelectorAll('[data-focus-session]').forEach(el=>el.onclick=()=>focus());document.querySelectorAll('[data-life-reminder]').forEach(el=>el.onclick=()=>{state.openView('reminders');window.openWorkspaceEditor?.('reminderEditor','reminderTitle');const title=document.getElementById('reminderTitle');if(title)title.placeholder=t(el.dataset.lifeReminder)});}
   document.addEventListener('keydown',event=>{if(!document.getElementById('chatInput')&&(event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){event.preventDefault();search()}});
-  window.SaathiHub={connect,arrive,search,focus,renderToday,relabel,shortTime,viewChanged,plainNight:renderPlainNight};
+  window.SaathiHub={year,connect,arrive,search,focus,renderToday,relabel,shortTime,viewChanged,plainNight:renderPlainNight};
 })();
 

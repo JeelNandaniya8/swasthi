@@ -11,6 +11,7 @@ LATE = 3
 FULL = 5
 WAITED = timedelta(days=30)
 SHORT = timedelta(hours=5)
+A_YEAR_OF = 20
 
 
 def missed_measure(rows, now):
@@ -32,7 +33,7 @@ def small_things(cur, uid, now, zone):
     start = datetime.combine(today + timedelta(days=1), time(), zone)
     # A night belongs to the evening it began in, from six to six.
     last_evening = datetime.combine((local - timedelta(hours=6)).date(), time(18), zone)
-    moods, nights, tomorrow, measures, waiting, before, held, ahead, kept, keys, short = read_all(cur, [
+    moods, nights, tomorrow, measures, waiting, before, held, ahead, kept, keys, short, lived = read_all(cur, [
         ('SELECT mood FROM check_ins WHERE user_id=%s AND created_at>=%s ORDER BY created_at DESC,id DESC LIMIT 3', (uid, now - timedelta(days=8))),
         ('''SELECT COUNT(DISTINCT (completed_at AT TIME ZONE %s)::date) AS n FROM tasks WHERE user_id=%s AND completed AND completed_at>=%s
             AND (completed_at AT TIME ZONE %s)::time<TIME '04:00' ''', (zone.key, uid, now - timedelta(days=7), zone.key)),
@@ -56,7 +57,11 @@ def small_things(cur, uid, now, zone):
         # The last three nights, each by everything slept since that evening, so a nap the next day is counted too.
         ('''SELECT COUNT(*) AS n FROM (SELECT 1 FROM sleeps WHERE user_id=%s AND woke_at IS NOT NULL AND slept_at>=%s AND slept_at<%s
             GROUP BY (slept_at AT TIME ZONE %s-INTERVAL '18 hours')::date HAVING SUM(woke_at-slept_at)<%s) nights''',
-         (uid, last_evening - timedelta(days=3), last_evening, zone.key, SHORT))])
+         (uid, last_evening - timedelta(days=3), last_evening, zone.key, SHORT)),
+        # In the first days of January, whether the past year left enough to look back at.
+        ('''SELECT (SELECT COUNT(*) FROM tasks WHERE user_id=%s AND completed AND completed_at>=%s)+(SELECT COUNT(*) FROM person_talks WHERE user_id=%s AND talked_on>=%s)
+            +(SELECT COUNT(*) FROM moments WHERE user_id=%s AND day>=%s) AS n''', (uid, now - timedelta(days=365), uid, today - timedelta(days=365), uid, today - timedelta(days=365)))
+        if today.month == 1 and today.day <= 10 else ('SELECT 0 AS n', ())])
     found = []
     if len(moods) == 3 and all(row['mood'] <= 2 for row in moods):
         found.append({'kind': 'heavy', 'light': True} if kept[0]['any'] else {'kind': 'heavy'})
@@ -68,6 +73,8 @@ def small_things(cur, uid, now, zone):
                       'count': (row['starts_at'].astimezone(zone).date() - today).days})
     if before:
         found.append({'kind': 'year', 'id': before[0]['id'], 'count': today.year - before[0]['entry_date'].year})
+    if lived[0]['n'] >= A_YEAR_OF:
+        found.append({'kind': 'turned'})
     if local.hour >= 17 and tomorrow[0]['n'] >= FULL:
         found.append({'kind': 'full', 'count': tomorrow[0]['n']})
     if short[0]['n'] == 3:

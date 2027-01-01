@@ -1,6 +1,7 @@
 """Performance changes must preserve privacy, session checks and response bodies."""
 import gzip
 import importlib
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -200,3 +201,10 @@ def test_idle_pool_probe_avoids_rollback_and_restores_write_transactions(monkeyp
     assert active.pings == pings + 1 and not lease.autocommit
     assert active.rollbacks == 2
     lease.close()
+
+
+def test_every_screen_on_the_landing_page_is_served(backend):
+    client, page = backend.app.test_client(), (ROOT / 'saathi.html').read_text(encoding='utf-8')
+    for shot in re.findall(r'data-shot="(\w+)"', page):
+        for language in ('en', 'gu', 'hi'):
+            assert client.get(f'/landing-{shot}-{language}.webp').status_code == 200, (shot, language)

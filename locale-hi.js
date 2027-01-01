@@ -1927,7 +1927,7 @@ window.SaathiI18n.register({
   "Note down {title}": "{title} का नोट लिखें",
   "A page only you can read.": "ऐसा पन्ना जो सिर्फ़ आप पढ़ सकते हैं।",
   "every {count} months": "हर {count} महीने",
-  "Swasthi will open Money.": "Swasthi पैसों का पन्ना खोलेगा।",
+  "Swasthi will open {page}.": "Swasthi “{page}” खोलेगा।",
   "Your year, seen all at once.": "आपका साल, एक नज़र में।",
   "From the middle outwards: people, good moments, habits, home, work.": "बीच से बाहर की ओर: लोग, अच्छे पल, आदतें, घर, काम।",
   "Months": "महीने",
@@ -1944,5 +1944,7 @@ window.SaathiI18n.register({
   "The year before": "पिछला साल",
   "The year after": "अगला साल",
   "This did not work. Please try again.": "यह नहीं हो पाया। फिर कोशिश करें।",
-  "The picture is saved. It has no names in it, only light.": "तस्वीर सहेज ली गई। इसमें किसी का नाम नहीं, सिर्फ़ रोशनी है।"
+  "The picture is saved. It has no names in it, only light.": "तस्वीर सहेज ली गई। इसमें किसी का नाम नहीं, सिर्फ़ रोशनी है।",
+  "A new year has begun. The last one left a lot of light.": "नया साल शुरू हुआ है। बीता साल बहुत रोशनी छोड़ गया है।",
+  "See the whole year": "पूरा साल देखें"
 },'hi');

@@ -123,3 +123,12 @@ def test_a_task_that_waited_a_month_and_a_page_from_last_year(life):
     year, waiting = life.seen()
     assert (year.pop('id') > 0, year) == (True, {'kind': 'year', 'count': 2})
     assert (waiting['title'], waiting['count']) == ('Learn the guitar', 45)
+
+
+def test_a_new_year_looks_back_only_when_the_last_one_left_something(life):
+    for n in range(19):
+        life.task(done=at(1) - timedelta(days=20 + n * 15), made=at(1) - timedelta(days=330))
+    assert life.seen() == []
+    life.write("INSERT INTO moments(user_id,client_id,words,day) VALUES(%s,gen_random_uuid(),'Rain','2026-07-01')")
+    assert life.seen() == [{'kind': 'turned'}]
+    assert life.seen(at(11)) == []
