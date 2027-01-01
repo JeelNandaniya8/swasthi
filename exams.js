@@ -9,6 +9,8 @@
   const dayOf=stop=>stop.due_at?window.SaathiClock.date(new Date(stop.due_at)):null,late=plan=>plan.stops.filter(stop=>!stop.completed&&dayOf(stop)&&dayOf(stop)<today());
   const date=(day,options={day:'numeric',month:'long'})=>window.SaathiClock.say(day+'T00:00Z',options,'UTC');
   const near=day=>{const away=Math.round((Date.parse(day)-Date.parse(today()))/DAY);return away===0?t('Today'):away===1?t('Tomorrow'):away===-1?t('Yesterday'):date(day,{weekday:'short',day:'numeric',month:'short'})};
+  // A stop was named in the language of the day it was planned. It is shown in the language of today, unless someone renamed it.
+  const KINDS=[['Recall','યાદ કરો','याद करें'],['Practice','પ્રેક્ટિસ','अभ्यास'],['Revision','પુનરાવર્તન','दोहराएँ']],stopName=title=>{const at=title.indexOf(': '),kind=at>0&&KINDS.find(words=>words.includes(title.slice(0,at)));return kind?kind[['en','gu','hi'].indexOf(lang())]+title.slice(at):title};
   const days=plan=>{const n=left(plan);return n===0?t('Today'):n===1?t('Tomorrow'):fill('{count} days',{count:number(n)})};
   const again=()=>reload('exams','tasks','calendar','study');
 
@@ -91,7 +93,7 @@
     const roll=now=>{const f=Math.min(1,(now-began)/1700);put(from+(goal-from)*(1-(1-f)**3));if(f<1)frame=requestAnimationFrame(roll)};if(moved)frame=requestAnimationFrame(roll);else put(goal);
     // The yellow board of a railway station, with the name of the next stop.
     const board=$('examBoard');board.hidden=!next||left(plan)<2;if(board.hidden)return;
-    $('examBoardName').textContent=next.title;const post=posts[passed],wide=board.offsetWidth,side=post.x<post.p.x?-1:1,x=Math.max(wide/2,Math.min(width-wide/2,post.x+side*(wide/2+(small()?4:22)))),y=Math.min(height-board.offsetHeight-(small()?30:40),Math.max(track.horizon+14,post.p.y-board.offsetHeight-26));board.style.transform=`translate(${(x-wide/2).toFixed(1)}px,${y.toFixed(1)}px)`;
+    $('examBoardName').textContent=stopName(next.title);const post=posts[passed],wide=board.offsetWidth,side=post.x<post.p.x?-1:1,x=Math.max(wide/2,Math.min(width-wide/2,post.x+side*(wide/2+(small()?4:22)))),y=Math.min(height-board.offsetHeight-(small()?30:40),Math.max(track.horizon+14,post.p.y-board.offsetHeight-26));board.style.transform=`translate(${(x-wide/2).toFixed(1)}px,${y.toFixed(1)}px)`;
   }
   /** The timetable: every stop on its day, and one press when it is done. */
   function table(plan){
@@ -101,7 +103,7 @@
       for(const stop of plan.stops){
         const row=el('li'),label=el('label'),tick=el('input'),day=dayOf(stop);tick.type='checkbox';tick.checked=stop.completed;
         tick.onchange=async()=>{tick.disabled=true;try{await done(stop,tick.checked);$('examsTable').querySelector(`[data-stop="${stop.id}"]`)?.focus()}catch(error){tick.checked=!tick.checked;tick.disabled=false;toast(t(error.message),'error')}};tick.dataset.stop=stop.id;
-        label.append(own(el('time',day===last?'':day?near(day):t('No date'))),tick,own(el('span',stop.title)));row.className=(day===last?'same':'')+(!stop.completed&&day&&day<today()?' late':'');last=day;row.append(label);list.append(row);
+        label.append(own(el('time',day===last?'':day?near(day):t('No date'))),tick,own(el('span',stopName(stop.title))));row.className=(day===last?'same':'')+(!stop.completed&&day&&day<today()?' late':'');last=day;row.append(label);list.append(row);
       }
       const end=el('li',null,'exam-end');end.append(own(el('time',near(plan.exam_date))),own(el('strong',plan.title)));list.append(end);parts.push(list);
     }
