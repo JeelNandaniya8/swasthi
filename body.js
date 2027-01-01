@@ -54,17 +54,27 @@
     $('bodyPast').replaceChildren(...old.map(item=>{const row=el('div',null,'sky-row'),remove=action('Remove',()=>drop(item));remove.setAttribute('aria-label',t('Remove')+': '+t(NAMES[item.kind])+', '+shown(item));row.append(el('b',t(NAMES[item.kind])),own(el('span',[shown(item),meal(item),when(item.taken_at)].filter(Boolean).join(', '))),remove);return row}));
   }
 
+  /** The last readings as they were measured, oldest first, each with its number and its day. No line says what is normal. */
+  function line(some){
+    const items=[...some].reverse(),W=700,H=items[0].second?210:150,pairs=items.map(item=>[Number(item.value),item.second&&Number(item.second)]),every=pairs.flat().filter(Boolean),low=Math.min(...every),high=Math.max(...every),x=index=>46+index*(W-92)/(items.length-1),y=value=>high===low?H/2:36+(high-value)/(high-low)*(H-92);
+    const series=which=>{const points=pairs.map((pair,index)=>[x(index),y(pair[which]),pair[which]]);return `<path d="M${points.map(([a,b])=>a.toFixed(1)+' '+b.toFixed(1)).join(' L')}"/>`+points.map(([a,b,number])=>`<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="5"/><text x="${a.toFixed(1)}" y="${(b+(which?27:-13)).toFixed(1)}">${count(number)}</text>`).join('')};
+    const art=document.createElementNS('http://www.w3.org/2000/svg','svg');art.setAttribute('viewBox',`0 0 ${W} ${H}`);art.setAttribute('aria-hidden','true');art.setAttribute('class','body-line');own(art);
+    art.innerHTML=series(0)+(items[0].second?series(1):'')+items.map((item,index)=>`<text class="day" x="${x(index).toFixed(1)}" y="${H-4}">${window.SaathiClock.say(item.taken_at,{day:'numeric',month:'short'})}</text>`).join('');return art;
+  }
   // One screen to hand over: large, plain and without the rest of Swasthi around it.
   function card(){
     const list=$('bodyCardList');list.replaceChildren();
     for(const name of ['blood','allergies','conditions','medicines','pressure','sugar','temperature','oxygen','weight']){
       if(!known(name))continue;const value=el('dd');
       if(FACTS.includes(name))own(value).textContent=data.facts[name];
-      else for(const item of all(name).slice(0,5))value.append(own(el('span',[shown(item),meal(item),when(item.taken_at)].filter(Boolean).join(', '))));
+      else{
+        const some=all(name).slice(0,7);some.slice(0,some.length>2?7:5).forEach((item,index)=>value.append(own(el('span',[shown(item),meal(item),when(item.taken_at)].filter(Boolean).join(', '),some.length>2&&index?'heard-only':''))));
+        if(some.length>2)value.append(line(some));
+      }
       list.append(el('dt',t(NAMES[name])),value);
     }
   }
-  const asText=()=>[...$('bodyCardList').querySelectorAll('dt')].map(name=>name.textContent+': '+[...name.nextElementSibling.childNodes].map(node=>node.textContent).join('; ')).join('\n');
+  const asText=()=>[...$('bodyCardList').querySelectorAll('dt')].map(name=>name.textContent+': '+[...name.nextElementSibling.childNodes].filter(node=>node.nodeName!=='svg').map(node=>node.textContent).join('; ')).join('\n');
   function present(){card();$('bodyCard').showModal();$('bodyCardTitle').focus()}
   $('bodyCardClose').onclick=()=>$('bodyCard').close();$('bodyCard').addEventListener('close',()=>$('bodyTitle').focus());
   $('bodyCardSend').onclick=async()=>{
