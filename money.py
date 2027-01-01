@@ -66,13 +66,14 @@ def state(cur, uid, today):
         return None
     cur.execute('''SELECT COALESCE(SUM(amount) FILTER (WHERE kind='came'),0) AS came,COALESCE(SUM(amount) FILTER (WHERE kind='spent'),0) AS spent,
         COALESCE(SUM(amount) FILTER (WHERE kind='spent' AND happened_on=%s),0) AS today,
-        (SELECT COALESCE(SUM(amount),0) FROM bill_payments WHERE user_id=%s AND paid_at>=%s) AS paid FROM money_entries WHERE user_id=%s AND period_id=%s''',
-        (today, uid, period['created_at'], uid, period['id']))
+        (SELECT COALESCE(SUM(amount),0) FROM bill_payments WHERE user_id=%s AND paid_at>=%s) AS paid,
+        (SELECT COALESCE(SUM(amount),0) FROM dream_moves WHERE user_id=%s AND created_at>=%s) AS aside FROM money_entries WHERE user_id=%s AND period_id=%s''',
+        (today, uid, period['created_at'], uid, period['created_at'], uid, period['id']))
     sums = cur.fetchone()
-    # A bill paid after the person counted their money has already left it.
-    left = period['amount'] + sums['came'] - sums['spent'] - sums['paid']
+    # A bill paid after the person counted their money has already left it, and so has what they put aside for a dream.
+    left = period['amount'] + sums['came'] - sums['spent'] - sums['paid'] - sums['aside']
     base = {'id': period['id'], 'starts_on': period['starts_on'].isoformat(), 'ends_on': period['ends_on'].isoformat(),
-            'amount': str(period['amount']), 'left': str(left), 'over': period['ends_on'] < today}
+            'amount': str(period['amount']), 'left': str(left), 'aside': str(sums['aside']), 'over': period['ends_on'] < today}
     if base['over']:
         return base
     cur.execute('SELECT title,amount,due_date,due_day,repeats FROM bills WHERE user_id=%s AND active AND due_date<=%s ORDER BY due_date,id', (uid, period['ends_on']))
