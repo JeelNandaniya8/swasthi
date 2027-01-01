@@ -50,7 +50,7 @@
     else{title.textContent=t(data.day.length?'No more classes today.':'No classes today.');line.textContent=t('Press a kite to see how much room it has.')}
   }
   function draw(grown=false){
-    const stage=$('classesStage'),width=stage.clientWidth,height=stage.clientHeight;if(!width)return;
+    const stage=$('classesStage');if(!grown)stage.style.minHeight='';const width=stage.clientWidth,height=stage.clientHeight;if(!width)return;
     const phone=width<560,w=phone?112:150,tall=phone?104:122,roof=height-(phone?50:70),rule=Math.round(height*(phone?.5:.52)),top=phone?34:40,low=roof-tall+8;
     // Those that need someone come first when the sky is too small for all of them.
     const size=item=>{const has=share(item);return has===null||!item.need?0:has-item.need};
@@ -91,7 +91,7 @@
     box.replaceChildren(...parts);$('classesBelow').hidden=!parts.length;
   }
   function render(value){
-    if(value?.classes){data=value;$('classesStage').style.minHeight=''}if(!data)return;
+    if(value?.classes)data=value;if(!data)return;
     if(chosen!==null&&!find(chosen))chosen=null;
     $('classesAdd').hidden=!data.classes.length;words(chosen===null?null:find(chosen));draw();week();phrase();
   }
@@ -124,6 +124,6 @@
     const saved=await api(editing?'/api/classes/'+editing:'/api/classes',{method:editing?'PUT':'POST',body:JSON.stringify(editing?body:{...body,client_id:clientId})});
     chosen=editing||saved.id||null;last=null;open=false;$('classSheet').close();await again();
   }});
-  watch($('classesSky'),$('classesStage'),()=>render());
+  watch($('classesSky'),$('classesStage'),()=>requestAnimationFrame(()=>{if(data)draw()}));
   window.SaathiClasses={render};
 })();
