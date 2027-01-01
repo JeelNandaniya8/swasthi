@@ -11,7 +11,7 @@ from test_hub_database import switch
 
 database = pytest.mark.skipif(not os.environ.get('TEST_DATABASE_URL'), reason='Requires isolated PostgreSQL test service')
 IST = ZoneInfo('Asia/Kolkata')
-NOTHING = {'light': False, 'bills': False, 'home': False, 'supplies': False, 'health': False}
+NOTHING = {'light': False, 'bills': False, 'home': False, 'supplies': False, 'bring': False, 'health': False}
 
 
 @pytest.mark.parametrize('hour,expected', [(7, '05T08:00'), (12, '05T12:01'), (20, '05T20:01'), (21, '06T08:00'), (23, '06T08:00'), (0, '05T08:00')])

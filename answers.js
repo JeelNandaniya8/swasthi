@@ -146,6 +146,7 @@
     const now_=ofNow(text);if(now_)return now_;
     const score=ofMarks(text);if(score)return score;
     const care=ofCare(text);if(care)return care;
+    if((typeof module!=='undefined'?require('./market.js'):window.SwasthiMarket)?.asked(text))return {about:'bring'};
     const gift=ofGift(text);if(gift)return gift;
     const chance=ofChance(text);if(chance)return chance;
     const trip=ofTrip(text);if(trip)return trip;
@@ -252,7 +253,7 @@
   const READING={pressure:'Blood pressure',sugar:'Blood sugar',temperature:'Temperature',weight:'Weight',oxygen:'Oxygen'},UNIT={sugar:'mg/dL',weight:'kg',oxygen:'%'};
   const NAMED={plan:'{title}: {day}.',exam:'{title} is on {day}.',meeting:'{title} is on {day}.',class:'{title} is on {day}.',supply:'{title} runs out on {day}.',birthday:'{title}’s birthday is on {day}.',bill:'{title} is to be paid by {day}.'};
   const NONE={plan:'No meeting is waiting.',exam:'No exam is written here.',meeting:'No meeting is waiting.',class:'No class is written here.',birthday:'No birthday is written here yet.',bill:'No bill is waiting.',supply:'Nothing is being counted yet.'};
-  const PLACE={marks:['results','Results'],trip:['trips','Journeys'],chance:['applications','Applications'],gift:['gifts','Gift book'],care:['home','Home'],daily:['daily','Comes every day'],times:['habits','Habits'],water:['habits','Habits'],number:['people','Your people'],ate:['food','Food'],glad:['moments','Good moments'],plan:['calendar','Calendar'],came:['money','Money'],last:['calendar','Calendar'],where:['home','Home'],now:['calendar','Calendar'],sum:['',''],attendance:['classes','Classes'],saved:['dreams','Dreams'],festival:['calendar','Calendar'],spent:['money','Money'],left:['money','Money'],owed:['debts','Lent and borrowed'],talked:['people','Your people'],reading:['body','Health'],hurt:['body','Health'],past:['week','Your week'],slept:['sleep','Sleep'],waiting:['tasks','Planner'],day:['calendar','Calendar'],exam:['exams','Exams'],meeting:['meetings','Meetings'],class:['classes','Classes'],birthday:['people','Your people'],bill:['bills','Bills'],supply:['supplies','What runs out'],hello:['chat','']};
+  const PLACE={marks:['results','Results'],trip:['trips','Journeys'],chance:['applications','Applications'],bring:['bring','To bring'],gift:['gifts','Gift book'],care:['home','Home'],daily:['daily','Comes every day'],times:['habits','Habits'],water:['habits','Habits'],number:['people','Your people'],ate:['food','Food'],glad:['moments','Good moments'],plan:['calendar','Calendar'],came:['money','Money'],last:['calendar','Calendar'],where:['home','Home'],now:['calendar','Calendar'],sum:['',''],attendance:['classes','Classes'],saved:['dreams','Dreams'],festival:['calendar','Calendar'],spent:['money','Money'],left:['money','Money'],owed:['debts','Lent and borrowed'],talked:['people','Your people'],reading:['body','Health'],hurt:['body','Health'],past:['week','Your week'],slept:['sleep','Sleep'],waiting:['tasks','Planner'],day:['calendar','Calendar'],exam:['exams','Exams'],meeting:['meetings','Meetings'],class:['classes','Classes'],birthday:['people','Your people'],bill:['bills','Bills'],supply:['supplies','What runs out'],hello:['chat','']};
   /** The sentence, a few smaller lines under it, and whether anything was found. */
   function told(ask,got){
     if(ask.thanks)return {found:true,line:t('Always here for you.'),more:[]};
@@ -319,6 +320,7 @@
       const far=item=>fill('{title}: {km} km on {day}.',{title:item.title,km:number(item.km),day:date(item.km_on)}),next=item=>item.km_next?[fill('Next service at {km} km',{km:number(item.km_next)})+(item.km_near?', '+fill('around {day}',{day:date(item.km_near)}):'')+'.']:[];
       return {found:true,line:far(first),more:[...next(first),...items.slice(1).map(far)]};
     }
+    if(got.about==='bring')return {found:true,line:first?fill(items.length===1?'1 thing to bring':'{count} things to bring',{count:number(items.length)})+'.':t('Nothing is waiting to be brought.'),more:items.slice(0,20).map(item=>[item.title,item.amount].filter(Boolean).join(', '))};
     if(got.about==='gift'){
       if(!first)return {found:false,line:'',more:[]};
       const month=day=>window.SaathiClock.say(day+'T00:00Z',{month:'long',year:'numeric'},'UTC'),sum=item=>[item.amount&&rupees(item.amount),item.thing].filter(Boolean).join(', ')+(item.occasion?' ('+t(item.occasion)+')':''),both=item=>[item.got&&fill('They gave you {gift}, {day}.',{gift:sum(item.got),day:month(item.got.day)}),item.gave&&fill('You gave them {gift}, {day}.',{gift:sum(item.gave),day:month(item.gave.day)})].filter(Boolean);

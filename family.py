@@ -8,16 +8,17 @@ from functools import wraps
 from flask import jsonify, request
 
 import alerts
+import bring
 import supplies
 
 LIMIT = 12
-SHARES = ('light', 'bills', 'home', 'supplies', 'health')
+SHARES = ('light', 'bills', 'home', 'supplies', 'bring', 'health')
 REST = timedelta(days=30)
 AHEAD = timedelta(days=31)
 
 MINE = '''SELECT t.*,u.name AS other_name,CASE WHEN t.owner_user_id=%(uid)s THEN t.contact_user_id ELSE t.owner_user_id END AS other_id,
-    o.email AS owner_email,me.light AS my_light,me.bills AS my_bills,me.home AS my_home,me.supplies AS my_supplies,me.health AS my_health,
-    their.light AS their_light,their.bills AS their_bills,their.home AS their_home,their.supplies AS their_supplies,their.health AS their_health
+    o.email AS owner_email,me.light AS my_light,me.bills AS my_bills,me.home AS my_home,me.supplies AS my_supplies,me.bring AS my_bring,me.health AS my_health,
+    their.light AS their_light,their.bills AS their_bills,their.home AS their_home,their.supplies AS their_supplies,their.bring AS their_bring,their.health AS their_health
     FROM trusted_contacts t JOIN users o ON o.id=t.owner_user_id JOIN users self ON self.id=%(uid)s
     LEFT JOIN users u ON u.id=CASE WHEN t.owner_user_id=%(uid)s THEN t.contact_user_id ELSE t.owner_user_id END
     LEFT JOIN family_shares me ON me.contact_id=t.id AND me.user_id=%(uid)s
@@ -112,7 +113,7 @@ def register(app, b):
     def chosen(data):
         picked = data.get('share')
         # A page that was open before this choice existed does not know it, and then it stays off.
-        picked = {'supplies': False, **picked} if isinstance(picked, dict) else picked
+        picked = {'supplies': False, 'bring': False, **picked} if isinstance(picked, dict) else picked
         if not isinstance(picked, dict) or set(picked) != set(SHARES) or any(type(value) is not bool for value in picked.values()):
             raise ValueError('Check the details.')
         return picked
@@ -122,8 +123,8 @@ def register(app, b):
         return cur.fetchone()
 
     def keep(cur, uid, contact_id, picked):
-        cur.execute('''INSERT INTO family_shares(contact_id,user_id,light,bills,home,supplies,health) VALUES(%s,%s,%s,%s,%s,%s,%s)
-            ON CONFLICT(contact_id,user_id) DO UPDATE SET light=EXCLUDED.light,bills=EXCLUDED.bills,home=EXCLUDED.home,supplies=EXCLUDED.supplies,health=EXCLUDED.health''',
+        cur.execute('''INSERT INTO family_shares(contact_id,user_id,light,bills,home,supplies,bring,health) VALUES(%s,%s,%s,%s,%s,%s,%s,%s)
+            ON CONFLICT(contact_id,user_id) DO UPDATE SET light=EXCLUDED.light,bills=EXCLUDED.bills,home=EXCLUDED.home,supplies=EXCLUDED.supplies,bring=EXCLUDED.bring,health=EXCLUDED.health''',
                     (contact_id, uid, *(picked[name] for name in SHARES)))
 
     missing = lambda: (jsonify(error='This is no longer on your list.'), 404)
@@ -258,6 +259,8 @@ def register(app, b):
             if theirs['supplies']:
                 # Only what and when. How much someone takes in a day stays with them.
                 found['supplies'] = [{'id': item['id'], 'title': item['name'], 'day': item['ends_on'], 'days': item['days'] - 1} for item in supplies.load(cur, other, today)[:30]]
+            if theirs['bring']:
+                found['bring'] = bring.waiting(cur, other)
             if theirs['health']:
                 cur.execute('SELECT kind,value FROM body_facts WHERE user_id=%s', (other,))
                 facts = {item['kind']: item['value'] for item in cur.fetchall()}

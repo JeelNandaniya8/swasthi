@@ -75,6 +75,8 @@ def load(cur, uid, today):
 
 
 def register(app, b):
+    import bring
+
     @contextmanager
     def db():
         conn = b['get_db']()
@@ -175,6 +177,8 @@ def register(app, b):
                         (name, unit, amount, amount, filled, today, amount, bought, today, amount, used, every, today, remind, supply_id))
             row = cur.fetchone()
             ring(cur, uid, row)
+            if type(data.get('brought')) is int:
+                bring.reopen(cur, uid, data['brought'])
             conn.commit()
         return jsonify(supply=supply_dict(row, today))
 
@@ -211,5 +215,6 @@ def register(app, b):
             cur.execute('UPDATE supplies SET amount=%s,filled=%s,bought=%s,counted_on=%s,updated_at=NOW() WHERE id=%s RETURNING *', (total, total, added, today, supply_id))
             row = cur.fetchone()
             ring(cur, uid, row)
+            brought = bring.brought_by_name(cur, uid, row['name'])
             conn.commit()
-        return jsonify(supply=supply_dict(row, today))
+        return jsonify(supply=supply_dict(row, today), brought=brought)
