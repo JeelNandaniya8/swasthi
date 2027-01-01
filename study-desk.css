@@ -432,6 +432,7 @@ button.day-line:hover b { text-decoration: underline; text-decoration-thickness:
 @keyframes answering { from { transform: scale(.2); opacity: 0; } }
 .study-desk .capture-answer { scroll-margin: 90px 0 110px; } .study-desk .capture-answer p { margin: 0; } .study-desk .capture-answer .answer-asked { color: var(--muted); font-size: calc(17px*var(--text,1)); overflow-wrap: anywhere; }
 .study-desk .capture-answer .answer-line { max-width: 24ch; margin: 2px 0 0; color: var(--ink); font-size: calc(clamp(27px,3.4vw,40px)*var(--text,1)); font-weight: 600; line-height: 1.24; letter-spacing: -.012em; text-wrap: balance; overflow-wrap: anywhere; outline: 0; }
+.study-desk #overview .answer-more .answer-try { text-shadow: none; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; min-height: 44px; display: inline-flex; align-items: center; padding: 0; text-align: start; color: var(--ink); font: inherit; }
 .answer-more { margin: 14px 0 0; padding: 0; list-style: none; color: var(--ink); font-size: calc(19px*var(--text,1)); line-height: 1.6; overflow-wrap: anywhere; }
 .study-desk .capture-answer .answer-note { margin-top: 10px; color: var(--muted); font-size: calc(17px*var(--text,1)); }
 .answer-acts { display: flex; flex-wrap: wrap; gap: 4px 26px; margin-top: 12px; } .study-desk #overview .answer-acts .sky-link { color: var(--ink); text-shadow: none; text-decoration: underline; text-underline-offset: 5px; }
