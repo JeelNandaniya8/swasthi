@@ -1164,3 +1164,17 @@ html[data-view="simple"] .workspace-polish.study-desk .back-to-today:not([hidden
 #debtsRows { margin-top: 0; padding-top: 30px; }
 @media (max-width:780px) { #debtsStage { min-height: 440px; } }
 @media (forced-colors:active) { .light.boat i::before { background: CanvasText; } .debt-river .ripple { stroke: CanvasText; } }
+
+/* Dreams: trees on a hill before sunrise. They grow with what is put aside, and light up when they are ready. */
+.sky-page[data-scene="dreams"] { background: linear-gradient(180deg,#0a1020 0%,#1d2a47 46%,#5a4a63 76%,#a8735f 92%); }
+.sky-page[data-scene="dreams"]::after { box-shadow: none; } #dreamsStage { align-self: stretch; }
+.dream-art .dream-hill { fill: #0a1319; }
+.dream-art .wood path { fill: none; stroke: #2a2320; stroke-linecap: round; } .dream-art .chosen .wood path { stroke: #4a3a2c; }
+.dream-art .leaves circle { fill: #a9d3ae; opacity: .82; } .dream-art .chosen .leaves circle { fill: #d6efc9; opacity: 1; }
+.dream-art .leaves.ready circle { fill: #ffd588; opacity: .95; } .dream-art .leaves.ready { filter: drop-shadow(0 0 9px rgb(255 205 120/.75)); }
+.dream-art .sprout { fill: none; stroke: #a9d3ae; stroke-width: 2.4; stroke-linecap: round; } .dream-art .leaf-shape { fill: #a9d3ae; }
+.light.dream { min-height: 64px; align-content: start; } .light.dream i { display: none; } .light.dream b { max-width: 100%; } .light.dream small { color: #cfdfe7; font-size: calc(17px*var(--text,1)); }
+.workspace-polish.study-desk .sky-sentence #dreamName { width: 8em; max-width: 100%; } .workspace-polish.study-desk .sky-sentence :is(#dreamAmount,#dreamSome) { width: 5.4em; }
+#dreamsRows { margin-top: 0; padding-top: 30px; }
+@media (max-width:780px) { #dreamsStage { min-height: 400px; } }
+@media (forced-colors:active) { .dream-art .wood path,.dream-art .sprout { stroke: CanvasText; } .dream-art :is(.leaves circle,.leaf-shape) { fill: CanvasText; } }

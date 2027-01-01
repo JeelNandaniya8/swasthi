@@ -43,6 +43,7 @@
     if(Number(now.short)<=0){
       const parts=[t('{amount} in all.').replace('{amount}',money(now.left))];
       if(Number(now.kept)>0)parts.push(t('{amount} of it is kept aside for bills.').replace('{amount}',money(now.kept)));
+      if(Number(now.aside)>0)parts.push(t('{amount} went to your dreams.').replace('{amount}',money(now.aside)));
       if(now.unknown)parts.push(t('Some bills have no amount yet, so they are not counted.'));
       own(foot).textContent=parts.join(' ');
     }

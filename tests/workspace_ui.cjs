@@ -1,7 +1,7 @@
 // Visual regressions use the same isolated API fixtures as the core browser suite.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 module.exports=async function reviewUI(page,width,base){
- const views=['overview','tasks','calendar','week','money','body','home','bills','people','urgent','real','classes','debts','meetings','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
+ const views=['overview','tasks','calendar','week','money','body','home','bills','people','urgent','real','classes','debts','dreams','meetings','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
  const artifacts=process.env.SAATHI_UI_ARTIFACTS;
  if(artifacts)fs.mkdirSync(artifacts,{recursive:true});
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -101,6 +101,19 @@ module.exports=async function reviewUI(page,width,base){
   const after=say([{kind:'measure',what:'pressure',count:12},{kind:'late',count:4}]),saved=JSON.parse(localStorage.getItem('swasthi-hushed'));saved.last='2020-01-01';localStorage.setItem('swasthi-hushed',JSON.stringify(saved));
   const next=say([{kind:'measure',what:'pressure',count:12},{kind:'late',count:4}]),title=say([{kind:'waiting',id:5,title:'<b>Old</b>',count:40}]);localStorage.removeItem('swasthi-hushed');return {all,first,after,next,title,none:say([])}});
  assert.ok(noticed.all.every(line=>line&&!line.includes('{')));assert.equal(noticed.first,'You usually write down your blood pressure. The last time was 12 days ago.');assert.equal(noticed.after,null);assert.match(noticed.next,/^4 nights/);assert.equal(noticed.title,'<b>Old</b> has waited 40 days. It is all right to let it go.');assert.equal(noticed.none,null);
+ // Dreams: every one can be reached, a step can be taken back, and the tree grows with what is there.
+ await page.evaluate(()=>openView('dreams'));await page.locator('#dreamsList .light').first().waitFor();await fits('dreams');assert.equal(await page.locator('#dreamsTitle').textContent(),'₹48,800.50 is growing.');
+ const art=await page.evaluate(()=>{const edge=[...document.querySelectorAll('.dream-tree')].map(node=>node.getBoundingClientRect()),names=[...document.querySelectorAll('#dreamsList .light')].map(node=>node.getBoundingClientRect());return {left:Math.min(...edge.map(box=>box.left)),right:Math.max(...edge.map(box=>box.right)),clear:names.every((a,n)=>names.slice(n+1).every(b=>a.right<=b.left+1||b.right<=a.left+1))}});assert.ok(art.left>=-4&&art.right<=await page.evaluate(()=>innerWidth)+4&&art.clear,JSON.stringify(art));
+ await page.locator('#dreamsRows .sky-row',{hasText:'Laptop'}).click();assert.equal(await page.locator('#dreamsSay').textContent(),'₹19,500.50 of ₹45,000 is here. ₹2,834 a month brings it by October 2027.');
+ const before=await page.evaluate(()=>document.querySelector('.dream-tree.chosen').querySelectorAll('circle').length),steps=[];
+ await page.route('**/api/dreams/1/moves**',route=>{const request=route.request();steps.push([request.method(),request.method()==='POST'?[request.postDataJSON().amount,request.postDataJSON().way]:request.url().split('/').pop()]);return route.fulfill({contentType:'application/json',body:JSON.stringify({dream:{},move:31})})});
+ await page.getByRole('button',{name:'Put some aside'}).click();assert.equal(await page.evaluate(()=>document.activeElement.id),'dreamSome');await fits('a step for a dream');await page.locator('#dreamSome').fill('500');await page.locator('#dreamStepForm [type=submit]').click();
+ await page.waitForFunction(()=>document.activeElement?.id==='dreamsTitle');assert.equal(await page.locator('#dreamsTitle').textContent(),'It grew.');await page.getByRole('button',{name:'Undo'}).click();await page.waitForFunction(()=>document.activeElement?.id==='dreamsTitle');
+ assert.deepEqual(steps,[['POST',['500','in']],['DELETE','31']]);await page.unroute('**/api/dreams/1/moves**');
+ await page.locator('#dreamsRows .sky-row',{hasText:'A journey'}).click();assert.match(await page.locator('#dreamsSay').textContent(),/It is ready when you are/);assert.ok(await page.evaluate(()=>document.querySelector('.dream-tree.chosen .leaves.ready').children.length)>before);
+ await page.locator('#dreamsRows .sky-row',{hasText:'Wedding'}).click();assert.match(await page.locator('#dreamsSay').textContent(),/Trees do not know dates/);
+ await page.locator('#dreamsRows .sky-row',{hasText:'Shoes'}).click();assert.match(await page.locator('#dreamsSay').textContent(),/It came true in December 2026/);
+ await page.locator('#dreamsAdd').click();assert.equal(await page.evaluate(()=>document.activeElement.id),'dreamName');await fits('dream sheet');await page.keyboard.press('Escape');
  // Without the internet: the kept week opens in the person's language, and words written there wait to be sorted.
  const offlineContext=await page.context().browser().newContext({viewport:page.viewportSize(),serviceWorkers:'block'}),away=await offlineContext.newPage(),disk=require('node:fs');await away.clock.setFixedTime(new Date('2027-01-05T06:30:00Z'));
  await away.route('**/*',route=>{const name=new URL(route.request().url()).pathname;return name==='/'||!/^\/(offline\.html|away\.js|vendor\/[a-z-]+\.woff2)$/.test(name)?route.abort():route.fulfill({contentType:name.endsWith('.html')?'text/html':name.endsWith('.js')?'text/javascript':'font/woff2',body:disk.readFileSync('.'+name)})});
