@@ -15,6 +15,7 @@ import meetings
 import money
 import notice
 import people
+import sleep
 from together import read_all, together
 
 
@@ -140,7 +141,7 @@ def register(app, b):
             local_date = midnight.date()
             # Every task finished or bill paid in the last 30 local days is one star in the sky.
             month = midnight - timedelta(days=29)
-            (tasks, moments, finished, bills, counts, exam, recent), purse, circle, house, close, planned, noticed, lessons = together(cur,
+            (tasks, moments, finished, bills, counts, exam, recent), purse, circle, house, close, planned, noticed, lessons, lying = together(cur,
                 lambda c: read_all(c, [
                     ('''SELECT * FROM tasks WHERE user_id=%s AND completed=FALSE AND (due_at IS NULL OR due_at<%s)
                         ORDER BY CASE WHEN due_at<%s THEN 0 WHEN due_at IS NOT NULL THEN 1 ELSE 2 END,
@@ -174,7 +175,8 @@ def register(app, b):
                 lambda c: people.load(c, uid, local_date),
                 lambda c: meetings.upcoming(c, uid, now, zone),
                 lambda c: notice.small_things(c, uid, now, zone),
-                lambda c: classes.today(c, uid, local_date, zone))
+                lambda c: classes.today(c, uid, local_date, zone),
+                lambda c: sleep.asleep(c, uid))
         tasks = [b['task_to_dict'](row) for row in tasks]
         day = [{**row, 'at': row['at'].isoformat()} for row in moments]
         stars = [{'kind': row['kind'], 'id': row['id'], 'today': row['at'] >= midnight} for row in finished]
@@ -190,7 +192,7 @@ def register(app, b):
         next_exam = dict(id=exam[0]['id'], title=exam[0]['title'], exam_date=exam[0]['exam_date'].isoformat(), days_left=(exam[0]['exam_date'] - local_date).days) if exam else None
         recent = recent[0] if recent else None
         return jsonify(tasks=tasks, revision_due=due, recent_chat=recent,next_exam=next_exam,
-                       day=day, open_tasks=open_tasks, stars=stars, bills=bills, people=close, meeting=meeting, money=purse, home=house, family=circle, noticed=noticed)
+                       day=day, open_tasks=open_tasks, stars=stars, bills=bills, people=close, meeting=meeting, money=purse, home=house, family=circle, noticed=noticed, asleep=lying)
 
     def settle(cur, row, now):
         if row and row['status'] == 'running' and focus_elapsed(row, now) >= row['duration_seconds']:

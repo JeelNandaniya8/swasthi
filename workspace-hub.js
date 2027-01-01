@@ -164,7 +164,8 @@
     const task=unfinished()[0],choices=node('div',null,'day-choices');
     const leave=button('Back to today',()=>{closing=false;backToNow();document.getElementById('dayScrub').focus()},'day-plain');
     if(!task){
-      box.replaceChildren(briefLine('That is enough for today.'),finishedLine(),choices);choices.append(leave);
+      box.replaceChildren(briefLine('That is enough for today.'),finishedLine(),choices);
+      if(!latestToday?.asleep)choices.append(button('Good night',async()=>{await window.SaathiTools.load('sleep');await window.SaathiSleep.begin();stillLying=true;closing=false;await state.refreshToday();state.notify(t('Sleep well.'),'success')},'day-choice'));choices.append(leave);
     }else{
       const line=briefLine('{title} is still open.',{...task,kind:'task'});line.id='dayClosingTask';
       const error=node('p',null,'day-note');error.setAttribute('role','alert');error.hidden=true;
@@ -272,7 +273,7 @@
   }
   // Words built from counts and dates need another pass once a language file arrives.
   let latestToday=null;
-  function relabel(){if(latestToday)renderToday(latestToday);window.SaathiBills?.render();window.SaathiMoney?.render();window.SaathiBody?.render();window.SaathiCare?.render();window.SaathiHome?.render();window.SaathiFamily?.render();window.SaathiMonth?.render();window.SaathiWeek?.render();window.SaathiKnown?.render();window.SaathiSelf?.render();window.SaathiStudy?.render();window.SaathiTests?.render();window.SaathiMaps?.render();window.SaathiPeople?.render();window.SaathiUrgent?.render();window.SaathiReal?.render?.();window.SaathiClasses?.render();window.SaathiDebts?.render();window.SaathiDreams?.render();window.SaathiMoments?.render();window.SaathiStories?.render();window.SaathiKeys?.render();window.SaathiJournal?.render();window.SaathiMeetings?.render();window.SaathiCapture?.show();window.SaathiPlans?.relabel();window.SaathiWorkspace?.relabel?.()}
+  function relabel(){if(latestToday)renderToday(latestToday);window.SaathiBills?.render();window.SaathiMoney?.render();window.SaathiBody?.render();window.SaathiSleep?.render();window.SaathiCare?.render();window.SaathiHome?.render();window.SaathiFamily?.render();window.SaathiMonth?.render();window.SaathiWeek?.render();window.SaathiKnown?.render();window.SaathiSelf?.render();window.SaathiStudy?.render();window.SaathiTests?.render();window.SaathiMaps?.render();window.SaathiPeople?.render();window.SaathiUrgent?.render();window.SaathiReal?.render?.();window.SaathiClasses?.render();window.SaathiDebts?.render();window.SaathiDreams?.render();window.SaathiMoments?.render();window.SaathiStories?.render();window.SaathiKeys?.render();window.SaathiJournal?.render();window.SaathiMeetings?.render();window.SaathiCapture?.show();window.SaathiPlans?.relabel();window.SaathiWorkspace?.relabel?.()}
   // Simple view: the people to call, as buttons a thumb cannot miss. After a call it asks once whether they talked.
   let calling=null;
   function renderPlain(data){
@@ -297,8 +298,14 @@
   // One small thing a day, said once. "Not now" keeps that kind quiet for two weeks, on this device.
   const HUSHED='swasthi-hushed';
   const meetingsAt=async id=>{await state.openView('meetings');await window.SaathiMeetings?.show(id)};
+  let stillLying=false;
   function renderNoticed(data){
     const box=document.getElementById('todayNoticed');if(!box)return;
+    // A night that is still going on comes before anything Swasthi noticed.
+    if(data.asleep&&!stillLying){
+      const words=node('p',null,'noticed-words');window.SaathiSky.say(words,'You said good night at {time}. Are you up?',{time:window.SaathiClock.say(data.asleep.slept_at,{hour:'numeric',minute:'2-digit'})});box.hidden=false;
+      box.replaceChildren(words,button('I am up',async()=>{await window.SaathiTools.load('sleep');state.openView('sleep');await window.SaathiSleep.up()},'sky-link noticed-way'),button('Not yet',()=>{stillLying=true;renderNoticed(data)},'sky-link'));return;
+    }
     let hushed={};try{hushed=JSON.parse(localStorage.getItem(HUSHED)||'{}')||{}}catch(_){}
     const today=clock().date(),key=item=>item.kind+(item.id||''),quiet=item=>Date.parse(today)-Date.parse(hushed[key(item)]||0)<14*864e5;
     const away=window.SaathiAway?.missed()?[{kind:'away'}]:[],item=hushed.last===today?null:[...away,...(data.noticed||[])].find(item=>!quiet(item));box.hidden=!item;if(!item){box.replaceChildren();return}

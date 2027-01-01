@@ -36,13 +36,14 @@ A meeting has two halves: arriving on time, and remembering what was decided. Sw
 
 ## Every page is a place in one sky
 
-Your people, Calendar, Your week, Memory, Study, Mock tests, Mind maps, Family, Money, Health, Home, Bills, Meetings, Journal, Account and Notes are places, not forms. Each one has a single idea, and position always carries meaning.
+Your people, Calendar, Your week, Memory, Study, Mock tests, Mind maps, Family, Money, Health, Sleep, Home, Bills, Meetings, Journal, Account and Notes are places, not forms. Each one has a single idea, and position always carries meaning.
 
 - **Your people**: lights over the horizon. A light comes closer when you have talked.
 - **Bills**: lanterns over water. The nearer the date, the nearer to the sun. A paid one is let go into the sky.
 - **Money**: a lake. The land behind is what each day took, the level water ahead is what every coming day gets, and the sun sinks as today's share is spent. One number, never a verdict on what was bought.
 - **Lent and borrowed**: a river between two banks. The near one is yours, and the boat is wherever the money is: a loan comes towards you as it returns, a debt goes back across. There is no due date, no interest and no red. "Ask gently" writes a kind message that the person sends, and "Let it go" calls the money a gift.
 - **Dreams**: trees on a hill before sunrise. Each grows with what was put aside and lights up when it is ready. Nothing wilts, a missed month is not mentioned, and taking money out is as easy as putting it in.
+- **Sleep**: time runs across the page, from dusk on the left to first light on the right. Each night is a hammock tied at the hour you lay down and the hour you got up, so late nights and short ones are seen without being named. The hours are counted and never graded: no target, no colour for bad, no broken chain.
 - **Keys for home**: eight brass keys on threads that come down out of the dark. What is written is brass; what is not written yet is only an outline, never a task that is late. After a year a key loses its shine until someone says that it is still true. The page never speaks of death. It says travelling, unwell or asleep, because those are true too and the same page serves them all.
 - **Stories**: a fire on a winter night with two people beside it. The page opens with a question to ask, because the hardest part of a call is how to begin. Each answer is an ember that rises and stays. The first questions are light; the deeper ones come closer only as those are asked. Nothing says that someone is old or that time is short.
 - **Good moments**: a parijat bough at night. Each flower is one line the person wrote about something good, and a few buds are always still closed. Nothing counts them. They are offered back only when the days have been heavy, and never pushed.

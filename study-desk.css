@@ -1214,6 +1214,15 @@ html[data-view="simple"] .workspace-polish.study-desk .back-to-today:not([hidden
 @media (forced-colors:active) { .moment-art .petals path { fill: CanvasText; } .moment-art .twig { stroke: CanvasText; } }
 
 /* Dreams: trees on a hill before sunrise. They grow with what is put aside, and light up when they are ready. */
+/* Sleep: time runs across the page, from dusk to first light. Each night is tied between two hours. */
+.sky-page[data-scene="sleep"]::after { display: none; }
+.sky-page[data-scene="sleep"] { background: linear-gradient(0deg,#06131b 0%,rgb(6 19 27/0) 17%),linear-gradient(180deg,#050b16 0%,rgb(5 11 22/.35) 46%,rgb(5 11 22/0) 70%),linear-gradient(90deg,#070d1b 0%,#101d38 46%,#33385c 70%,#7d5a63 90%,#a8795f 100%); } #sleepStage { align-self: stretch; min-height: 520px; }
+.sleep-art .hour { fill: none; stroke: rgb(220 232 242/.13); stroke-dasharray: 1 9; stroke-width: 1.6; stroke-linecap: round; } .sleep-art .hour-name { fill: #c3d3de; font: 500 15px var(--font,inherit); font-size: calc(15px*var(--text,1)); text-anchor: middle; }
+.hammock { opacity: calc(.5 + var(--near,1)*.4); } .hammock .rope { fill: none; stroke: #d9c8a8; stroke-width: 1.8; } .hammock .cloth { fill: #8aa0c4; opacity: .62; } .hammock .lay { fill: #cfe0ee; } .hammock .rise { fill: #ffd588; filter: drop-shadow(0 0 7px rgb(255 205 120/.9)); }
+.hammock.chosen { opacity: 1; } .hammock.chosen .cloth { fill: #f6cf7a; opacity: .92; } .hammock.chosen .rope { stroke: #fff1cf; } .hammock.resting { opacity: .6; } .hammock.resting .rope { stroke-dasharray: 4 7; }
+.hammock.going .cloth { fill: #a9bfe4; } @media (prefers-reduced-motion:no-preference) { .hammock.going { animation: sway 7s ease-in-out infinite alternate; } } @keyframes sway { from { transform: translateX(-4px); } to { transform: translateX(4px); } }
+.light.night { min-height: 52px; align-content: start; gap: 0; } .light.night i { display: none; } .light.night b { max-width: 100%; font-size: calc(17px*var(--text,1)); } .light.night small { color: #dbe6ee; font-size: calc(16px*var(--text,1)); }
+@media (forced-colors:active) { .hammock .rope { stroke: CanvasText; } .hammock .cloth { fill: GrayText; } .sleep-art .hour-name { fill: CanvasText; } }
 .sky-page[data-scene="dreams"] { background: linear-gradient(180deg,#0a1020 0%,#1d2a47 46%,#5a4a63 76%,#a8735f 92%); }
 .sky-page[data-scene="dreams"]::after { box-shadow: none; } #dreamsStage { align-self: stretch; }
 .dream-art .dream-hill { fill: #0a1319; }

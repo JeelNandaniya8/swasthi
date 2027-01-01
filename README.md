@@ -58,7 +58,8 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 <td><img src="docs/images/journal.webp" alt="Journal. Footprints along a beach at dusk; the nearest is Rain on the terrace, 1 January 2027."><br><b>Journal.</b> A walk by the sea. Each page you keep is one footprint, and the older ones are further down the shore.</td>
 </tr>
 <tr>
-<td colspan="2"><img src="docs/images/week.webp" alt="Your week. Twenty-six finished things as stars, joined into one constellation above the names of seven days."><br><b>Your week.</b> Everything you finished becomes a star at its own hour, and the stars join into a figure that only this week could draw. Nothing you left undone is counted. A quiet week is called a quiet week.</td>
+<td><img src="docs/images/week.webp" alt="Your week. Twenty-six finished things as stars, joined into one constellation above the names of seven days."><br><b>Your week.</b> Everything you finished becomes a star at its own hour, and the stars join into a figure that only this week could draw. Nothing you left undone is counted. A quiet week is called a quiet week.</td>
+<td><img src="docs/images/sleep.webp" alt="Sleep. Six nights hang like hammocks between the hour of lying down and the hour of getting up, from dusk on the left to dawn on the right."><br><b>Sleep.</b> Each night hangs between two hours. Time runs from dusk to first light, and nothing is graded.</td>
 </tr>
 </table>
 
@@ -81,6 +82,7 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 - **Home.** Where the passport is, when the gas is due, when a warranty ends. Each thing is a window in a house at dusk that lights as its day comes near.
 - **Keys for home.** Who to call, where the papers are, which bank, what gets paid by itself. Hang a key for each thing only you know, print one page for the cupboard, and your family never has to ask. Swasthi refuses passwords and full numbers, and once a year it asks whether a key is still true.
 - **Health.** Write "BP 130/85" or "sugar 142 after lunch" and it is kept beside your blood group, allergies and medicines. Swasthi never says whether a number is good or bad. That is the doctor's work.
+- **Sleep.** Press once when you lie down and once when you get up, or write "slept at 11 woke at 6:30". Each night hangs like a hammock between two hours. The hours are counted and never graded.
 - **The small things.** At most once a day, Swasthi says one thing it noticed in what you wrote: three late nights, a full tomorrow, a year since a journal page. Plain rules, no AI, and "Not now" is always there.
 - **Urgent help.** 112, 108 and your own people, one press each. Your phone can write a message with a map to where you are, and you send it. If you ask, the page also opens without internet.
 - **Is it real?** Paste a message that worries you and hold it to the light. The words that cheats use show up, each with one plain reason. It is read on the phone and sent nowhere, and it never promises that a message is safe.

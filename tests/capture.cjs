@@ -1,6 +1,9 @@
 const assert=require('node:assert/strict'),{parse,ready,spoken,treeFor,asks}=require('../capture.js');
 const now='2027-01-05T10:00'; // Tuesday
 const check=(text,want)=>{const got=parse(text,now);for(const [key,value] of Object.entries(want))assert.deepEqual(got[key],value,`${text}: ${key} is ${JSON.stringify(got[key])}`)};
+// A night in one line. 2027-01-05 is today, 10:00.
+for(const [text,from,to] of [['slept at 11 woke at 6:30','2027-01-04T23:00','2027-01-05T06:30'],['I slept from 1 to 7','2027-01-05T01:00','2027-01-05T07:00'],['raate 11 vage suto savare 6 vage uthyo','2027-01-04T23:00','2027-01-05T06:00'],['11:30 thi 6 sudhi ungh','2027-01-04T23:30','2027-01-05T06:00'],['રાત્રે ૧૧ વાગ્યે સૂતો અને સવારે ૬ વાગ્યે ઊઠ્યો','2027-01-04T23:00','2027-01-05T06:00'],['रात 12 बजे सोया सुबह 7 बजे उठा','2027-01-05T00:00','2027-01-05T07:00'],['slept at 10 pm, woke up at 11 am','2027-01-03T22:00','2027-01-04T11:00']])check(text,{kind:'sleep',night:{from,to}});
+for(const text of ['wake me up at 6','meeting 11 to 6','sleep early','suit 11 to dry cleaner'])check(text,{night:null});
 // A question about something kept is looked for. A plan or a place to go is not.
 for(const text of ['Where did I keep the passport?','where is the gas card','passport kya che','passport kyaa mukyo','passport kahan hai','પાસપોર્ટ ક્યાં છે?','પાસપોર્ટ ક્યાં મૂક્યો','पासपोर्ट कहाँ है','चाबी कहां रखी','what did the doctor say'])assert.ok(asks(text),text);
 for(const text of ['Doctor tomorrow at 5','ask where to pay fees','passport blue file ma mukyo','kya baat hai','aaj kya karna hai','buy milk','when Ba comes, make tea'])assert.ok(!asks(text),text);
