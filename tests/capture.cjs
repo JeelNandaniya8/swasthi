@@ -180,6 +180,8 @@ for(const [text,kind] of [['petrol 500 nu','spent'],['car service last month kar
 for(const [text,name,amount] of [['goa trip mate 15000 bhega karva che','goa trip','15000'],['save 50000 for laptop','laptop','50000'],['લેપટોપ માટે 40000 ભેગા કરવા છે','લેપટોપ','40000'],['mujhe laptop ke liye 40000 jama karne hai','laptop','40000'],['mare 30 divas ma 10000 bachavva che','Savings','10000']]){const got=parse(text,now);assert.deepEqual([got.kind,got.title,got.amount],['goal',name,amount],text)}
 assert.ok(parse('mare 30 divas ma 10000 bachavva che',now).day);assert.equal(parse('goa trip mate 500 bachavya',now).kind,'dream');
 for(const [text,kind] of [['ba ne dava aapi','page'],['ba ne dava aapvi che','task'],['aaje kaam nathi karvu','page'],['chavi table par muki','thing']])assert.equal(parse(text,now).kind,kind,text);
+for(const text of ['maru budget 5000 che aa mahine','5000 ma mahino kadhvano che','mari pase 5000 che aa mahina sudhi','આ મહિનાનું બજેટ 5000','इस महीने का बजट 5000 है'])assert.deepEqual([parse(text,now).kind,parse(text,now).amount,parse(text,now).day.slice(0,7)],['budget','5000',now.slice(0,7)],text);
+for(const text of ['mari pase 3000 che','budget meeting 5 vage','budget phone 5000'])assert.notEqual(parse(text,now).kind,'budget',text);
 // The number after a medicine is its strength, and tiredness is not work to do.
 for(const text of ['dolo 650 lidhi','aaje thakelo chu','child ne 102 tav che','aaje gas no bottle lagavyo'])assert.equal(parse(text,now).kind,'page',text);assert.equal(parse('shirt 650 lidhu',now).kind,'spent');
 // What comes every day, with its price, and money sent to someone, which in Gujarati and Hindi differ by one small word.

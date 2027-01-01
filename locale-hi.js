@@ -1300,6 +1300,8 @@ window.SaathiI18n.register({
   "{day}: no food is written. Say what you ate, and it stays with the day.": "{day}: खाना लिखा नहीं है। क्या खाया, बता दीजिए, वह दिन के साथ रहेगा।",
   "Savings": "बचत",
   "Something to save for": "जिसके लिए बचाना है",
+  "This money must last": "इतने पैसे चलाने हैं",
+  "Money to live on": "खर्च के पैसे",
   "Full moon": "पूरा चाँद",
   "New moon": "बिना चाँद की रात",
   "One thing": "एक बात",

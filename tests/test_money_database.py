@@ -47,6 +47,23 @@ def enter(client, **changes):
 
 
 @database
+def test_a_count_can_be_taken_back(db_app):
+    _, client, _ = db_app
+    first = begin(client).json['period']
+    enter(client, amount='100')
+    second = begin(client, amount='5000', ends_on=day(9)).json['period']
+    enter(client, amount='200')
+    # Only the newest count can be taken back.
+    assert client.delete(f"/api/money/period/{first['id']}").status_code == 200
+    assert client.get('/api/money').json['period']['id'] == second['id']
+    assert client.delete(f"/api/money/period/{second['id']}").status_code == 200
+    now = client.get('/api/money').json['period']
+    assert (now['id'], now['left']) == (first['id'], '2700.00')
+    assert client.delete(f"/api/money/period/{first['id']}").status_code == 200
+    assert client.get('/api/money').json['period'] is None
+
+
+@database
 def test_a_day_with_money(db_app):
     _, client, db = db_app
     assert client.get('/api/money').json['period'] is None

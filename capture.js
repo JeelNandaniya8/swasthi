@@ -98,6 +98,17 @@
     if(!hit||!(Number(amount.replace(/,/g,''))>=10))return null;
     return {name:(name||'').replace(/^(?:the|my|our|a|an|new|maro|mara|mari|mere|mera|meri|navu|navo|navi|મારા|મારી|મારું|मेरे|मेरी) /iu,'').trim().slice(0,80),amount:amount.replace(/,/g,'')};
   }
+  /** Money that must last, and its last day: the end of this week or of this month. */
+  function budgetOf(raw,now){
+    const text=String(raw).trim().replace(/[૦-૯]/g,c=>c.charCodeAt(0)-0xAE6).replace(/[०-९]/g,c=>c.charCodeAt(0)-0x966).replace(/(\d),(?=\d{2,3})/g,'$1').replace(/[.!।]+$/u,'').replace(/\s+/g,' ');
+    const sum='(?:₹ ?|rs\\.? ?)?(\\d{2,7})(?: ?(?:₹|rs|rupees?|rupiya|rupaye|રૂપિયા|रुपये|रुपए))?',be='(?: (?:is|che|chhe|hai|rakhvu che|rakhyu|rakhvanu che|છે|રાખવું છે|है))?',own='(?:(?:my|mara|maru|maro|mera|mere|મારું|મારા|मेरा) )?',
+      month='(?:(?:aa|is|this|aakho|pu?ro|pura|આ|આખો|इस|पूरा) )?(?:month|mahin[aoe]|mahine|week|athvadi[yu]\\p{L}*|hafte|hafta|મહિન[\\p{M}]*|અઠવાડિય[\\p{M}]*|महीन[\\p{M}]*|हफ़्त[\\p{M}]*|हफ्त[\\p{M}]*)',of="(?: ?(?:nu|no|ni|na|ka|ki|ke|'s|’s|નું|નો|ના|का|के))?",word='(?:budget|bajet|બજેટ|बजट)';
+    let hit;for(const line of [own+'(?:'+month+of+' )?'+own+word+be+' '+sum+be+'(?: (?:for |ma )?'+month+of+')?'+be,own+month+of+' '+sum+of+' '+word+be,sum+of+' '+word+'(?: (?:for )?'+month+')?'+be,
+      sum+' ?(?:ma|mein|માં|में) '+month+' (?:kadh(?:vano|vo|va)|chalav(?:vano|vo|va)|nikalna|chalana|કાઢવાનો|કાઢવો|ચલાવવાનો|ચલાવવો|निकालना|चलाना)'+be,'(?:mari pase|maari pase|mere paas|i have|મારી પાસે|मेरे पास) '+sum+be+' (?:for |till the end of |until the end of )?(?:the rest of |this )?(?:the )?'+month+of+'(?: (?:ant |end )?(?:sudhi|tak|mate|ke liye|સુધી|માટે|तक|के लिए))?'+be])if(hit=new RegExp('^'+line+'$','iu').exec(text))break;
+    if(!hit)return null;
+    const [y,m,d]=now.slice(0,10).split('-').map(Number),week=/week|athvad|haft|અઠવાડિય|हफ़्त|हफ्त/iu.test(text),at=new Date(Date.UTC(y,m-1,d)),end=week?new Date(Date.UTC(y,m-1,d+(7-at.getUTCDay())%7)):new Date(Date.UTC(y,m,0));
+    return {amount:hit[1],ends:end.toISOString().slice(0,10)};
+  }
   /** "Slept at 11, woke at 6:30" becomes two times. A bare hour lying down is a night hour and a bare hour getting up is a morning one. */
   function asleep(text,now){
     const at='(?:at |around )?(\\d{1,2})(?:[:.]([0-5]\\d))? ?(a\\.?m\\.?|p\\.?m\\.?)?(?: ?(?:vagye|vage|baje|વાગ્યે|વાગે|बजे))?',lay='(?:slept|went to (?:bed|sleep)|suty[ao]|sut[oaiu]|suti|suto|suyo|soya|soyi|soye|સૂતો|સૂતી|સૂતા|સૂઈ ગયો|સૂઈ ગઈ|सोया|सोयी|सोई|सोए|सोये)(?: (?:hato|hati|hata|tha|thi|the))?',rise='(?:woke(?: up)?|got up|up|uth(?:yo|ya|yi|i|a|e)|utthyo|utthi|uthi|ઊઠ્યો|ઊઠી|ઊઠ્યા|ઉઠ્યો|ઉઠી|ઉઠ્યા|उठा|उठी|उठे)',part='(?:(?:raa?t na|raa?t ke|raa?te|ratre|raat ko|raa?t|રાતના|રાતે|रात के|savare|subah|રાત્રે|સવારે|रात को|रात|सुबह) )?',gap='[ ,]*(?:and |ane |aur |અને |और )?(?:i )?';
@@ -123,6 +134,8 @@
   // "Mahina na chhella divase rent" falls on the 31st, the 30th or the 28th, whichever the month has.
   const MONTH_END=/(?<![\p{L}\p{M}])(?:(?:on )?(?:the )?last day of (?:the|every|each|this) month|(?:(aa|this|आ|इस) )?(?:dar |har )?mahina ?na chhell?[ae] divas[ea]?|(?:(?:dar|har|दर|हर|દર) )?(?:મહિનાના છેલ્લા દિવસે|महीने के (?:आख़िरी|आखिरी) दिन|mahine ke aakhri din)|(?:every |at |at the )?month ?end)(?![\p{L}\p{M}])/iu;
   function parse(raw,now){
+    // "Aa mahine nu budget 5000" and "5000 ma mahino kadhvano che" say what must last, and until when.
+    const purse=budgetOf(raw,now);if(purse)return {...parse('spent 10 tea',now),kind:'budget',text:String(raw).trim(),amount:purse.amount,title:'This money must last',name:'This money must last',day:purse.ends};
     // "Chavi table par muki" and "chavi table par muki che" say the same.
     if(/(?: (?:ma|par|upar|niche|mein|pe)|માં| પર| ઉપર| નીચે| में| पर) (?:muk(?:i|yu|yo|ya)|rakh(?:i|yu|yo|ya|a)|મૂકી|મૂક્યું|મૂક્યો|મૂક્યા|રાખી|રાખ્યું|રાખ્યો|रखी|रखा|रखे)[.!।]?$/iu.test(String(raw).trim())&&!/[\d?\n¶]/.test(raw))return parse(String(raw).trim().replace(/[.!।]$/,'')+(/[અ-હ]/.test(raw)?' છે':/[अ-ह]/.test(raw)?' है':' che'),now);
     // "Petrol 500 nu" is the same as "petrol 500".
@@ -614,7 +627,7 @@
     return g.day&&rest.split(' ').length<=2&&g.title.replace(/[\s.?]/g,'').toLocaleLowerCase()===rest.replace(/[\s.?]/g,'').toLocaleLowerCase()?{day:g.day}:null;
   }
   /** What each choice would save, or null when a date or time is still needed. */
-  function ready(kind,guess){return guess.code?false:kind==='fact'?!!guess.fact:kind==='ache'?!!guess.ache:kind==='good'?!!guess.glad:kind==='class'?!!(guess.meets&&guess.clock):kind==='dream'?!!guess.aside:kind==='sleep'?!!guess.night:kind==='supply'?!!guess.lasts:kind==='comer'?!!guess.comes:kind==='goal'?!!guess.amount:kind==='birthday'?!!guess.birthday:kind==='page'?true:kind==='came'?!!guess.amount:kind==='story'?!!guess.told:kind==='debt'?!!(guess.owed&&guess.amount):kind==='bill'||kind==='person'||kind==='note'||kind==='task'||kind==='habit'||kind==='thing'?kind!=='bill'||!!guess.day:kind==='spent'?!!guess.amount:kind==='reading'?!!guess.reading:!!guess.clock}
+  function ready(kind,guess){return guess.code?false:kind==='fact'?!!guess.fact:kind==='ache'?!!guess.ache:kind==='good'?!!guess.glad:kind==='class'?!!(guess.meets&&guess.clock):kind==='dream'?!!guess.aside:kind==='sleep'?!!guess.night:kind==='supply'?!!guess.lasts:kind==='comer'?!!guess.comes:['goal','budget'].includes(kind)?!!guess.amount:kind==='birthday'?!!guess.birthday:kind==='page'?true:kind==='came'?!!guess.amount:kind==='story'?!!guess.told:kind==='debt'?!!(guess.owed&&guess.amount):kind==='bill'||kind==='person'||kind==='note'||kind==='task'||kind==='habit'||kind==='thing'?kind!=='bill'||!!guess.day:kind==='spent'?!!guess.amount:kind==='reading'?!!guess.reading:!!guess.clock}
 
   const api={parse,several:(raw,now)=>several(raw,now)||chores(raw,now),ready,spoken,treeFor,asks,toward};
   if(typeof module!=='undefined'){module.exports=api;return}
@@ -625,7 +638,7 @@
   try{if(location.hash==='#write'){sessionStorage.setItem('swasthi-write','1');history.replaceState(null,'',location.pathname+location.search)}}catch(_){}
   const $=id=>document.getElementById(id),t=value=>window.SaathiI18n?.t(value)||value;
   const LINE='¶';
-  const NAMES={fact:'For the doctor',ache:'What hurts',class:'Classes',task:'Task',habit:'Habits',reminder:'Reminder',meeting:'Meeting',spent:'Spent',reading:'Health',thing:'Home',birthday:'Birthday',came:'Money came in',page:'Journal',bill:'Bill',debt:'Lent and borrowed',person:'Your people',note:'Note',good:'Good moments',story:'Story',dream:'Dreams',sleep:'Sleep',supply:'What runs out',comer:'Comes every day',goal:'Something to save for'},VIEWS={comer:'daily',goal:'dreams',fact:'body',ache:'body',supply:'supplies',class:'classes',birthday:'people',came:'money',page:'journal',sleep:'sleep',dream:'dreams',story:'stories',debt:'debts',task:'tasks',habit:'habits',reminder:'reminders',meeting:'meetings',spent:'money',reading:'body',thing:'home',bill:'bills',person:'people',good:'moments'};
+  const NAMES={fact:'For the doctor',ache:'What hurts',class:'Classes',task:'Task',habit:'Habits',reminder:'Reminder',meeting:'Meeting',spent:'Spent',reading:'Health',thing:'Home',birthday:'Birthday',came:'Money came in',page:'Journal',bill:'Bill',debt:'Lent and borrowed',person:'Your people',note:'Note',good:'Good moments',story:'Story',dream:'Dreams',sleep:'Sleep',supply:'What runs out',comer:'Comes every day',goal:'Something to save for',budget:'Money to live on'},VIEWS={budget:'money',comer:'daily',goal:'dreams',fact:'body',ache:'body',supply:'supplies',class:'classes',birthday:'people',came:'money',page:'journal',sleep:'sleep',dream:'dreams',story:'stories',debt:'debts',task:'tasks',habit:'habits',reminder:'reminders',meeting:'meetings',spent:'money',reading:'body',thing:'home',bill:'bills',person:'people',good:'moments'};
   let chosen=null,renamed=null,ids={},busy=false,options={},sorting=null,dreams=null,tree=null,asking=false,voiced=false,held=false,unfound=null,out=new Set();
   const input=()=>$('captureText'),guess=()=>{const now=window.SaathiClock.input(new Date());return parse(input().value.replaceAll(LINE,' '),now)};
   /** A question that one sentence can answer. "What do I have tomorrow" is one too. */
@@ -637,8 +650,9 @@
   function detail(kind,g){
     if(g.code)return t('This is a secret code. Give it to nobody, not even someone who says they are from the bank. Swasthi does not keep it.');
     if(!ready(kind,g))return t(kind==='spent'?'Add how much, for example 40.':kind==='bill'?'Add a date, for example 5 January.':'Add a time, for example tomorrow at 9 am.');
+    if(kind==='budget')return t('I have ₹{amount}, and it must last until {until}.').replace('{amount}',new Intl.NumberFormat((document.documentElement.lang||'en')+'-IN').format(g.amount)).replace('{until}',when(g.day));
     const parts=[];
-    if(['bill','spent','came','debt','dream'].includes(kind)&&g.amount)parts.push(new Intl.NumberFormat((document.documentElement.lang||'en')+'-IN',{style:'currency',currency:'INR',minimumFractionDigits:g.amount%1?2:0}).format(g.amount));
+    if(['bill','spent','came','debt','dream','goal'].includes(kind)&&g.amount)parts.push(new Intl.NumberFormat((document.documentElement.lang||'en')+'-IN',{style:'currency',currency:'INR',minimumFractionDigits:g.amount%1?2:0}).format(g.amount));
     if(kind==='debt'){parts.unshift(t(g.owed.way==='lent'?'I lent to':'I borrowed from'));if(g.owed.note)parts.push(g.owed.note)}
     else if(kind==='person')parts.push(t({3:'every 3 days',7:'every week',14:'every 2 weeks',30:'every month',90:'every 3 months'}[g.every_days]||'every {count} days').replace('{count}',g.every_days));
     else if(kind==='birthday')parts.push(new Intl.DateTimeFormat((document.documentElement.lang||'en')+'-IN',{day:'numeric',month:'long',timeZone:'UTC'}).format(new Date('2024-'+g.birthday.day)),t('Every year').toLocaleLowerCase());
@@ -675,7 +689,7 @@
   /** Several things written in one breath, unless the person wants them kept as one. */
   const marked=words=>/\S\s*\n\s*\S/.test(words)&&api.several(words,window.SaathiClock.input(new Date()))?words.trim().replace(/\s*\n\s*/g,' '+LINE+' ').replace(/[^\S\n]+/g,' '):null;
   const parted=()=>chosen===null?api.several(input().value.replaceAll(LINE,'\n'),window.SaathiClock.input(new Date())):null;
-  const called=g=>g.kind==='birthday'?g.birthday.name:g.kind==='goal'&&g.title==='Savings'?t('Savings'):g.title[0].toLocaleUpperCase()+g.title.slice(1);
+  const called=g=>g.kind==='birthday'?g.birthday.name:g.kind==='budget'||g.kind==='goal'&&g.title==='Savings'?t(g.title):g.title[0].toLocaleUpperCase()+g.title.slice(1);
   function each(list){
     const box=$('captureList');box.hidden=!list;$('capturePreview').classList.toggle('many',!!list);if(!list){box.replaceChildren();return}
     $('captureTrees').hidden=$('captureTitle').closest('label').hidden=true;$('captureKinds').replaceChildren();
@@ -692,12 +706,12 @@
     const change=mended(g);if(change){
       box.hidden=false;each(null);$('captureCare').hidden=!held;$('captureUrgent').hidden=$('captureTrees').hidden=$('captureTitle').closest('label').hidden=true;$('captureKinds').replaceChildren();$('captureSave').textContent=t(change.back?'Undo':'Change it');$('captureSave').disabled=busy;
       $('captureDetail').textContent=change.back?t('The last thing will be as it was before.'):called(change.g)+', '+detail(change.g.kind,change.g);return}
-    const path=chosen===null&&!g.danger?toward(g.text,window.SaathiClock.input(new Date())):null,ask=answerable(g,path),deed=ask||path?null:finished(g),finding=!!ask||!!path||!!deed||chosen===null&&!g.danger&&asks(g.text),list=finding?null:parted(),kind=finding?null:chosen||g.kind,kinds=['class','habit','task','reminder','meeting','spent','reading','thing','debt','bill','person','birthday','came','note','page','good','story','dream','sleep','supply','comer','goal','ache','fact'].filter(item=>!g.code&&(!g.bank||item==='spent'||item==='came')&&(item!=='fact'||g.fact)&&(item!=='ache'||g.ache)&&(item!=='supply'||g.lasts)&&(item!=='comer'||g.comes)&&(item!=='goal'||kind==='goal')&&(item!=='habit'||kind==='habit'||g.repeats==='daily')&&(item!=='class'||g.meets&&g.clock)&&(item!=='birthday'||g.birthday)&&(item!=='came'||g.amount&&(kind==='came'||kind==='spent'))&&(item!=='page'||kind==='page'||kind==='note')&&(item!=='sleep'||g.night)&&(item!=='dream'||g.aside)&&(item!=='good'||g.glad)&&(item!=='story'||g.told)&&(item!=='debt'||g.owed)&&(item!=='person'||g.talk||kind==='person')&&(item!=='spent'||g.amount)&&(item!=='reading'||g.reading)&&(item!=='thing'||kind==='thing'));
+    const path=chosen===null&&!g.danger?toward(g.text,window.SaathiClock.input(new Date())):null,ask=answerable(g,path),deed=ask||path?null:finished(g),finding=!!ask||!!path||!!deed||chosen===null&&!g.danger&&asks(g.text),list=finding?null:parted(),kind=finding?null:chosen||g.kind,kinds=['class','habit','task','reminder','meeting','spent','reading','thing','debt','bill','person','birthday','came','note','page','good','story','dream','sleep','supply','comer','goal','budget','ache','fact'].filter(item=>!g.code&&(!g.bank||item==='spent'||item==='came')&&(item!=='fact'||g.fact)&&(item!=='ache'||g.ache)&&(item!=='supply'||g.lasts)&&(item!=='comer'||g.comes)&&(item!=='goal'||kind==='goal')&&(item!=='budget'||kind==='budget')&&(item!=='habit'||kind==='habit'||g.repeats==='daily')&&(item!=='class'||g.meets&&g.clock)&&(item!=='birthday'||g.birthday)&&(item!=='came'||g.amount&&(kind==='came'||kind==='spent'))&&(item!=='page'||kind==='page'||kind==='note')&&(item!=='sleep'||g.night)&&(item!=='dream'||g.aside)&&(item!=='good'||g.glad)&&(item!=='story'||g.told)&&(item!=='debt'||g.owed)&&(item!=='person'||g.talk||kind==='person')&&(item!=='spent'||g.amount)&&(item!=='reading'||g.reading)&&(item!=='thing'||kind==='thing'));
     box.hidden=false;$('captureSave').textContent=t(ask?'Ask':deed?'Mark it done':finding?'Find it':'Save');$('captureCare').hidden=!g.danger&&!held;$('captureUrgent').hidden=!g.urgent||g.danger;
     each(list);if(list)return;
     $('captureKinds').replaceChildren(...kinds.map(item=>{const button=document.createElement('button');button.type='button';button.dataset.kind=item;button.textContent=t(NAMES[item]);button.setAttribute('aria-pressed',String(item===kind));button.onclick=()=>{chosen=item;show();$('captureKinds').querySelector('[aria-pressed=true]').focus()};return button}));
     if(finding){$('captureTrees').hidden=$('captureTitle').closest('label').hidden=true;$('captureDetail').textContent=ask?t(['hello','festival','now','sum'].includes(ask.about)?'Swasthi will answer.':'Swasthi will answer from what you wrote.'):deed?t(Array.isArray(deed)?'Swasthi will find each of them and mark it.':['night','morning'].includes(deed.kind)?'Swasthi will answer.':deed.kind==='move'?'Swasthi will find it and change its time.':deed.kind==='off'?'Swasthi will find it, and ask before it is taken off.':'Swasthi will find it and mark it.'):path?.day?when(path.day):path?t('Swasthi will open {page}.').replace('{page}',t({money:'Money',classes:'Classes',food:'Food',year:'The whole year',calendar:'Calendar'}[path.view])):t('Swasthi will look in everything you have kept.');$('captureSave').disabled=busy;return}
-    const title=$('captureTitle');trees(kind,g);title.closest('label').hidden=['note','page','reading','good','story','dream','sleep','ache','fact'].includes(kind);title.maxLength=['person','birthday','came','spent','debt','class','supply'].includes(kind)?80:kind==='comer'?60:120;if(renamed===null){const words=kind==='birthday'?g.birthday.name:kind==='person'?g.name:g.unnamed?t('Reminder'):kind==='goal'&&g.title==='Savings'?t('Savings'):g.title;title.value=words[0].toLocaleUpperCase()+words.slice(1)}
+    const title=$('captureTitle');trees(kind,g);title.closest('label').hidden=['note','page','reading','good','story','dream','sleep','ache','fact','budget'].includes(kind);title.maxLength=['person','birthday','came','spent','debt','class','supply'].includes(kind)?80:kind==='comer'?60:120;if(renamed===null){const words=kind==='birthday'?g.birthday.name:kind==='person'?g.name:g.unnamed?t('Reminder'):kind==='budget'||kind==='goal'&&g.title==='Savings'?t(g.title):g.title;title.value=words[0].toLocaleUpperCase()+words.slice(1)}
     $('captureDetail').textContent=detail(kind,g);$('captureSave').disabled=busy||!ready(kind,g)||kind==='dream'&&!(dreams&&meant(g));
   }
   function request(kind,g,title,client_id){
@@ -723,6 +737,7 @@
       fact:()=>['/api/body/facts/'+g.fact.kind,{value:g.fact.value}],
       ache:()=>['/api/body/aches',{words:g.ache.words,began_on:g.ache.began}],
       supply:()=>['/api/supplies',{name:title,unit:g.lasts.unit,amount:g.lasts.amount,used:g.lasts.used,every_days:g.lasts.every_days,remind_days:3}],
+      budget:()=>['/api/money/period',{amount:g.amount,ends_on:g.day}],
       goal:()=>['/api/dreams',{name:title.slice(0,80),amount:g.amount,hoped_by:g.day||null}],
       comer:()=>['/api/daily',{name:title.slice(0,60),unit:g.comes.unit,monthly:g.comes.monthly,rest_days:[],usual:g.comes.usual,rate:g.comes.rate,since:'month'}],
       good:()=>['/api/moments',{words:g.glad,day:g.day||window.SaathiClock.date()}],
@@ -739,7 +754,7 @@
   /* What was kept since this page opened, newest first. One line says it and one press takes it back. For ten minutes
      "no, 6" puts the newest right. */
   const past=[],recent=()=>past[0]||null,mended=g=>{const last=recent();return chosen!==null||g.danger||g.urgent||sorting!==null||!last?null:window.SwasthiMend?.mend(input().value,Date.now()-last.at<6e5?last.one:null,window.SaathiClock.input(new Date()),parse)||null};
-  const told=({kind,g})=>{const own=['reading','sleep','note','page','good','story','ache','fact','dream'].includes(kind),name=own?'':called({...g,kind}),line=detail(kind,g);return name+(name&&line?', ':'')+line};
+  const told=({kind,g})=>{const own=['reading','sleep','note','page','good','story','ache','fact','dream','budget'].includes(kind),name=own?'':called({...g,kind}),line=detail(kind,g);return name+(name&&line?', ':'')+line};
   function lately(things,undo){
     if(!undo.length)return paper();
     past.unshift({at:Date.now(),undo,one:things.length===1&&undo.length===1?{...things[0].g,kind:things[0].kind}:null,words:things.map(told).join('; '),views:[...new Set(things.map(item=>VIEWS[item.kind]))]});past.splice(8);paper();
@@ -840,7 +855,7 @@
       try{
         const back=await keep(kind,g,title);lately([{kind,g:{...g,title,named:title}}],back?[back]:[]);
         if(sorting!==null){window.SaathiAway.later.drop(sorting);sorting=null}
-        held||=g.danger;busy=false;clear();waiting();options.notify(t('Saved in {place}.').replace('{place}',t({fact:'Health',ache:'Health',class:'Classes',birthday:'Your people',came:'Money',page:'Journal',task:'Planner',reminder:'Reminders',meeting:'Meetings',spent:'Money',reading:'Health',thing:'Home',bill:'Bills',debt:'Lent and borrowed',person:'Your people',note:'Notes',good:'Good moments',story:'Stories',dream:'Dreams',goal:'Dreams',sleep:'Sleep',supply:'What runs out',comer:'Comes every day'}[kind])),'success');input().focus();await options.saved(kind,VIEWS[kind]);
+        held||=g.danger;busy=false;clear();waiting();options.notify(t('Saved in {place}.').replace('{place}',t({fact:'Health',ache:'Health',class:'Classes',birthday:'Your people',came:'Money',page:'Journal',task:'Planner',reminder:'Reminders',meeting:'Meetings',spent:'Money',reading:'Health',thing:'Home',bill:'Bills',debt:'Lent and borrowed',person:'Your people',note:'Notes',good:'Good moments',story:'Stories',dream:'Dreams',goal:'Dreams',budget:'Money',sleep:'Sleep',supply:'What runs out',comer:'Comes every day'}[kind])),'success');input().focus();await options.saved(kind,VIEWS[kind]);
       }catch(error){
         // Without the internet the words stay on this phone, to be sorted later.
         if(navigator.onLine===false&&window.SaathiAway?.later.add(g.text)){held||=g.danger;sorting=null;clear();waiting();options.notify(t('No internet now. Your words are kept on this phone.'),'info')}
@@ -901,7 +916,7 @@
     if(line.length>limit)options.notify(t('That was long, so only the first part is here.'),'info');
   }
   /** For words written outside this box: what they would be kept as, or the question they ask. Null unless it is plain. */
-  const SURE=['goal','reminder','meeting','bill','spent','came','debt','birthday','class','sleep','reading','thing','supply','comer','task','person'];
+  const SURE=['goal','budget','reminder','meeting','bill','spent','came','debt','birthday','class','sleep','reading','thing','supply','comer','task','person'];
   function offer(words){
     const now=window.SaathiClock.input(new Date()),g=parse(words,now);if(!g.text||g.danger||g.urgent)return null;
     const path=toward(words,now),ask=path?.day>=now.slice(0,10)?{about:'day',from:path.day}:window.SaathiAnswers?.asked(words,now,parse);
