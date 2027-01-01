@@ -24,6 +24,8 @@
     free:/^(?:free|navr[aiou]|khali|ફ્રી|નવર[\p{L}\p{M}]*|फ़्री|फ्री|खाली)$/u,
     work:/^(?:work|works|tasks?|todos?|pending|kaam|kam|kamo|કામ|કામો|काम)$/u,
     next:/^(?:next|upcoming|coming|aavt[iou]|agl[aei]|આવતી|આવતું|હવે|अगल[\p{L}\p{M}]*)$/u,
+    ends:/^(?:ends?|finish|finishes|last|lasts|khali|khatam|khutse|khutshe|khuti|khute|puru|puri|chalse|chalshe|chalase|chalega|chalegi|chalenge|ખૂટશે|ખુટશે|ખતમ|પૂરું|પૂરી|ચાલશે|ख़त्म|खत्म|चलेगा|चलेगी|चलेंगे)$/u,
+    out:/^(?:out|runs?|thase|thashe|thai|hoga|hogi|honge|jashe|jase|થશે|જશે|होगा|होगी|होंगे)$/u,
     days:/^(?:days?|divas|divso|din|દિવસ|दिन)$/u
   };
   const READINGS={pressure:/^(?:bp|pressure|બીપી|બ્લડપ્રેશર|પ્રેશર|बीपी|प्रेशर)$/u,sugar:/^(?:sugar|glucose|diabetes|સુગર|શુગર|ડાયાબિટીસ|शुगर|डायबिटीज़?)$/u,weight:/^(?:weight|weigh|vajan|wajan|વજન|वज़न|वजन)$/u,temperature:/^(?:temperature|fever|tav|taav|bukhar|તાવ|बुखार)$/u,oxygen:/^(?:oxygen|spo2|ઓક્સિજન|ऑक्सीजन)$/u};
@@ -59,7 +61,7 @@
     if(question&&(has('owe')&&!/\d{2}/.test(text)||has('money')&&has('give')))return {about:'owed',words:rest('owe','give','money','much','what','who','left','when')};
     if(has('birthday')&&question)return {about:'coming',kind:'birthday',words:rest('birthday','when','who','what','next','much','days')};
     const kind=Object.keys(READINGS).find(name=>words.some(word=>READINGS[name].test(word)));
-    if(kind&&(has('much','what')||question&&has('past')))return rest('much','what','past','when').filter(word=>!READINGS[kind].test(word)&&!/^(?:blood|level|reading|બ્લડ|ब्लड)$/u.test(word)).length?null:{about:'reading',kind};
+    if(kind&&!has('days')&&(has('much','what')||question&&has('past')))return rest('much','what','past','when').filter(word=>!READINGS[kind].test(word)&&!/^(?:blood|level|reading|બ્લડ|ब्लड)$/u.test(word)).length?null:{about:'reading',kind};
     if(has('sleep')&&has('much','what')&&!rest('sleep','much','what','past').filter(word=>!/^(?:night|hours?|kalak|ghante|raat|raate|ratre|rat|રાત્રે|રાતે|કલાક|रात|घंटे)$/u.test(word)).length)return {about:'slept'};
     if(has('talk')&&has('when')&&has('past')&&!words.some(word=>/^(?:should|must|karvan\p{L}*|karna|કરવાન[\p{L}\p{M}]*|करना)$/u.test(word))){const name=rest('talk','when','past','what');return name.length?{about:'talked',words:name}:null}
     if(has('talk')&&has('who')&&!has('past'))return rest('talk','who','what','next').length?null:{about:'talked',words:[]};
@@ -68,6 +70,8 @@
       const plain=name==='bill'?words.filter(word=>W.bill.test(word)&&!/^(?:bills?|બિલ|बिल)$/u.test(word)):[];
       return {about:'coming',kind:name==='lesson'?'class':name,words:[...rest(name,'when','next','left','what','much','days','who','money','past'),...plain].slice(0,4)};
     }
+    // "How many days will the tablets last?" and "gas kyare khutshe".
+    if(question&&has('ends')&&!has('work','sleep','talk','money','exam','meeting','lesson','bill')&&(has('when')||has('much')&&has('days')||/\brun(?:s|ning)? out\b|\blong\b/iu.test(text)&&/^(?:how long|what)/iu.test(text))||has('when')&&/\brun(?:s|ning)? out\b/iu.test(text))return {about:'coming',kind:'supply',words:rest('ends','out','when','what','much','days','who','next','past')};
     if(has('free')&&!has('much','when','who')&&(question||/^(?:am i|hu |shu hu|kya m|હું |શું હું|क्या मैं|मैं )/iu.test(text.trim()))){
       const left=text.replace(/[?.!]+$/,'').split(/\s+/).filter(word=>!W.free.test(word.toLocaleLowerCase())&&!/^(?:am|i|hu|chu|chhu|shu|kya|main|mai|hoon|hu|on|હું|છું|શું|क्या|मैं|हूँ|हूं)$/iu.test(word)).join(' '),got=parse?.(left||text,now);
       return got?.day&&got.title.replace(/[\s.?]/g,'').toLocaleLowerCase()===left.replace(/[\s.?]/g,'').toLocaleLowerCase()?{about:'day',from:got.day}:null;
@@ -85,9 +89,9 @@
   const away=days=>days<0?fill(days===-1?'1 day late':'{count} days late',{count:number(-days)}):days===0?t('Today'):days===1?t('Tomorrow'):fill('In {count} days',{count:number(days)});
   const long=minutes=>fill(minutes%60?'{hours} hours {minutes} minutes':'{hours} hours',{hours:number(Math.floor(minutes/60)),minutes:number(minutes%60)});
   const READING={pressure:'Blood pressure',sugar:'Blood sugar',temperature:'Temperature',weight:'Weight',oxygen:'Oxygen'},UNIT={sugar:'mg/dL',weight:'kg',oxygen:'%'};
-  const NAMED={exam:'{title} is on {day}.',meeting:'{title} is on {day}.',class:'{title} is on {day}.',birthday:'{title}’s birthday is on {day}.',bill:'{title} is to be paid by {day}.'};
-  const NONE={exam:'No exam is written here.',meeting:'No meeting is waiting.',class:'No class is written here.',birthday:'No birthday is written here yet.',bill:'No bill is waiting.'};
-  const PLACE={spent:['money','Money'],left:['money','Money'],owed:['debts','Lent and borrowed'],talked:['people','Your people'],reading:['body','Health'],slept:['sleep','Sleep'],waiting:['tasks','Planner'],day:['calendar','Calendar'],exam:['exams','Exams'],meeting:['meetings','Meetings'],class:['classes','Classes'],birthday:['people','Your people'],bill:['bills','Bills']};
+  const NAMED={exam:'{title} is on {day}.',meeting:'{title} is on {day}.',class:'{title} is on {day}.',supply:'{title} runs out on {day}.',birthday:'{title}’s birthday is on {day}.',bill:'{title} is to be paid by {day}.'};
+  const NONE={exam:'No exam is written here.',meeting:'No meeting is waiting.',class:'No class is written here.',birthday:'No birthday is written here yet.',bill:'No bill is waiting.',supply:'Nothing is being counted yet.'};
+  const PLACE={spent:['money','Money'],left:['money','Money'],owed:['debts','Lent and borrowed'],talked:['people','Your people'],reading:['body','Health'],slept:['sleep','Sleep'],waiting:['tasks','Planner'],day:['calendar','Calendar'],exam:['exams','Exams'],meeting:['meetings','Meetings'],class:['classes','Classes'],birthday:['people','Your people'],bill:['bills','Bills'],supply:['supplies','What runs out']};
   /** The sentence, a few smaller lines under it, and whether anything was found. */
   function told(ask,got){
     const word=(ask.words||[]).join(' '),items=got.items||[],first=items[0];
@@ -118,8 +122,8 @@
     }
     if(got.about==='coming'){
       if(!first)return {found:!word,line:t(NONE[got.kind]),more:[]};
-      const line=got.kind==='bill'&&first.days<0?fill('{title} was to be paid by {day}.',{title:first.title,day:at(first)}):fill(NAMED[got.kind],{title:first.title,day:at(first)});
-      return {found:true,line,more:[away(first.days)+(first.amount?', '+rupees(first.amount):''),...items.slice(1).map(item=>item.title+': '+at(item)+(item.amount?', '+rupees(item.amount):''))]};
+      const line=got.kind==='supply'&&first.days<0?fill('{title} should have run out by now.',{title:first.title}):got.kind==='bill'&&first.days<0?fill('{title} was to be paid by {day}.',{title:first.title,day:at(first)}):fill(NAMED[got.kind],{title:first.title,day:at(first)});
+      return {found:true,line,more:[(got.kind==='supply'&&first.days<0?at(first):away(first.days))+(first.amount?', '+rupees(first.amount):''),...items.slice(1).map(item=>item.title+': '+at(item)+(item.amount?', '+rupees(item.amount):''))]};
     }
     if(got.about==='reading'){
       const value=item=>item.value+(UNIT[got.kind]?'\u00a0'+UNIT[got.kind]:got.kind==='temperature'?'°':''),day=item=>window.SaathiClock.say(item.at,{weekday:'long',day:'numeric',month:'long'});

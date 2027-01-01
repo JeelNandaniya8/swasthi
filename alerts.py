@@ -1,10 +1,10 @@
-"""One alert row per bill, person, meeting, birthday, thing at home or kind thought, delivered by the existing reminder scheduler."""
+"""One alert row per bill, person, meeting, birthday, thing at home, kind thought or supply that runs low, delivered by the existing reminder scheduler."""
 from datetime import datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from flask import g, has_request_context, request
 
-KINDS = ('bill', 'person', 'meeting', 'birthday', 'home', 'family')
+KINDS = ('bill', 'person', 'meeting', 'birthday', 'home', 'family', 'supply')
 
 
 def zone_of(cur, uid):

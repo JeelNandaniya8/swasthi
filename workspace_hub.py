@@ -16,6 +16,7 @@ import money
 import notice
 import people
 import sleep
+import supplies
 from together import read_all, together
 
 
@@ -102,6 +103,7 @@ SOURCES = (
     ('note', 'quick_notes', 'id', 'title', 'content', 'content', 'NULL', 'NULL', 'TRUE'),
     ('task', 'tasks', 'id', 'title', 'details', 'details', 'NULL', 'NULL', 'TRUE'),
     ('thing', 'home_things', 'id', 'title', 'place', 'place', 'next_on::text', 'NULL', 'TRUE'),
+    ('supply', 'supplies', 'id', 'name', 'unit', "''", supplies.ENDS + '::text', 'NULL', 'TRUE'),
     ('key', 'home_keys', '0', 'kind', "''", 'words', 'NULL', 'NULL', 'TRUE'),
     ('bill', 'bills', 'id', 'title', "'bill'", "''", 'due_date::text', 'amount::text', 'active'),
     ('reminder', 'reminders', 'id', 'title', 'note', 'note', 'next_run_at', 'NULL', "active AND kind='general'"),
