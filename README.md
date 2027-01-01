@@ -62,6 +62,9 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 <td><img src="docs/images/sleep.webp" alt="Sleep. Six nights hang like hammocks between the hour of lying down and the hour of getting up, from dusk on the left to dawn on the right."><br><b>Sleep.</b> Each night hangs between two hours. Time runs from dusk to first light, and nothing is graded.</td>
 </tr>
 <tr>
+<td colspan="2"><img src="docs/images/exams.webp" alt="Exams. A night train with lit windows climbs towards a glowing town called Physics, 12 days away; six station lamps are on behind it and a yellow board names the next stop."><br><b>Exams.</b> An exam is a town at the end of a night railway. Every stop you finish leaves a lamp on behind you.</td>
+</tr>
+<tr>
 <td colspan="2"><img src="docs/images/year.webp" alt="The whole year. Trails of light circle one still star: people nearest the middle, then good moments, habits, home and work, with the names of twelve months around them."><br><b>The whole year.</b> The sky with the shutter left open. Everything you finished leaves a line of light around one still star, and the people you talked with are nearest to it.</td>
 </tr>
 </table>
@@ -91,7 +94,7 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 - **Urgent help.** 112, 108 and your own people, one press each. Your phone can write a message with a map to where you are, and you send it. If you ask, the page also opens without internet.
 - **Is it real?** Paste a message that worries you and hold it to the light. The words that cheats use show up, each with one plain reason. It is read on the phone and sent nowhere, and it never promises that a message is safe.
 - **Journal.** Every page is a footprint beside the sea. The water never takes one, and a gap is only a longer step.
-- **Mind.** Habits, check-ins and a breathing pause. In India, a free counsellor on Tele-MANAS (14416) is one press away.
+- **Mind.** Habits, check-ins and a breathing pause. On a hard day, set down what can wait and a balloon rises by that much, or strike one match and do two minutes of one thing. In India, a free counsellor on Tele-MANAS (14416) is one press away.
 - **Conversation.** Talk a problem through by typing or by voice. Swasthi may suggest saving something, and nothing is saved until you say so.
 
 **For a student**, the exam timetable a college sends can be pasted into Today as it is. Every paper gets its own day and time, and you can leave out any of them before you save. "Maths mon wed fri 9 am" becomes a class that comes back every week.
