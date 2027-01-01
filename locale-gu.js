@@ -2261,5 +2261,18 @@ window.SaathiI18n.register({
   "One thing less to carry.": "મન પરથી એક ભાર ઓછો થયો.",
   "It is as it was before.": "પહેલાં હતું એમ જ છે.",
   "Which one?": "કયું?",
-  "{amount} is still to be given back.": "હજુ {amount} આપવાના બાકી છે."
+  "{amount} is still to be given back.": "હજુ {amount} આપવાના બાકી છે.",
+  "What is running out": "શું ખૂટવાનું છે",
+  "Names and the last day, medicines too. Never how much you use.": "નામ અને છેલ્લો દિવસ, દવાનું પણ. કેટલું વપરાય છે તે ક્યારેય નહીં.",
+  "Should have run out by now": "અત્યાર સુધીમાં ખૂટી ગયું હશે",
+  "Runs out today": "આજે ખૂટશે",
+  "Runs out tomorrow": "કાલે ખૂટશે",
+  "Enough until {day}": "{day} સુધી ચાલશે",
+  "I will bring it": "હું લઈ આવીશ",
+  "Bring {title} for {name}": "{name} માટે {title} લઈ જવું",
+  "{title} should have run out by now for {name}.": "{name} પાસે {title} અત્યાર સુધીમાં ખૂટી ગયું હશે.",
+  "{title} runs out today for {name}.": "{name} પાસે {title} આજે ખૂટશે.",
+  "{title} runs out tomorrow for {name}.": "{name} પાસે {title} કાલે ખૂટશે.",
+  "{title} runs out in {count} days for {name}.": "{name} પાસે {title} {count} દિવસમાં ખૂટશે.",
+  "See their home": "તેમનું ઘર જુઓ"
 });

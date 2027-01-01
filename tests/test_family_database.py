@@ -11,7 +11,7 @@ from test_hub_database import switch
 
 database = pytest.mark.skipif(not os.environ.get('TEST_DATABASE_URL'), reason='Requires isolated PostgreSQL test service')
 IST = ZoneInfo('Asia/Kolkata')
-NOTHING = {'light': False, 'bills': False, 'home': False, 'health': False}
+NOTHING = {'light': False, 'bills': False, 'home': False, 'supplies': False, 'health': False}
 
 
 @pytest.mark.parametrize('hour,expected', [(7, '05T08:00'), (12, '05T12:01'), (20, '05T20:01'), (21, '06T08:00'), (23, '06T08:00'), (0, '05T08:00')])
@@ -162,3 +162,35 @@ def test_family_validates_and_keeps_strangers_out(db_app):
     assert circle(client) == []
     for call in (lambda: answer(client, contact), lambda: client.delete(f'/api/family/{contact}'), lambda: client.get(f'/api/family/{contact}/shared'), lambda: client.post(f'/api/family/{contact}/thought')):
         assert call().status_code == 404
+
+
+@database
+def test_what_is_running_out_is_seen_only_when_it_was_chosen(db_app):
+    _, client, db = db_app
+    stock = lambda name, amount: client.post('/api/supplies', json={'client_id': str(uuid.uuid4()), 'name': name, 'unit': '', 'amount': amount, 'used': '1', 'every_days': 1, 'remind_days': 3})
+    close_by = lambda: [item for item in client.get('/api/workspace/today').json['noticed'] if item['kind'] == 'theirs']
+    first, second = email(db, 1), email(db, 2)
+    assert ask(client, second).status_code == 201
+    assert stock('BP tablets', '2').status_code == 201 and stock('Rice', '60').status_code == 201
+    switch(client, 2)
+    link = circle(client)[0]['id']
+    assert answer(client, link).status_code == 200
+    assert 'supplies' not in client.get(f'/api/family/{link}/shared').json and close_by() == []
+
+    # An older page does not know this choice, and then it stays off.
+    switch(client, 1)
+    assert client.put(f'/api/family/{link}', json={'share': {'light': True, 'bills': False, 'home': False, 'health': False}}).status_code == 200
+    assert circle(client)[0]['mine']['supplies'] is False
+    assert answer(client, link, supplies=True).status_code == 200
+    assert close_by() == [], 'My own shelf is not news about someone else'
+
+    switch(client, 2)
+    seen = client.get(f'/api/family/{link}/shared').json['supplies']
+    assert [(one['title'], one['days']) for one in seen] == [('BP tablets', 1), ('Rice', 59)]
+    assert set(seen[0]) == {'id', 'title', 'day', 'days'}, 'How much is used is never shown'
+    told, = close_by()
+    assert (told['title'], told['contact'], told['count']) == ('BP tablets', link, 1) and told['name']
+    switch(client, 1)
+    assert answer(client, link).status_code == 200
+    switch(client, 2)
+    assert close_by() == [] and 'supplies' not in client.get(f'/api/family/{link}/shared').json
