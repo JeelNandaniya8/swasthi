@@ -32,6 +32,7 @@ def test_a_month_gathers_everything_with_a_day(db_app):
     seed('bills', 'user_id,client_id,title,due_date,due_day,repeats,amount', 1, new(), 'Rent', '2029-12-31', 31, 'monthly', 9000)
     seed('people', 'user_id,client_id,name,every_days,since,birthday', 1, new(), 'Ba', 7, '2027-01-01', '02-29')
     seed('home_things', 'user_id,client_id,title,next_on,next_day,every_months', 1, new(), 'Filter', '2029-08-15', 15, 6)
+    seed('home_things', 'user_id,client_id,title,next_on,next_day,every_days', 1, new(), 'Tank', '2030-01-30', 30, 15)
     for title, recurrence, kind in (('Plants', 'daily', 'general'), ('Water', 'weekly', 'general'), ('Pill', 'daily', 'medication')):
         seed('reminders', 'user_id,title,next_run_at,recurrence,kind,created_at', 1, title, '2030-02-25T03:30Z', recurrence, kind, '2027-01-01Z')
     seed('exam_plans', 'user_id,client_id,title,exam_date,timezone,daily_minutes,topics', 1, new(), 'Physics', '2030-02-20', 'Asia/Kolkata', 60, '[]')
@@ -40,7 +41,7 @@ def test_a_month_gathers_everything_with_a_day(db_app):
     days = lambda title: [(item['day'][8:], item['time']) for item in items if item['title'] == title]
     assert days('Late') == [('01', '04:30')] and days('Noon') == [('10', '12:00')] and days('Done') == days('March') == days('Pill') == []
     assert days('Class') == [('04', '10:00'), ('11', '10:00'), ('18', '10:00'), ('25', '10:00')]
-    assert days('Rent') == days('Ba') == [('28', None)] and days('Filter') == [('15', None)] and days('Physics') == [('20', None)]
+    assert days('Rent') == days('Ba') == [('28', None)] and days('Filter') == [('15', None)] and days('Tank') == [('14', None)] and days('Physics') == [('20', None)]
     assert [day for day, _ in days('Plants')] == ['25', '26', '27', '28'] and days('Water') == [('25', '09:00')]
     assert {item['title'] for item in items if item['quiet']} == {'Plants'}
     assert '9000' not in found.text and items == sorted(items, key=lambda item: item['day'])

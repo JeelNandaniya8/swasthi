@@ -2314,5 +2314,7 @@ window.SaathiI18n.register({
   "{day}: this is what you wrote.": "{day}: તમે આ લખ્યું છે.",
   "What you saved is safe.": "તમે સાચવેલું બધું સલામત છે.",
   "Past tests could not load.": "પાછલી ટેસ્ટ ખૂલી શકી નહીં.",
-  "Some pages could not load.": "કેટલાંક પાનાં ખૂલી શક્યાં નહીં."
+  "Some pages could not load.": "કેટલાંક પાનાં ખૂલી શક્યાં નહીં.",
+  "{title} is done for today.": "{title}: આજનું થઈ ગયું.",
+  "{title} was already done today.": "{title}: આજે પહેલેથી થઈ ગયું છે."
 });
