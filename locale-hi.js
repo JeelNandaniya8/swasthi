@@ -2324,7 +2324,7 @@ window.SaathiI18n.register({
   "Vegetables 120 and milk 60": "सब्ज़ी 120 और दूध 60",
   "Call Ba on Sunday": "रविवार को माँ को फ़ोन",
   "How much did I spend this month?": "इस महीने कितना खर्च हुआ?",
-  "In danger right now? Call 112.": "अभी ख़तरे में हैं? 112 पर फ़ोन कीजिए।",
   "Talk with Swasthi": "Swasthi से बात कीजिए",
-  "Swasthi will answer.": "Swasthi से जवाब मिलेगा।"
+  "Swasthi will answer.": "Swasthi से जवाब मिलेगा।",
+  "Show me how": "कैसे लिखूँ, दिखाइए"
 },'hi');
