@@ -128,6 +128,10 @@ module.exports=async function reviewUI(page,width,base){
  await page.locator('#dreamsRows .sky-row',{hasText:'Wedding'}).click();assert.match(await page.locator('#dreamsSay').textContent(),/Trees do not know dates/);
  await page.locator('#dreamsRows .sky-row',{hasText:'Shoes'}).click();assert.match(await page.locator('#dreamsSay').textContent(),/It came true in December 2026/);
  await page.locator('#dreamsAdd').click();assert.equal(await page.evaluate(()=>document.activeElement.id),'dreamName');await fits('dream sheet');await page.keyboard.press('Escape');
+ // Whatever a person can press or read is on the screen sideways, on every page, in ordinary and in large letters.
+ for(const size of ['normal','large']){await page.evaluate(size=>{if(size==='large')document.documentElement.dataset.textSize='large';else delete document.documentElement.dataset.textSize},size);const lost=[];
+  for(const view of views){await page.evaluate(view=>openView(view),view);await page.waitForTimeout(120);lost.push(...await page.evaluate(view=>[...document.getElementById(view).querySelectorAll('button,a,h1,h2,h3,p,label,input,select')].filter(node=>{const box=node.getBoundingClientRect();if(!node.offsetParent||box.width<2)return false;for(let up=node.parentElement;up&&up.id!==view;up=up.parentElement)if(/auto|scroll/.test(getComputedStyle(up).overflowX))return false;return box.right>innerWidth+2||box.left<-2}).slice(0,3).map(node=>view+': '+(node.id||node.className)),view))}
+  await page.evaluate(()=>{delete document.documentElement.dataset.textSize});assert.deepEqual(lost,[],'Something is off the screen, letters '+size)}
  // No English is left behind in the other languages. Names people wrote and product names are not ours to translate.
  if(width===390){for(const tongue of ['gu','hi']){
   await page.evaluate(tongue=>{state.user.language=tongue;applyLanguage(tongue);updateGreeting()},tongue);await page.waitForFunction(tongue=>document.documentElement.lang===tongue&&SaathiI18n.t('Your day')!=='Your day',tongue);await page.waitForTimeout(200);const left=[];
