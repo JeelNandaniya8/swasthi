@@ -14,8 +14,7 @@
   const pick=id=>{chosen=Number(id);open=false;render();focus($('suppliesTitle'),$('suppliesSky'))};
   async function remove(item){if(!await confirmAction({title:t('Take this off the shelf?'),message:t('Swasthi will stop counting it. You can write it again at any time.'),confirmLabel:t('Take it off')}))return;await send('/'+item.id,'DELETE');chosen=null;open=false;await again()}
   async function shop(item){
-    const before=item.ends_on,due=before>window.SaathiClock.date()?window.SaathiClock.fromInput(before+'T18:00'):null;
-    await api('/api/tasks',{method:'POST',body:JSON.stringify({title:fill('Buy {name}',{name:item.name}),due_at:due,priority:'medium'})});state.loadedSections?.delete('tasks');state.loadedSections?.delete('today');toast(t('It is in your Planner.'),'success');
+    await api('/api/bring',{method:'POST',body:JSON.stringify({client_id:crypto.randomUUID(),items:[{name:item.name,amount:''}]})});state.loadedSections?.delete('bring');toast(t('It is on the list of things to bring.'),'success');
   }
   function words(){
     const title=$('suppliesTitle'),about=$('suppliesSay'),acts=$('suppliesActs');acts.replaceChildren();about.textContent='';
@@ -26,7 +25,7 @@
     const item=chosen!==null&&find(chosen)||items[0];chosen=item.id;const low=item.days<=7;
     if(item.days<=0)say(title,'{name} has run out.',{name:item.name});else say(title,item.days===1?'{name}: enough for today.':'{name}: enough for {count} days.',{name:item.name,count:number(item.days)});
     if(item.days<=0)about.textContent=fill('By the count, it ended on {day}.',{day:date(item.ends_on)});else say(about,{1:'There should be {left} now, and {used} goes each day. It lasts through {day}.',7:'There should be {left} now, and {used} goes each week. It lasts through {day}.',30:'There should be {left} now, and {used} goes each month. It lasts through {day}.'}[item.every_days],{left:counted(item.left,item.unit),used:number(item.used),day:date(item.ends_on)});
-    acts.append(action('I bought more',()=>buy(item),low?'sky-primary':'sky-link'),action('Plan to buy it',()=>shop(item)),...more('suppliesMore',item.name,open,()=>{open=!open;render()},[action('Count it again',()=>write(item)),action('Take it off the shelf',()=>remove(item))]));
+    acts.append(action('I bought more',()=>buy(item),low?'sky-primary':'sky-link'),action('Put it on the list to bring',()=>shop(item)),...more('suppliesMore',item.name,open,()=>{open=!open;render()},[action('Count it again',()=>write(item)),action('Take it off the shelf',()=>remove(item))]));
   }
   /** One glass jar, drawn from its foot. The light inside stands as high as what is left. */
   function jar(x,y,w,part,chosen,index){

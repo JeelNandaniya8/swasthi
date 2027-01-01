@@ -7,7 +7,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/saathi-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png">
 <title>Swasthi · Your account</title>
-<script src="/theme.js?v=4cd55d61ca"></script>
+<script src="/theme.js?v=0b686a8054"></script>
 <style>
 @font-face{font-family:"Anek Latin";src:url(/vendor/names-signs.woff2) format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+20B9,U+0964-0965}
 @font-face{font-family:"Swasthi Names";src:url(/vendor/names-gujarati.woff2) format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+0A80-0AFF}
@@ -79,14 +79,14 @@ html[data-text-size="large"] body :is(.field,.hint,.privacy,.remember-row small,
 <div id="deskAuth"><p class="auth-divider" data-ui-text>Or log in the way you do in your browser</p><button class="desk-login" type="button" id="deskLogin" data-ui-text>Open my browser</button></div><div id="googleAuthWrap" style="visibility:hidden" aria-hidden="true"><p class="auth-divider" data-ui-text>Or use your Google account</p><div id="googleBtn"></div></div>
 </section>
 </main>
-<script src="/phone.js?v=4cd55d61ca"></script>
-<script src="/i18n.js?v=4cd55d61ca"></script>
+<script src="/phone.js?v=0b686a8054"></script>
+<script src="/i18n.js?v=0b686a8054"></script>
 <script>
 // Words shared from another app wait on this device until the person has logged in.
 try{const shared=/^#share(?:=(.+)|-again)$/.exec(location.hash);if(shared){sessionStorage.setItem('swasthi-shared',shared[1]?decodeURIComponent(shared[1]):'');history.replaceState(null,'',location.pathname+location.search)}}catch(_){}
 const params=new URLSearchParams(location.search),plan=['free','plus','family'].includes(params.get('plan'))?params.get('plan'):'free';
-const requested=params.get('next')||'/dashboard',fragment=/^#(?:overview|study|tasks|calendar|week|money|body|home|keys|sleep|supplies|daily|bills|people|urgent|real|classes|exams|results|trips|applications|gifts|food|debts|dreams|moments|stories|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer)$/.test(location.hash)?location.hash:'',target=/^\/dashboard(?:\?[^#]+)?$/.test(requested)?requested+fragment:requested;
-const destination=target==='/computer'?target:/^\/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|calendar|week|money|body|home|keys|sleep|supplies|daily|bills|people|urgent|real|classes|exams|results|trips|applications|gifts|food|debts|dreams|moments|stories|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?$|^\/chat(?:\?(?:note|conversation)=[1-9]\d*)?$/.test(target)?target:'/dashboard';let pendingEmail='',usernameAvailable=false,usernameTimer;
+const requested=params.get('next')||'/dashboard',fragment=/^#(?:overview|study|tasks|calendar|week|money|body|home|keys|sleep|supplies|bring|daily|bills|people|urgent|real|classes|exams|results|trips|applications|gifts|food|debts|dreams|moments|stories|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer)$/.test(location.hash)?location.hash:'',target=/^\/dashboard(?:\?[^#]+)?$/.test(requested)?requested+fragment:requested;
+const destination=target==='/computer'?target:/^\/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|calendar|week|money|body|home|keys|sleep|supplies|bring|daily|bills|people|urgent|real|classes|exams|results|trips|applications|gifts|food|debts|dreams|moments|stories|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?$|^\/chat(?:\?(?:note|conversation)=[1-9]\d*)?$/.test(target)?target:'/dashboard';let pendingEmail='',usernameAvailable=false,usernameTimer;
 const refCode=params.get('ref')||sessionStorage.getItem('saathi_ref')||'';
 if(params.get('ref'))sessionStorage.setItem('saathi_ref',params.get('ref'));
 if(plan!=='free'){const chip=document.getElementById('planChip');chip.textContent=plan.charAt(0).toUpperCase()+plan.slice(1)+' plan';chip.hidden=false}

@@ -73,7 +73,7 @@ for(const text of ['gusse aave che','gusso aave che','radvu aave che','i am angr
 for(const text of ['good day for a walk','khush nathi','happy birthday card','good shoes','miss home delivery','ghar ni yaad karavje'])assert.ok(!['good','page'].includes(parse(text,now).kind),text);
 for(const [text,place] of [['keys are in the drawer','the drawer'],['my glasses are on the table','on the table'],['house keys are under the mat','under the mat'],['chashma table par che','table par']])check(text,{kind:'thing',place});
 for(const text of ['meeting is in the office','file is in progress','my watch is in repair','i am in the bus'])assert.notEqual(parse(text,now).kind,'thing',text);
-for(const [text,kind] of [['buy good shoes','task'],['happy birthday Meet','task'],['good: I want to die','page'],['kale maja aavi jaay evu kaam','task']])check(text,{kind,glad:null});
+for(const [text,kind] of [['buy good shoes','bring'],['happy birthday Meet','task'],['good: I want to die','page'],['kale maja aavi jaay evu kaam','task']])check(text,{kind,glad:null});
 check('movie ma maja aavi 300 kharchya',{kind:'spent'});
 check('kale maja aavi jaay evu kaam',{day:'2027-01-06'});
 check('light bill 850 rupiya 8 tarikh',{kind:'bill',title:'light bill',amount:'850',day:'2027-01-08'});
@@ -92,7 +92,7 @@ check('Remind me in 30 minutes to turn off the gas',{kind:'reminder',title:'turn
 check('dinner at our place at 8',{clock:'20:00'});check('પાર્ટી 9 વાગ્યે',{clock:'21:00'});check('breakfast at 8',{clock:'08:00'});
 check('water the plants at 8 am',{kind:'reminder',day:'2027-01-06',clock:'08:00'});
 check('Submit lab file by Friday',{kind:'task',title:'Submit lab file',day:'2027-01-08',clock:null});
-check('Buy 2 notebooks',{kind:'task',title:'Buy 2 notebooks',day:null,amount:null});
+check('Buy 2 notebooks',{kind:'bring',title:'Notebooks',day:null,amount:null});
 check('note: Blood group is B positive',{kind:'note',text:'note: Blood group is B positive'});
 check('31/12 party',{day:'2027-12-31',title:'party'});check('3/1 form',{day:'2028-01-03'});check('30 february form',{day:null});
 check('Finish on 2027-03-10',{day:'2027-03-10',title:'Finish'});
@@ -164,6 +164,10 @@ for(const [text,name,kind,more={}] of [['bike ni service karavi 1200','Bike','do
 for(const text of ['washing machine repair karavvanu che','call the AC repair guy tomorrow','mood kharab che','my dog died','gadi service ma che','bike service 3 mahine karavvi','phone chori thai gayo','light bill 1200 bharvanu che','car service last month karavi'])assert.notEqual(parse(text,now).kind,'care',text);
 for(const text of ['my dog died','dada gujri gaya','mane kai yaad nathi rehtu','blood report normal aavyo'])assert.equal(parse(text,now).kind,'page',text);
 check('gadi ma petrol 500 nu nakhavyu',{kind:'spent',amount:'500'});check('chasma no number 1.5',{kind:'note',day:null});check('fridge ni warranty 2 varas ni che',{kind:'thing',title:'Fridge warranty',day:'2029-01-05'});
+// A list for the market: what, and how much. With a day or an hour it is still something to do on that day.
+for(const [text,items] of [['dudh, bread ane batata lavvana che',['Dudh','Bread','Batata']],['buy 2 bread and 6 eggs',['Bread 2','Eggs 6']],['dmart ma thi chokha 5 kilo ane daal levani che',['Chokha 5 kilo','Daal']],['shopping list: sabu, shampoo',['Sabu','Shampoo']],['list ma bread umero',['Bread']],['ચોખા ૫ કિલો લાવવાના છે',['ચોખા 5 કિલો']],['घर के लिए आटा और चीनी लानी है',['आटा','चीनी']],['exam mate pen ane pencil levani che',['Pen','Pencil']],['need milk',['Milk']]]){const got=parse(text,now);assert.equal(got.kind,'bring',text);assert.deepEqual(got.bring.map(item=>[item.name,item.amount].filter(Boolean).join(' ')),items,text);assert.equal(several(text,now),null,text)}
+for(const text of ['buy milk tomorrow','kale dudh lavvanu','dava levani che','train ni ticket levani che','kapda dhovana che','milk 60','buy gas','buy medicine for Ba at 5 pm','ungh ni goli lavvani che','i need help','Ravi pase thi chopdi levani che'])assert.notEqual(parse(text,now).kind,'bring',text);
+assert.deepEqual(several('ghee levanu che ane light bill bharvanu che',now).map(got=>got.kind),['bring','task']);
 // A gift between homes: whose, which way, and for what.
 for(const [text,name,way,amount,occasion=''] of [['Ramesh na lagan ma 2100 chandlo lakhavyo','Ramesh','gave','2100','Wedding'],['chandlo 501 kaka taraf thi aavyo','Kaka','got','501'],['mara lagan ma Ramesh kaka e 1100 aapya','Ramesh kaka','got','1100','Wedding'],["gave 2000 at Priya's wedding",'Priya','gave','2000','Wedding'],['got 2000 gift from Ramesh at our wedding','Ramesh','got','2000','Wedding'],['Ramesh ne 1100 chandlo aapyo','Ramesh','gave','1100'],['रमेश ने 1100 शगुन दिया','रमेश','got','1100'],['રમેશભાઈના લગ્નમાં 1100 ચાંદલો આપ્યો','રમેશભાઈ','gave','1100','Wedding']]){const got=parse(text,now);assert.equal(got.kind,'gift',text);assert.deepEqual(got.gift,{name,way,amount,occasion,day:'2027-01-05'},text);assert.ok(ready('gift',got))}
 for(const text of ['Ramesh ne 500 aapya','lagan no kharcho 50000','wedding card 5000','birthday party 14 february','gift levani che 500'])assert.notEqual(parse(text,now).kind,'gift',text);
@@ -249,10 +253,10 @@ assert.ok(asks('mane yaad nathi gadi kya park kari'));
 // Several things to do, said in one breath. The day is said once. A list of names or food is not a list of work.
 for(const [text,want] of [
   ['kale bank javanu che ane dudh lavvanu che ane mummy ne phone karvo',['task|bank javanu|2027-01-06','task|dudh lavvanu|2027-01-06','task|mummy ne phone karvo|2027-01-06']],
-  ['milk lavvu, kale 5 vage doctor, Riya ne phone karvo',['task|milk lavvu|','meeting|doctor|2027-01-06|17:00','task|Riya ne phone karvo|']],
-  ['buy milk and bread, call mom at 6 and pay rent',['task|buy milk and bread|','reminder|call mom|2027-01-05|18:00','task|pay rent|']],
+  ['milk lavvu, kale 5 vage doctor, Riya ne phone karvo',['bring|Milk|','meeting|doctor|2027-01-06|17:00','task|Riya ne phone karvo|']],
+  ['buy milk and bread, call mom at 6 and pay rent',['bring|Milk, Bread|','reminder|call mom|2027-01-05|18:00','task|pay rent|']],
   ['kal subah 7 baje uthna hai, doctor se milna hai 5 baje, dawai leni hai',['reminder|uthna|2027-01-06|07:00','meeting|doctor se milna|2027-01-06|17:00','task|dawai leni|2027-01-06']],
-  ['dudh ane bread lavvana che, bank javanu che',['task|dudh ane bread lavvana|','task|bank javanu|']],
+  ['dudh ane bread lavvana che, bank javanu che',['bring|Dudh, Bread|','task|bank javanu|']],
   ['મારે કાલે બેંક જવાનું છે, દૂધ લાવવાનું છે અને બાને ફોન કરવાનો છે',['task|બેંક જવાનું|2027-01-06','task|દૂધ લાવવાનું|2027-01-06','task|બાને ફોન કરવાનો|2027-01-06']],
   ['कल बैंक जाना है, दूध लाना है और माँ को फ़ोन करना है',['task|बैंक जाना|2027-01-06','task|दूध लाना|2027-01-06','task|माँ को फ़ोन करना|2027-01-06']],
   ['aaje doctor 5 vage ane kale exam 9 vage',['meeting|doctor|2027-01-05|17:00','meeting|exam|2027-01-06|09:00']]

@@ -137,6 +137,7 @@ SOURCES = (
     ('note', 'quick_notes', 'id', 'title', 'content', 'content', 'NULL', 'NULL', 'TRUE'),
     ('task', 'tasks', 'id', 'title', 'details', 'details', 'NULL', 'NULL', 'TRUE'),
     ('thing', 'home_things', 'id', 'title', 'place', 'place', 'next_on::text', 'NULL', 'TRUE'),
+    ('bring', '(SELECT *,created_at AS updated_at FROM bring_items) n', 'id', 'name', 'amount', "''", 'NULL', 'NULL', 'brought_at IS NULL'),
     ('supply', 'supplies', 'id', 'name', 'unit', "''", supplies.ENDS + '::text', 'NULL', 'TRUE'),
     ('gift', "(SELECT DISTINCT ON (user_id,LOWER(name)) * FROM gifts ORDER BY user_id,LOWER(name),day DESC,id DESC) g", 'id', 'name', 'occasion', 'occasion', 'NULL', 'amount::text', 'TRUE'),
     ('chance', 'applications', 'id', 'place', 'role', 'note', 'day::text', 'NULL', "stage NOT IN ('yes','no')"),

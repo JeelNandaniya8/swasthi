@@ -19,6 +19,7 @@ import applications
 import gifts
 import trips
 import supplies
+import bring
 import water
 import week
 from together import read_all
@@ -223,6 +224,12 @@ def done(cur, uid, words, ask, now, zone):
     elif kind in ('more', 'out'):
         known = {one['id']: one for one in supplies.load(cur, uid, today)}
         rows = [{**{key: value for key, value in known[number].items() if key != 'name'}, 'title': known[number]['name'], 'already': kind == 'out' and known[number]['left'] == '0'} for number in meant(cur, {number: one['name'] for number, one in known.items()}, words)]
+        if kind == 'more':
+            # Not one of the jars, or named on the list just as it was said: then it is what was to be brought.
+            exact, here = ' '.join(words).lower(), {one['id']: one for one in bring.waiting(cur, uid)}
+            if not rows or exact not in (row['title'].lower() for row in rows) and exact in (one['name'].lower() for one in here.values()):
+                listed = [{'id': number, 'title': here[number]['name'], 'of': 'bring'} for number in meant(cur, {number: one['name'] for number, one in here.items()}, words)]
+                rows = [row for row in listed if row['title'].lower() == exact] or listed
         if kind == 'more' and ask.get('amount') and not rows:
             # What comes every day came in another amount today.
             rows = coming_daily(cur, uid, words, today)
@@ -443,7 +450,12 @@ def cared(cur, uid, words, ask, now, zone):
                                     for number in (meant(cur, names, words) if words else names) if lives[number]['km']][:SHOWN]}
 
 
-ANSWERS = {'care': cared, 'gift': given, 'chance': chances, 'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
+def to_bring(cur, uid, words, ask, now, zone):
+    """What is still to be brought from the market."""
+    return {'items': [{'title': one['name'], 'amount': one['amount']} for one in bring.waiting(cur, uid)]}
+
+
+ANSWERS = {'bring': to_bring, 'care': cared, 'gift': given, 'chance': chances, 'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
 
 
 def register(app, b):

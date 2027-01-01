@@ -2,7 +2,7 @@
 (function(){
   'use strict';
   const {t,el,own,action,say,more,lights,sentence,field,choices,sheet,watch,small,focus,reload,health}=window.SaathiSky,$=id=>document.getElementById(id);
-  const SHARES=['light','bills','home','supplies','health'];
+  const SHARES=['light','bills','home','supplies','bring','health'];
   let data=null,chosen=null,open=false,editing=null,shared=null,asking=0;const brought=new Set();
   const lang=()=>document.documentElement.lang||'en',zone=()=>window.SaathiClock.zone?.()||undefined;
   const format=(value,options)=>window.SaathiClock.say(value,options,zone());
@@ -85,7 +85,7 @@
     box.hidden=true;const mine=++asking;try{const found=await api('/api/family/'+key+'/shared');if(mine!==asking)return;shared={id:key,found};show()}catch(error){if(mine===asking)toast(t(error.message),'error')}
   }
   function show(){
-    const {bills=[],home=[],supplies=[],health:body}=shared.found,box=$('familyShared'),near=(days,day)=>days===null?'':days<0?t('Waiting since {date}').replace('{date}',plain(day)):days===0?t('Today'):days===1?t('Tomorrow'):plain(day),rows=[];
+    const {bills=[],home=[],supplies=[],bring=[],health:body}=shared.found,box=$('familyShared'),near=(days,day)=>days===null?'':days<0?t('Waiting since {date}').replace('{date}',plain(day)):days===0?t('Today'):days===1?t('Tomorrow'):plain(day),rows=[];
     const plain=day=>new Intl.DateTimeFormat(lang()+'-IN',{timeZone:'UTC',day:'numeric',month:'long'}).format(new Date(day)),part=(label,items)=>{if(items.length)rows.push(el('h3',t(label)),...items)},row=(name,...facts)=>{const line=el('div',null,'sky-row');line.append(name,own(el('span',facts.filter(Boolean).join(', '))));return line};
     part('Bills that are coming',bills.map(item=>row(own(el('b',item.title)),near(item.days,item.day))));
     part('Things at home',home.map(item=>row(own(el('b',item.title)),item.place,near(item.days,item.day))));
@@ -94,6 +94,11 @@
       // Whoever lives near can take it on. It goes into their own Planner, and the other home is not told.
       if(item.days<=7)line.append(action('I will bring it',async()=>{const due=new Date(Math.max(Date.now()+36e5,Date.parse(item.day+'T12:00:00Z'))).toISOString();await api('/api/tasks',{method:'POST',body:JSON.stringify({title:t('Bring {title} for {name}').replace('{title}',()=>item.title).replace('{name}',()=>name).slice(0,180),due_at:due,priority:'medium'})});state.loadedSections?.delete('tasks');state.loadedSections?.delete('today');brought.add(item.id);toast(t('It is in your Planner.'),'success');show()}));
       if(brought.has(item.id))line.lastChild.replaceWith(el('span',t('It is in your Planner.')));return line;
+    }));
+    // What is needed from the market. Whoever is at the shop marks it, and it goes off the list at home too.
+    part('What to bring',bring.map(item=>{
+      const line=row(own(el('b',item.name)),item.amount),turn=on=>async()=>{await api('/api/bring/'+item.id+'/brought',{method:'POST',body:JSON.stringify({brought:on})});item.done=on;show()};
+      if(item.done)line.append(el('span',t('Brought')),action('Undo',turn(false)));else line.append(action('I have brought it',turn(true)));return line;
     }));
     if(body)part('Health card',Object.keys(health.names).flatMap(name=>{const reading=body.readings.find(item=>item.kind===name),value=body.facts[name]||(reading&&[health.shown(reading),health.meal(reading),format(reading.taken_at,{day:'numeric',month:'long'})].filter(Boolean).join(', '));return value?[row(el('b',t(health.names[name])),value)]:[]}));
     if(!rows.length)rows.push(el('p',t('Nothing here yet.'),'family-quiet'));
