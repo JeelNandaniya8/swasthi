@@ -2311,5 +2311,8 @@ window.SaathiI18n.register({
   "A story from {title}.": "{title} से एक कहानी।",
   "{amount} was spent.": "{amount} ख़र्च हुए।",
   "{day}: nothing is written.": "{day}: कुछ नहीं लिखा है।",
-  "{day}: this is what you wrote.": "{day}: आपने यह लिखा है।"
+  "{day}: this is what you wrote.": "{day}: आपने यह लिखा है।",
+  "What you saved is safe.": "आपका सहेजा हुआ सब सुरक्षित है।",
+  "Past tests could not load.": "पिछले टेस्ट खुल नहीं सके।",
+  "Some pages could not load.": "कुछ पन्ने खुल नहीं सके।"
 },'hi');

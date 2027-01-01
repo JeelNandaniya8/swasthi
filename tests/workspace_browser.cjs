@@ -219,6 +219,8 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    assert.equal(searches,1);await page.keyboard.press('Escape');await page.locator('dialog[open]').waitFor({state:'detached'});
    await page.evaluate(()=>openView('mindmaps'));
    await page.waitForFunction(()=>document.querySelector('#workspaceStatusText').textContent.includes('લોડ થયું નથી'));
+   // The notice and the small messages stand over the page, at its foot, where a thumb reaches them.
+   for(const shown of ['#workspaceStatus','#toast']){if(shown==='#toast')await page.evaluate(()=>toast('Saved.'));const at=await page.locator(shown).evaluate(item=>{const box=item.getBoundingClientRect();return {middle:(box.top+box.bottom)/2,bottom:box.bottom,left:box.left,right:box.right,height:innerHeight,width:innerWidth}});assert.ok(at.middle>at.height*.5&&at.bottom<=at.height&&at.left>=0&&at.right<=at.width+1,shown+' must stay at the foot of the screen: '+JSON.stringify(at))}
    await page.locator('#retryWorkspace').click();
    await page.waitForFunction(()=>document.querySelector('#workspaceStatus').hidden);
    assert.equal(requests.filter(url=>url==='/dashboard-mindmaps.js').length,2,'A failed lazy load must be retryable');
