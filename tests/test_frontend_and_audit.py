@@ -246,7 +246,7 @@ def test_service_worker_never_caches_api_responses():
     text = (ROOT / "service-worker.js").read_text(encoding="utf-8")
     assert 'NO_CACHE_PATHS' in text
     assert '"/dashboard"' not in text.split("const APP_SHELL", 1)[1].split("];", 1)[0]
-    assert re.search(r'saathi-shell-v\d+', text)
+    assert re.search(r'saathi-shell-[0-9a-f]+', text)
 
 
 def test_interactive_pages_have_visible_keyboard_focus():

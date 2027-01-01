@@ -1,8 +1,8 @@
-const CACHE_NAME = "saathi-shell-v47";
+const CACHE_NAME = "saathi-shell-c060bb0ceb";
 const APP_SHELL = [
   "/", "/privacy", "/terms",
-  "/limitations", "/support", "/offline.html", "/account-clock.js?v=20270102a", "/away.js?v=20270102a", "/lock.js?v=20270102a", "/manifest.webmanifest",
-  "/saathi-icon.svg", "/public.css?v=20270102a", "/theme.js?v=20260915", "/site-theme.css?v=20260915"
+  "/limitations", "/support", "/offline.html", "/account-clock.js?v=4450194b9d", "/away.js?v=4450194b9d", "/lock.js?v=4450194b9d", "/manifest.webmanifest",
+  "/saathi-icon.svg", "/public.css?v=4450194b9d", "/theme.js?v=4450194b9d", "/site-theme.css?v=4450194b9d"
 ];
 
 // Pages we never want to cache (auth/account pages)
@@ -61,6 +61,14 @@ async function receiveShare(request){
   return Response.redirect('/dashboard'+(words?'#share='+encodeURIComponent(words.slice(0,4000)):'#share-again'),303);
 }
 
+// A free server sleeps when nobody has come for a while, and its host shows a page of its own until it is up, about a minute.
+// Every answer of ours carries the time it took, so an answer without it came from somewhere else.
+const ours=response=>response.type==='opaqueredirect'||(response.headers.get('server-timing')||'').includes('app;dur=');
+async function waking(){
+  const page=await caches.match('/offline.html');if(!page)return null;
+  return new Response((await page.text()).replace('<html ','<html data-waking '),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
+}
+
 self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
@@ -69,13 +77,16 @@ self.addEventListener("fetch", event => {
 
   // Never intercept non-GET, cross-origin, or API requests
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
+  // The sign-in page is never kept, but it waits for a sleeping server like the others.
+  if (request.mode === "navigate" && url.pathname === "/account") return event.respondWith(fetch(request).then(async response => ours(response) ? response : await waking() || response));
   if (NO_CACHE_PATHS.some(p => url.pathname.startsWith(p))) return;
 
   // For navigation requests (page loads): Network-first with cache fallback
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
-        .then(response => {
+        .then(async response => {
+          if (!ours(response)) return await caches.match(request) || await waking() || response;
           // Cache public pages but not authenticated ones
           if (response.ok && !["/dashboard", "/chat"].includes(url.pathname)) {
             const copy = response.clone();

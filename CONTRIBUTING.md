@@ -23,6 +23,7 @@ Set up the project as in the [README](README.md#run-it-yourself). Database tests
 export TEST_DATABASE_URL="postgresql://postgres@localhost/swasthi_test"
 pytest -q
 bash scripts/check_javascript.sh
+python scripts/version_assets.py                      # after changing a script, a style or a page
 SAATHI_UI_REVIEW=1 node tests/workspace_browser.cjs   # needs Playwright, see .github/workflows/ci.yml
 ```
 
