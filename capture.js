@@ -309,10 +309,12 @@
   const $=id=>document.getElementById(id),t=value=>window.SaathiI18n?.t(value)||value;
   const LINE='¶';
   const NAMES={class:'Classes',task:'Task',reminder:'Reminder',meeting:'Meeting',spent:'Spent',reading:'Health',thing:'Home',birthday:'Birthday',came:'Money came in',page:'Journal',bill:'Bill',debt:'Lent and borrowed',person:'Your people',note:'Note',good:'Good moments',story:'Story',dream:'Dreams',sleep:'Sleep',supply:'What runs out'},VIEWS={supply:'supplies',class:'classes',birthday:'people',came:'money',page:'journal',sleep:'sleep',dream:'dreams',story:'stories',debt:'debts',task:'tasks',reminder:'reminders',meeting:'meetings',spent:'money',reading:'body',thing:'home',bill:'bills',person:'people',good:'moments'};
-  let chosen=null,renamed=null,ids={},busy=false,options={},sorting=null,dreams=null,tree=null,asking=false,voiced=false,out=new Set();
+  let chosen=null,renamed=null,ids={},busy=false,options={},sorting=null,dreams=null,tree=null,asking=false,voiced=false,unfound=null,out=new Set();
   const input=()=>$('captureText'),guess=()=>{const now=window.SaathiClock.input(new Date());return parse(input().value.replaceAll(LINE,' '),now)};
   /** A question that one sentence can answer. "What do I have tomorrow" is one too. */
   const answerable=(g,path)=>chosen!==null||g.danger||path&&!path.day&&path.view!=='money'?null:path?.day>=window.SaathiClock.date()?{about:'day',from:path.day}:window.SaathiAnswers?.asked(g.text,window.SaathiClock.input(new Date()),parse)||null;
+  /** "Light bill bhari didhu" says that something is done. Words that fitted nothing here are saved as they are. */
+  const finished=g=>chosen!==null||g.danger||sorting!==null||unfound===g.text?null:window.SaathiDeeds?.did(g.text)||null;
   const when=(day,clock)=>window.SaathiClock.say(day+'T'+(clock||'00:00')+'Z',{weekday:'long',day:'numeric',month:'long',...(clock?{hour:'numeric',minute:'2-digit'}:{})},'UTC');
   function detail(kind,g){
     if(!ready(kind,g))return t(kind==='spent'?'Add how much, for example 40.':kind==='bill'?'Add a date, for example 5 January.':'Add a time, for example tomorrow at 9 am.');
@@ -364,11 +366,11 @@
   function count(list){const n=list.length-out.size;$('captureDetail').textContent=t(n===1?'1 thing will be kept.':'{count} things will be kept.').replace('{count}',new Intl.NumberFormat(document.documentElement.lang||'en').format(n));$('captureSave').textContent=t('Save');$('captureSave').disabled=busy||!n}
   function show(){
     const box=$('capturePreview'),g=guess();if(!g.text){box.hidden=true;$('captureCare').hidden=true;return}
-    const path=chosen===null&&!g.danger?toward(g.text,window.SaathiClock.input(new Date())):null,ask=answerable(g,path),finding=!!ask||!!path||chosen===null&&!g.danger&&asks(g.text),list=finding?null:parted(),kind=finding?null:chosen||g.kind,kinds=['class','task','reminder','meeting','spent','reading','thing','debt','bill','person','birthday','came','note','page','good','story','dream','sleep','supply'].filter(item=>(item!=='supply'||g.lasts)&&(item!=='class'||g.meets&&g.clock)&&(item!=='birthday'||g.birthday)&&(item!=='came'||g.amount&&(kind==='came'||kind==='spent'))&&(item!=='page'||kind==='page'||kind==='note')&&(item!=='sleep'||g.night)&&(item!=='dream'||g.aside)&&(item!=='good'||g.glad)&&(item!=='story'||g.told)&&(item!=='debt'||g.owed)&&(item!=='person'||g.talk||kind==='person')&&(item!=='spent'||g.amount)&&(item!=='reading'||g.reading)&&(item!=='thing'||kind==='thing'));
-    box.hidden=false;$('captureSave').textContent=t(ask?'Ask':finding?'Find it':'Save');$('captureCare').hidden=!g.danger;
+    const path=chosen===null&&!g.danger?toward(g.text,window.SaathiClock.input(new Date())):null,ask=answerable(g,path),deed=ask||path?null:finished(g),finding=!!ask||!!path||!!deed||chosen===null&&!g.danger&&asks(g.text),list=finding?null:parted(),kind=finding?null:chosen||g.kind,kinds=['class','task','reminder','meeting','spent','reading','thing','debt','bill','person','birthday','came','note','page','good','story','dream','sleep','supply'].filter(item=>(item!=='supply'||g.lasts)&&(item!=='class'||g.meets&&g.clock)&&(item!=='birthday'||g.birthday)&&(item!=='came'||g.amount&&(kind==='came'||kind==='spent'))&&(item!=='page'||kind==='page'||kind==='note')&&(item!=='sleep'||g.night)&&(item!=='dream'||g.aside)&&(item!=='good'||g.glad)&&(item!=='story'||g.told)&&(item!=='debt'||g.owed)&&(item!=='person'||g.talk||kind==='person')&&(item!=='spent'||g.amount)&&(item!=='reading'||g.reading)&&(item!=='thing'||kind==='thing'));
+    box.hidden=false;$('captureSave').textContent=t(ask?'Ask':deed?'Mark it done':finding?'Find it':'Save');$('captureCare').hidden=!g.danger;
     each(list);if(list)return;
     $('captureKinds').replaceChildren(...kinds.map(item=>{const button=document.createElement('button');button.type='button';button.dataset.kind=item;button.textContent=t(NAMES[item]);button.setAttribute('aria-pressed',String(item===kind));button.onclick=()=>{chosen=item;show();$('captureKinds').querySelector('[aria-pressed=true]').focus()};return button}));
-    if(finding){$('captureTrees').hidden=$('captureTitle').closest('label').hidden=true;$('captureDetail').textContent=ask?t('Swasthi will answer from what you wrote.'):path?.day?when(path.day):path?t('Swasthi will open {page}.').replace('{page}',t({money:'Money',classes:'Classes',food:'Food',year:'The whole year'}[path.view])):t('Swasthi will look in everything you have kept.');$('captureSave').disabled=busy;return}
+    if(finding){$('captureTrees').hidden=$('captureTitle').closest('label').hidden=true;$('captureDetail').textContent=ask?t('Swasthi will answer from what you wrote.'):deed?t('Swasthi will find it and mark it.'):path?.day?when(path.day):path?t('Swasthi will open {page}.').replace('{page}',t({money:'Money',classes:'Classes',food:'Food',year:'The whole year'}[path.view])):t('Swasthi will look in everything you have kept.');$('captureSave').disabled=busy;return}
     const title=$('captureTitle');trees(kind,g);title.closest('label').hidden=['note','page','reading','good','story','dream','sleep'].includes(kind);title.maxLength=['person','birthday','came','spent','debt','class','supply'].includes(kind)?80:120;if(renamed===null)title.value=kind==='birthday'?g.birthday.name:kind==='person'?g.name:g.title;
     $('captureDetail').textContent=detail(kind,g);$('captureSave').disabled=busy||!ready(kind,g)||kind==='dream'&&!(dreams&&meant(g));
   }
@@ -441,6 +443,12 @@
       event.preventDefault();const g=guess(),kind=chosen||g.kind;const path=chosen===null&&!g.danger?toward(g.text,window.SaathiClock.input(new Date())):null,ask=answerable(g,path);
       if(ask){if(busy)return;busy=true;show();const aloud=voiced;try{const found=await window.SaathiAnswers.answer(ask,g.text,options.api,aloud);busy=false;if(found){voiced=false;clear()}else window.SaathiHub.search(g.text)}catch(error){options.notify(t(error.message),'error')}finally{busy=false;show()}return}
       if(path){clear();if(path.view==='year')return window.SaathiHub.year();window.openView(path.view||'calendar');if(path.day){await window.SaathiTools.load('calendar');await window.SaathiMonth.show(path.day)}return}
+      const deed=finished(g);
+      if(deed){
+        if(busy)return;busy=true;show();const aloud=voiced;
+        try{const found=await window.SaathiDeeds.tell(deed,g.text,{api:options.api,notify:options.notify,changed:view=>options.saved(null,view),aloud});busy=false;if(found===true){voiced=false;clear()}else if(found)unfound=g.text;else{unfound=g.text;options.notify(t('Nothing by that name is here. You can save the words as they are.'),'info')}}
+        catch(error){if(navigator.onLine===false)unfound=g.text;options.notify(t(error.message),'error')}finally{busy=false;show()}return;
+      }
       if(chosen===null&&!g.danger&&asks(g.text)){window.SaathiHub.search(g.text);return}const list=parted();if(list)return all(list);if(busy||!g.text||!ready(kind,g)||kind==='dream'&&!(dreams&&meant(g)))return;
       const title=['note','page','reading','good','story','dream','sleep'].includes(kind)?g.text:$('captureTitle').value.trim();if(!title){$('captureTitle').focus();return}
       busy=true;show();

@@ -11,7 +11,7 @@ all({about:'left'},'how much money do I have left?','ketla paisa bachya che?','�
 all({about:'owed',words:[]},'who owes me money?','kone paisa aapvana che?','કોને પૈસા આપવાના છે?','kisko paise dene hain','किससे पैसे लेने हैं?','ketla udhar che?');
 all({about:'owed',words:['ravi']},'how much does Ravi owe me','Ravi ne ketla paisa aapvana che','Ravi pase thi ketla paisa levana che');
 all({about:'talked',words:['mummy']},'when did I last talk to Mummy?','mummy sathe chhelle kyare vaat thai?','mummy se kab baat hui thi');
-check('મમ્મી સાથે છેલ્લે ક્યારે વાત થઈ?',{about:'talked',words:['મમ્મી']});check('मम्मी से कब बात हुई?',{about:'talked',words:['मम्मी']});
+check('મમ્મી સાથે છેલ્લે ક્યારે વાત થઈ?',{about:'talked',words:['મમ્મી']});check('Rameshbhai sathe chhelle kyare vaat thai?',{about:'talked',words:['ramesh']});check('मम्मी से कब बात हुई?',{about:'talked',words:['मम्मी']});
 all({about:'talked',words:[]},'who should I call?','kone phone karvo joie?'.replace(' joie',''),'કોને ફોન કરવાનો છે?');
 all({about:'coming',kind:'birthday',words:['ba']},"when is Ba's birthday?",'ba no birthday kyare che');check('બાનો જન્મદિવસ ક્યારે છે?',{about:'coming',kind:'birthday'});
 all({about:'coming',kind:'exam',words:[]},'when is my next exam?','pariksha kyare che?','પરીક્ષા ક્યારે છે?','परीक्षा कब है?','exam ma ketla divas baki che?');

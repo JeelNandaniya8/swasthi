@@ -92,3 +92,39 @@ def test_answers_are_private_and_refuse_what_they_do_not_know(db_app):
     with c.session_transaction() as held:
         held.clear()
     assert c.get('/api/answer?about=owed').status_code == 401
+
+
+def test_what_was_done_is_found_by_its_name_and_only_found(db_app):
+    _, c, db = db_app
+    today = datetime.now(ZONE).date()
+    day = lambda away: (today + timedelta(days=away)).isoformat()
+    found = lambda kind, words='': ask(c, 'done', kind=kind, words=words)['items']
+    made(c, '/api/bills', title='Electricity', amount='1450', due_date=day(3), repeats='monthly', remind_days=1)
+    made(c, '/api/bills', title='House rent', amount='8000', due_date=day(1), repeats='monthly', remind_days=1)
+    made(c, '/api/people', name='Ba', phone='', every_days=7, since=day(-12))
+    made(c, '/api/supplies', name='Gas cylinder', unit='', amount='1', used='1', every_days=30, remind_days=3)
+    made(c, '/api/debts', way='lent', name='Ramesh', amount='500', note='', since=day(0))
+    made(c, '/api/tasks', title='Physics lab file')
+    made(c, '/api/food', dishes=[{'name': 'Khichdi'}])
+
+    for words in ('light', 'લાઇટ', 'बिजली', 'electricity'):
+        bill, = found('paid', words)
+        assert (bill['title'], bill['amount'], bill['day'], bill['already']) == ('Electricity', '1450.00', day(3), False), words
+    assert [one['title'] for one in found('paid')] == ['House rent', 'Electricity']
+    assert [one['title'] for one in found('talked', 'બા')] == ['Ba'] and not found('talked', 'ba')[0]['already']
+    gas, = found('more', 'ગેસ')
+    assert (gas['title'], gas['left'], gas['filled'], gas['every_days']) == ('Gas cylinder', '1', '1', 30) and gas['ends_on']
+    assert [(one['title'], one['amount'], one['returned'], one['way']) for one in found('back', 'રમેશ')] == [('Ramesh', '500.00', '0.00', 'lent')]
+    assert [one['title'] for one in found('finished', 'lab file')] == ['Physics lab file']
+    made(c, '/api/supplies', name='Rice', unit='kg', amount='5', used='1', every_days=7, remind_days=3)
+    assert all([one['title'] for one in found('more', words)] == ['Rice'] for words in ('चावल', 'chokha', 'ચોખા', 'રાઇસ'))
+    assert [one['title'] for one in found('ate', 'ખીચડી')] == ['Khichdi']
+    assert all(found(kind, 'zebra') == [] for kind in ('paid', 'talked', 'more', 'ate', 'back', 'finished'))
+
+    # Finding changed nothing. Marking is done at each one's own address, and then it is known.
+    assert c.post(f"/api/bills/{bill['id']}/payment", json={'due_date': bill['day'], 'paid': True}).status_code == 200
+    assert found('paid', 'light')[0]['already'] is True
+    assert c.post(f"/api/people/{found('talked', 'ba')[0]['id']}/talk", json={'answer': 'talked'}).status_code == 200
+    assert found('talked', 'ba')[0]['already'] is True
+    for wrong in ({'kind': 'sold', 'words': 'car'}, {'kind': 'talked'}, {}):
+        assert c.get('/api/answer', query_string={'about': 'done', **wrong}).status_code == 400

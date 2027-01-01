@@ -73,7 +73,25 @@ ba,બા,बा
 dadi,દાદી,दादी
 nani,નાની,नानी
 dada,દાદા,दादा
-school,nishal,શાળા,સ્કૂલ,સ્કુલ,स्कूल'''.splitlines()]
+school,nishal,શાળા,સ્કૂલ,સ્કુલ,स्कूल
+rice,chokha,chawal,ચોખા,चावल
+milk,dudh,doodh,દૂધ,दूध
+oil,tel,તેલ,तेल
+sugar,khand,cheeni,chini,ખાંડ,चीनी,शक्कर
+salt,mithu,namak,મીઠું,नमक
+flour,wheat,atta,aata,ghau,લોટ,ઘઉં,आटा,गेहूँ
+vegetables,vegetable,shaak,shak,sabzi,sabji,શાક,શાકભાજી,सब्ज़ी,सब्जी
+tea,chai,cha,चाय
+soap,sabu,sabun,સાબુ,साबुन
+tablet,tablets,goli,goliyo,ગોળી,ગોળીઓ,गोली,गोलियाँ
+clothes,kapda,kapada,કપડાં,कपड़े
+wife,patni,પત્ની,पत्नी
+husband,pati,પતિ,पति
+brother,bhai,ભાઈ,भाई
+sister,ben,bahen,behen,બહેન,बहन
+friend,mitra,dost,મિત્ર,दोस्त
+homework,gruhkarya,ગૃહકાર્ય,લેસન,गृहकार्य
+book,chopdi,kitab,પુસ્તક,ચોપડી,किताब'''.splitlines()]
 
 
 def other_names(word):
