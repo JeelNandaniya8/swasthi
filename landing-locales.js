@@ -1,7 +1,7 @@
 /* Complete landing copy; translate static labels, never what a visitor writes. */
 (()=>{const catalog={
  "gu": {
-  "Get it on your phone": "ફોનમાં મેળવો",
+  "Download": "ડાઉનલોડ",
   "Get the app": "ઍપ મેળવો",
   "Log in": "લૉગ ઇન",
   "Start free": "મફત શરૂ કરો",
@@ -75,7 +75,7 @@
   "Email": "ઇમેઇલ"
  },
  "hi": {
-  "Get it on your phone": "फ़ोन में पाएँ",
+  "Download": "डाउनलोड",
   "Get the app": "ऐप पाएँ",
   "Log in": "लॉग इन",
   "Start free": "मुफ़्त शुरू करें",
