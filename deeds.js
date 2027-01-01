@@ -85,6 +85,8 @@
     const plan=text&&text.length<=100&&plans(text,read);if(plan)return plan;
     const gone=text&&text.length<=80&&missed(text);if(gone)return gone;
     if(!text||text.split(' ').length>10||NOT.test(text)||OTHER.test(text))return null;
+    // "Aaje su rasoi banavu" asks. Nothing was cooked yet.
+    if(/(?:^| )(?:su|shu|shun|kya|kaun|what|which|શું|कौन|क्या)(?= |$)/u.test(text))return null;
     // A dream that came, a thing about to run out and milk that has run out are not work that was done.
     if(/(?:^| )(?:sapn[aou]|swapna|સપનું|सपना|thav?a+ aa?v[^ ]*|periods?|masik|maasik|hone wal[^ ]*|થવા આવ[^ ]*|होने वाल[^ ]*)(?= |$)/u.test(text))return null;
     const out=ranOut(text);if(out)return out;
@@ -94,7 +96,7 @@
     // "Maths nu chapter 3 puru" has no verb, and it is still done.
     const through=/^(.{3,60}?(?:chapter|unit|assignment|homework|syllabus|paper|project|ચેપ્ટર|પ્રકરણ|હોમવર્ક|चैप्टर|होमवर्क)(?: ?\d{1,3})?) (?:puru|puro|puri|pura|complete|done|over|પૂરું|પૂરો|પૂરી|पूरा|पूरी)$/u.exec(text);if(through){const words=through[1].split(' ').filter(item=>!SMALL.has(item));if(words.length&&words.length<7)return {kind:'finished',words}}
     for(const [kind,said] of DID){
-      if(!said.test(text)||kind==='eased'&&!PAINED.test(text)||kind==='more'&&/%|\d ?\/ ?\d|mathi|માંથી|में से|me se|(?:^| )(?:bills?|બિલ|बिल|marks?|results?|percent|late|ma (?:a+vy|a+vi)[^ ]*|pension|pagar|salary|stipend|scholarship|paisa|paise|rupiya|પેન્શન|પગાર|પૈસા|पेंशन|सैलरी|वेतन|पैसे|पैसा|માર્ક્સ|પરિણામ|नंबर|रिज़ल्ट)(?= |$)/u.test(text))continue;
+      if(!said.test(text)||kind==='eased'&&!PAINED.test(text)||kind==='more'&&/%|\d ?\/ ?\d|mathi|માંથી|में से|me se|(?:^| )(?:bills?|બિલ|बिल|marks?|results?|reports?|rent|bhadu|percent|late|ma (?:a+vy|a+vi)[^ ]*|pension|pagar|salary|stipend|scholarship|paisa|paise|rupiya|પેન્શન|પગાર|પૈસા|पेंशन|सैलरी|वेतन|पैसे|पैसा|માર્ક્સ|પરિણામ|नंबर|रिज़ल्ट)(?= |$)/u.test(text))continue;
       const left=text.replace(said,' ').replace(/(\d)(?=[\p{L}])/gu,'$1 ').split(/\s+/).filter(Boolean),number=left.find(item=>/^\d{1,8}(?:\.\d{1,2})?$/.test(item)),rupees=/₹|\b(?:rs|rupees?|rupiya|rupaye)\b|રૂપિયા|रुपये|रुपए/u.test(text);
       const named=left.filter(item=>!SMALL.has(item)&&item!=='₹'&&!/^\d/.test(item)).map(item=>item.replace(/(?<=[\p{L}\p{M}]{2})(?:ને|નો|ની|નું|ના|એ)$/u,'')),bill=named.some(item=>BILL.test(item));
       if(kind==='paid'){

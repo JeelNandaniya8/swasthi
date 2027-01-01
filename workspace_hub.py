@@ -138,6 +138,7 @@ SOURCES = (
     ('task', 'tasks', 'id', 'title', 'details', 'details', 'NULL', 'NULL', 'TRUE'),
     ('thing', 'home_things', 'id', 'title', 'place', 'place', 'next_on::text', 'NULL', 'TRUE'),
     ('supply', 'supplies', 'id', 'name', 'unit', "''", supplies.ENDS + '::text', 'NULL', 'TRUE'),
+    ('gift', "(SELECT DISTINCT ON (user_id,LOWER(name)) * FROM gifts ORDER BY user_id,LOWER(name),day DESC,id DESC) g", 'id', 'name', 'occasion', 'occasion', 'NULL', 'amount::text', 'TRUE'),
     ('chance', 'applications', 'id', 'place', 'role', 'note', 'day::text', 'NULL', "stage NOT IN ('yes','no')"),
     ('trip', 'trips', 'id', 'place', 'ticket', "''", 'leaves_on::text', 'NULL', 'back_on>=CURRENT_DATE'),
     ('result', 'result_subjects', 'id', 'name', "''", "''", 'NULL', 'NULL', 'TRUE'),
