@@ -19,25 +19,49 @@ def backend(monkeypatch):
 
 @pytest.mark.parametrize('asset', ['experience.css', 'study-desk.css'])
 def test_public_asset_compression_and_revalidation(backend, asset):
-    client = backend.app.test_client()
-    plain = client.get(f'/{asset}?v=test', headers={'Accept-Encoding': 'gzip;q=0'})
-    packed = client.get(f'/{asset}?v=test', headers={'Accept-Encoding': 'gzip'})
+    client, version = backend.app.test_client(), next(iter(backend.asset_addresses()[f'/{asset}']))
+    plain = client.get(f'/{asset}?v={version}', headers={'Accept-Encoding': 'gzip;q=0'})
+    packed = client.get(f'/{asset}?v={version}', headers={'Accept-Encoding': 'gzip'})
     assert plain.status_code == packed.status_code == 200
     assert plain.mimetype == 'text/css'
     assert packed.headers['Content-Encoding'] == 'gzip'
     assert gzip.decompress(packed.data) == plain.data
     assert len(packed.data) < len(plain.data) / 2
     assert 'Accept-Encoding' in packed.headers['Vary']
-    assert 'max-age=604800' in packed.headers['Cache-Control']
+    assert packed.headers['Cache-Control'] == 'public, max-age=2592000, immutable'
+    # A page of the next release that reaches this server must not keep this file under the new address.
+    assert client.get(f'/{asset}?v=next').headers['Cache-Control'] == 'no-cache'
     assert 'app;dur=' in packed.headers['Server-Timing']
     assert 'Content-Encoding' not in plain.headers
-    cached = client.get(f'/{asset}?v=test', headers={'Accept-Encoding': 'gzip', 'If-None-Match': packed.headers['ETag']})
+    cached = client.get(f'/{asset}?v={version}', headers={'Accept-Encoding': 'gzip', 'If-None-Match': packed.headers['ETag']})
     assert cached.status_code == 304
 
 def test_every_script_and_style_has_the_address_of_its_content():
-    # Browsers keep a versioned file for a week, so a changed file must have a new address. Run scripts/version_assets.py.
+    # Browsers keep a versioned file for a month, so a changed file must have a new address. Run scripts/version_assets.py.
     found = subprocess.run([sys.executable, str(ROOT / 'scripts/version_assets.py'), '--check'], capture_output=True, text=True)
     assert found.returncode == 0, found.stdout
+
+
+def test_only_a_changed_file_gets_a_new_address(tmp_path):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('version_assets', ROOT / 'scripts/version_assets.py')
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+    tool.ROOT = tmp_path
+    for name, text in {'a.js': "load('/b.js?v=0')", 'b.js': 'one', 'c.css': 'x', 'page.html': '/a.js?v=0 /c.css?v=0', 'service-worker.js': 'saathi-shell-0 /c.css?v=0'}.items():
+        (tmp_path / name).write_text(text)
+    def settle():
+        tool.fresh.cache_clear()
+        for path, after in list(tool.expected()):
+            path.write_text(after)
+        tool.fresh.cache_clear()
+        assert list(tool.expected()) == []
+        return [re.search(name + r'\?v=(\w+)', (tmp_path / 'page.html').read_text())[1] for name in ('a.js', 'c.css')]
+    first = settle()
+    (tmp_path / 'b.js').write_text('two')
+    second = settle()
+    # What loads the changed file changes with it. What has nothing to do with it stays on the phone.
+    assert first[0] != second[0] and first[1] == second[1]
 
 
 def test_private_data_and_service_worker_are_not_compressed_or_cached(backend):
@@ -45,17 +69,18 @@ def test_private_data_and_service_worker_are_not_compressed_or_cached(backend):
     for path in ['/api/me', '/account', '/service-worker.js']:
         response = client.get(path, headers={'Accept-Encoding': 'gzip'})
         assert 'Content-Encoding' not in response.headers
-        assert 'max-age=604800' not in response.headers.get('Cache-Control', '')
+        assert 'immutable' not in response.headers.get('Cache-Control', '')
 
 
 def test_keyboard_viewport_asset_is_available_without_reading_account_data(backend, monkeypatch):
     def no_database():
         raise AssertionError('A public layout controller must not read account data')
     monkeypatch.setattr(backend, 'get_db', no_database)
-    response = backend.app.test_client().get('/chat-viewport.js?v=test')
+    version = next(iter(backend.asset_addresses()['/chat-viewport.js']))
+    response = backend.app.test_client().get(f'/chat-viewport.js?v={version}')
     assert response.status_code == 200 and response.mimetype == 'text/javascript'
     assert backend.app.test_client().get('/vendor/anek-latin.woff2').headers['Cache-Control'] == 'public, max-age=2592000'
-    assert 'max-age=604800' in response.headers['Cache-Control']
+    assert 'immutable' in response.headers['Cache-Control']
 
 def test_user_context_is_reused_only_in_same_authenticated_request(backend, monkeypatch):
     class Cursor:

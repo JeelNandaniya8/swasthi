@@ -200,7 +200,7 @@ for(const text of ['plan trip to Goa in may','I may call Ba','march past practic
 check('sir e 20 tarikh sudhi project submit karva kahyu',{day:'2027-01-20',title:'sir e project submit karva kahyu'});
 // Money put in a hand is lent, unless it went to someone who sells something.
 for(const [text,title,way] of [['Ravi ne 500 aapya','Ravi','lent'],['gave Ravi 500','Ravi','lent'],['रवि को 500 दिए','रवि','lent'],['Ravi pase thi 500 lidha','Ravi','took']])check(text,{kind:'debt',title,amount:'500',owed:{way,note:''}});
-check('doodhwala ne 300 aapya',{kind:'spent',title:'doodhwala',amount:'300'});check('milkman ne 300 aapya',{kind:'spent',amount:'300'});check('Ba ne 2 goli aapi',{kind:'task'});check('Ravi e 500 pacha aapya',{owed:null});
+check('doodhwala ne 300 aapya',{kind:'spent',title:'doodhwala',amount:'300'});check('milkman ne 300 aapya',{kind:'spent',amount:'300'});check('Ba ne 2 goli aapi',{kind:'page'});check('Ravi e 500 pacha aapya',{owed:null});
 for(const text of ["I can't sleep",'mane uundh nathi aavti','મને ઊંઘ નથી આવતી','मुझे नींद नहीं आ रही'])check(text,{kind:'page'});
 check('idea: open a small library',{kind:'note'});
 // How much there is and how fast it goes is a count that runs down. A plan to do something is not.
@@ -348,3 +348,5 @@ for(const text of ['papa ne chest pain che','papa ne chhati ma dukhe che']){cons
 for(const text of ['mummy ne 9 vage goli aapvani che','bhai ne 2000 aapya','papa no phone aavyo','baby ne rasi apavvani che 15 tarikhe','mane tav che','bp 130/80'])assert.notEqual(parse(text,now).kind,'kin',text);
 // A price, wages given early, the weather, a quarrel and a date long gone.
 for(const [text,kind,amount=null] of [['kamvali ne 500 upad aapyo','spent',500],['ek kilo tameta 40 rupiya','spent',40],['ghare jhagdo thay che roj','page'],['aaje thandi bov che','page'],['dadi ni umar 78 che','note'],['mara lagan ni tarikh 12 feb 2015','note']]){const got=parse(text,now);assert.equal(got.kind,kind,text);if(amount)assert.equal(Number(got.amount),amount,text)}
+// What is over or how a thing stands is told. What broke, ran out or is not done yet still waits.
+for(const [text,kind] of [['physics nu chapter 4 puru thayu','page'],['internet bandh che','page'],['light nathi 2 kalak thi','page'],['ek kavita lakhi aaje','page'],['dudhvado aaje nathi aavyo','page'],['aaje koi sathe vat nathi kari','page'],['attendance 70 percent che','page'],['mess bandh che ravivare','task'],['Ravi ne notes aapvani che','task'],['saree 3000 ni lidhi lagna mate','spent'],['I spent 250 on lunch with Riya','spent'],['chokra ni school fee 6000 bhari','spent'],['roommate ae mara 200 levana che','debt'],['maru dream che doctor banvanu','wish'],['tv nu remote sofa niche che','thing'],['ghutan no dukhavo vadhi gayo che','ache'],['pag ma soja che','ache']])assert.equal(parse(text,now).kind,kind,text);

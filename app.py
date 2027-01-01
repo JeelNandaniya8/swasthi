@@ -334,6 +334,16 @@ def database_busy(error):
     return response
 
 
+@lru_cache(maxsize=1)
+def asset_addresses():
+    """The version each script and style has now, as the pages and scripts of this very release name them."""
+    known = {}
+    for path in [*PROJECT_ROOT.glob("*.html"), *PROJECT_ROOT.glob("*.js")]:
+        for name, version in re.findall(r"(/[\w./-]+\.(?:js|css))\?v=([0-9a-z]+)", path.read_text(encoding="utf-8")):
+            known.setdefault(name, set()).add(version)
+    return known
+
+
 @app.after_request
 def add_security_headers(response):
     started = getattr(g, "request_started", None)
@@ -342,7 +352,8 @@ def add_security_headers(response):
     # An address with a version never changes its content: a new version has a new address.
     # Only public source assets: never compress/cache private pages, APIs or streams.
     if response.status_code in (200, 304) and request.path.endswith((".css", ".js")) and not request.path.startswith("/api/") and request.path != "/service-worker.js":
-        response.headers["Cache-Control"] = "public, max-age=604800, stale-while-revalidate=2592000" if request.args.get("v") else "no-cache"
+        # While a new version is being put up, a new page can reach the old server. Only the right pair is kept.
+        response.headers["Cache-Control"] = "public, max-age=2592000, immutable" if request.args.get("v") and request.args["v"] in asset_addresses().get(request.path, ()) else "no-cache"
         response.vary.add("Accept-Encoding")
         if response.status_code == 200 and request.method == "GET" and request.accept_encodings["gzip"] > 0 and not response.headers.get("Content-Encoding"):
             response.direct_passthrough = False

@@ -374,7 +374,7 @@ button.day-line { min-height: 44px; }
 .workspace-polish.study-desk .day-sky .day-note { max-width: 46ch; margin: 0; padding: 4px 0; color: inherit; font-size: calc(22px*var(--text,1)); line-height: 1.4; }
 .day-choices { display: flex; flex-wrap: wrap; gap: 10px 12px; margin-top: 18px; }
 .workspace-polish.study-desk .day-choice { min-height: 50px; margin: 0; padding: 0 20px; border: 1.5px solid var(--sky-ink); border-radius: 10px; background: transparent; color: var(--sky-ink); font-size: calc(18px*var(--text,1)); font-weight: 500; }
-.workspace-polish.study-desk .day-brief>.day-choice { margin-top: 18px; }
+.workspace-polish.study-desk .day-brief>.day-choice { margin-top: 18px; } .workspace-polish.study-desk .day-brief>.day-line[hidden] { display: none; }
 .workspace-polish.study-desk .day-choices .day-choice:first-child,.workspace-polish.study-desk .day-brief>.day-choice,.workspace-polish.study-desk .day-choice:hover { background: var(--sky-ink); color: var(--sky-a); }
 .workspace-polish.study-desk .day-choices .day-plain:only-child { padding: 0; }
 .workspace-polish.study-desk .day-plain { min-height: 50px; padding: 0 8px; border: 0; background: transparent; color: var(--sky-ink); font-size: calc(18px*var(--text,1)); text-decoration: underline; text-underline-offset: 4px; }

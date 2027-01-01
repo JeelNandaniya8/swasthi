@@ -139,7 +139,7 @@
     for(const [key,value] of Object.entries(values||{}))text=text.replace('{'+key+'}',value);
     const [before,after]=text.split('{title}');line.append(document.createTextNode(before));
     if(after!==undefined){const title=node('b',item.title);title.setAttribute('data-user-content','');line.append(title,document.createTextNode(after))}
-    if(item){line.type='button';line.classList.add('day-moment',item.kind);line.onclick=()=>item.kind==='task'||item.kind==='exam'?openItem({kind:item.kind,id:item.id}):state.openView({bill:'bills',festival:'calendar',person:'people',meeting:'meetings',family:'family',trip:'trips',chance:'applications'}[item.kind]||'reminders')}
+    if(item){line.type='button';line.classList.add('day-moment',item.kind);line.onclick=()=>item.kind==='task'||item.kind==='exam'?openItem({kind:item.kind,id:item.id}):state.openView({bill:'bills',festival:'calendar',person:'people',meeting:'meetings',family:'family',trip:'trips',chance:'applications',kin:'kin'}[item.kind]||'reminders')}
     return line;
   }
   // A star keeps its place for as long as its task stays finished. Stars that would sit behind words step back.
@@ -196,6 +196,7 @@
     return clock().fromInput(next.toISOString().slice(0,10)+clock().input(at).slice(10));
   }
   const narrow=window.matchMedia?.('(max-width:780px)')||{matches:false};
+  let unfolded=false;
   function renderBrief(minute){
     const box=document.getElementById('dayBrief'),data=latestToday;if(!box||!data)return;box.setAttribute('aria-label',t('Your day'));
     if(closing&&looking===null){renderClosing(box);return}
@@ -225,6 +226,9 @@
     if(looking===null&&minute>=300&&minute<720&&ahead.length&&free<1260)lines.push(briefLine('After {time}, the day is yours.',null,{time:clockLabel(free)}));
     if(looking===null&&evening(minute)&&unfinished().length)lines.push(button('Close the day',()=>{hush();closing=true;renderClosing(box,true)},'day-choice'));
     const listen=looking===null&&hearButton(box);
+    // A full day can be many lines. The nearest stand first, and the rest wait behind one press. Reading aloud says them all.
+    const told=lines.filter(line=>line.matches('.day-line')),keep=narrow.matches?5:7;
+    if(!unfolded&&told.length>keep+1){const rest=told.slice(keep),all=button(t('And {count} more').replace('{count}',rest.length),()=>{unfolded=true;renderBrief(minute);rest.length&&box.querySelectorAll('.day-line')[keep]?.focus()},'day-line day-moment');for(const line of rest)line.hidden=true;lines.splice(lines.indexOf(rest.at(-1))+1,0,all)}
     box.replaceChildren(...lines,...(listen?[listen]:[]));clearWords();
   }
   // Reading the day aloud stays on the device, and is offered only when it has a voice for this language.
