@@ -71,7 +71,10 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 </tr>
 <tr>
 <td><img src="docs/images/supplies.webp" alt="What runs out. Seven glass jars of golden light on two kitchen shelves; BP tablets is almost empty and there is enough for today."><br><b>What runs out.</b> Every jar holds as much light as what is left. Swasthi knows the day it ends, and says so before that.</td>
-<td><img src="docs/images/year.webp" alt="The whole year. Trails of light circle one still star: people nearest the middle, then good moments, habits, home and work, with the names of twelve months around them."><br><b>The whole year.</b> The sky with the shutter left open. Everything you finished leaves a line of light around one still star, and the people you talked with are nearest to it.</td>
+<td><img src="docs/images/daily.webp" alt="Comes every day. A printed month hangs on a green kitchen wall; two days are crossed in red pencil, one is ringed in blue, and the milk for December comes to 3,689 rupees."><br><b>Comes every day.</b> The calendar on the kitchen wall. Only the day that was different is marked, and the month adds itself up.</td>
+</tr>
+<tr>
+<td colspan="2"><img src="docs/images/year.webp" alt="The whole year. Trails of light circle one still star: people nearest the middle, then good moments, habits, home and work, with the names of twelve months around them."><br><b>The whole year.</b> The sky with the shutter left open. Everything you finished leaves a line of light around one still star, and the people you talked with are nearest to it.</td>
 </tr>
 </table>
 
@@ -115,6 +118,7 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 - **Notes.** A thought is like a bird: write it down and it stays. Each one sits on its wire at the hour it came.
 - **Home.** Where the passport is, when the gas is due, when a warranty ends. Each thing is a window in a house at dusk that lights as its day comes near.
 - **What runs out.** Write "30 BP tablets, 2 a day" or "1 gas cylinder, 1 a month" and each becomes a jar of light that falls a little every day. Swasthi tells you before the last one, shows the day in your calendar, and answers "gas kyare khutshe?". It only counts. It never says how much to take.
+- **What comes every day.** Milk, the paper, someone who helps at home. Say "milk 2 litre daily at 60" once, then only what was different: "aaje bai nathi aavi" puts a red cross on today. The month adds itself up, "dudh no hisab" answers in one sentence, and settling it writes the money too. A helper's pay is never cut by Swasthi.
 - **Food.** "What shall we eat?" is asked in every home, every day. The moon is a thali, each dish your home knows is a bowl on it, and the one that has waited longest is offered first. No calories and no diets.
 - **Keys for home.** Who to call, where the papers are, which bank, what gets paid by itself. Hang a key for each thing only you know, print one page for the cupboard, and your family never has to ask. Swasthi refuses passwords and full numbers, and once a year it asks whether a key is still true.
 - **Health.** Write "BP 130/85" or "sugar 142 after lunch" and it is kept beside your blood group, allergies and medicines. At the clinic the last seven readings stand as one small line, each with its number and its day. Swasthi never says whether a number is good or bad. That is the doctor's work.

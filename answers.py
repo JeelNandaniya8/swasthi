@@ -13,6 +13,7 @@ import household
 import money
 import month
 import people
+import daily
 import supplies
 import water
 import week
@@ -20,7 +21,7 @@ from together import read_all
 from workspace_hub import other_names, search_pattern
 
 READINGS = ('pressure', 'sugar', 'weight', 'temperature', 'oxygen')
-DEEDS = ('off', 'move', 'out', 'paid', 'talked', 'more', 'ate', 'back', 'finished', 'eased')
+DEEDS = ('off', 'move', 'out', 'away', 'paid', 'talked', 'more', 'ate', 'back', 'finished', 'eased')
 COMING = ('plan', 'bill', 'birthday', 'exam', 'meeting', 'class', 'supply')
 WIDEST = timedelta(days=366)
 SHOWN = 4
@@ -218,6 +219,11 @@ def done(cur, uid, words, ask, now, zone):
     elif kind in ('more', 'out'):
         known = {one['id']: one for one in supplies.load(cur, uid, today)}
         rows = [{**{key: value for key, value in known[number].items() if key != 'name'}, 'title': known[number]['name'], 'already': kind == 'out' and known[number]['left'] == '0'} for number in meant(cur, {number: one['name'] for number, one in known.items()}, words)]
+        if kind == 'more' and ask.get('amount') and not rows:
+            # What comes every day came in another amount today.
+            rows = coming_daily(cur, uid, words, today)
+    elif kind == 'away':
+        rows = coming_daily(cur, uid, words, today)
     elif kind == 'ate':
         known = {one['id']: one for one in food.dishes(cur, uid)}
         rows = [{'id': number, 'title': known[number]['name']} for number in meant(cur, {number: one['name'] for number, one in known.items()}, words)]
@@ -241,6 +247,11 @@ def done(cur, uid, words, ask, now, zone):
         rows += [{'id': row['id'], 'title': row['name'], 'of': 'habit', 'already': row['already']} for row in cur.fetchall()]
         rows = rows[:6]
     return {'kind': kind, 'items': rows}
+
+
+def coming_daily(cur, uid, words, today):
+    known = {one['id']: one for one in daily.load(cur, uid, today) if not one['ended_on']}
+    return [{'id': number, 'title': known[number]['name'], 'unit': known[number]['unit'], 'monthly': known[number]['monthly'], 'of': 'daily'} for number in meant(cur, {number: one['name'] for number, one in known.items()}, words)]
 
 
 def planned(cur, uid, words, of, today, zone, moving):
@@ -364,7 +375,18 @@ def drank(cur, uid, words, ask, now, zone):
     return water.drunk(cur, uid, now.astimezone(zone).date())
 
 
-ANSWERS = {'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
+def every_day(cur, uid, words, ask, now, zone):
+    """What the milk comes to this month, or how many days someone did not come."""
+    today = now.astimezone(zone).date()
+    wanted = day_of(ask.get('from')).replace(day=1) if ask.get('from') else today.replace(day=1)
+    if not today - timedelta(days=366) <= wanted <= today:
+        raise ValueError('Choose a valid date.')
+    known = {one['id']: one for one in daily.load(cur, uid, today, wanted) if one['days']}
+    rows = [known[number] for number in (meant(cur, {number: one['name'] for number, one in known.items()}, words) if words else known)]
+    return {'month': wanted.isoformat()[:7], 'items': [{'title': one['name'], **{key: one[key] for key in ('id', 'unit', 'monthly', 'count', 'came', 'away', 'total')}} for one in rows[:SHOWN]]}
+
+
+ANSWERS = {'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
 
 
 def register(app, b):
