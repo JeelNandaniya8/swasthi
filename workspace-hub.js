@@ -10,13 +10,14 @@
   async function openItem(item){
     if(item.kind==='conversation'){location.href='/chat?conversation='+item.id;return}
     if(item.kind==='note'){await window.SaathiWorkspace.openNote(item.id);return}
+    if(item.kind==='moment'){await state.openView('moments');window.SaathiMoments?.show({id:item.id,words:item.title,day:item.excerpt});return}
     if(state.openTask){await state.openTask(item.id);return}
     location.href='/dashboard?task='+item.id+'#tasks';
   }
   function search(){
     if(!state.user)return;
-    const d=dialog('Search your workspace'),input=node('input'),list=node('div',null,'hub-results'),message=node('p',t('Search chats, notes and tasks.'),'helper');
-    input.type='search';input.maxLength=100;input.placeholder=t('Search chats, notes and tasks.');input.setAttribute('aria-label',t('Search your workspace'));message.setAttribute('role','status');
+    const d=dialog('Search your workspace'),input=node('input'),list=node('div',null,'hub-results'),message=node('p',t('Search chats, notes, tasks and good moments.'),'helper');
+    input.type='search';input.maxLength=100;input.placeholder=t('Search chats, notes, tasks and good moments.');input.setAttribute('aria-label',t('Search your workspace'));message.setAttribute('role','status');
     d.append(input,message,list);let timeout,controller,sequence=0;
     async function run(){
       const query=input.value.trim(),turn=++sequence;controller?.abort();list.replaceChildren();
@@ -24,7 +25,7 @@
       controller=new AbortController();message.textContent=t('Searching…');
       try{const data=await state.api('/api/workspace/search?q='+encodeURIComponent(query),{signal:controller.signal});if(turn!==sequence||!d.open)return;
         message.textContent=data.items.length?t('Results from your account.'):t('No matching items.');
-        for(const item of data.items){const entry=node('button',null,'hub-result');entry.type='button';entry.append(node('small',t({conversation:'Conversation',note:'Note',task:'Task'}[item.kind])),node('strong',item.title),node('span',item.excerpt));entry.onclick=()=>{d.close();openItem(item).catch(error=>state.notify(t(error.message),'error'))};list.append(entry)}
+        for(const item of data.items){const entry=node('button',null,'hub-result');entry.type='button';entry.append(node('small',t({conversation:'Conversation',note:'Note',task:'Task',moment:'Good moments'}[item.kind])),node('strong',item.title),node('span',item.kind==='moment'?new Intl.DateTimeFormat((document.documentElement.lang||'en')+'-IN',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'}).format(new Date(item.excerpt)):item.excerpt));entry.onclick=()=>{d.close();openItem(item).catch(error=>state.notify(t(error.message),'error'))};list.append(entry)}
       }catch(error){if(error.name!=='AbortError'&&turn===sequence)showError(message,error)}
     }
     input.oninput=()=>{clearTimeout(timeout);controller?.abort();sequence++;timeout=setTimeout(run,250)};
@@ -245,7 +246,7 @@
   }
   // Words built from counts and dates need another pass once a language file arrives.
   let latestToday=null;
-  function relabel(){if(latestToday)renderToday(latestToday);window.SaathiBills?.render();window.SaathiMoney?.render();window.SaathiBody?.render();window.SaathiCare?.render();window.SaathiHome?.render();window.SaathiFamily?.render();window.SaathiMonth?.render();window.SaathiWeek?.render();window.SaathiKnown?.render();window.SaathiSelf?.render();window.SaathiStudy?.render();window.SaathiTests?.render();window.SaathiMaps?.render();window.SaathiPeople?.render();window.SaathiUrgent?.render();window.SaathiReal?.render?.();window.SaathiClasses?.render();window.SaathiDebts?.render();window.SaathiDreams?.render();window.SaathiMeetings?.render();window.SaathiCapture?.show();window.SaathiPlans?.relabel();window.SaathiWorkspace?.relabel?.()}
+  function relabel(){if(latestToday)renderToday(latestToday);window.SaathiBills?.render();window.SaathiMoney?.render();window.SaathiBody?.render();window.SaathiCare?.render();window.SaathiHome?.render();window.SaathiFamily?.render();window.SaathiMonth?.render();window.SaathiWeek?.render();window.SaathiKnown?.render();window.SaathiSelf?.render();window.SaathiStudy?.render();window.SaathiTests?.render();window.SaathiMaps?.render();window.SaathiPeople?.render();window.SaathiUrgent?.render();window.SaathiReal?.render?.();window.SaathiClasses?.render();window.SaathiDebts?.render();window.SaathiDreams?.render();window.SaathiMoments?.render();window.SaathiMeetings?.render();window.SaathiCapture?.show();window.SaathiPlans?.relabel();window.SaathiWorkspace?.relabel?.()}
   // Simple view: the people to call, as buttons a thumb cannot miss. After a call it asks once whether they talked.
   let calling=null;
   function renderPlain(data){
@@ -287,7 +288,8 @@
       away:['The internet went away for a while. Your week can stay on this phone for next time.','Keep it here',async()=>{const kept=await window.SaathiAway.keep(true,state.user.id);state.notify(t(kept?'Your week now opens without the internet too.':'This phone could not keep it.'),kept?'success':'error');box.hidden=true;awaySwitch()}]
     },way=ways[item.kind];if(!way){box.hidden=true;return}
     const words=node('p',null,'noticed-words');window.SaathiSky.say(words,way[0],{count:String(item.count??''),what:document.createTextNode(t(names[item.what]||'').toLocaleLowerCase()),title:item.title||''});
-    box.replaceChildren(words,button(way[1],way[2],'sky-link noticed-way'),button('Not now',()=>{try{localStorage.setItem(HUSHED,JSON.stringify({...hushed,last:today,[key(item)]:today}))}catch(_){}box.hidden=true;document.getElementById('captureText')?.focus({preventScroll:true})},'sky-link'));
+    const light=item.light?[button('Read something good you kept',async()=>{await state.openView('moments');await window.SaathiMoments?.another()},'sky-link')]:[];
+    box.replaceChildren(words,button(way[1],way[2],'sky-link noticed-way'),...light,button('Not now',()=>{try{localStorage.setItem(HUSHED,JSON.stringify({...hushed,last:today,[key(item)]:today}))}catch(_){}box.hidden=true;document.getElementById('captureText')?.focus({preventScroll:true})},'sky-link'));
   }
   function awaySwitch(){
     const box=document.getElementById('keepWeek'),away=window.SaathiAway;if(!box||!away)return;box.checked=away.keeping();

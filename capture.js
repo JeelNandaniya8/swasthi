@@ -127,7 +127,12 @@
     let owed=null;if(!asked&&(amount||/\d/.test(text))&&(hit=find(W.owed))){owed=/borrow|lidh|liye|liya|લીધ|लिए|लिये|लिया/iu.test(hit[0])||/(?:^|\s)(?:pase ?thi|paase ?thi|પાસેથી)(?=\s)/iu.test(original)?'took':'lent';if(!amount&&(hit=find('(\\d[\\d,]{0,9}(?:\\.\\d{1,2})?)')))amount=hit[1].replace(/,/g,'')}
     const talk=has('talk'),meeting=has('meeting');
     const rhythm=typeof repeats==='number'?repeats:{daily:1,weekly:7,monthly:30,yearly:365}[repeats];
-    const kind=kindWord||(owed&&amount?'debt':reading?'reading':stored&&!clock||expires&&day?'thing':spent&&amount&&(!day||day<=today)?'spent':bill&&(day||amount||repeats)?'bill':talk&&repeats&&!clock?'person':meeting&&clock?'meeting':clock||(asked&&day)?'reminder':original.length>140?'note':'task');
+    // A good thing is kept only when the words say so, and never when they also ask for something or carry pain.
+    const begun=/^(?:good(?: thing| moment)?|saru|sari (?:vaat|vat|kshan)|acch?a|acch?i baat|સારું|સારી (?:વાત|ક્ષણ)|अच्छा|अच्छी बात|अच्छा पल)\s*[:\-–]\s*(\S.*)$/iu.exec(original),felt=/^(?:i am |i'm |i feel |so |very |aaje |aje |aaj |આજે |आज )*(?:grateful|thankful|happy|glad) (?:for|that|because) \S|(?:^|[^\p{L}\p{M}])(?:maja aa?vi|majja aa?vi|maza aaya|saru lagyu|acch?a laga|khush thay(?:o|i|a)|મજા આવી|સારું લાગ્યું|ખુશી થઈ|मज़ा आया|मजा आया|अच्छा लगा|खुशी हुई)(?![\p{L}\p{M}])(?! (?:jaa?y|jaa?se|jashe|જાય|જશે))/iu.test(original);
+    // Joy already felt can only belong to the day before, though "kale" and "kal" also mean tomorrow.
+    if((begun||felt)&&day===plus(today,1)&&/(?:^|[^\p{L}\p{M}])(?:kale|kaale|kal|કાલે|ગઈકાલે|कल)(?![\p{L}\p{M}])/iu.test(original))day=plus(today,-1);
+    const glad=!danger&&!asked&&!kindWord&&!clock&&original.length<=280&&(!day||day<=today)&&!reading&&(begun?begun[1]:felt?original:null)||null;
+    const kind=kindWord||(glad&&(begun||!amount)?'good':owed&&amount?'debt':reading?'reading':stored&&!clock||expires&&day?'thing':spent&&amount&&(!day||day<=today)?'spent':bill&&(day||amount||repeats)?'bill':talk&&repeats&&!clock?'person':meeting&&clock?'meeting':clock||(asked&&day)?'reminder':original.length>140?'note':'task');
     if(put){kept=(put[1]||put[2]);kept=kept[0].toLocaleUpperCase()+kept.slice(1)}
     if(kind==='task')find('^(?:'+W.task+')');
     if(kind==='spent')find('(?:par|ma|maate|mate|pe|mein|no|na|પર|માં|માટે|નો|ના|पर|में|का|के)(?=\\s*$)');
@@ -148,17 +153,17 @@
       title=trim(kept.replace(/\s+/g,' ').trim().replace(/^i /iu,'').replace(/(?:^|\s)(?:from|to|ne|ko|se|pase ?thi|paase ?thi|ને|પાસેથી|को|से)(?=\s|$)/giu,' ')).replace(/(?<=[\p{L}\p{M}]{2})ને$/u,'').slice(0,80);
       owed={way:owed,note:about.slice(0,80)};
     }else owed=null;
-    return {kind,title,owed,name:(trim(kept)||title).slice(0,80),day,clock,amount,repeats,every_days:rhythm||7,danger,talk,long,reading,place,text:whole};
+    return {kind,title,owed,name:(trim(kept)||title).slice(0,80),day,clock,amount,repeats,every_days:rhythm||7,danger,talk,long,reading,place,glad,text:whole};
   }
   /** What each choice would save, or null when a date or time is still needed. */
-  function ready(kind,guess){return kind==='debt'?!!(guess.owed&&guess.amount):kind==='bill'||kind==='person'||kind==='note'||kind==='task'||kind==='thing'?kind!=='bill'||!!guess.day:kind==='spent'?!!guess.amount:kind==='reading'?!!guess.reading:!!guess.clock}
+  function ready(kind,guess){return kind==='good'?!!guess.glad:kind==='debt'?!!(guess.owed&&guess.amount):kind==='bill'||kind==='person'||kind==='note'||kind==='task'||kind==='thing'?kind!=='bill'||!!guess.day:kind==='spent'?!!guess.amount:kind==='reading'?!!guess.reading:!!guess.clock}
 
   const api={parse,ready,spoken};
   if(typeof module!=='undefined'){module.exports=api;return}
   // Words shared from another app. They are taken out of the address before anything else can read it.
   try{const shared=/^#share(?:=(.+)|-again)$/.exec(location.hash);if(shared){sessionStorage.setItem('swasthi-shared',shared[1]?decodeURIComponent(shared[1]):'');history.replaceState(null,'',location.pathname+location.search)}}catch(_){}
   const $=id=>document.getElementById(id),t=value=>window.SaathiI18n?.t(value)||value;
-  const NAMES={task:'Task',reminder:'Reminder',meeting:'Meeting',spent:'Spent',reading:'Health',thing:'Home',bill:'Bill',debt:'Lent and borrowed',person:'Your people',note:'Note'},VIEWS={debt:'debts',task:'tasks',reminder:'reminders',meeting:'meetings',spent:'money',reading:'body',thing:'home',bill:'bills',person:'people'};
+  const NAMES={task:'Task',reminder:'Reminder',meeting:'Meeting',spent:'Spent',reading:'Health',thing:'Home',bill:'Bill',debt:'Lent and borrowed',person:'Your people',note:'Note',good:'Good moments'},VIEWS={debt:'debts',task:'tasks',reminder:'reminders',meeting:'meetings',spent:'money',reading:'body',thing:'home',bill:'bills',person:'people',good:'moments'};
   let chosen=null,renamed=null,ids={},busy=false,options={},sorting=null;
   const input=()=>$('captureText'),guess=()=>{const now=window.SaathiClock.input(new Date());return parse(input().value,now)};
   const when=(day,clock)=>{const lang=document.documentElement.lang||'en',at=new Date(day+'T'+(clock||'00:00')+'Z');return new Intl.DateTimeFormat(lang+'-IN',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',...(clock?{hour:'numeric',minute:'2-digit'}:{})}).format(at)};
@@ -172,6 +177,7 @@
     else if(kind==='reading')parts.push(t({pressure:'Blood pressure',sugar:'Blood sugar',temperature:'Temperature',weight:'Weight',oxygen:'Oxygen'}[g.reading.kind])+' '+g.reading.value+(g.reading.second?'/'+g.reading.second:''),t('Today').toLocaleLowerCase());
     else if(kind==='thing'){if(g.place)parts.push(t('Kept: {place}').replace('{place}',g.place));if(g.day)parts.push(when(g.day));if(!parts.length)parts.push(t('Saved as you wrote it.'))}
     else if(kind==='note')parts.push(t('Saved as you wrote it.'));
+    else if(kind==='good')parts.push(t('One flower, for a day that is dark.'));
     else{
       if(g.day)parts.push(when(g.day,kind==='bill'?null:g.clock));else parts.push(t('No date'));
       const word={bill:{monthly:'Every month',yearly:'Every year'},meeting:{weekly:'Every week'},reminder:{daily:'Every day',weekly:'Every week'}}[kind]?.[g.repeats];if(word)parts.push(t(word).toLocaleLowerCase());
@@ -180,10 +186,10 @@
   }
   function show(){
     const box=$('capturePreview'),g=guess();if(!g.text){box.hidden=true;$('captureCare').hidden=true;return}
-    const kind=chosen||g.kind,kinds=['task','reminder','meeting','spent','reading','thing','debt','bill','person','note'].filter(item=>(item!=='debt'||g.owed)&&(item!=='person'||g.talk||kind==='person')&&(item!=='spent'||g.amount)&&(item!=='reading'||g.reading)&&(item!=='thing'||kind==='thing'));
+    const kind=chosen||g.kind,kinds=['task','reminder','meeting','spent','reading','thing','debt','bill','person','note','good'].filter(item=>(item!=='good'||g.glad)&&(item!=='debt'||g.owed)&&(item!=='person'||g.talk||kind==='person')&&(item!=='spent'||g.amount)&&(item!=='reading'||g.reading)&&(item!=='thing'||kind==='thing'));
     box.hidden=false;$('captureCare').hidden=!g.danger;
     $('captureKinds').replaceChildren(...kinds.map(item=>{const button=document.createElement('button');button.type='button';button.dataset.kind=item;button.textContent=t(NAMES[item]);button.setAttribute('aria-pressed',String(item===kind));button.onclick=()=>{chosen=item;show();$('captureKinds').querySelector('[aria-pressed=true]').focus()};return button}));
-    const title=$('captureTitle');title.closest('label').hidden=kind==='note'||kind==='reading';title.maxLength=['person','spent','debt'].includes(kind)?80:120;if(renamed===null)title.value=kind==='person'?g.name:g.title;
+    const title=$('captureTitle');title.closest('label').hidden=['note','reading','good'].includes(kind);title.maxLength=['person','spent','debt'].includes(kind)?80:120;if(renamed===null)title.value=kind==='person'?g.name:g.title;
     $('captureDetail').textContent=detail(kind,g);$('captureSave').disabled=busy||!ready(kind,g);
   }
   function request(kind,g,title,client_id){
@@ -198,6 +204,7 @@
       reading:()=>['/api/body/readings',{...g.reading}],
       thing:()=>['/api/home',{title:title.slice(0,120),place:g.place||'',next_on:g.day||null,every_months:null,remind_days:g.day?7:null}],
       person:()=>['/api/people',{name:title,phone:'',every_days:g.every_days,since:window.SaathiClock.date()}],
+      good:()=>['/api/moments',{words:g.glad,day:g.day||window.SaathiClock.date()}],
       note:()=>['/api/quick-notes',{title:g.text.slice(0,60),content:g.text}]
     }[kind]().map((part,index)=>index?{...part,client_id}:part);
   }
@@ -214,14 +221,14 @@
     input().oninput=()=>{chosen=null;renamed=null;if(!input().value.trim()&&sorting!==null){sorting=null;waiting()}show()};$('captureTitle').oninput=event=>{renamed=event.target.value};
     form.onsubmit=async event=>{
       event.preventDefault();const g=guess(),kind=chosen||g.kind;if(busy||!g.text||!ready(kind,g))return;
-      const title=kind==='note'||kind==='reading'?g.text:$('captureTitle').value.trim();if(!title){$('captureTitle').focus();return}
+      const title=['note','reading','good'].includes(kind)?g.text:$('captureTitle').value.trim();if(!title){$('captureTitle').focus();return}
       busy=true;show();
       try{
         // The same words keep one id, so a retry after a lost reply cannot save twice.
         const [url,body]=request(kind,g,title,'');const key=url+JSON.stringify(body);body.client_id=ids[key]??=crypto.randomUUID();
         await options.api(url,{method:'POST',body:JSON.stringify(body)});
         if(sorting!==null){window.SaathiAway.later.drop(sorting);sorting=null}
-        busy=false;clear();waiting();options.notify(t('Saved in {place}.').replace('{place}',t({task:'Planner',reminder:'Reminders',meeting:'Meetings',spent:'Money',reading:'Health',thing:'Home',bill:'Bills',debt:'Lent and borrowed',person:'Your people',note:'Notes'}[kind])),'success');input().focus();await options.saved(kind,VIEWS[kind]);
+        busy=false;clear();waiting();options.notify(t('Saved in {place}.').replace('{place}',t({task:'Planner',reminder:'Reminders',meeting:'Meetings',spent:'Money',reading:'Health',thing:'Home',bill:'Bills',debt:'Lent and borrowed',person:'Your people',note:'Notes',good:'Good moments'}[kind])),'success');input().focus();await options.saved(kind,VIEWS[kind]);
       }catch(error){
         // Without the internet the words stay on this phone, to be sorted later.
         if(navigator.onLine===false&&window.SaathiAway?.later.add(g.text)){sorting=null;clear();waiting();options.notify(t('No internet now. Your words are kept on this phone.'),'info')}

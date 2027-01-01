@@ -1165,6 +1165,24 @@ html[data-view="simple"] .workspace-polish.study-desk .back-to-today:not([hidden
 @media (max-width:780px) { #debtsStage { min-height: 440px; } }
 @media (forced-colors:active) { .light.boat i::before { background: CanvasText; } .debt-river .ripple { stroke: CanvasText; } }
 
+/* Good moments: parijat, which opens only in the dark. */
+.sky-page[data-scene="moments"] { background: linear-gradient(180deg,#070c18 0%,#101c33 48%,#1b2f3c 80%,#1a2f2c 100%); }
+.sky-page[data-scene="moments"]::after { box-shadow: none; } #momentsStage { align-self: stretch; }
+.moment-art .far { fill: #0f2026; } .moment-art .near { fill: #050d0f; } .moment-art .wood { fill: #3b3230; } .moment-art .twig { fill: none; stroke: #3b3230; stroke-width: 2; stroke-linecap: round; } .moment-art .leaf { fill: #24493c; } .moment-art .bud { fill: #e9ecdf; }
+.moment-art .petals path { fill: #f4f2ea; } .moment-art .heart { fill: #ff9a4a; } .moment-art .air { fill: url(#parijatAir); opacity: .5; }
+.moment-art .chosen .petals path { fill: #fff; } .moment-art .chosen .air { opacity: 1; transform: scale(1.7); } .moment-art .chosen .petals { filter: drop-shadow(0 0 10px rgb(255 226 180/.8)); }
+.moment-art .opening :is(.petals,.heart,.air) { animation: parijat-open 2.2s cubic-bezier(.2,.8,.3,1) both; } @keyframes parijat-open { from { transform: scale(.05) rotate(-70deg); } }
+@media (prefers-reduced-motion:reduce) { .moment-art .opening :is(.petals,.heart,.air) { animation: none; } }
+#momentsTitle.long { font-size: clamp(22px,2.6vw,32px); line-height: 1.4; } #momentsTitle { overflow-wrap: anywhere; }
+.workspace-polish.study-desk .moment-write { display: grid; gap: 14px; justify-items: start; margin-top: 18px; max-width: 30em; } .workspace-polish.study-desk .moment-write[hidden] { display: none; }
+.workspace-polish.study-desk .moment-write textarea { width: 100%; min-height: 78px; padding: 8px 2px; border: 0; border-bottom: 1.5px solid #ffb774; border-radius: 0; background: none; color: #fff; font: inherit; font-size: calc(20px*var(--text,1)); line-height: 1.5; resize: none; field-sizing: content; }
+.workspace-polish.study-desk .moment-write textarea::placeholder { color: #a9bac4; opacity: 1; }
+/* The flower itself is drawn behind; this is the part a finger or a keyboard can reach. */
+.light.parijat { min-height: 48px; transition: none; border-radius: 50%; } .light.parijat i { height: 48px; } .light.parijat i::before { content: none; } .light.parijat :is(b,small) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#momentsRows { margin-top: 0; padding-top: 30px; } #momentsOlder { margin-top: 18px; }
+@media (max-width:780px) { #momentsStage { min-height: 360px; } }
+@media (forced-colors:active) { .moment-art .petals path { fill: CanvasText; } .moment-art .twig { stroke: CanvasText; } }
+
 /* Dreams: trees on a hill before sunrise. They grow with what is put aside, and light up when they are ready. */
 .sky-page[data-scene="dreams"] { background: linear-gradient(180deg,#0a1020 0%,#1d2a47 46%,#5a4a63 76%,#a8735f 92%); }
 .sky-page[data-scene="dreams"]::after { box-shadow: none; } #dreamsStage { align-self: stretch; }

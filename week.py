@@ -21,6 +21,7 @@ FINISHED = '''SELECT * FROM (
     UNION ALL SELECT 'practice',q.topic,a.created_at,NULL FROM mock_test_attempts a JOIN mock_tests q ON q.id=a.test_id WHERE a.user_id=%(uid)s AND a.created_at>=%(since)s AND a.created_at<%(until)s
     UNION ALL SELECT 'focus',COALESCE(t.title,''),f.created_at,NULL FROM focus_sessions f LEFT JOIN tasks t ON t.id=f.task_id WHERE f.user_id=%(uid)s AND f.status='completed' AND f.created_at>=%(since)s AND f.created_at<%(until)s
     UNION ALL SELECT 'journal','',created_at,entry_date FROM journal_entries WHERE user_id=%(uid)s AND entry_date BETWEEN %(start)s AND %(end)s
+    UNION ALL SELECT 'good',words,created_at,day FROM moments WHERE user_id=%(uid)s AND day BETWEEN %(start)s AND %(end)s
     ) finished ORDER BY at LIMIT %(shown)s'''
 
 

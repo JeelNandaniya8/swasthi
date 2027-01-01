@@ -74,8 +74,10 @@ def register(app, b):
                 UNION ALL
                 (SELECT 'task',id,title,LEFT(details,160),updated_at FROM tasks
                     WHERE user_id=%s AND (title ILIKE %s OR details ILIKE %s) ORDER BY updated_at DESC LIMIT 6)
-                ) found ORDER BY updated_at DESC LIMIT 18''',
-                (uid, pattern, uid, pattern, uid, pattern, uid, pattern, pattern, uid, pattern, pattern))
+                UNION ALL
+                (SELECT 'moment',id,words,day::text,updated_at FROM moments WHERE user_id=%s AND words ILIKE %s ORDER BY id DESC LIMIT 6)
+                ) found ORDER BY updated_at DESC LIMIT 24''',
+                (uid, pattern, uid, pattern, uid, pattern, uid, pattern, pattern, uid, pattern, pattern, uid, pattern))
             items = [{**dict(row), 'updated_at': row['updated_at'].isoformat()} for row in cur.fetchall()]
         return jsonify(items=items)
 

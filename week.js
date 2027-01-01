@@ -3,7 +3,7 @@
 (function(){
   'use strict';
   const {t,el,own,action,sentence,field,sheet,watch}=window.SaathiSky,$=id=>document.getElementById(id);
-  const WORDS={task:'To do',bill:'Bill',talk:'You talked',habit:'Habit',meeting:'Meeting',home:'Home',practice:'Practice',focus:'Quiet work',journal:'You wrote in your journal'};
+  const WORDS={task:'To do',bill:'Bill',talk:'You talked',habit:'Habit',meeting:'Meeting',home:'Home',practice:'Practice',focus:'Quiet work',journal:'You wrote in your journal',good:'A good moment'};
   let data=null,chosen=null,asking=0;
   const lang=()=>document.documentElement.lang||'en';
   const format=(day,options)=>new Intl.DateTimeFormat(lang()+'-IN',{timeZone:'UTC',...options}).format(new Date(day+'T00:00:00Z'));
