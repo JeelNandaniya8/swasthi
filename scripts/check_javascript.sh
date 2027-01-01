@@ -53,6 +53,8 @@ node --check account-clock.js
 node --check care-words.js
 node --check market.js
 node --check wish-words.js
+node --check places.js
+node tests/places.cjs
 node --check trouble.js
 node tests/trouble.cjs
 node --check bank-words.js

@@ -1143,6 +1143,7 @@ def public_styles():
 @app.get("/care-words.js")
 @app.get("/market.js")
 @app.get("/wish-words.js")
+@app.get("/places.js")
 @app.get("/trouble.js")
 @app.get("/bank-words.js")
 @app.get("/festivals.js")
