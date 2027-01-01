@@ -175,7 +175,7 @@ assert.deepEqual([parse('fridge bought today warranty 2 years',now).kind,parse('
 // A telephone number is kept where "Ravi no number shu che?" looks. An exam and the fear of it are two things.
 assert.deepEqual([parse('ravi no number 98765 43210',now).kind,parse('ravi no number 98765 43210',now).place],['thing','9876543210']);
 for(const text of ['kale exam che bov darr lage che','exam tomorrow and i am very nervous','કાલે પરીક્ષા છે, બહુ ડર લાગે છે','कल परीक्षा है बहुत डर लग रहा है'])assert.deepEqual(several(text,now).map(one=>one.kind),['task','page'],text);
-for(const [text,kind] of [['petrol 500 nu','spent'],['car service last month karavi','page'],['aaje gharma koi nathi','page'],['car service karavvani che','task'],['diwali ni safai karvani che','task']])assert.equal(parse(text,now).kind,kind,text);
+for(const [text,kind] of [['petrol 500 nu','spent'],['car service last month karavi','page'],['aaje gharma koi nathi','page'],['aaje doctor e kahyu mithu ochhu khavu','page'],['mane 200 rupiya raste malya','came'],['bijli nu bill aavyu 1450','bill'],['car service karavvani che','task'],['diwali ni safai karvani che','task']])assert.equal(parse(text,now).kind,kind,text);
 // The number after a medicine is its strength, and tiredness is not work to do.
 for(const text of ['dolo 650 lidhi','aaje thakelo chu','child ne 102 tav che','aaje gas no bottle lagavyo'])assert.equal(parse(text,now).kind,'page',text);assert.equal(parse('shirt 650 lidhu',now).kind,'spent');
 // What comes every day, with its price, and money sent to someone, which in Gujarati and Hindi differ by one small word.
