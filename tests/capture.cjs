@@ -176,6 +176,10 @@ assert.deepEqual([parse('fridge bought today warranty 2 years',now).kind,parse('
 assert.deepEqual([parse('ravi no number 98765 43210',now).kind,parse('ravi no number 98765 43210',now).place],['thing','9876543210']);
 for(const text of ['kale exam che bov darr lage che','exam tomorrow and i am very nervous','કાલે પરીક્ષા છે, બહુ ડર લાગે છે','कल परीक्षा है बहुत डर लग रहा है'])assert.deepEqual(several(text,now).map(one=>one.kind),['task','page'],text);
 for(const [text,kind] of [['petrol 500 nu','spent'],['car service last month karavi','page'],['aaje gharma koi nathi','page'],['aaje doctor e kahyu mithu ochhu khavu','page'],['mane 200 rupiya raste malya','came'],['bijli nu bill aavyu 1450','bill'],['car service karavvani che','task'],['diwali ni safai karvani che','task']])assert.equal(parse(text,now).kind,kind,text);
+// Money that is wished for becomes a dream with its sum and its day. Money put aside is still put aside.
+for(const [text,name,amount] of [['goa trip mate 15000 bhega karva che','goa trip','15000'],['save 50000 for laptop','laptop','50000'],['લેપટોપ માટે 40000 ભેગા કરવા છે','લેપટોપ','40000'],['mujhe laptop ke liye 40000 jama karne hai','laptop','40000'],['mare 30 divas ma 10000 bachavva che','Savings','10000']]){const got=parse(text,now);assert.deepEqual([got.kind,got.title,got.amount],['goal',name,amount],text)}
+assert.ok(parse('mare 30 divas ma 10000 bachavva che',now).day);assert.equal(parse('goa trip mate 500 bachavya',now).kind,'dream');
+for(const [text,kind] of [['ba ne dava aapi','page'],['ba ne dava aapvi che','task'],['aaje kaam nathi karvu','page'],['chavi table par muki','thing']])assert.equal(parse(text,now).kind,kind,text);
 // The number after a medicine is its strength, and tiredness is not work to do.
 for(const text of ['dolo 650 lidhi','aaje thakelo chu','child ne 102 tav che','aaje gas no bottle lagavyo'])assert.equal(parse(text,now).kind,'page',text);assert.equal(parse('shirt 650 lidhu',now).kind,'spent');
 // What comes every day, with its price, and money sent to someone, which in Gujarati and Hindi differ by one small word.

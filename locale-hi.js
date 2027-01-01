@@ -1298,6 +1298,8 @@ window.SaathiI18n.register({
   "{title} in the evening": "शाम को {title}",
   "{day}: this is what you ate.": "{day}: आपका खाना यह था।",
   "{day}: no food is written. Say what you ate, and it stays with the day.": "{day}: खाना लिखा नहीं है। क्या खाया, बता दीजिए, वह दिन के साथ रहेगा।",
+  "Savings": "बचत",
+  "Something to save for": "जिसके लिए बचाना है",
   "Full moon": "पूरा चाँद",
   "New moon": "बिना चाँद की रात",
   "One thing": "एक बात",
