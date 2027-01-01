@@ -10,6 +10,7 @@ from together import read_all
 LATE = 3
 FULL = 5
 WAITED = timedelta(days=30)
+SHORT = timedelta(hours=5)
 
 
 def missed_measure(rows, now):
@@ -29,7 +30,9 @@ def small_things(cur, uid, now, zone):
     local = now.astimezone(zone)
     today = local.date()
     start = datetime.combine(today + timedelta(days=1), time(), zone)
-    moods, nights, tomorrow, measures, waiting, before, held, ahead, kept, keys = read_all(cur, [
+    # A night belongs to the evening it began in, from six to six.
+    last_evening = datetime.combine((local - timedelta(hours=6)).date(), time(18), zone)
+    moods, nights, tomorrow, measures, waiting, before, held, ahead, kept, keys, short = read_all(cur, [
         ('SELECT mood FROM check_ins WHERE user_id=%s AND created_at>=%s ORDER BY created_at DESC,id DESC LIMIT 3', (uid, now - timedelta(days=8))),
         ('''SELECT COUNT(DISTINCT (completed_at AT TIME ZONE %s)::date) AS n FROM tasks WHERE user_id=%s AND completed AND completed_at>=%s
             AND (completed_at AT TIME ZONE %s)::time<TIME '04:00' ''', (zone.key, uid, now - timedelta(days=7), zone.key)),
@@ -49,7 +52,11 @@ def small_things(cur, uid, now, zone):
         ('''SELECT m.id,m.title,m.starts_at FROM meetings m WHERE m.user_id=%s AND m.repeats='once' AND m.starts_at>%s AND m.starts_at<%s
             AND NOT EXISTS(SELECT 1 FROM meeting_asks a WHERE a.meeting_id=m.id) ORDER BY m.starts_at,m.id LIMIT 20''', (uid, now, start + timedelta(days=1))),
         ('SELECT EXISTS(SELECT 1 FROM moments WHERE user_id=%s) AS any', (uid,)),
-        ('SELECT kind FROM home_keys WHERE user_id=%s AND checked_at<%s ORDER BY checked_at,kind LIMIT 1', (uid, now - timedelta(days=365)))])
+        ('SELECT kind FROM home_keys WHERE user_id=%s AND checked_at<%s ORDER BY checked_at,kind LIMIT 1', (uid, now - timedelta(days=365))),
+        # The last three nights, each by everything slept since that evening, so a nap the next day is counted too.
+        ('''SELECT COUNT(*) AS n FROM (SELECT 1 FROM sleeps WHERE user_id=%s AND woke_at IS NOT NULL AND slept_at>=%s AND slept_at<%s
+            GROUP BY (slept_at AT TIME ZONE %s-INTERVAL '18 hours')::date HAVING SUM(woke_at-slept_at)<%s) nights''',
+         (uid, last_evening - timedelta(days=3), last_evening, zone.key, SHORT))])
     found = []
     if len(moods) == 3 and all(row['mood'] <= 2 for row in moods):
         found.append({'kind': 'heavy', 'light': True} if kept[0]['any'] else {'kind': 'heavy'})
@@ -63,7 +70,9 @@ def small_things(cur, uid, now, zone):
         found.append({'kind': 'year', 'id': before[0]['id'], 'count': today.year - before[0]['entry_date'].year})
     if local.hour >= 17 and tomorrow[0]['n'] >= FULL:
         found.append({'kind': 'full', 'count': tomorrow[0]['n']})
-    if nights[0]['n'] >= LATE:
+    if short[0]['n'] == 3:
+        found.append({'kind': 'short', 'count': 3})
+    elif nights[0]['n'] >= LATE:
         found.append({'kind': 'late', 'count': nights[0]['n']})
     found += missed_measure(measures, now)
     if keys:

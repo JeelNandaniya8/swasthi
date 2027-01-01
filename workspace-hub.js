@@ -316,6 +316,7 @@
       year:[item.count===1?'A year ago today, you wrote something in your journal.':'{count} years ago today, you wrote something in your journal.','Read it',async()=>{await state.openView('journal');if(item.id)await window.SaathiJournal?.show(item.id)}],
       full:['Tomorrow already holds {count} things. One of them may be able to wait.','Look at tomorrow',()=>state.openView('tasks')],
       late:['{count} nights this week ran past midnight. Tonight can end a little earlier.','Rest for a minute',()=>state.openView('healer')],
+      short:['Three short nights in a row. Tonight can begin a little earlier.','See your nights',()=>state.openView('sleep')],
       measure:['You usually write down your {what}. The last time was {count} days ago.','Write it',()=>state.openView('body')],
       waiting:['{title} has waited {count} days. It is all right to let it go.','Decide now',()=>openItem({kind:'task',id:item.id})],
       keys:['It is a year since you looked at {title}. Is it still true?','Look at it',async()=>{await state.openView('keys');window.SaathiKeys?.show(item.key)}],
