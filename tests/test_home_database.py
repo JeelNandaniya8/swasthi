@@ -39,7 +39,8 @@ def test_a_thing_comes_back_after_it_is_done_and_can_be_undone(db_app):
     assert done.json['thing']['next_on'] == later(TODAY, 2, TODAY.day).isoformat() and done.json['thing']['done_on'] == day(0)
     assert client.post(f"/api/home/{gas['id']}/done", json={'next_on': gas['next_on']}).status_code == 409
     client.patch(f"/api/home/{gas['id']}", json={'next_on': gas['next_on'], 'done_on': None})
-    assert client.get('/api/home').json['things'] == [gas]
+    back, = client.get('/api/home').json['things']
+    assert {key: back[key] for key in gas} == gas
     assert alert(db)['next_run_at'].astimezone(IST).isoformat()[:10] == day(9)
     client.delete(f"/api/home/{gas['id']}")
     assert alert(db) is None

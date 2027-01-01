@@ -87,6 +87,8 @@
     if(!text||text.split(' ').length>10||NOT.test(text)||OTHER.test(text))return null;
     // "Aaje su rasoi banavu" asks. Nothing was cooked yet.
     if(/(?:^| )(?:su|shu|shun|kya|kaun|what|which|શું|कौन|क्या)(?= |$)/u.test(text))return null;
+    // "Phone kharab thai gayo" and "cycle chori thai gai" are nothing anyone finished.
+    if(/(?:^| )(?:kharab|khrab|band|bandh|chori|tuti|tooti|bagdi|bagadi|futi|khovai|gum|leak|late|cancel|ખરાબ|બંધ|ચોરી|તૂટી|બગડી|ખોવાઈ|ख़राब|खराब|बंद|चोरी|टूट|गुम)(?= (?:thai|thay|ho|gay|gai|થ|ગ|हो|ग))/u.test(text))return null;
     // A dream that came, a thing about to run out and milk that has run out are not work that was done.
     if(/(?:^| )(?:sapn[aou]|swapna|સપનું|सपना|thav?a+ aa?v[^ ]*|periods?|masik|maasik|hone wal[^ ]*|થવા આવ[^ ]*|होने वाल[^ ]*)(?= |$)/u.test(text))return null;
     const out=ranOut(text);if(out)return out;

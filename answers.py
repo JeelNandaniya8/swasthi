@@ -324,6 +324,7 @@ def last(cur, uid, words, ask, now, zone):
             UNION ALL SELECT b.title,(p.paid_at AT TIME ZONE %(zone)s)::date FROM bill_payments p JOIN bills b ON b.id=p.bill_id WHERE p.user_id=%(uid)s
             UNION ALL SELECT h.name,e.entry_date FROM habit_entries e JOIN habits h ON h.id=e.habit_id WHERE h.user_id=%(uid)s
             UNION ALL SELECT title,(starts_at AT TIME ZONE %(zone)s)::date FROM meetings WHERE user_id=%(uid)s AND repeats<>'weekly' AND starts_at<%(now)s
+            UNION ALL SELECT TRIM(t.title||' '||e.words),e.day FROM home_events e JOIN home_things t ON t.id=e.thing_id WHERE e.user_id=%(uid)s AND e.kind IN ('done','fixed')
             UNION ALL SELECT name,counted_on FROM supplies WHERE user_id=%(uid)s AND amount=filled
         ) AS things(title,day) WHERE day<=%(today)s{''.join(f' AND (title ILIKE %(like{n})s OR title ~* %(name{n})s)' for n in range(len(words)))}
         GROUP BY LOWER(title) ORDER BY 2 DESC,1 LIMIT {SHOWN}""",
@@ -431,7 +432,18 @@ def given(cur, uid, words, ask, now, zone):
     return {'items': [{'id': number, 'title': known[number]['name'], 'gave': known[number]['gave'], 'got': known[number]['got']} for number in meant(cur, {number: one['name'] for number, one in known.items()}, words)[:3]]}
 
 
-ANSWERS = {'gift': given, 'chance': chances, 'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
+def cared(cur, uid, words, ask, now, zone):
+    """How far something has run and when it next wants looking after, or what at home is not working now."""
+    cur.execute('SELECT id,title FROM home_things WHERE user_id=%s ORDER BY id', (uid,))
+    names = {row['id']: row['title'] for row in cur.fetchall()}
+    lives = household.life(cur, uid, now.astimezone(zone).date())
+    if ask.get('kind') == 'broken':
+        return {'kind': 'broken', 'items': [{'id': number, 'title': names[number], 'day': one['broke_on']} for number, one in lives.items() if one['broke_on']][:SHOWN]}
+    return {'kind': 'km', 'items': [{'id': number, 'title': names[number], **{key: lives[number][key] for key in ('km', 'km_on', 'km_next', 'km_near')}}
+                                    for number in (meant(cur, names, words) if words else names) if lives[number]['km']][:SHOWN]}
+
+
+ANSWERS = {'care': cared, 'gift': given, 'chance': chances, 'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
 
 
 def register(app, b):

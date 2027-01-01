@@ -64,6 +64,8 @@ for(const [text,words] of [['trip kyare che',[]],['goa kyare javanu che',['goa']
 for(const text of ['kyare exam che','doctor pase kyare javanu che','bag levani che'])assert.notEqual(ask(text)?.about,'trip',text);
 for(const [text,words] of [['TCS nu application shu thayu',['tcs']],['kya kya apply karyu che',[]],['which applications are open',[]],['મારી અરજીનું શું થયું',null],['मेरे आवेदन का क्या हुआ',[]]])if(words)assert.deepEqual(ask(text),{about:'chance',words},text);
 for(const text of ['how to write an application','leave application kyare aapvani che'])assert.notEqual(ask(text)?.about,'chance',text);
+for(const [text,want] of [['gadi ketla km chali',{about:'care',kind:'km',words:['gadi']}],['ghar ma shu bagdyu che',{about:'care',kind:'broken',words:[]}],['what is broken',{about:'care',kind:'broken',words:[]}],['bike ni service kyare karavi hati',{about:'last',words:['bike','service']}]])assert.deepEqual(ask(text),want,text);
+assert.notEqual(ask('aaje ketla km chalyo')?.about,'care');
 for(const [text,words] of [['Ramesh e ketlo chandlo aapyo hato',['ramesh']],["how much did we give at Priya's wedding",['priya']],['રમેશભાઈએ કેટલો ચાંદલો આપ્યો હતો?',['રમેશભાઈ']]])assert.deepEqual(ask(text),{about:'gift',words},text);
 for(const text of ['what gift should I buy for mom','chandlo ketlo aapvu'])assert.notEqual(ask(text)?.about,'gift',text);
 console.log('PASS questions: money, lending, people, days, health and sleep in English, Gujarati and Hindi');
