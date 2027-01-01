@@ -80,13 +80,13 @@ function workspaceEnvironment(api,storage=null){
   assert.equal(alertEnv.controller.pushActive(),true);assert.equal(alertEnv.pushButton.textContent,'Disable on this device');
   await alertEnv.controller.prepareLogout();assert.equal(alertEnv.controller.pushActive(),false);assert.ok(order.includes('/api/push/subscriptions/7'));assert.equal(currentSub,null);assert.equal(closed.length,1);
 
-  // Appearance follows OS until an explicit preference, and works with blocked storage.
-  const appearanceButton=new Element();appearanceButton.attrs['data-theme-label']='';let osChange,storageChange,ready,click;
-  const media={matches:true,addEventListener:(name,fn)=>osChange=fn},root={dataset:{},style:{}};
+  // Swasthi is night until someone asks for light pages, whatever the phone is set to. It works with blocked storage.
+  const appearanceButton=new Element();appearanceButton.attrs['data-theme-label']='';let storageChange,ready;
+  const media={matches:false,addEventListener(){throw Error('the phone is not asked')}},root={dataset:{},style:{}};
   const themeCtx={window:{matchMedia:()=>media,addEventListener:(name,fn)=>{if(!storageChange)storageChange=fn}},localStorage:{getItem(){throw Error('blocked')},setItem(){throw Error('blocked')}},document:{documentElement:root,querySelector:()=>null,querySelectorAll:selector=>['[data-large-text]','[data-simple-view]'].includes(selector)?[]:[appearanceButton],addEventListener:(name,fn)=>{if(!ready)ready=fn}}};
   vm.createContext(themeCtx);vm.runInContext(fs.readFileSync('theme.js','utf8'),themeCtx);
-  assert.equal(root.dataset.theme,'dark');media.matches=false;osChange();assert.equal(root.dataset.theme,'light');
-  ready();appearanceButton.events.click();assert.equal(root.dataset.theme,'dark');media.matches=false;osChange();assert.equal(root.dataset.theme,'dark');
+  assert.equal(root.dataset.theme,'dark');assert.equal(root.dataset.themeBy,'swasthi');
+  ready();appearanceButton.events.click();assert.equal(root.dataset.theme,'light');assert.equal(root.dataset.themeBy,'person');appearanceButton.events.click();assert.equal(root.dataset.theme,'dark');
   assert.equal(appearanceButton.attrs['aria-label'],'Switch to light mode');storageChange({key:'saathi-theme',newValue:'light'});assert.equal(root.dataset.theme,'light');
 
   // Reading preference is restored before paint and shared across tabs.

@@ -1,5 +1,5 @@
 /* Planner, Reminders and Habits. The planner is a stepwell: a day to each storey, a lamp in each niche, and what is done
-   floats on the water. Reminders are sparrows: a due one has come close, and it flies when it is no longer needed.
+   floats on the water. Reminders are bells on one long string: a due one is bright and sways, and a touch rings it.
    Habits are seven moons. A missed day stays an empty ring and is never counted against anyone. */
 (function(){
   'use strict';

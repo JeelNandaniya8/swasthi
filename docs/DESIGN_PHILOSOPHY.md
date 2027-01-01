@@ -77,7 +77,7 @@ Your people, Calendar, Your week, Memory, Study, Mock tests, Mind maps, Family, 
 - **Public pages, errors and search**: the same sky above, open ground below for reading. Privacy starts with the short version in all three languages, and a lost address says first that nothing was lost.
 - **The icon**: one sun over one hill. It has to be recognisable at the size of a fingernail, so it carries nothing else.
 - **Planner**: a stepwell, the kind Gujarat has built for a thousand years to walk down to water in the heat. Each day is a storey. Today is where the light still falls, later days are deeper and cooler. Each task is a clay lamp in a niche; touching it lights it. What is done floats on the water at the bottom, one small light each. Late things are "Still open", never a count of failures.
-- **Reminders**: sparrows on the wires at dusk. A due one has come close and is a little larger. When it is done it flies, and a daily one is back on a wire for tomorrow. Paused ones sleep.
+- **Reminders**: a latkan, the string of brass bells beside a door. A due bell is bright and sways. Touch it and it has rung; a daily one is back on the string for tomorrow. Paused ones are grey and still.
 - **Habits**: every circle is a day. A missed day is an empty ring and is not counted.
 - **Check-in**: the height of the sun is the answer. There is no average and no verdict. Past days are suns over the same horizon: the height is the mood, the glow is the energy, and one day is read at a time.
 - **Care**: a night sea and one light that breathes. It keeps no record and asks nothing. Panic is met with one sense at a time, never a list.
