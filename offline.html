@@ -21,9 +21,9 @@ body:has(#awayWeek:not([hidden])) main::after{display:none}[hidden]{display:none
 <form class="away-write" id="awayForm" autocomplete="off"><label for="awayText" id="awayLabel">Write it now, sort it later</label><div><input id="awayText" type="text" maxlength="1000" enterkeyhint="done"><button type="submit" id="awayKeep">Keep it</button></div><p id="awayNote" role="status"></p></form><section id="awayLater" hidden></section>
 <div class="go"><button class="main" type="button" id="awayAgain">Try again</button><a class="other" href="tel:112">112</a></div></div>
 <section id="awayWeek" hidden></section><section id="card" hidden><h2></h2><div class="go"></div><dl></dl></section></main>
-<script src="/lock.js?v=2a362710a9"></script>
-<script src="/account-clock.js?v=2a362710a9"></script>
-<script src="/away.js?v=2a362710a9"></script>
+<script src="/lock.js?v=7292228220"></script>
+<script src="/account-clock.js?v=7292228220"></script>
+<script src="/away.js?v=7292228220"></script>
 <script>
 // Only what the person chose to keep on this phone in Urgent help.
 try{const kept=JSON.parse(localStorage.getItem('swasthi-urgent')||'null');if(kept){const box=document.getElementById('card'),add=(tag,text,to)=>{const node=document.createElement(tag);node.textContent=text;to.append(node);return node};box.querySelector('h2').textContent=kept.title;for(const person of kept.people)add('a',person.name,box.querySelector('.go')).href='tel:'+person.phone.replace(/[^+0-9]/g,'');for(const [name,value] of kept.facts){add('dt',name,box.querySelector('dl'));add('dd',value,box.querySelector('dl'))}box.hidden=false}}catch(_){}

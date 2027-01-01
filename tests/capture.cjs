@@ -211,6 +211,7 @@ for(const text of ['baby nu vajan 6.2 kg','cgpa 8.5','walk 3.5 km'])check(text,{
 for(const text of ['had dinner','mari tabiyat saari nathi','bp vadhi gayu che','period started today','periods aavya','had a dream about the sea'])check(text,{kind:'page'});for(const text of ['had to call the bank','dream catcher buy'])check(text,{kind:'task'});
 check('bai ne 2000 aapya',{kind:'spent',title:'bai'});check('Ramabai ne 2000 aapya',{kind:'debt'});check('dmart 1450',{kind:'spent',title:'dmart'});check('movie 300 riya sathe',{kind:'spent',amount:'300'});check('lunch friends sathe 450',{kind:'spent',amount:'450'});
 assert.equal(parse('sugar vadhare aave che 280',now).reading.value,'280');check('loose motion thaya',{kind:'ache'});check('voter id drawer ma che',{kind:'thing',title:'voter id'});check('start gym from monday',{title:'start gym',day:'2027-01-11'});
+for(const [text,title] of [['ગેસ 950 નો આવ્યો','ગેસ'],['गैस 950 का आया','गैस'],['shirt 700 nu aavyu','shirt']])check(text,{kind:'spent',title,amount:text.match(/\d+/)[0]});
 // A long silence is kept among the people, in any of the words for it.
 for(const [text,title] of [['ghana divas thi kaka sathe vaat nathi thai','kaka'],['ઘણા દિવસથી કાકા સાથે વાત નથી થઈ','કાકા'],["I haven't talked to Nana in weeks",'Nana'],['mama se baat nahi hui','mama']])check(text,{kind:'person',name:title});
 check('kaka sathe vaat karvi che',{kind:'task'});
