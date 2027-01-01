@@ -151,7 +151,7 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    assert.equal(await page.locator('.nav > [data-quick-notes]').count(),1);
    assert.equal(await page.locator('.nav > a[href="/chat"]').count(),1);
    assert.equal(await page.locator('#moreNavigation [data-view="study"],#moreNavigation [data-view="healer"]').count(),2,'Study and Care remain reachable');
-   assert.equal(await page.locator('.nav-group').count(),3,'Secondary tools are grouped instead of one long list');
+   assert.equal(await page.locator('.nav-group').count(),7,'Places are grouped by the part of life they belong to');
    await page.locator('.day-line',{hasText:'Your exam is in 2 days.'}).waitFor();
    assert.ok(await page.locator('.day-moment').first().evaluate(node=>node.getBoundingClientRect().bottom+scrollY<innerHeight),'The next timed action is in view without scrolling');
    assert.ok(await page.evaluate(()=>{const before=document.documentElement.dataset.theme;document.documentElement.dataset.theme='light';const light=getComputedStyle(document.body).getPropertyValue('--paper').trim();document.documentElement.dataset.theme='dark';const dark=getComputedStyle(document.body).getPropertyValue('--paper').trim();if(before)document.documentElement.dataset.theme=before;else delete document.documentElement.dataset.theme;return Boolean(light&&dark&&light!==dark)}),'Light and dark workspace surfaces are distinct');
@@ -159,7 +159,15 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    assert.ok(!requests.includes('/locale-gu.js'),'English must not download Gujarati catalog');
    assert.equal(await page.locator('#account .invite').count(),1);
    await page.evaluate(()=>openView('account'));
-   assert.equal(await page.evaluate(()=>{const active=document.querySelector('.nav button.active');return active.closest('.nav-group').open&&active.closest('.nav-more').open}),true,'Deep navigation reveals both parent groups');
+   // The menu: every place in sight, named in large words, and nothing to unfold.
+   await page.locator('#menuButton').click();await page.waitForFunction(()=>document.querySelector('.sidebar').getBoundingClientRect().left>-1);
+   const places=await page.evaluate(()=>{return [...document.querySelectorAll('.nav-group button')].map(node=>{const box=node.getBoundingClientRect();return [node.dataset.view,box.width>0&&box.left>=0&&box.right<=document.querySelector('.sidebar').getBoundingClientRect().right+1,box.height>=44,parseFloat(getComputedStyle(node).fontSize)>=18]})});
+   assert.equal(places.length,25);assert.deepEqual(places.filter(([,...good])=>good.includes(false)),[],'Each place can be read and pressed');
+   assert.equal(await page.evaluate(()=>document.activeElement.dataset.view),'account','The menu opens on the place you are in');
+   assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('.nav .waiting')].map(node=>[node.dataset.view,node.getAttribute('aria-description')]).find(([view])=>view==='study')),['study','Something is waiting here'],'An exam in two days lights Study in the menu');
+   await page.evaluate(()=>{const side=document.querySelector('.sidebar');side.scrollTop=side.scrollHeight});
+   assert.ok(await page.evaluate(()=>{const chip=document.querySelector('.account-chip').getBoundingClientRect(),bar=document.querySelector('.workspace-bottom-nav').getBoundingClientRect();return chip.bottom<=(bar.height?bar.top:innerHeight)+1}),'The end of the menu is not under the bottom bar');
+   await page.keyboard.press('Escape');
    await page.locator('#selfList [data-key="look"]').click();await page.locator('[data-large-text]').click();
    assert.equal(await page.locator('html').getAttribute('data-text-size'),'large');
    assert.equal(await page.locator('[data-large-text]').getAttribute('aria-pressed'),'true');

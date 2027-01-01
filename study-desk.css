@@ -440,10 +440,24 @@ button.day-line:hover b { text-decoration: underline; text-decoration-thickness:
 .workspace-polish.study-desk .sidebar.open { transform: none; visibility: visible; transition-delay: 0s; }
 .workspace-polish.study-desk .sidebar :is(.brand,.nav button,.nav a,.nav summary,.account-chip,.account-chip span) { color: inherit; }
 .workspace-polish.study-desk .sidebar .nav :is(button,a,summary) { min-height: 48px; font-size: calc(19px*var(--text,1)); font-weight: 400; }
-.workspace-polish.study-desk .sidebar .nav-icon { display: none; }
+/* Every place is in sight at once, under the part of life it belongs to. Nothing to unfold, nothing to guess. */
+.workspace-polish.study-desk .sidebar { width: min(640px,92vw); overflow-y: auto; }
+.workspace-polish.study-desk .sidebar .nav { display: flex; flex-flow: row wrap; align-content: flex-start; gap: 0 4px; flex: 1 0 auto; margin: 14px 0 20px; padding: 0; overflow: visible; }
+.workspace-polish.study-desk .sidebar .nav :is(button,a) { flex: none; width: auto; margin: 0; padding: 8px 10px; border: 0; border-radius: 10px; background: transparent; box-shadow: none; text-align: start; }
+.workspace-polish.study-desk .sidebar .secondary-navigation { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px 20px; flex: 1 0 100%; margin: 16px 0 0; padding: 22px 0 0; border: 0; }
+.study-desk .nav-group > p { margin: 0; padding: 0 10px 2px; color: #a9c3cc; font-size: calc(16px*var(--text,1)); line-height: 1.4; }
+.study-desk .nav-group > div { display: flex; flex-wrap: wrap; gap: 0 4px; }
+html[data-text-size="large"] .workspace-polish.study-desk .workspace-bottom-nav :is(button,a) { font-size: 17px; }
+/* A light beside a place means something is waiting there today. No numbers, no red. */
+.workspace-polish.study-desk .sidebar .nav button.waiting { position: relative; }
+.study-desk .nav button.waiting::after { content: ""; position: absolute; inset-block-start: 7px; inset-inline-end: 1px; width: 8px; height: 8px; border-radius: 50%; background: #f6cf7a; box-shadow: 0 0 10px 3px rgb(246 207 122/.45); }
+/* The bar at the foot of a phone already holds these four, and it stays in reach while the menu is open. */
+@media (max-width:780px) { .workspace-polish.study-desk .sidebar .nav > :is(button,a) { display: none; } .workspace-polish.study-desk .sidebar .secondary-navigation { margin-top: 0; padding-top: 0; } .workspace-polish.study-desk .sidebar { padding-bottom: calc(96px + env(safe-area-inset-bottom)); scroll-padding-bottom: 140px; } }
+@media (max-width:640px) { .workspace-polish.study-desk .sidebar .secondary-navigation { grid-template-columns: minmax(0,1fr); gap: 18px; } }
 .workspace-polish.study-desk .sidebar .nav :is(button,a):hover { background: rgb(255 255 255/.07); }
 .workspace-polish.study-desk .sidebar .nav :is(button,a).active { background: transparent; box-shadow: none; color: #f6cf7a; font-weight: 600; }
 .workspace-polish.study-desk .sidebar :is(.secondary-navigation,.account-chip) { border-color: rgb(255 255 255/.14); }
+.workspace-polish.study-desk .sidebar .account-chip span.avatar { color: #0a1b26; font-weight: 600; }
 .workspace-polish.study-desk .sidebar :is(button,a,summary):focus-visible { outline: 3px solid #f6cf7a; outline-offset: -3px; }
 .workspace-polish.study-desk .scrim.show { display: block; position: fixed; z-index: 35; inset: 0; background: rgb(4 14 21/.55); backdrop-filter: none; }
 

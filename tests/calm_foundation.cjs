@@ -1,11 +1,14 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const page=fs.readFileSync('dashboard.html','utf8'),account=fs.readFileSync('account.html','utf8');
-const group={open:false},nodes=new Map(),node=()=>({hidden:false,classList:{toggle(){}},setAttribute(){},removeAttribute(){},querySelector(){return null}});
-const button={...node(),dataset:{view:'memory'},closest:()=>group,querySelector:()=>({textContent:'Memory'})};
+const nodes=new Map(),node=()=>({hidden:false,classList:{toggle(){}},setAttribute(){},removeAttribute(){},querySelector(){return null}});
+const button={...node(),dataset:{view:'memory'},closest:()=>null,querySelector:()=>({textContent:'Memory'})};
 const context={state:{currentView:'overview',workspaceReady:false},workspaceViews:['overview','memory'],history:{pushState(){},replaceState(){}},document:{querySelectorAll:selector=>['.view','dialog.sky-sheet[open]'].includes(selector)?[]:[button],querySelector:()=>button},$:id=>{if(!nodes.has(id))nodes.set(id,node());return nodes.get(id)},setNavigation(){},window:{},scrollTo(){}};
 vm.createContext(context);vm.runInContext(page.slice(page.indexOf('function openView('),page.indexOf('function syncWorkspaceHistory(')),context);
-context.openView('memory',{focus:false});assert.equal(group.open,true,'direct links reveal their navigation group');assert.equal(context.state.currentView,'memory');
-assert.ok(page.includes('<details class="nav-more"><summary>'));
+context.openView('memory',{focus:false});assert.equal(context.state.currentView,'memory');
+const menu=page.slice(page.indexOf('<nav class="nav"'),page.indexOf('</nav>',page.indexOf('<nav class="nav"')));
+assert.ok(!/<details/.test(menu),'no place in the menu is folded away');
+const inMenu=[...menu.matchAll(/data-view="(\w+)"/g)].map(found=>found[1]),allViews=JSON.parse(page.match(/const workspaceViews=(\[[^\]]*\])/)[1].replace(/'/g,'"'));
+assert.deepEqual([...inMenu].sort(),[...allViews].sort(),'every place is in the menu exactly once');
 assert.ok(!page.includes('id="metricStreak"'));
 const passwords=['signupPassword','loginPassword','resetPassword'].map(id=>({id,type:'password',parentElement:{append(button){this.button=button}}}));
 const authContext={document:{querySelectorAll:()=>passwords,createElement:()=>({attributes:{},setAttribute(k,v){this.attributes[k]=v},addEventListener(_,fn){this.click=fn}})}};

@@ -74,7 +74,7 @@ Your people, Calendar, Your week, Memory, Study, Mock tests, Mind maps, Family, 
 - Adding something is one sentence with blanks, in the word order of each language. There is no form panel beside a list.
 - Things further away and things already done rest below the scene, closed.
 - `sky.js` holds the shared pieces. Lights are real buttons in a list, so the page also works by keyboard and screen reader.
-- The menu is a drawer at every width.
+- The menu is a drawer at every width. Every place is in sight at once, under the part of life it belongs to, and nothing has to be unfolded. A small light beside a name means something is waiting there today: no number, no red.
 
 ### Simple view
 

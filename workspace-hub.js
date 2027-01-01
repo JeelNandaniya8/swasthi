@@ -228,8 +228,10 @@
     addEventListener('resize',clearWords);document.fonts?.ready.then(clearWords);
   }
   const rupees=value=>new Intl.NumberFormat((document.documentElement.lang||'en')+'-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(Math.floor(value));
+  // The same light in the menu: a place that needs the person today has one beside its name.
+  const wait=(view,calls)=>{const place=document.querySelector('.nav [data-view="'+view+'"]');if(!place)return;place.classList.toggle('waiting',Boolean(calls));if(calls)place.setAttribute('aria-description',t('Something is waiting here'));else place.removeAttribute('aria-description')};
   function renderAreas(data){
-    const set=(id,text,count,calls)=>{const el=document.getElementById('life-'+id);if(el){el.parentElement.classList.toggle('calls',Boolean(calls));el.textContent=t(text).replace('{count}',count);el.toggleAttribute('data-user-content',count!==undefined)}};
+    const set=(id,text,count,calls)=>{wait(id==='work'?'tasks':id,calls);const el=document.getElementById('life-'+id);if(el){el.parentElement.classList.toggle('calls',Boolean(calls));el.textContent=t(text).replace('{count}',count);el.toggleAttribute('data-user-content',count!==undefined)}};
     if(data.next_exam)set('study','Exam in {count} days',data.next_exam.days_left,data.next_exam.days_left<4);
     else if(data.revision_due>0)set('study','{count} to revise',data.revision_due,true);
     else set('study','Plan and practise');
