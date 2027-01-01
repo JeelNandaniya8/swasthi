@@ -322,9 +322,10 @@ def add_security_headers(response):
     started = getattr(g, "request_started", None)
     if started is not None:
         response.headers.add("Server-Timing", f"app;dur={(time.perf_counter() - started) * 1000:.1f}")
+    # An address with a version never changes its content: a new version has a new address.
     # Only public source assets: never compress/cache private pages, APIs or streams.
     if response.status_code in (200, 304) and request.path.endswith((".css", ".js")) and not request.path.startswith("/api/") and request.path != "/service-worker.js":
-        response.headers["Cache-Control"] = "public, max-age=3600, must-revalidate" if request.args.get("v") else "no-cache"
+        response.headers["Cache-Control"] = "public, max-age=604800, stale-while-revalidate=2592000" if request.args.get("v") else "no-cache"
         response.vary.add("Accept-Encoding")
         if response.status_code == 200 and request.method == "GET" and request.accept_encodings["gzip"] > 0 and not response.headers.get("Content-Encoding"):
             response.direct_passthrough = False
@@ -338,6 +339,8 @@ def add_security_headers(response):
                     if etag:
                         response.set_etag(etag, weak=True)
 
+    if response.status_code in (200, 304) and request.path.startswith("/vendor/"):
+        response.headers["Cache-Control"] = "public, max-age=2592000"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     if request.path.startswith("/api/attachments/") and request.path.endswith("/view"):

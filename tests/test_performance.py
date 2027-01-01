@@ -1,7 +1,13 @@
 """Performance changes must preserve privacy, session checks and response bodies."""
 import gzip
 import importlib
+import subprocess
+import sys
+from pathlib import Path
+
 import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
 
 @pytest.fixture
 def backend(monkeypatch):
@@ -21,18 +27,24 @@ def test_public_asset_compression_and_revalidation(backend, asset):
     assert gzip.decompress(packed.data) == plain.data
     assert len(packed.data) < len(plain.data) / 2
     assert 'Accept-Encoding' in packed.headers['Vary']
-    assert 'max-age=3600' in packed.headers['Cache-Control']
+    assert 'max-age=604800' in packed.headers['Cache-Control']
     assert 'app;dur=' in packed.headers['Server-Timing']
     assert 'Content-Encoding' not in plain.headers
     cached = client.get(f'/{asset}?v=test', headers={'Accept-Encoding': 'gzip', 'If-None-Match': packed.headers['ETag']})
     assert cached.status_code == 304
+
+def test_every_script_and_style_has_the_address_of_its_content():
+    # Browsers keep a versioned file for a week, so a changed file must have a new address. Run scripts/version_assets.py.
+    found = subprocess.run([sys.executable, str(ROOT / 'scripts/version_assets.py'), '--check'], capture_output=True, text=True)
+    assert found.returncode == 0, found.stdout
+
 
 def test_private_data_and_service_worker_are_not_compressed_or_cached(backend):
     client = backend.app.test_client()
     for path in ['/api/me', '/account', '/service-worker.js']:
         response = client.get(path, headers={'Accept-Encoding': 'gzip'})
         assert 'Content-Encoding' not in response.headers
-        assert 'max-age=3600' not in response.headers.get('Cache-Control', '')
+        assert 'max-age=604800' not in response.headers.get('Cache-Control', '')
 
 
 def test_keyboard_viewport_asset_is_available_without_reading_account_data(backend, monkeypatch):
@@ -41,7 +53,8 @@ def test_keyboard_viewport_asset_is_available_without_reading_account_data(backe
     monkeypatch.setattr(backend, 'get_db', no_database)
     response = backend.app.test_client().get('/chat-viewport.js?v=test')
     assert response.status_code == 200 and response.mimetype == 'text/javascript'
-    assert 'max-age=3600' in response.headers['Cache-Control']
+    assert backend.app.test_client().get('/vendor/anek-latin.woff2').headers['Cache-Control'] == 'public, max-age=2592000'
+    assert 'max-age=604800' in response.headers['Cache-Control']
 
 def test_user_context_is_reused_only_in_same_authenticated_request(backend, monkeypatch):
     class Cursor:
