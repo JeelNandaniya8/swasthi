@@ -14,7 +14,7 @@ jobs:
       matrix:
         include:
           - {on: windows-latest, target: x86_64-pc-windows-msvc, bundles: nsis}
-          - {on: macos-15-intel, target: universal-apple-darwin, bundles: dmg}
+          - {on: macos-15-intel, target: universal-apple-darwin, bundles: app}
           - {on: ubuntu-22.04, target: x86_64-unknown-linux-gnu, bundles: 'deb,rpm'}
     runs-on: ${{ matrix.on }}
     timeout-minutes: 45
@@ -44,6 +44,11 @@ jobs:
           cargo test --locked
           npx --yes @tauri-apps/cli@2 build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
           mkdir -p ready && find target/${{ matrix.target }}/release/bundle -type f \( -name '*.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.rpm' \) -exec cp {} ready/ \;
+          # The image is made without opening it: an open one is sometimes held by the system and cannot be closed.
+          if [ '${{ runner.os }}' = macOS ]; then
+            mkdir image && cp -R target/${{ matrix.target }}/release/bundle/macos/Swasthi.app image/ && ln -s /Applications image/Applications
+            for try in 1 2 3; do hdiutil create -volname Swasthi -srcfolder image -fs HFS+ -format UDZO -ov ready/Swasthi.dmg && break; sleep 10; done
+          fi
           ls -l ready
 
       # Installed the way a person would, opened, and still open half a minute later.
