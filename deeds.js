@@ -66,7 +66,7 @@
       }
       if(kind==='eased')return number||rupees?null:{kind,words:named.filter(item=>!PAIN.test(item)).slice(0,4)};
       const words=kind==='more'||kind==='ate'?named.filter(item=>!UNIT.test(item)):named;if(!words.length||words.length>6)return null;
-      if(kind==='back')return {kind,words:plainly(words).slice(0,3),...(number?{amount:number}:{})};
+      if(kind==='back')return {kind,words:plainly(words.filter((item,n,list)=>list.length<2||!/^(?:paisa|paise|money|udhar|udhaar|પૈસા|ઉધાર|पैसे|पैसा|उधार)$/u.test(item))).slice(0,3),...(number?{amount:number}:{})};
       if(kind==='more')return rupees?null:{kind,words,...(number?{amount:number}:{})};
       // "Gave" and "did" with a sum of money is about money.
       if(number&&rupees)return null;

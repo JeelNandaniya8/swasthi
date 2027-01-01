@@ -263,5 +263,13 @@ for(const [text,want] of [['aaj no vakro 6500','came | vakro | 6500'],['magfali 
 {const at='2027-02-05T10:00',rent=parse('mahina na chhella divase rent 8000',at);assert.deepEqual([rent.kind,rent.title,rent.day,rent.repeats,rent.amount,rent.month_end],['bill','rent','2027-02-28','monthly','8000',true]);
  const day=parse('Mummy Papa ni anniversary 12 march',at);assert.deepEqual([day.kind,day.day,day.months],['thing','2027-03-12',12]);assert.notEqual(parse('anniversary gift 500',at).repeats,'yearly');
  assert.deepEqual(parse('72.5 kg',at).reading,{kind:'weight',value:'72.5',second:null,meal:''});assert.equal(parse('5 kg',at).reading,null);assert.equal(parse('rice 50 kg',at).reading,null)}
+// A tablet by the part of the day is for every day, each part its own. Fetching it is done once.
+{const at='2027-01-05T10:00',row=text=>(several(text,at)||[parse(text,at)]).map(got=>[got.kind,got.title,got.clock||got.amount,got.repeats].join('|'));
+ assert.deepEqual(row('BP ni goli savare ane raate'),['reminder|BP ni goli|09:00|daily','reminder|BP ni goli|21:00|daily']);assert.deepEqual(row('દવા સવારે અને સાંજે'),['reminder|દવા|09:00|daily','reminder|દવા|18:00|daily']);
+ assert.deepEqual(row('metformin 500 savare jamya pachi'),['reminder|metformin 500 jamya pachi|09:00|daily']);for(const text of ['dawa lavvi sanje','aaje raate goli levani'])assert.match(row(text)[0],/\|$/,text);
+ // What was paid, in the order people say it.
+ assert.deepEqual(row('chai 10 samosa 20'),['spent|chai|10|','spent|samosa|20|']);assert.deepEqual(row('chokha 5 kilo 300'),['spent|chokha 5 kilo|300|']);assert.deepEqual(row('bus ma 40 rupiya'),['spent|bus|40|']);assert.equal(row('pension aavyu 12000')[0].split('|')[0],'came');assert.match(row('room 204 floor 12')[0],/^task/);
+ for(const text of ['bahu thak lage che','aaje mood saras che','yoga karyu aaje','aaje kai khadhu nathi','mummy na report aavi gaya','bhukh nathi lagti','light nathi','doctor e mithu ochhu khavanu kahyu'])assert.equal(parse(text,at).kind,'page',text);
+ for(const text of ['homework haju nathi karyu','electrician ne bolavvo','dudh nathi','kale office javanu che'])assert.equal(parse(text,at).kind,'task',text)}
 console.log('PASS sharing from another app stays on the device');
 })().catch(error=>{console.error(error);process.exitCode=1});
