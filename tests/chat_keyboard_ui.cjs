@@ -59,5 +59,12 @@ module.exports=async(page,width,base)=>{
   assert.equal(await page.locator('#chatInput').inputValue(),draft,'History changes keep the exact composer draft');
   await page.locator('#chatInput').fill('');
  }
+ // Words that are plainly a thing to keep are offered, in the same sky, and nothing is sent or kept by writing them.
+ const sent=[],hear=request=>{if(request.method()!=='GET')sent.push(new URL(request.url()).pathname)};page.on('request',hear);
+ const box=page.locator('#chatInput'),offer=page.locator('#chatKeep');
+ await box.fill('shakbhaji 120 ane dudh 60');await offer.locator('button').waitFor();assert.match(await offer.textContent(),/Shakbhaji.*120.*Dudh.*60/);
+ for(const words of ['explain newton law 5 january','hi','jivvanu man nathi'])  {await box.fill(words);await page.waitForTimeout(450);assert.ok(await offer.isHidden(),words)}
+ await box.fill('aa mahine ketlo kharch thayo');await offer.locator('button').waitFor();assert.ok((await offer.locator('button').boundingBox()).height>=44);
+ await box.fill('');await page.waitForTimeout(300);assert.ok(await offer.isHidden());page.off('request',hear);assert.deepEqual(sent.filter(path=>!/draft|presence/.test(path)),[],'Writing in the chat keeps nothing by itself');
  console.log(`PASS keyboard/IME, History search/focus, EN/GU/HI ${width}px`);
 };
