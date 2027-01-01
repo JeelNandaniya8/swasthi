@@ -20,6 +20,8 @@
     if(!await confirmAction({title:t('Forget this?'),message:t('Swasthi will no longer know where it is or when it is due.'),confirmLabel:t('Delete')}))return;
     await api('/api/home/'+item.id,{method:'DELETE'});chosen=null;await reload('home');$('homeTitle').focus();
   }
+  // An empty house shows what people most often look for. A dark window is a place to begin.
+  const IDEAS=[['Passport'],['Gas cylinder',1],['Water tank',3],['Vehicle insurance',12],['Spare keys'],['Warranty papers']].map(([title,every_months],n)=>({id:'idea'+n,title,place:'',next_on:null,every_months,idea:true}));
   const pick=id=>{chosen=id;settled=null;open=false;render();focus($('homeTitle'),$('homeSky'))};
 
   function draw(shown,item){
@@ -27,7 +29,7 @@
     const phone=width<560,across=shown.length>4?3:shown.length>1?2:1,rows=Math.max(1,Math.ceil(shown.length/across)),wide=Math.min(width-(phone?8:60),phone?430:600),cell=wide/3,house=phone?wide:Math.max(cell*across+40,360),ground=height-8,tall=Math.min(ground-(phone?96:130),rows*(phone?146:150)*text()+40),left=(width-house)/2,roof=ground-tall;
     const step=(house-(phone?0:24))/across;
     lights($('homeList'),shown.map((thing,index)=>{const days=away(thing),near=days===null?.12:days<=0?1:Math.max(.2,1-Math.sqrt(Math.min(days,90)/90)*.85);
-      return {key:thing.id,x:left+(phone?0:12)+step*(index%across+.5),y:roof+46+Math.floor(index/across)*(tall-24)/rows,w:Math.min(step-6,phone?132:180),name:thing.title,line:when(thing)||thing.place,chosen:thing.id===item?.id,cls:'window'+(days!==null&&days<=0?' waiting':''),vars:{'--near':near.toFixed(2)}}}),key=>pick(Number(key)));
+      return {key:thing.id,x:left+(phone?0:12)+step*(index%across+.5),y:roof+46+Math.floor(index/across)*(tall-24)/rows,w:Math.min(step-6,phone?132:180),name:thing.idea?t(thing.title):thing.title,line:when(thing)||thing.place,chosen:thing.id===item?.id,cls:'window'+(days!==null&&days<=0?' waiting':''),vars:{'--near':near.toFixed(2)}}}),key=>{const idea=IDEAS.find(one=>one.id===key);if(idea)write({...idea,id:null,title:t(idea.title)});else pick(Number(key))});
     const eave=phone?4:34,peak=Math.max(10,roof-(phone?74:104)),chimney=left+house*.74,walls=$('homeWalls');walls.setAttribute('viewBox',`0 0 ${width} ${height}`);
     walls.innerHTML=`<path class="chimney" d="M${chimney} ${(roof-8).toFixed(1)} V${(peak+10).toFixed(1)} h${phone?20:28} V${(roof-8).toFixed(1)} Z"/><path class="house" d="M${left} ${ground+20} V${roof} H${left-eave} L${width/2} ${peak} L${left+house+eave} ${roof} H${left+house} V${ground+20} Z"/>`;
   }
@@ -60,6 +62,7 @@
     if(chosen!==null&&!data.things.some(item=>item.id===chosen))chosen=null;
     const item=settled?null:data.things.find(thing=>chosen!==null?thing.id===chosen:thing.next_on&&away(thing)<=0)||null;
     let shown=data.things.slice(0,small()?6:9);if(item&&!shown.includes(item))shown=[...shown.slice(0,-1),item];
+    if(!data.things.length)shown=IDEAS;
     $('homeAdd').hidden=!data.things.length;$('homeAllSection').hidden=!data.things.length;words(item);draw(shown,item);list();phrase();
   }
 

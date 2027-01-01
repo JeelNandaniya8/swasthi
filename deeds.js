@@ -39,10 +39,14 @@
       return words.length&&words.length<5?{kind:'out',words}:null}
     return null;
   }
+  // The last words of a day and the first of the next one. They begin and end the night on the Sleep page.
+  const NIGHT=/^(?:(?:ok |chalo |hu |hve |have |ab |main |mai |હું |હવે |ચાલો |अब |मैं )*(?:su jau|su jav|suva jau|suva jav|sui jau|sone ja (?:raha|rahi)|so (?:raha|rahi)|સૂઈ જાઉં|સુઈ જાઉં|સૂવા જાઉં|સુવા જાઉં|सोने जा (?:रहा|रही)|सो (?:रहा|रही))(?: (?:chu|chhu|hu|hoon|hun|છું|हूँ|हूं))?|good ?night|gn|shubh ra+t(?:ri|ree)?|(?:i am |i’m |i'm |im )?(?:going|off) to (?:sleep|bed)|શુભ રાત્રિ|શુભ રાત્રી|शुभ रात्रि)(?: swasthi)?$/u,
+    UP=/^(?:(?:hu |me |main |mai |હું |मैं )?(?:uthi gay[aiou]|uthi gai|jagi gay[aiou]|jagi gai|uth gay[aei]|jag gay[aei]|ઊઠી ગય[ોી]|ઊઠી ગઈ|ઉઠી ગયો|ઉઠી ગઈ|જાગી ગયો|જાગી ગઈ|उठ गया|उठ गई|जाग गया|जाग गई)(?: (?:chu|chhu|hu|hoon|છું|हूँ|हूं))?|i(?: am|’m|'m) (?:up|awake)|i woke up|just woke up)(?: swasthi)?$/u;
   /** What someone says they have done: {kind, words, amount}, or null when it is not that. */
   function did(raw){
     if(/[?\n¶]/.test(raw))return null;
     const text=digits(String(raw)).toLocaleLowerCase().replace(/(\d),(?=\d{2,3})/g,'$1').replace(/[₹"“”]/g,' ₹ ').replace(/[.,!।;:]+(?= |$)/gu,' ').replace(/[’']s(?![\p{L}])/gu,'').replace(/\s+/g,' ').trim();
+    const bed=text&&(NIGHT.test(text)?'night':UP.test(text)?'morning':'');if(bed)return {kind:bed,words:[]};
     if(!text||text.split(' ').length>10||NOT.test(text)||OTHER.test(text))return null;
     // A dream that came, a thing about to run out and milk that has run out are not work that was done.
     if(/(?:^| )(?:sapn[aou]|swapna|સપનું|सपना|thav?a+ aa?v[^ ]*|periods?|masik|maasik|hone wal[^ ]*|થવા આવ[^ ]*|होने वाल[^ ]*)(?= |$)/u.test(text))return null;
@@ -115,9 +119,25 @@
     box.replaceChildren(asked,line,...(more.length?[list]:[]),row);box.hidden=false;line.focus({preventScroll:true});box.scrollIntoView({block:'nearest',behavior:window.SaathiSky?.calm.matches?'auto':'smooth'});
     const voice=aloud&&window.SaathiHub?.voice?.();if(voice){const words=new SpeechSynthesisUtterance([text,...more].join(' \n'));words.voice=voice;words.lang=voice.lang;words.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(words)}
   };
-  const look=async(deed,api)=>{const query=new URLSearchParams({about:'done',kind:deed.kind});if(deed.words.length)query.set('words',deed.words.join(' '));return (await api('/api/answer?'+query)).items};
+  const look=async(deed,api)=>{if(['night','morning'].includes(deed.kind))return [];const query=new URLSearchParams({about:'done',kind:deed.kind});if(deed.words.length)query.set('words',deed.words.join(' '));return (await api('/api/answer?'+query)).items};
+  /** "Su jau chu" begins the night and "uthi gayo" ends it. Said at noon, or with no night begun, it is only answered kindly. */
+  async function bed(deed,said,tools){
+    const {api,changed}=tools,draw=drawer(said,tools),now=new Date(),hour=Number(window.SaathiClock.input(now).slice(11,13)),going=(await api('/api/sleep')).nights.find(item=>!item.woke_at),hours=going?(now-Date.parse(going.slept_at))/36e5:0;
+    window.SaathiAnswers.hush();const open=[fill('Open {page}',{page:t('Sleep')}),()=>{window.SaathiAnswers.hush();if(window.openView)window.openView('sleep');else location.href='/dashboard#sleep'}];
+    const back=(path,method,body)=>async()=>{await api(path,{method,...(body?{body:JSON.stringify(body)}:{})});tools.forget?.();draw(t('It is as it was before.'),[],[open]);await changed('sleep')};
+    if(deed.kind==='night'){
+      if(going||hour>=6&&hour<19){draw(t('Sleep well.'),[],[open]);return true}
+      const got=await api('/api/sleep',{method:'POST',body:JSON.stringify({client_id:crypto.randomUUID(),slept_at:now.toISOString()})}),undo=back('/api/sleep/'+got.night.id,'DELETE');
+      draw(t('Sleep well.'),[t('The night has begun. When you wake, say “I am up”.')],[[t('Undo'),undo],open]);await changed('sleep');return true;
+    }
+    if(!going||hours>16||hours<.5){draw(t('Good morning.'),going&&hours>16?[t('A night was left open. Its hour of waking can be written on the Sleep page.')]:[],[open]);return true}
+    await api('/api/sleep/'+going.id,{method:'PUT',body:JSON.stringify({slept_at:going.slept_at,woke_at:now.toISOString()})});
+    const all=Math.round(hours*60),number=value=>new Intl.NumberFormat(lang()+'-IN').format(value);
+    draw(fill('Last night you slept {time}.',{time:fill(all%60?'{hours} hours {minutes} minutes':'{hours} hours',{hours:number(Math.floor(all/60)),minutes:number(all%60)})}),[t('Good morning.')],[[t('Undo'),back('/api/sleep/'+going.id,'PUT',{slept_at:going.slept_at,woke_at:null})],open]);await changed('sleep');return true;
+  }
   /** Finds what was meant and marks it. Returns false when nothing by that name is kept, so the words can be saved as they are. */
   async function tell(deed,said,tools){
+    if(['night','morning'].includes(deed.kind))return bed(deed,said,tools);
     const {api,notify,changed}=tools,draw=drawer(said,tools),all=await look(deed,api),found=all.filter(item=>item.already||steps(deed,item));if(!found.length){if(all.length)notify(t('That is more than what was left.'),'info');return all.length?'more':false}
     window.SaathiAnswers.hush();
     const door=item=>{const [view,page]=place(deed,item);return {view,open:[fill('Open {page}',{page:t(page)}),()=>{window.SaathiAnswers.hush();if(window.openView)window.openView(view);else location.href='/dashboard#'+view}]}};

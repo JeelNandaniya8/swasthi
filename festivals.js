@@ -46,12 +46,43 @@
     ['nanak','2027-11-14','Guru Nanak Jayanti','ગુરુ નાનક જયંતી','गुरु नानक जयंती','(?:guru ?nanak(?: jayanti)?|gurpurab|ગુરુ ?નાનક(?: જયંત[ીિ])?|गुरु ?नानक(?: जयंती)?)'],
     ['christmas','2027-12-25','Christmas','ક્રિસમસ','क्रिसमस','(?:christmas|x-?mas|nata+l|ક્રિસમસ|નાતાલ|क्रिसमस)','every']
   ].map(([id,day,en,gu,hi,said,kind])=>({id,day,en,gu,hi,said,near:kind==='near',every:kind==='every'}));
+  // Days the moon decides, worked out here for any year. The day is the one whose sunrise falls in that tithi, as the calendars at home count it.
+  const MOONS=[
+    ['punam',[15],'Full moon day (Purnima)','પૂનમ','पूर्णिमा','(?:p[ou]{1,2}nam|purnima|full ?moon|પૂનમ|પૂર્ણિમા|पूर्णिमा|पूनम)'],
+    ['amas',[30],'New moon day (Amavasya)','અમાસ','अमावस्या','(?:ama+va+sya|ama+s|amavas|new ?moon|અમાસ|અમાવસ્યા|अमावस्या|अमावस)'],
+    ['agiyaras',[11,26],'Ekadashi','અગિયારસ','एकादशी','(?:agiya+ras|ekadash?i|gyaras|અગિયારસ|એકાદશી|एकादशी|ग्यारस)']
+  ].map(([id,tithi,en,gu,hi,said])=>({id,tithi,en,gu,hi,said,near:true}));
+  const turn=Math.PI/180,sine=degrees=>Math.sin(degrees*turn);
+  /** How far the moon has moved from the sun, 0 to 360. The larger terms of Meeus; checked against every moon festival in the list above. */
+  function apart(time){
+    const T=(time/864e5+2440587.5-2451545)/36525,D=297.8501921+445267.1114034*T,M=357.5291092+35999.0502909*T,N=134.9633964+477198.8675055*T,F=93.272095+483202.0175233*T;
+    const angle=D+6.288774*sine(N)+1.274027*sine(2*D-N)+.658314*sine(2*D)+.213618*sine(2*N)-.185116*sine(M)-.114332*sine(2*F)+.058793*sine(2*D-2*N)+.057066*sine(2*D-M-N)+.053322*sine(2*D+N)+.045758*sine(2*D-M)-.040923*sine(M-N)-.03472*sine(D)-.030383*sine(M+N)+.015327*sine(2*D-2*F)-1.914602*sine(M)-.019993*sine(2*M);
+    return (angle%360+360)%360;
+  }
+  /** Sunrise at Ujjain, where Indian calendars have long been counted from. */
+  function sunrise(day){
+    const noon=Date.parse(day+'T12:00:00Z'),n=(noon-Date.UTC(Number(day.slice(0,4)),0,0))/864e5,B=(n-81)*360/365,even=9.87*sine(2*B)-7.53*Math.cos(B*turn)-1.5*sine(B),tilt=23.45*sine(B)*turn,lat=23.2*turn;
+    return noon-(75.8*4+even+Math.acos((sine(-.833)-Math.sin(lat)*Math.sin(tilt))/(Math.cos(lat)*Math.cos(tilt)))/turn*4)*6e4;
+  }
+  /** 1 to 15 while the moon grows, 16 to 30 while it wanes. */
+  const tithi=day=>Math.floor(apart(sunrise(day))/12)+1,after=(day,count)=>new Date(Date.parse(day+'T00:00:00Z')+count*864e5).toISOString().slice(0,10);
+  // A tithi can begin and end between two sunrises. It is then kept on the day it began. One that holds two sunrises is kept on the first.
+  function falls(wants,day){const now=tithi(day),then=tithi(after(day,1));return wants.some(want=>now===want&&tithi(after(day,-1))!==want||now===(want+28)%30+1&&then===want%30+1)}
+  function moonday(wants,today){for(let n=0;n<32;n++)if(falls(wants,after(today,n)))return after(today,n);return null}
+  /** Purnima, Amavasya or Ekadashi on that day, or null. */
+  const moonOn=day=>MOONS.find(item=>falls(item.tithi,day))||null;
+  const TITHI={gu:'પડવો બીજ ત્રીજ ચોથ પાંચમ છઠ સાતમ આઠમ નોમ દશમ અગિયારસ બારસ તેરસ ચૌદસ'.split(' '),hi:'प्रतिपदा द्वितीया तृतीया चतुर्थी पंचमी षष्ठी सप्तमी अष्टमी नवमी दशमी एकादशी द्वादशी त्रयोदशी चतुर्दशी'.split(' '),en:'Pratipada Dwitiya Tritiya Chaturthi Panchami Shashthi Saptami Ashtami Navami Dashami Ekadashi Dwadashi Trayodashi Chaturdashi'.split(' ')};
+  /** "Sud agiyaras": the tithi of a day by its name. */
+  function tithiName(day,lang){
+    const n=tithi(day),names=TITHI[lang]||TITHI.en;if(n===15||n===30){const item=MOONS[n===15?0:1];return item[lang]||item.en}
+    return {gu:n<15?'સુદ':'વદ',hi:n<15?'शुक्ल':'कृष्ण'}[lang]?{gu:n<15?'સુદ ':'વદ ',hi:n<15?'शुक्ल ':'कृष्ण '}[lang]+names[(n-1)%15]:names[(n-1)%15]+(n<15?', growing moon':', waning moon');
+  }
   // Longer names first, so "bakri eid" is never read as "eid".
-  const byLength=[...DAYS].sort((a,b)=>b.en.length-a.en.length||0),edge='(?<![\\p{L}\\p{M}])',stop='(?=નો|ની|નું|ના|એ|માં|ને|$|[^\\p{L}\\p{M}])';
-  const ORDER=['bakrid','milad','sharad','holika',...byLength.map(item=>item.id)].filter((id,n,all)=>all.indexOf(id)===n).map(id=>DAYS.find(item=>item.id===id)).map(item=>({item,re:new RegExp(edge+item.said+stop,'iu')}));
+  const byLength=[...DAYS].sort((a,b)=>b.en.length-a.en.length||0),every=[...DAYS,...MOONS],edge='(?<![\\p{L}\\p{M}])',stop='(?=નો|ની|નું|ના|એ|માં|ને|$|[^\\p{L}\\p{M}])';
+  const ORDER=['bakrid','milad','sharad','holika',...byLength.map(item=>item.id),...MOONS.map(item=>item.id)].filter((id,n,all)=>all.indexOf(id)===n).map(id=>every.find(item=>item.id===id)).map(item=>({item,re:new RegExp(edge+item.said+stop,'iu')}));
   const held=text=>ORDER.find(({re})=>re.test(text))?.item||null;
   /** The next time it is kept, or null when that year's date is not here. */
-  function next(item,today){if(item.day>=today)return item.day;if(!item.every)return null;let year=Number(today.slice(0,4)),day;do day=year+++item.day.slice(4);while(day<today);return day}
+  function next(item,today){if(item.tithi)return moonday(item.tithi,today);if(item.day>=today)return item.day;if(!item.every)return null;let year=Number(today.slice(0,4)),day;do day=year+++item.day.slice(4);while(day<today);return day}
   const on=day=>DAYS.filter(item=>item.day===day||item.every&&item.day.slice(4)===day.slice(4)&&day>item.day);
   const named=(item,lang)=>item[lang]||item.en;
   /** The ones that come next, for "which festival is next?" */
@@ -61,7 +92,8 @@
   function asked(text,today){
     const line=String(text).trim().replace(/\s+/g,' ');if(line.length>80)return null;
     if(/^(?:(?:when is |what is |which is )?(?:the )?next (?:festival|holiday)|(?:have |hve )?(?:(?:aa?vto|aagal(?:no)?|pachh?ino|next|kayo|kyo) )+(?:tehva+r|tahevar|festival|holiday)|(?:aaje|aaj|today) (?:is (?:it )?)?(?:kai|kayo|kyo|koi|kaunsa|any|a|which) (?:tehva+r|tahevar|tyoha+r|festival|holiday)|(?:is today|is it) a (?:festival|holiday)(?: today)?|(?:આજે) (?:કયો|કોઈ) તહેવાર|(?:आज) (?:कौन सा|कोई) त्योहार|(?:agla|aane wala|kaunsa) (?:tyoha+r|festival)|(?:હવે )?(?:(?:આવતો|પછીનો|કયો|આગળનો) )+તહેવાર|(?:अगला|कौन सा) त्योहार)(?: (?:kyare|kayo|kyo|kab|kaunsa|ક્યારે|કયો|कब|कौन सा))?(?: (?:is|che|chhe|aave|aavse|hai|છે|આવે|है))*[?.! ]*$/iu.test(line))return {about:'festival',id:null};
-    const item=held(line);if(!item||!ASKS.test(line)&&!/\?$/.test(line))return null;
+    if(/^(?:(?:what(?:’s|'s| is) )?(?:today(?:’s|'s)?|the) tithi(?: today)?|(?:aaje|aaj|aaj ki|aje) (?:kai|kayi|kaun ?si|shu|kya) tithi|tithi (?:kai|shu|kya|kaun ?si)|આજે કઈ તિથિ|आज कौन सी तिथि)(?: (?:che|chhe|hai|છે|है))?[?.! ]*$/iu.test(line))return {about:'festival',id:'tithi'};
+    const item=held(line);if(!item||!ASKS.test(line)&&!/\?$/.test(line)&&!(item.tithi&&/^(?:when is )?(?:the )?next /iu.test(line)))return null;
     const rest=line.replace(new RegExp(edge+item.said+'(?:નો|ની|નું|ના|એ|ને)?','iu'),' ').replace(ASKS,' ').replace(/[?.!,]/g,' ').split(/\s+/).filter(word=>word&&!/^(?:is|the|on|in|are|there|left|to|till|until|how|many|days?|this|year|next|che|chhe|hai|hain|aave|aavse|aavshe|avse|aayegi|aayega|have|hve|ne|ma|mein|baki|ba+ki|bache|aa|varshe|varse|saal|is|ni|no|na|ki|ka|divas|din|date|tarikh|sudhi|છે|આવે|આવશે|હવે|બાકી|માં|આ|વર્ષે|દિવસ|है|हैं|आएगी|आएगा|में|बाकी|इस|साल|अब)$/iu.test(word));
     return rest.length?null:{about:'festival',id:item.id,...(/dhul|ધુળ|धुल/iu.test(line)?{colour:true}:{})};
   }
@@ -73,6 +105,6 @@
     if(hit=new RegExp('(?<![\\p{L}\\p{M}])(?:(?:by|until|till|on) '+name+'|'+name+' ?(?:sudhi(?: ?ma)?|tak|સુધી(?:માં)?|तक|(?:na |ne |ke |ના |के )?(?:divase|divas|din|દિવસે|दिन)|par|પર|पर|e(?= )|એ(?= )))(?![\\p{L}\\p{M}])','iu').exec(text))return {day,words:hit[0]};
     return null;
   }
-  const api={DAYS,asked,around,next,on,ahead,named};
+  const api={DAYS,every,moonOn,tithi,tithiName,asked,around,next,on,ahead,named};
   if(typeof module!=='undefined')module.exports=api;else window.SwasthiFestivals=api;
 })();
