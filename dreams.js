@@ -66,6 +66,7 @@
     const count=Math.max(1,shown.length),slot=width/count,w=Math.min(slot-6,phone?122:190),size=Math.min(height-(phone?130:150),slot*(width<900?.94:1.1),phone?240:330);
     const hill=x=>height-(phone?92:112)-Math.sin(Math.PI*Math.min(1,Math.max(0,x/width)))*(phone?16:34);
     let art='';const spots=shown.map((item,index)=>{const x=slot*(index+.5),ground=hill(x);art+=`<g class="dream-tree${item.id===chosen?' chosen':''}">${tree(x,ground,part(item),size,item.id,ready(item))}</g>`;return {key:item.id,w,x,y:ground+30,name:item.name,line:money(item.saved),chosen:item.id===chosen,cls:'dream'}});
+    if(!data.dreams.length)art=tree(width/2,hill(width/2),0,size,1,false);
     let ridge='';for(let x=-1600;x<=width+1600;x+=24)ridge+=` L${x} ${(hill(x)+2).toFixed(1)}`;
     const svg=$('dreamsHill');svg.setAttribute('viewBox',`0 0 ${width} ${height}`);svg.innerHTML=`<path class="dream-hill" d="M-1600 ${height+300}${ridge} L${width+1600} ${height+300} Z"/>${art}`;
     lights($('dreamsList'),spots,key=>pick(Number(key)));

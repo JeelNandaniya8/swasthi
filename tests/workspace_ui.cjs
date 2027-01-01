@@ -114,6 +114,13 @@ module.exports=async function reviewUI(page,width,base){
  await page.locator('#dreamsRows .sky-row',{hasText:'Wedding'}).click();assert.match(await page.locator('#dreamsSay').textContent(),/Trees do not know dates/);
  await page.locator('#dreamsRows .sky-row',{hasText:'Shoes'}).click();assert.match(await page.locator('#dreamsSay').textContent(),/It came true in December 2026/);
  await page.locator('#dreamsAdd').click();assert.equal(await page.evaluate(()=>document.activeElement.id),'dreamName');await fits('dream sheet');await page.keyboard.press('Escape');
+ // No English is left behind in the other languages. Names people wrote and product names are not ours to translate.
+ if(width===390){for(const tongue of ['gu','hi']){
+  await page.evaluate(tongue=>{state.user.language=tongue;applyLanguage(tongue);updateGreeting()},tongue);await page.waitForFunction(tongue=>document.documentElement.lang===tongue&&SaathiI18n.t('Your day')!=='Your day',tongue);await page.waitForTimeout(200);const left=[];
+  for(const view of views){await page.evaluate(view=>openView(view),view);await page.waitForTimeout(150);left.push(...await page.evaluate(view=>{const found=[],walk=document.createTreeWalker(document.getElementById(view),NodeFilter.SHOW_TEXT);
+   while(walk.nextNode()){const text=walk.currentNode.textContent.trim(),box=walk.currentNode.parentElement;if(box.closest('[data-user-content],[data-i18n],script,style,option,pre')||!box.offsetParent)continue;if(/[A-Za-z]{3,}/.test(text.replace(/Swasthi|Google|Tele-MANAS|WhatsApp|Classroom|PDF|PIN|AI|Asia\/Kolkata|Search|PM|AM/g,'')))found.push(view+': '+text.slice(0,80))}return found},view))}
+  assert.deepEqual([...new Set(left)],[],'Words left in English: '+tongue)}
+  await page.evaluate(()=>{state.user.language='en';applyLanguage('en');updateGreeting()});await page.waitForTimeout(200)}
  // Without the internet: the kept week opens in the person's language, and words written there wait to be sorted.
  const offlineContext=await page.context().browser().newContext({viewport:page.viewportSize(),serviceWorkers:'block'}),away=await offlineContext.newPage(),disk=require('node:fs');await away.clock.setFixedTime(new Date('2027-01-05T06:30:00Z'));
  await away.route('**/*',route=>{const name=new URL(route.request().url()).pathname;return name==='/'||!/^\/(offline\.html|away\.js|vendor\/[a-z-]+\.woff2)$/.test(name)?route.abort():route.fulfill({contentType:name.endsWith('.html')?'text/html':name.endsWith('.js')?'text/javascript':'font/woff2',body:disk.readFileSync('.'+name)})});
@@ -131,6 +138,8 @@ module.exports=async function reviewUI(page,width,base){
  assert.match(home.line,/Ravi ne 500 udhar aapya/);assert.equal(home.kind,'Lent and borrowed');assert.deepEqual([home.held,home.again,home.left],[1,true,0]);assert.match(home.asked,/The internet went away for a while/);assert.equal(home.before,null);assert.deepEqual(home.items,[{day:'2027-01-05',time:'09:00',title:'Physics',kind:'class'}]);assert.deepEqual([home.on,home.after],[true,null]);
  // Urgent help: the calls are plain links, the place never leaves the phone by itself, and a copy is kept only when asked.
  await page.evaluate(()=>openView('debts'));await page.locator('#debtsList .light').first().waitFor();await fits('debts');
+ // Lights glide to their place, so a slow machine is given time to let them arrive before anything is measured.
+ const still=()=>page.waitForFunction(()=>{const now=[...document.querySelectorAll('.view.active .light')].map(node=>{const box=node.getBoundingClientRect();return Math.round(box.left)+','+Math.round(box.top)}).join(';'),same=now===window.lastPlaces;window.lastPlaces=now;return same},null,{polling:300});await still();
  const boats=await page.evaluate(()=>{const spots=[...document.querySelectorAll('#debtsList .light')].map(node=>({name:node.children[1].textContent,...node.getBoundingClientRect().toJSON()})),bank=document.querySelector('#debtsAdd').getBoundingClientRect().top;return spots.flatMap((a,i)=>[...(a.bottom>bank?[a.name+' on land']:[]),...spots.slice(i+1).filter(b=>a.left<b.right-8&&b.left<a.right-8&&a.top<b.bottom-10&&b.top<a.bottom-10).map(b=>a.name+' covers '+b.name)])});assert.deepEqual(boats,[]);
  assert.equal(await page.locator('#debtsTitle').textContent(),'₹1,21,390.50 is with others.');assert.match(await page.locator('#debtsSay').textContent(),/And ₹3,850 with you belongs to others/);
  await page.locator('#debtsRows .sky-row',{hasText:'Meera'}).click();assert.match(await page.locator('#debtsSay').textContent(),/You lent ₹2,000 on 20 December 2026. ₹1,200 came back, ₹800 is still with them/);await fits('debt chosen');
@@ -404,7 +413,9 @@ module.exports=async function reviewUI(page,width,base){
   await page.evaluate(()=>SaathiWorkspace.openNotes());
   assert.notEqual(await page.evaluate(()=>document.activeElement.tagName),'TEXTAREA','Opening Notes does not request a typing keyboard');
   if(language!=='en')assert.notEqual(await page.locator('#quickNotesTitle').textContent(),'Your notes','Notes heading follows the saved language');
+  if(language!=='en'){await page.waitForTimeout(400);assert.doesNotMatch(await page.locator('#quickNotesTitle').locator('xpath=ancestor::dialog').evaluate(box=>[...box.querySelectorAll('.qn-status,.qn-empty,button,label')].map(el=>el.innerText).join(' ')),/saved|notes/i,'Notes leave no English behind')}
   await page.keyboard.press('Escape');
+  if(language!=='en'){await page.goto(base+'/chat');await page.waitForFunction(()=>state.ready);await page.evaluate(()=>showTitle('New conversation'));await page.waitForFunction(()=>document.getElementById('chatTitle').textContent!=='New conversation');await page.evaluate(()=>showTitle('My New conversation'));assert.equal(await page.locator('#chatTitle').textContent(),'My New conversation','A title the person wrote is left alone')}
   await page.goto(base+'/chat?conversation=7');
   await page.locator('.message.assistant .message-content').waitFor();
   for(const theme of ['light','dark']){

@@ -69,7 +69,7 @@
     lights($('classesList'),spots,key=>pick(Number(key)));
     const sky=$('classesLines');sky.setAttribute('viewBox',`0 0 ${width} ${height}`);let roofs=`M-1600 ${height+200} V${roof+18}`;
     for(let x=-1600,n=0;x<width+1600;n++){const wide=90+(n*53)%80,up=(n*37)%34;roofs+=` H${x} V${roof+6-up} h${wide*.3} v-${n%3?0:16} h${wide*.2} v${n%3?0:16} h${wide*.5}`;x+=wide}
-    sky.innerHTML=(data.classes.some(item=>item.need)?`<path class="rule" d="M${phone?-40:0} ${rule+8} H${width+1600}"/>`:'')+spots.map(({x,y,cls},index)=>{const from=x+(index%2?-60:60),low_=roof+4,at=y+(phone?28:34);return `<path class="string${cls.includes('resting')?' slack':''}" d="M${x} ${at} Q${x+(index%2?-4:4)} ${(at+low_)/2+30} ${from} ${low_}"/>`}).join('')+`<path class="roofs" d="${roofs} V${height+200} Z"/>`;
+    sky.innerHTML=(data.classes.some(item=>item.need)?`<path class="rule" d="M${phone?-40:0} ${rule+8} H${width+1600}"/>`:'')+spots.map(({x,y,cls},index)=>{const from=x+(index%2?-60:60),low_=roof+4,at=y+(phone?28:34);return `<path class="string${cls.includes('resting')?' slack':''}" d="M${x} ${at} Q${x+(index%2?-4:4)} ${(at+low_)/2+30} ${from} ${low_}"/>`}).join('')+`<path class="roofs" d="${roofs} V${height+200} Z"/>`+(data.classes.length?'':`<g class="hint-of" transform="translate(${width*(phone?.62:.5)} ${height*.3})"><path d="M0 -34 L24 0 L0 34 L-24 0 Z M0 -34 V34 M-24 0 H24"/><path d="M0 34 q-18 ${height*.25} -${phone?60:90} ${(roof-height*.3).toFixed(0)}"/></g>`);
     $('classesRule').hidden=!data.classes.some(item=>item.need);$('classesRule').style.top=rule+14+'px';
   }
   function week(){

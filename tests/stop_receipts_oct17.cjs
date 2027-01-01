@@ -8,7 +8,7 @@ function fixture({delayedAbort=false,regenerating=false}={}){
     state:{activeId:1,sending:false,messages:regenerating?[{id:10,role:'user',content:'Question'},{id:11,role:'assistant',content:'Original answer',cancelled:true,completed_on_stop:true}]:[],selectedFiles:[],conversations:[{id:1,title:'Existing'}]},
     el:{input:{value:'',focus(){}},mode:{value:'normal'},fileOnly:{checked:false},chatTitle:{},uploadStatus:{}},
     createStreamPainter:()=>({update(){},cancel(){}}),requestId:()=> 'stop-request',currentConversation:()=>ctx.state.conversations[0],
-    updateComposer(){},setRequestStage(){},showToast:message=>toasts.push(message),renderMessages(){},renderSelectedFiles(){},renderConversations(){},sortConversations(){},showRequestProgress(){},scrollToLatest(){},releaseLocalPreviews(){},clearSelectedFiles(){},saveChatDraft(){},
+    updateComposer(){},setRequestStage(){},showToast:message=>toasts.push(message),renderMessages(){},renderSelectedFiles(){},renderConversations(){},sortConversations(){},showRequestProgress(){},showTitle(){},scrollToLatest(){},releaseLocalPreviews(){},clearSelectedFiles(){},saveChatDraft(){},
     normaliseMessageDisplay:v=>v,normaliseConversationDisplay:v=>v,decodeLegacyText:v=>v,setBusy:busy=>ctx.state.sending=busy,
     api:()=>new Promise((resolve,reject)=>{resolveCancel=resolve;rejectCancel=reject}),
     streamChatRequest:async(_url,_body,onDelta)=>new Promise((_resolve,reject)=>{

@@ -2,7 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const source=fs.readFileSync('chat.html','utf8'),pending=[];
 const node=()=>({setAttribute(){},addEventListener(event,handler){this.click=handler}});
 const ctx={state:{activeId:1,messages:[],selectedFiles:[],conversations:[{id:1},{id:2}]},el:{input:{disabled:false,focus(){}},send:{},chatTitle:{},list:{replaceChildren(){},append(...items){this.items=items}}},document:{createElement:node},
- saveChatDraft(){},restoreChatDraft(){},updateComposer(){},currentConversation:()=>({title:'Saved'}),renderConversations(){},closeConversationMenu(){},closeSide(){},renderChatLoading(){},renderMessages(){},scrollToLatest(){},releaseLocalPreviews(){},showToast(){},normaliseMessageDisplay:v=>v,decodeLegacyText:v=>v,
+ saveChatDraft(){},restoreChatDraft(){},updateComposer(){},currentConversation:()=>({title:'Saved'}),renderConversations(){},closeConversationMenu(){},closeSide(){},renderChatLoading(){},renderMessages(){},scrollToLatest(){},releaseLocalPreviews(){},showToast(){},showTitle(title){ctx.el.chatTitle.textContent=title},normaliseMessageDisplay:v=>v,decodeLegacyText:v=>v,
  api:()=>new Promise((resolve,reject)=>pending.push({resolve,reject}))};
 vm.createContext(ctx);vm.runInContext(source.slice(source.indexOf('let startupMessages='),source.indexOf('\nfunction emptyView')),ctx);
 const result=(id,content)=>({conversation:{id,title:'Saved'},messages:[{content}]});

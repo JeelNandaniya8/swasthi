@@ -134,7 +134,7 @@ def test_chat_history_titles_and_right_aligned_user_messages_are_wired():
         "function conversationTitle(text)",
         "function attachmentConversationTitle(mode,files)",
         "firstUserMessage",
-        "el.chatTitle.textContent=active.title",
+        "showTitle(active.title)",
     ):
         assert marker in text
 

@@ -6,7 +6,7 @@ const ctx={window:{SaathiRecovery:recovery},Date,FormData,URL:{createObjectURL:(
   state:{activeId:1,sending:false,messages:[],selectedFiles:[],chatModes:[{id:'normal'}],conversations:[{id:1,title:'Existing'}]},
   el:{input:{value:'',focus(){}},mode:{value:'normal'},fileOnly:{checked:false},chatTitle:{},uploadStatus:{}},
   createStreamPainter:()=>({update(){},cancel(){}}),
-  updateComposer(){},updateModeDescription(){},showToast(){},renderMessages(){},renderSelectedFiles(){},renderConversations(){},sortConversations(){},showRequestProgress(){},scrollToLatest(){},releaseLocalPreviews(){},
+  updateComposer(){},updateModeDescription(){},showToast(){},renderMessages(){},renderSelectedFiles(){},renderConversations(){},sortConversations(){},showRequestProgress(){},showTitle(title){ctx.el.chatTitle.textContent=title},scrollToLatest(){},releaseLocalPreviews(){},
   normaliseMessageDisplay:v=>v,normaliseConversationDisplay:v=>v,decodeLegacyText:v=>v,
   currentConversation:()=>ctx.state.conversations[0],setBusy:busy=>ctx.state.sending=busy,
   streamChatRequest:async(path,body)=>{sent=JSON.parse(body);return {user_message:{id:10,role:'user',content:'Draft'},assistant_message:{id:11,role:'assistant',content:'Saved answer'},conversation:{id:1,title:'Existing'}}}};
