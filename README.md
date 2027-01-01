@@ -62,7 +62,8 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 <td><img src="docs/images/sleep.webp" alt="Sleep. Six nights hang like hammocks between the hour of lying down and the hour of getting up, from dusk on the left to dawn on the right."><br><b>Sleep.</b> Each night hangs between two hours. Time runs from dusk to first light, and nothing is graded.</td>
 </tr>
 <tr>
-<td colspan="2"><img src="docs/images/exams.webp" alt="Exams. A night train with lit windows climbs towards a glowing town called Physics, 12 days away; six station lamps are on behind it and a yellow board names the next stop."><br><b>Exams.</b> An exam is a town at the end of a night railway. Every stop you finish leaves a lamp on behind you.</td>
+<td><img src="docs/images/exams.webp" alt="Exams. A night train with lit windows climbs towards a glowing town called Physics, 12 days away; six station lamps are on behind it and a yellow board names the next stop."><br><b>Exams.</b> An exam is a town at the end of a night railway. Every stop you finish leaves a lamp on behind you.</td>
+<td><img src="docs/images/food.webp" alt="Food. A full moon that is also a steel plate, with seven bowls on it; dal rice, last eaten 12 days ago, is in the middle."><br><b>Food.</b> The moon is a thali. The dish that has waited longest is offered first, and one press ends the question.</td>
 </tr>
 <tr>
 <td colspan="2"><img src="docs/images/year.webp" alt="The whole year. Trails of light circle one still star: people nearest the middle, then good moments, habits, home and work, with the names of twelve months around them."><br><b>The whole year.</b> The sky with the shutter left open. Everything you finished leaves a line of light around one still star, and the people you talked with are nearest to it.</td>
