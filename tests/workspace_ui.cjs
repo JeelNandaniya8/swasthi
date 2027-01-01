@@ -289,7 +289,7 @@ module.exports=async function reviewUI(page,width,base){
  let stored=null;await page.route('**/api/home',route=>route.request().method()==='POST'?(stored=route.request().postDataJSON(),route.fulfill({status:201,contentType:'application/json',body:'{"thing":{"id":3}}'})):route.fallback());
  await page.locator('#homeAdd').click();assert.equal(await page.evaluate(()=>document.activeElement.id),'homeName');await fits('home sentence');
  await page.locator('#homeName').fill('Keys');await page.locator('#homePlace').fill('Under the lamp');await page.locator('#homeSave').click();await page.waitForFunction(()=>document.activeElement?.id==='homeTitle');
- delete stored.client_id;assert.deepEqual(stored,{title:'Keys',place:'Under the lamp',next_on:null,every_months:null,remind_days:7});await page.unroute('**/api/home');
+ delete stored.client_id;assert.deepEqual(stored,{title:'Keys',place:'Under the lamp',next_on:null,every_months:null,every_days:null,remind_days:7});await page.unroute('**/api/home');
  await page.locator('#homeAllSection summary').click();await page.locator('#homeFind').fill('steel');assert.equal(await page.locator('#homeRows .sky-row').count(),1);await page.locator('#homeFind').fill('zzz');assert.ok(await page.locator('#homeNone').isVisible());await fits('home search');await page.locator('#homeFind').fill('');
  await page.evaluate(()=>openView('overview'));
  // Family: a window is lit only by the one who lives there, and each person chooses what the other can see.
