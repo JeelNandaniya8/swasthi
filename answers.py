@@ -4,6 +4,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from flask import jsonify, request
 
 import alerts
+import food
 import money
 import month
 import people
@@ -12,6 +13,7 @@ from together import read_all
 from workspace_hub import other_names, search_pattern
 
 READINGS = ('pressure', 'sugar', 'weight', 'temperature', 'oxygen')
+DEEDS = ('paid', 'talked', 'more', 'ate', 'back', 'finished')
 COMING = ('bill', 'birthday', 'exam', 'meeting', 'class', 'supply')
 WIDEST = timedelta(days=366)
 SHOWN = 4
@@ -146,7 +148,50 @@ def waiting(cur, uid, words, ask, now, zone):
     return {'many': many[0]['many'], 'items': [{'title': row['title'], 'at': row['due_at'] and row['due_at'].isoformat()} for row in first]}
 
 
-ANSWERS = {'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'slept': slept, 'waiting': waiting}
+def done(cur, uid, words, ask, now, zone):
+    """Which bill, person or task was meant by "I paid the light bill". It only finds them: marking is the work of their own addresses."""
+    today = now.astimezone(zone).date()
+    kind = ask.get('kind')
+    if kind not in DEEDS or not words and kind != 'paid':
+        raise ValueError('Ask it in another way.')
+    if kind == 'paid':
+        title, values = named('b.title', words)
+        # Said twice on one day, it is still one payment.
+        cur.execute(f"""SELECT id,title,amount,due_date,(SELECT MAX(p.paid_at) FROM bill_payments p WHERE p.bill_id=b.id) AS paid FROM bills b
+            WHERE user_id=%s{title} AND (active OR EXISTS(SELECT 1 FROM bill_payments p WHERE p.bill_id=b.id AND p.paid_at>=%s)) ORDER BY due_date,id LIMIT 6""", (uid, *values, now - timedelta(days=1)))
+        rows = [{'id': row['id'], 'title': row['title'], 'amount': None if row['amount'] is None else str(row['amount']), 'day': row['due_date'].isoformat(),
+                 'already': bool(row['paid'] and row['paid'].astimezone(zone).date() == today)} for row in cur.fetchall()]
+    elif kind == 'talked':
+        name, values = named('p.name', words)
+        cur.execute(people.ROWS + name + ' ORDER BY p.id LIMIT 6', (uid, *values))
+        rows = [{'id': one['id'], 'title': one['name'], 'already': one['last'] == today.isoformat()} for one in (people.person_dict(row, today) for row in cur.fetchall())]
+    elif kind == 'more':
+        known = {one['id']: one for one in supplies.load(cur, uid, today)}
+        rows = [{**{key: value for key, value in known[number].items() if key != 'name'}, 'title': known[number]['name']} for number in meant(cur, {number: one['name'] for number, one in known.items()}, words)]
+    elif kind == 'ate':
+        known = {one['id']: one for one in food.dishes(cur, uid)}
+        rows = [{'id': number, 'title': known[number]['name']} for number in meant(cur, {number: one['name'] for number, one in known.items()}, words)]
+    elif kind == 'back':
+        name, values = named('name', words)
+        cur.execute(f'SELECT id,name,way,amount,returned FROM debts WHERE user_id=%s AND closed IS NULL AND amount>returned{name} ORDER BY since,id LIMIT 6', (uid, *values))
+        rows = [{'id': row['id'], 'title': row['name'], 'way': row['way'], 'amount': str(row['amount']), 'returned': str(row['returned'])} for row in cur.fetchall()]
+    else:
+        title, values = named('title', words)
+        cur.execute(f'SELECT id,title FROM tasks WHERE user_id=%s AND NOT completed{title} ORDER BY due_at NULLS LAST,id LIMIT 6', (uid, *values))
+        rows = [{'id': row['id'], 'title': row['title']} for row in cur.fetchall()]
+    return {'kind': kind, 'items': rows}
+
+
+def meant(cur, names, words):
+    """The numbers of those names that fit every word, in the order they were given."""
+    if not names:
+        return []
+    name, values = named('name', words)
+    cur.execute(f'SELECT id FROM UNNEST(%s::int[],%s::text[]) WITH ORDINALITY AS known(id,name,place) WHERE TRUE{name} ORDER BY place LIMIT 6', (list(names), list(names.values()), *values))
+    return [row['id'] for row in cur.fetchall()]
+
+
+ANSWERS = {'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'slept': slept, 'waiting': waiting}
 
 
 def register(app, b):

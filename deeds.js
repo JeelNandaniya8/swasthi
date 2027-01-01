@@ -1,0 +1,101 @@
+(function(){
+  'use strict';
+  /* "Light bill bhari didhu." Someone says what they have done, and the thing it belongs to is marked.
+     The words are understood here, on this device; the server is asked only which bill, person or task has that name. */
+  const word=text=>new RegExp('(?:^|(?<= ))(?:'+text+')(?: (?:gay?[aiou]|lidh[aiou]|didh[aiou]|li|liya|che|chhe|hai|ગઈ|ગયું|ગયો|લીધી|લીધું|દીધું|દીધી|છે|गई|गया|ली|लिया|है))*(?= |$)','u');
+  // What was done. The first one that fits is taken, so "gave back" is looked at before "gave".
+  const DID=[
+    ['back',word("(?:gave|paid|returned|sent)(?: me| it)? back|returned|(?:pacha|pachha|pachu|pachhu|pachi|wapas|vapas|wapis)(?: (?:aapya|apya|apyu|aapyu|aapi didha|aapi gay?[aiou]|mali gay?[aiou]|malya|diya|diye|de diy[ae]|mil gay[ae]|aay[ae]))|lauta diy[ae]|પાછા (?:આપ્યા|આપી દીધા|મળ્યા|મળી ગયા)|(?:वापस|वापिस) (?:दिए|किए|दे दिए|मिल गए|मिले|कर दिए)|लौटा दिए")],
+    ['talked',word("^(?:i |we |just |have |had )*(?:talked|spoke|spoken|called|phoned|rang)(?: to| with)?|(?:vaa?t|vato|baa?t|phone|call)(?: (?:thai|thayi|thay?i gay?i|kari|kari lidhi|kidhi|karyo|karyu|kari lidho|ki|hui|ho gay?i|kar li|kiya|kar liya))|(?:વાત|ફોન) (?:થઈ|થઇ|થઈ ગઈ|થઇ ગઇ|કરી|કરી લીધી|કર્યો|કરી લીધો)|(?:बात|फ़ोन|फोन) (?:हुई|हो गई|की|कर ली|किया|कर लिया)")],
+    ['paid',word("(?:i |we |have |already |just )*paid(?: off)?|(?:is |are )?paid|(?:bhari|chukvi|chukavi|aapi|api) (?:didh[aiou]|nakhy?[aiou]|lidh[aiou])|bhary[aou]|(?:bhar|chuka|de|jama kar) (?:diy[ae]|diya|di)|(?:ભરી|ચૂકવી|આપી) (?:દીધું|દીધો|દીધી|દીધા|નાખ્યું|લીધું)|ભર્યું|ભર્યો|ભરાઈ ગયું|(?:भर|चुका|दे|जमा कर) (?:दिया|दी|दिए)")],
+    ['ate',word("^(?:i |we )*(?:ate|cooked)|khadh[aiou]|khaya|khayi|banav[iy]?[aiou]?|khai lidh[aiou]|kha liy[ae]|kha li|ખાધું|ખાધી|ખાધો|ખાધા|ખાઈ લીધું|ખાઈ લીધી|બનાવી|બનાવ્યું|खाया|खाई|खाए|खा लिया|खा ली|बनाया|बनाई")],
+    ['more',word("^(?:i |we )*(?:bought|refilled|restocked|got more|got new)|(?:is |has )?(?:refilled|restocked|come|arrived)|(?:lai|lay?i) aavy?[aiou]|lavy[aou]|a+vi gay?[aiou]|a+vy[aou]|bharav[iy][aiou]?(?: lidh[aiou])?|bharai gay?[aiou]|kharidy[aou]|le aay[aei]|aa gay[aei]|bharwa liy[ae]|bharwa li|kharida|khareeda|(?:લઈ આવ્યો|લઈ આવ્યા|લઈ આવી|લાવ્યો|લાવ્યા|લાવી|આવી ગયો|આવી ગઈ|આવી ગયું|આવી ગયા|ભરાવ્યો|ભરાવી લીધો|ખરીદ્યું|ખરીદ્યા)|(?:ले आया|ले आए|ले आई|आ गया|आ गई|आ गए|भरवा लिया|भरवा ली|ख़रीदा|खरीदा|ख़रीदे|खरीदे)")],
+    ['finished',word("^(?:i |we |have |just )*(?:finished|completed|submitted|did|done with)|(?:is |are )?(?:done|finished|completed|submitted)$|(?:puru|puri|puro|pura|khatam|khatm|complete|submit) (?:thai gay?[aiou]|thay[aou]|kary[aou]|kari(?: (?:didh|lidh|nakhy)[aiou])?|kar (?:diya|liya|di|li)|ho gay[aei]|kiya|ki|hua|hui)|pa?ti gay?[aiou]|patav[iy][aou]?(?: didh[aiou])?|(?:thai gay?[aiou]|kari (?:didh|lidh|nakhy)[aiou]|ho gay[aei]|kar (?:liya|diya|li|di))$|(?:પૂરું|પૂરી|પૂરો|ખતમ|સબમિટ) (?:થઈ ગયું|થઈ ગઈ|થયું|કર્યું|કર્યો|કરી|કરી દીધું|કરી નાખ્યું|કરી લીધું)|પતી (?:ગયું|ગઈ|ગયો)|પતાવ્યું|પતાવી દીધું|(?:થઈ ગયું|થઈ ગઈ|થઈ ગયો|કરી દીધું|કરી લીધું|કરી નાખ્યું)$|(?:पूरा|पूरी|ख़त्म|खत्म|सबमिट) (?:हो गया|हो गई|किया|की|कर दिया|कर दी|कर लिया|हुआ)|(?:हो गया|हो गई|कर लिया|कर ली|कर दिया|कर दी)$")]
+  ];
+  const BILL=/^(?:bills?|rent|fees?|emi|recharge|bhadu|kiraya|hapto|installment|premium|બિલ|ભાડું|ફી|હપ્તો|રિચાર્જ|बिल|किराया|फ़ीस|फीस|किस्त|रिचार्ज)$/u,PLAIN=/^(?:bills?|બિલ|बिल)$/u;
+  const NOT=/(?:^| )(?:not|never|nathi|nahi|nahin|nai|na|haven['’]?t|didn['’]?t|hasn['’]?t|yet|haju|baki|if|when|jo|agar|નથી|નહીં|નહિ|હજુ|બાકી|જો|नहीं|नही|बाकी|अगर|अभी)(?= |$)/u;
+  // Yesterday has its own day, and these marks are for today. What is still to come has not been done.
+  const OTHER=/(?:^| )(?:yesterday|tomorrow|kale|kaale|kal|gaikale|parmdivse|parso|last|ago|will|should|must|કાલે|ગઈકાલે|कल|परसों)(?= |$)/u;
+  const SMALL=new Set(`a an the i we me my mine our you is are was has have had just now today all of to with for from by and it its this that some more already finally new at in on
+    aaj aaje aje hamna hamnaj me mane maru maro mari mara ame amaru ne e no ni nu na nu thi sathe saathe jode pase se ko ka ki ke mera meri mere mujhe maine humne mein par pe saath sath aaj abhi che chhe hai pan to badhu badha rs rupees rupee rupiya rupaye
+    આજે હમણાં મેં મને મારું મારો મારી અમે સાથે જોડે પાસે ને એ છે તો બધું રૂપિયા आज अभी मैंने मुझे मेरा मेरी हमने साथ से को का की के ने है तो सब रुपये रुपए`.split(/\s+/));
+  const UNIT=/^(?:kg|kgs|kilo|gm|gms|grams?|lit(?:re|er)s?|ltr|packets?|strips?|bottles?|boxes|box|cans?|tablets?|goli|કિલો|લિટર|પેકેટ|ગોળી|બોટલ|किलो|लीटर|पैकेट|गोली|बोतल)$/u;
+  // Rameshbhai and Ramesh are one person, however politely the name is said.
+  const plainly=names=>names.length>1&&names.some(name=>!POLITE.test(name))?names.filter(name=>!POLITE.test(name)).map(bare):names.map(bare),bare=name=>name.replace(/(?<=[\p{L}\p{M}]{3})(?:bhai|ben|ભાઈ|બેન|બહેન|भाई|बहन)$/u,'');
+  const POLITE=/^(?:bhai|ben|bahen|ji|sir|madam|ભાઈ|બેન|બહેન|જી|સર|भाई|बहन|जी|सर)$/u;
+  const digits=text=>text.replace(/[૦-૯]/g,c=>c.charCodeAt(0)-0xAE6).replace(/[०-९]/g,c=>c.charCodeAt(0)-0x966);
+  /** What someone says they have done: {kind, words, amount}, or null when it is not that. */
+  function did(raw){
+    if(/[?\n¶]/.test(raw))return null;
+    const text=digits(String(raw)).toLocaleLowerCase().replace(/(\d),(?=\d{2,3})/g,'$1').replace(/[₹"“”]/g,' ₹ ').replace(/[.,!।;:]+(?= |$)/gu,' ').replace(/[’']s(?![\p{L}])/gu,'').replace(/\s+/g,' ').trim();
+    if(!text||text.split(' ').length>10||NOT.test(text)||OTHER.test(text))return null;
+    for(const [kind,said] of DID){
+      if(!said.test(text))continue;
+      const left=text.replace(said,' ').replace(/(\d)(?=[\p{L}])/gu,'$1 ').split(/\s+/).filter(Boolean),number=left.find(item=>/^\d{1,8}(?:\.\d{1,2})?$/.test(item)),rupees=/₹|\b(?:rs|rupees?|rupiya|rupaye)\b|રૂપિયા|रुपये|रुपए/u.test(text);
+      const named=left.filter(item=>!SMALL.has(item)&&item!=='₹'&&!/^\d/.test(item)).map(item=>item.replace(/(?<=[\p{L}\p{M}]{2})(?:ને|નો|ની|નું|ના|એ)$/u,'')),bill=named.some(item=>BILL.test(item));
+      if(kind==='paid'){
+        // "Paid 200 for the rickshaw" is money that went out, not a bill.
+        if(number&&!bill)return null;const words=named.filter(item=>!PLAIN.test(item));if(!words.length&&!bill)return null;return {kind,words:words.slice(0,4)};
+      }
+      const words=kind==='more'||kind==='ate'?named.filter(item=>!UNIT.test(item)):named;if(!words.length||words.length>6)return null;
+      if(kind==='back')return {kind,words:plainly(words).slice(0,3),...(number?{amount:number}:{})};
+      if(kind==='more')return rupees?null:{kind,words,...(number?{amount:number}:{})};
+      // "Gave" and "did" with a sum of money is about money.
+      if(number&&rupees)return null;
+      return {kind,words:kind==='talked'?plainly(words):kind==='finished'&&number?[...words,number].slice(0,6):words};
+    }
+    return null;
+  }
+  if(typeof module!=='undefined'){module.exports={did};return}
+
+  const t=value=>window.SaathiI18n?.t(value)||value,fill=(text,values)=>Object.entries(values).reduce((line,[key,value])=>line.replaceAll('{'+key+'}',value),t(text));
+  const lang=()=>document.documentElement.lang||'en',rupees=value=>new Intl.NumberFormat(lang()+'-IN',{style:'currency',currency:'INR',minimumFractionDigits:Number(value)%1?2:0}).format(value);
+  const date=day=>window.SaathiClock.say(day+'T00:00Z',{weekday:'long',day:'numeric',month:'long'},'UTC');
+  const PAGE={paid:['bills','Bills'],talked:['people','Your people'],more:['supplies','What runs out'],ate:['food','Food'],back:['debts','Lent and borrowed'],finished:['tasks','Planner']};
+  const ALREADY={paid:'{title} is already marked as paid.',talked:'Your talk with {title} is already written for today.',ate:'{title} is already written for today.'};
+  const node=(tag,text,name)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(name)el.className=name;return el};
+  /** One thing that was done: how to mark it, how to take that back, and the sentence that says it. */
+  function steps(deed,item){
+    const send=(path,method,body)=>({path,method,body});
+    if(deed.kind==='paid')return {now:send('/api/bills/'+item.id+'/payment','POST',{due_date:item.day,paid:true}),undo:()=>send('/api/bills/'+item.id+'/payment','POST',{due_date:item.day,paid:false}),line:()=>fill('{title} is paid.',{title:item.title}),more:()=>[(item.amount?rupees(item.amount)+', ':'')+fill('for {day}',{day:date(item.day)})]};
+    if(deed.kind==='talked')return {now:send('/api/people/'+item.id+'/talk','POST',{answer:'talked'}),undo:()=>send('/api/people/'+item.id+'/talk','POST',{answer:'undo'}),line:()=>fill('Your talk with {title} is written for today.',{title:item.title}),more:()=>[]};
+    if(deed.kind==='ate'){
+      const clock=window.SaathiClock.input(new Date()),hour=Number(clock.slice(11,13)),meal={on:clock.slice(0,10),meal:hour<11?'morning':hour<17?'noon':'evening'};
+      return {now:send('/api/food/'+item.id+'/eaten','POST',meal),undo:()=>send('/api/food/'+item.id+'/eaten','DELETE',meal),line:()=>fill('{title} is written for today.',{title:item.title}),more:()=>[]};
+    }
+    if(deed.kind==='more'){
+      const same=!deed.amount||Number(deed.amount)>0,added=same&&deed.amount||item.filled;
+      return {now:send('/api/supplies/'+item.id+'/more','POST',{amount:added,ends_on:item.ends_on}),undo:()=>send('/api/supplies/'+item.id,'PUT',{name:item.title,unit:item.unit,amount:item.left,used:item.used,every_days:item.every_days,remind_days:item.remind_days}),
+        line:()=>fill('{title}: {amount} more is added.',{title:item.title,amount:[new Intl.NumberFormat(lang()+'-IN').format(added),item.unit].filter(Boolean).join(' ')}),more:got=>[fill('Enough until {day}.',{day:date(got.supply.ends_on)})]};
+    }
+    if(deed.kind==='back'){
+      const rest=Math.round((Number(item.amount)-Number(item.returned))*100)/100,sum=Number(deed.amount||rest),total=(Math.round((Number(item.returned)+sum)*100)/100).toFixed(2);if(sum>rest)return null;
+      return {now:send('/api/debts/'+item.id+'/returned','PUT',{total,seen:item.returned,closed:null}),undo:got=>send('/api/debts/'+item.id+'/returned','PUT',{total:item.returned,seen:got.debt.returned,closed:got.debt.closed}),
+        line:()=>fill(item.way==='lent'?'{amount} came back from {title}.':'{amount} went back to {title}.',{amount:rupees(sum),title:item.title}),more:()=>[rest>sum?fill(item.way==='lent'?'{amount} is still to come back.':'{amount} is still to be given back.',{amount:rupees(rest-sum)}):t('Nothing is left between you.')]};
+    }
+    return {now:send('/api/tasks/'+item.id,'PATCH',{completed:true}),undo:()=>send('/api/tasks/'+item.id,'PATCH',{completed:false}),line:()=>fill('Finished: {title}',{title:item.title}),more:()=>[t('One thing less to carry.')]};
+  }
+  /** Finds what was meant and marks it. Returns false when nothing by that name is kept, so the words can be saved as they are. */
+  async function tell(deed,said,{api,notify,changed,aloud}){
+    const box=document.getElementById('captureAnswer'),query=new URLSearchParams({about:'done',kind:deed.kind});if(deed.words.length)query.set('words',deed.words.join(' '));
+    const all=(await api('/api/answer?'+query)).items,found=all.filter(item=>item.already||steps(deed,item));if(!found.length){if(all.length)notify(t('That is more than what was left.'),'info');return all.length?'more':false}
+    window.SaathiAnswers.hush();
+    const draw=(text,more,acts)=>{
+      const line=node('p',text,'answer-line'),list=node('ul',null,'answer-more'),row=node('div',null,'answer-acts'),asked=node('p',said,'answer-asked');for(const el of [asked,line,list])el.setAttribute('data-user-content','');
+      line.tabIndex=-1;list.append(...more.map(item=>node('li',item)));row.append(...acts.map(([label,run,own])=>{const el=node('button',label,'sky-link');el.type='button';if(own)el.setAttribute('data-user-content','');el.onclick=async()=>{for(const one of row.children)one.disabled=true;try{await run()}catch(error){notify(t(error.message),'error');for(const one of row.children)one.disabled=false}};return el}));
+      box.replaceChildren(asked,line,...(more.length?[list]:[]),row);box.hidden=false;line.focus({preventScroll:true});box.scrollIntoView({block:'nearest',behavior:window.SaathiSky?.calm.matches?'auto':'smooth'});
+      const voice=aloud&&window.SaathiHub?.voice?.();if(voice){const words=new SpeechSynthesisUtterance([text,...more].join(' \n'));words.voice=voice;words.lang=voice.lang;words.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(words)}
+    };
+    const [view,page]=PAGE[deed.kind],open=[fill('Open {page}',{page:t(page)}),()=>{window.SaathiAnswers.hush();window.openView(view)}];
+    const go=({path,method,body})=>api(path,{method,body:JSON.stringify(body)});
+    const mark=async item=>{
+      if(item.already)return draw(fill(ALREADY[deed.kind],{title:item.title}),[],[open]);
+      const step=steps(deed,item),got=await go(step.now);
+      draw(step.line(),step.more(got),[[t('Undo'),async()=>{await go(step.undo(got));draw(t('It is as it was before.'),[],[open]);await changed(view)}],open]);await changed(view);
+    };
+    if(found.length===1)await mark(found[0]);
+    else draw(t('Which one?'),[],found.map(item=>[item.title+(deed.kind==='paid'?', '+date(item.day):''),()=>mark(item),true]));
+    return true;
+  }
+  window.SaathiDeeds={did,tell};
+})();

@@ -430,7 +430,7 @@ button.day-line:hover b { text-decoration: underline; text-decoration-thickness:
 .capture-answer { position: relative; margin-top: 30px; padding-left: 40px; } .capture-answer[hidden] { display: none; }
 .capture-answer::before { content: ""; position: absolute; left: 4px; top: 40px; width: 15px; height: 15px; border-radius: 50%; background: radial-gradient(circle at 36% 32%,#ffe9b0,#e2ad3b 74%); box-shadow: 0 0 0 7px color-mix(in srgb,#f0c35c 22%,transparent); animation: answering .7s ease-out both; }
 @keyframes answering { from { transform: scale(.2); opacity: 0; } }
-.study-desk .capture-answer p { margin: 0; } .study-desk .capture-answer .answer-asked { color: var(--muted); font-size: calc(17px*var(--text,1)); overflow-wrap: anywhere; }
+.study-desk .capture-answer { scroll-margin: 90px 0 110px; } .study-desk .capture-answer p { margin: 0; } .study-desk .capture-answer .answer-asked { color: var(--muted); font-size: calc(17px*var(--text,1)); overflow-wrap: anywhere; }
 .study-desk .capture-answer .answer-line { max-width: 24ch; margin: 2px 0 0; color: var(--ink); font-size: calc(clamp(27px,3.4vw,40px)*var(--text,1)); font-weight: 600; line-height: 1.24; letter-spacing: -.012em; text-wrap: balance; overflow-wrap: anywhere; outline: 0; }
 .answer-more { margin: 14px 0 0; padding: 0; list-style: none; color: var(--ink); font-size: calc(19px*var(--text,1)); line-height: 1.6; overflow-wrap: anywhere; }
 .study-desk .capture-answer .answer-note { margin-top: 10px; color: var(--muted); font-size: calc(17px*var(--text,1)); }

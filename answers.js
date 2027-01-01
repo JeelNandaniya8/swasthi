@@ -37,6 +37,9 @@
     hai hain hoon hu tha thi the hua hui huye kiya ki ka ke ko se me mein mai main par pe liye sath saath kul sab mera meri mere mujhe humne maine hamara raha rahi gaya gayi bharna bharni karna karni kitne kitna
     આ એ તે મારું મારો મારી મારા મારે મને હું અમે છે છું હતું હતી હતો હતા થયું થયો થયા થાય થઈ થઇ ગયું ગયો ગયા ગઈ કરી કર્યો કર્યું કરવાનું કરવાની કરવાનો આપવાના લેવાના ભરવાનું ભરવાની ભરવાના નો ની નું ના ને પણ પર ઉપર માં માટે પાછળ સાથે જોડે પાસે પાસેથી થી કુલ બધા બધું
     यह ये वह वो इस उस is us मेरा मेरी मेरे मुझे मैं मैंने हम हमने है हैं हूँ हूं था थी थे हुआ हुई हुए किया की का के को से में पर लिए साथ पास कुल सब रहा रही गया गई भरना भरनी करना करनी देना लेना`.split(/\s+/));
+  // Rameshbhai and Ramesh are one person, however politely the name is said.
+  const plainly=names=>names.length>1&&names.some(name=>!POLITE.test(name))?names.filter(name=>!POLITE.test(name)).map(bare):names.map(bare),bare=name=>name.replace(/(?<=[\p{L}\p{M}]{3})(?:bhai|ben|ભાઈ|બેન|બહેન|भाई|बहन)$/u,'');
+  const POLITE=/^(?:bhai|ben|bahen|ji|sir|madam|ભાઈ|બેન|બહેન|જી|સર|भाई|बहन|जी|सर)$/u;
   const shift=(day,count)=>{const at=new Date(day+'T00:00:00Z');at.setUTCDate(at.getUTCDate()+count);return at.toISOString().slice(0,10)};
   const say=value=>value.toLocaleLowerCase().replace(/[’']s(?![\p{L}])/gu,'').replace(/(\p{L})\.(?=\p{L}\b)/gu,'$1');
   function span(words,now){
@@ -58,12 +61,12 @@
     const question=has('much','when','who','what')||/\?\s*$/.test(text);
     if(has('money')&&has('much')&&has('left')&&!has('give','owe')||has('much')&&has('spend')&&has('may'))return {about:'left'};
     if(has('spend')&&(has('much','what')||/^(?:my|maro|mara|mera|મારો|मेरा)\s/iu.test(say(text))&&words.length<5&&question))return {about:'spent',...span(words,now),words:rest('spend','much','what','money','when','who')};
-    if(question&&(has('owe')&&!/\d{2}/.test(text)||has('money')&&has('give')))return {about:'owed',words:rest('owe','give','money','much','what','who','left','when')};
+    if(question&&(has('owe')&&!/\d{2}/.test(text)||has('money')&&has('give')))return {about:'owed',words:plainly(rest('owe','give','money','much','what','who','left','when'))};
     if(has('birthday')&&question)return {about:'coming',kind:'birthday',words:rest('birthday','when','who','what','next','much','days')};
     const kind=Object.keys(READINGS).find(name=>words.some(word=>READINGS[name].test(word)));
     if(kind&&!has('days')&&(has('much','what')||question&&has('past')))return rest('much','what','past','when').filter(word=>!READINGS[kind].test(word)&&!/^(?:blood|level|reading|બ્લડ|ब्लड)$/u.test(word)).length?null:{about:'reading',kind};
     if(has('sleep')&&has('much','what')&&!rest('sleep','much','what','past').filter(word=>!/^(?:night|hours?|kalak|ghante|raat|raate|ratre|rat|રાત્રે|રાતે|કલાક|रात|घंटे)$/u.test(word)).length)return {about:'slept'};
-    if(has('talk')&&has('when')&&has('past')&&!words.some(word=>/^(?:should|must|karvan\p{L}*|karna|કરવાન[\p{L}\p{M}]*|करना)$/u.test(word))){const name=rest('talk','when','past','what');return name.length?{about:'talked',words:name}:null}
+    if(has('talk')&&has('when')&&has('past')&&!words.some(word=>/^(?:should|must|karvan\p{L}*|karna|કરવાન[\p{L}\p{M}]*|करना)$/u.test(word))){const name=rest('talk','when','past','what');return name.length?{about:'talked',words:plainly(name)}:null}
     if(has('talk')&&has('who')&&!has('past'))return rest('talk','who','what','next').length?null:{about:'talked',words:[]};
     if(question)for(const name of ['exam','bill','meeting','lesson'])if(has(name)&&(has('when','next','left')||has('what')&&has('next','bill')||has('much')&&has(name==='bill'?'bill':'days'))){
       // "Light bill" is looked for as light; "rent" has no other name to go by.

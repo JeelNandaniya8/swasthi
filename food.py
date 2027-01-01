@@ -35,6 +35,12 @@ def clean(data):
     return {'name': words(data.get('name'), 60, 'Write the name of the dish.'), 'meal': meal, 'needs': list(seen)}
 
 
+def dishes(cur, uid):
+    cur.execute(SHELF, (uid, str(uuid5(KITCHEN, str(uid)))))
+    row = cur.fetchone()
+    return row['inputs']['dishes'] if row else []
+
+
 def register(app, b):
     @contextmanager
     def kitchen(uid):
@@ -98,11 +104,10 @@ def register(app, b):
         conn = b['get_db']()
         try:
             with conn.cursor() as cur:
-                cur.execute(SHELF, (uid, str(uuid5(KITCHEN, str(uid)))))
-                row = cur.fetchone()
+                found = dishes(cur, uid)
         finally:
             conn.close()
-        return jsonify(dishes=row['inputs']['dishes'] if row else [])
+        return jsonify(dishes=found)
 
     @app.post('/api/food')
     @private

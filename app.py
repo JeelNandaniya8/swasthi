@@ -1173,6 +1173,7 @@ def public_styles():
 @app.get("/away.js")
 @app.get("/real.js")
 @app.get("/answers.js")
+@app.get("/deeds.js")
 @app.get("/capture.js")
 @app.get("/sky.js")
 @app.get("/plans.js")

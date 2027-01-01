@@ -13,10 +13,11 @@ node --check workspace.js
 node --check chat-study.js
 node --check recovery.js
 node --check daily-workspace.js
-for script in sky.js lighter.js lock.js away.js plans.js answers.js capture.js meetings.js people.js urgent.js real.js classes.js exams.js food.js supplies.js debts.js dreams.js moments.js stories.js bills.js money.js body.js month.js week.js year.js known.js self.js study.js home.js keys.js sleep.js journal.js family.js workspace-hub.js i18n.js locale-gu.js lazy-tools.js dashboard-study.js dashboard-mindmaps.js dashboard-care.js; do node --check "$script"; done
+for script in sky.js lighter.js lock.js away.js plans.js answers.js deeds.js capture.js meetings.js people.js urgent.js real.js classes.js exams.js food.js supplies.js debts.js dreams.js moments.js stories.js bills.js money.js body.js month.js week.js year.js known.js self.js study.js home.js keys.js sleep.js journal.js family.js workspace-hub.js i18n.js locale-gu.js lazy-tools.js dashboard-study.js dashboard-mindmaps.js dashboard-care.js; do node --check "$script"; done
 
 node tests/capture.cjs
 node tests/answers.cjs
+node tests/deeds.cjs
 node tests/stream_reader.cjs
 node tests/voice_call.cjs
 
