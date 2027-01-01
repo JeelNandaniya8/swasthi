@@ -1,7 +1,7 @@
 // Visual regressions use the same isolated API fixtures as the core browser suite.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 module.exports=async function reviewUI(page,width,base){
- const views=['overview','tasks','calendar','week','money','body','home','keys','bills','people','urgent','real','classes','debts','dreams','moments','stories','meetings','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
+ const views=['overview','tasks','calendar','week','money','body','home','keys','sleep','bills','people','urgent','real','classes','debts','dreams','moments','stories','meetings','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
  const artifacts=process.env.SAATHI_UI_ARTIFACTS;
  if(artifacts)fs.mkdirSync(artifacts,{recursive:true});
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -116,7 +116,20 @@ module.exports=async function reviewUI(page,width,base){
  await page.locator('#keyClose').click();await light('What is owed').click();assert.equal(await page.locator('#keyWords').inputValue(),'Ramesh has our drill.','A half-written key is still there');await page.locator('#keyForm [type=submit]').click();await page.waitForFunction(()=>!document.getElementById('keySheet').open);assert.deepEqual(sent.at(-1),['owed',{words:'Ramesh has our drill.'}]);
  await page.evaluate(()=>{window.print=()=>{window.keyPage=document.querySelector('.key-page').textContent}});await page.locator('#keysPrint').click();await page.waitForFunction(()=>window.keyPage);assert.match(await page.evaluate(()=>window.keyPage),/Keys for home[\s\S]*Who to call first[\s\S]*Then Meena[\s\S]*Bank and savings/);await page.evaluate(()=>dispatchEvent(new Event('afterprint')));await page.unroute('**/api/keys/**');
  }
- // Journal: every step apart and in reach, a page read back whole, a half-written one still there after a reload, and a failed save that keeps the words.
+ // Sleep: every night apart and inside, one press to lie down and one to get up, and a night written by hand crosses midnight the right way.
+{
+ await page.evaluate(()=>openView('sleep'));await page.locator('#sleepList .light').first().waitFor();await still();await fits('sleep');
+ const nights=await page.evaluate(()=>{const spots=[...document.querySelectorAll('#sleepList .light')].map(node=>node.getBoundingClientRect()),stage=document.querySelector('#sleepStage').getBoundingClientRect();return {count:spots.length,inside:spots.every(a=>a.left>=0&&a.right<=innerWidth&&a.top>=stage.top-4&&a.bottom<=stage.bottom+6),apart:spots.every((a,n)=>spots.slice(n+1).every(b=>a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1))}});assert.ok(nights.count>=5&&nights.inside&&nights.apart,JSON.stringify(nights));
+ assert.match(await page.locator('#sleepTitle').textContent(),/You last slept 7.hours\.|How was the night\?/);await page.locator('#sleepList .light').last().click();assert.match(await page.locator('#sleepSay').textContent(),/from 11:30.pm to 6:30.am\./);await fits('one night');await page.getByRole('button',{name:'Done',exact:true}).click();
+ const sent=[];let nightly=null;const took=async route=>{const request=route.request(),method=request.method();if(method==='GET')return nightly?route.fulfill({contentType:'application/json',body:JSON.stringify(nightly)}):route.fallback();const body=request.postDataJSON();sent.push([method,body]);nightly={nights:[{id:50,slept_at:body.slept_at,woke_at:body.woke_at||null}]};return route.fulfill({contentType:'application/json',body:JSON.stringify({night:nightly.nights[0]})})};
+ await page.route('**/api/sleep',took);await page.route('**/api/sleep/*',took);
+ await page.getByRole('button',{name:'Good night',exact:true}).click();await page.waitForFunction(()=>document.getElementById('sleepTitle').textContent==='Sleep well.');assert.equal(sent[0][0],'POST');assert.ok(!('woke_at'in sent[0][1])&&sent[0][1].client_id);await fits('asleep');
+ nightly.nights[0].slept_at=new Date(Date.now()-7*36e5-6e5).toISOString();await page.evaluate(()=>loadViewSections('sleep',true));await page.getByRole('button',{name:'I am up',exact:true}).click();await page.waitForFunction(()=>/^You slept 7.hours 10.minutes/.test(document.getElementById('sleepTitle').textContent));assert.equal(sent[1][0],'PUT');
+ await page.getByRole('button',{name:'Done',exact:true}).click();await page.getByRole('button',{name:'Write a night',exact:true}).click();await fits('writing a night');await page.locator('#sleepNight').fill('2026-12-20');await page.locator('#sleepFrom').fill('00:40');await page.locator('#sleepTo').fill('07:10');await page.locator('#sleepForm [type=submit]').click();await page.waitForFunction(()=>!document.getElementById('sleepSheet').open);
+ assert.deepEqual([sent[2][1].slept_at,sent[2][1].woke_at],['2026-12-20T19:10:00.000Z','2026-12-21T01:40:00.000Z']);
+ await page.unroute('**/api/sleep',took);await page.unroute('**/api/sleep/*',took);await page.evaluate(()=>loadViewSections('sleep',true));
+}
+// Journal: every step apart and in reach, a page read back whole, a half-written one still there after a reload, and a failed save that keeps the words.
  {
  await page.evaluate(()=>openView('journal'));await page.locator('#journalSteps .light').first().waitFor();await still();await fits('journal');
  const steps=await page.evaluate(()=>{const spots=[...document.querySelectorAll('#journalSteps .light')].map(node=>node.getBoundingClientRect()),stage=document.querySelector('#journalStage').getBoundingClientRect();return {count:spots.length,inside:spots.every(a=>a.left>=0&&a.right<=innerWidth&&a.top>=stage.top-4&&a.bottom<=stage.bottom+4),large:spots.every(a=>a.width>=100&&a.height>=44),names:[...document.querySelectorAll('#journalSteps b')].map(node=>node.getBoundingClientRect()).every((a,n,all)=>all.slice(n+1).every(b=>a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1))}});assert.ok(steps.count>=5&&steps.inside&&steps.large&&steps.names,JSON.stringify(steps));
@@ -414,7 +427,7 @@ module.exports=async function reviewUI(page,width,base){
  await page.locator('#dayBrief').getByRole('button',{name:'Move to tomorrow'}).click();
  await page.locator('#dayBrief').getByText('That is enough for today.').waitFor();
  assert.deepEqual(moved,{due_at:'2027-01-06T11:00:00.000Z'},'The task keeps its time and moves one day');
- assert.equal(await page.evaluate(()=>document.activeElement.textContent),'Back to today','Focus follows the last step');
+ assert.equal(await page.evaluate(()=>document.activeElement.textContent),'Good night','Focus follows the last step');
  await page.locator('#dayBrief').getByRole('button',{name:'Back to today'}).click();
  assert.match(await page.locator('#dayBrief').textContent(),/The day is done.*One thing finished today/);
  await page.unroute('**/api/tasks/1');await page.unroute('**/api/workspace/today');await page.clock.setSystemTime(new Date());
