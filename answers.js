@@ -121,7 +121,7 @@
   const PLACE={spent:['money','Money'],left:['money','Money'],owed:['debts','Lent and borrowed'],talked:['people','Your people'],reading:['body','Health'],hurt:['body','Health'],past:['week','Your week'],slept:['sleep','Sleep'],waiting:['tasks','Planner'],day:['calendar','Calendar'],exam:['exams','Exams'],meeting:['meetings','Meetings'],class:['classes','Classes'],birthday:['people','Your people'],bill:['bills','Bills'],supply:['supplies','What runs out'],hello:['chat','']};
   /** The sentence, a few smaller lines under it, and whether anything was found. */
   function told(ask,got){
-    if(ask.about==='hello')return {found:true,line:t(ask.lost?'Write anything here, the way you would say it.':'It is good to see you. How is today?'),more:[...(ask.lost?[]:[t('Tell me anything, in your own words.')])],tries:['Wake me at 5','Vegetables 120 and milk 60','Call Ba on Sunday','How much did I spend this month?'].map(line=>t(line))};
+    if(ask.about==='hello')return {found:true,line:t(ask.lost?'Write anything here, the way you would say it.':'It is good to see you. How is today?'),more:[...(ask.lost?[]:[t('Tell me anything, in your own words.')])],tries:['Wake me at 5','Vegetables 120 and milk 60','Go to the bank tomorrow, buy milk and call Ba','How much did I spend this month?'].map(line=>t(line))};
     const word=(ask.words||[]).join(' '),items=got.items||[],first=items[0];
     if(got.about==='spent'){
       const amount=Number(got.amount),bills=Number(got.bills),when=t(ask.when);if(!amount&&!bills)return {found:!word,line:fill('{when}: nothing is written as spent.',{when}),more:[]};
