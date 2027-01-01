@@ -1,7 +1,7 @@
 // Visual regressions use the same isolated API fixtures as the core browser suite.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 module.exports=async function reviewUI(page,width,base){
- const views=['overview','tasks','calendar','week','money','body','home','bills','people','urgent','real','classes','debts','dreams','moments','stories','meetings','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
+ const views=['overview','tasks','calendar','week','money','body','home','keys','bills','people','urgent','real','classes','debts','dreams','moments','stories','meetings','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
  const artifacts=process.env.SAATHI_UI_ARTIFACTS;
  if(artifacts)fs.mkdirSync(artifacts,{recursive:true});
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -103,6 +103,19 @@ module.exports=async function reviewUI(page,width,base){
  assert.ok(noticed.all.every(line=>line&&!line.includes('{')));assert.equal(noticed.first,'You usually write down your blood pressure. The last time was 12 days ago.');assert.equal(noticed.after,null);assert.match(noticed.next,/^4 nights/);assert.equal(noticed.title,'<b>Old</b> has waited 40 days. It is all right to let it go.');assert.equal(noticed.none,null);
  // Lights glide to their place, so a slow machine is given time to let them arrive before anything is measured.
  const still=()=>page.waitForFunction(()=>{const now=[...document.querySelectorAll('.view.active .light')].map(node=>{const box=node.getBoundingClientRect();return Math.round(box.left)+','+Math.round(box.top)}).join(';'),same=now===window.lastPlaces;window.lastPlaces=now;return same},null,{polling:300});
+ // Keys for home: every key apart and in reach, an old one asks if it is still true, a refused one keeps its words, and the page prints.
+ {
+ await page.evaluate(()=>openView('keys'));await page.locator('#keysList .light').first().waitFor();await still();await fits('keys');
+ const keys=await page.evaluate(()=>{const spots=[...document.querySelectorAll('#keysList .light')].map(node=>node.getBoundingClientRect()),stage=document.querySelector('#keysStage').getBoundingClientRect();return {count:spots.length,inside:spots.every(a=>a.left>=0&&a.right<=innerWidth&&a.top>=stage.top-4&&a.bottom<=stage.bottom+4),apart:spots.every((a,n)=>spots.slice(n+1).every(b=>a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1))}});assert.ok(keys.count===8&&keys.inside&&keys.apart,JSON.stringify(keys));
+ const light=name=>page.locator('#keysList .light',{hasText:name});await light('Who to call first').click();assert.equal(await page.locator('#keysWords').textContent(),'Bhavesh.\n\nThen Meena.');assert.ok(await page.getByRole('button',{name:'Still true',exact:true}).count()===0);
+ await light('Bank and savings').click();await fits('an old key');assert.match(await page.locator('#keysSay').textContent(),/2 November 2025\. Is it still true\?/);
+ const sent=[];await page.route('**/api/keys/**',route=>{const body=JSON.parse(route.request().postData());sent.push([route.request().url().split('/').pop(),body]);return sent.length===2?route.fulfill({status:400,contentType:'application/json',body:JSON.stringify({error:'Leave out passwords, PINs and full numbers. The last four digits are enough to find the right one.'})}):route.fulfill({contentType:'application/json',body:JSON.stringify({keys:[]})})});
+ await page.getByRole('button',{name:'Still true',exact:true}).click();await page.waitForFunction(()=>document.activeElement?.id==='keysTitle');assert.deepEqual(sent[0],['bank',{still:true}]);
+ await page.locator('#keysAll').click();await light('What is owed').click();await fits('writing a key');await page.locator('#keyWords').fill('PIN 4821');await page.locator('#keyForm [type=submit]').click();await page.waitForFunction(()=>document.getElementById('keyError').textContent);assert.equal(await page.locator('#keyWords').inputValue(),'PIN 4821','A refusal keeps the words');
+ assert.ok(await page.locator('#keyCare').isHidden());await page.locator('#keyWords').fill('I want to die');assert.ok(await page.locator('#keyCare').isVisible(),'Help is close when the words are heavy');await page.locator('#keyWords').fill('Ramesh has our drill.');assert.ok(await page.locator('#keyCare').isHidden());
+ await page.locator('#keyClose').click();await light('What is owed').click();assert.equal(await page.locator('#keyWords').inputValue(),'Ramesh has our drill.','A half-written key is still there');await page.locator('#keyForm [type=submit]').click();await page.waitForFunction(()=>!document.getElementById('keySheet').open);assert.deepEqual(sent.at(-1),['owed',{words:'Ramesh has our drill.'}]);
+ await page.evaluate(()=>{window.print=()=>{window.keyPage=document.querySelector('.key-page').textContent}});await page.locator('#keysPrint').click();await page.waitForFunction(()=>window.keyPage);assert.match(await page.evaluate(()=>window.keyPage),/Keys for home[\s\S]*Who to call first[\s\S]*Then Meena[\s\S]*Bank and savings/);await page.evaluate(()=>dispatchEvent(new Event('afterprint')));await page.unroute('**/api/keys/**');
+ }
  // Stories: a question to ask, a sheet that keeps a half-written answer, and words read back exactly as they were told.
  {
  await page.evaluate(()=>openView('stories'));await page.locator('#storiesList .light').first().waitFor();await still();await fits('stories');

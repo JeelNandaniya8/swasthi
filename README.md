@@ -50,6 +50,10 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 <td><img src="docs/images/classes.webp" alt="Classes. Six kites at night; the dotted line is the attendance each class asks for, and Chemistry lab is below it."><br><b>Classes.</b> Each class is a kite. The dotted line is the attendance it asks for.</td>
 </tr>
 <tr>
+<td><img src="docs/images/keys.webp" alt="Keys for home. Four brass keys glow on threads, and four more are outlines waiting to be written."><br><b>Keys for home.</b> Eight things that only you may know, each on its own key, so your family never has to ask.</td>
+<td><img src="docs/images/debts.webp" alt="Lent and borrowed. Four lamp-boats on a river at night; 1,300 rupees is with others."><br><b>Lent and borrowed.</b> Each amount is a lamp-boat, on the side of the river where the money is.</td>
+</tr>
+<tr>
 <td colspan="2"><img src="docs/images/week.webp" alt="Your week. Twenty-six finished things as stars, joined into one constellation above the names of seven days."><br><b>Your week.</b> Everything you finished becomes a star at its own hour, and the stars join into a figure that only this week could draw. Nothing you left undone is counted. A quiet week is called a quiet week.</td>
 </tr>
 </table>
@@ -69,6 +73,7 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 - **Stories.** Some things only they know. Swasthi offers one question to ask someone you love ("What did you play when you were a child?"), and the answer is kept as an ember above a fire. All of them can be printed as a small book.
 - **Good moments.** Parijat is a flower that opens only in the dark. Write one good thing and one opens on the bough. On a day that is heavy, Swasthi can read you one of your own.
 - **Home.** Where the passport is, when the gas is due, when a warranty ends. Each thing is a window in a house at dusk that lights as its day comes near.
+- **Keys for home.** Who to call, where the papers are, which bank, what gets paid by itself. Hang a key for each thing only you know, print one page for the cupboard, and your family never has to ask. Swasthi refuses passwords and full numbers, and once a year it asks whether a key is still true.
 - **Health.** Write "BP 130/85" or "sugar 142 after lunch" and it is kept beside your blood group, allergies and medicines. Swasthi never says whether a number is good or bad. That is the doctor's work.
 - **The small things.** At most once a day, Swasthi says one thing it noticed in what you wrote: three late nights, a full tomorrow, a year since a journal page. Plain rules, no AI, and "Not now" is always there.
 - **Urgent help.** 112, 108 and your own people, one press each. Your phone can write a message with a map to where you are, and you send it. If you ask, the page also opens without internet.

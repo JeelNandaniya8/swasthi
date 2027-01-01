@@ -277,5 +277,5 @@
     doubt(words);
     if(line.length>limit)options.notify(t('That was long, so only the first part is here.'),'info');
   }
-  window.SaathiCapture={connect,show,hear,waiting};
+  window.SaathiCapture={connect,show,hear,waiting,danger:text=>DANGER.test(text)};
 })();
