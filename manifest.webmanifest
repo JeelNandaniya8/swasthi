@@ -18,7 +18,7 @@
       "files": [
         {
           "name": "file",
-          "accept": ["application/pdf", "text/csv", ".pdf", ".csv", ".xlsx"]
+          "accept": ["image/jpeg", "image/png", "image/webp", "application/pdf", "text/csv", ".pdf", ".csv", ".xlsx"]
         }
       ]
     }
