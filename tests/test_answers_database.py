@@ -5,6 +5,7 @@ from uuid import uuid4
 import pytest
 
 from test_database_flows import db_app  # noqa: F401
+from test_hub_database import switch
 
 pytestmark = pytest.mark.skipif(not os.environ.get('TEST_DATABASE_URL'), reason='Requires isolated PostgreSQL')
 ZONE = timezone(timedelta(hours=5, minutes=30))
@@ -80,6 +81,25 @@ def test_questions_are_answered_from_what_was_written(db_app):
     assert ask(c, 'waiting')['many'] == 0
     made(c, '/api/tasks', title='Fill the form', details='', due_at=None, priority='medium')
     assert ask(c, 'waiting') == {'about': 'waiting', 'many': 1, 'items': [{'title': 'Fill the form', 'at': None}]}
+
+
+def test_a_day_that_is_over_is_told_from_what_was_written(db_app):
+    _, c, _ = db_app
+    today = datetime.now(ZONE).date()
+    yesterday = (today - timedelta(days=1)).isoformat()
+    past = lambda day: ask(c, 'past', **{'from': day})
+    assert past(yesterday) == {'about': 'past', 'day': yesterday, 'spent': '0', 'pages': [], 'items': []}
+    made(c, '/api/moments', words='Ba laughed', day=yesterday)
+    made(c, '/api/journal', title='', content='Went to the temple\nwith Ba', entry_date=yesterday)
+    made(c, '/api/money/entries', kind='spent', amount='60', note='Milk', day=yesterday)
+    made(c, '/api/money/entries', kind='spent', amount='5', note='Tea', day=today.isoformat())
+    got = past(yesterday)
+    assert (got['items'], got['pages'], got['spent']) == ([{'kind': 'good', 'title': 'Ba laughed'}], ['Went to the temple with Ba'], '60.00')
+    assert past(today.isoformat())['spent'] == '5.00'
+    for wrong in (today + timedelta(days=1), today - timedelta(days=900)):
+        assert c.get(f'/api/answer?about=past&from={wrong}').status_code == 400
+    switch(c, 2)
+    assert past(yesterday)['pages'] == []
 
 
 def test_answers_are_private_and_refuse_what_they_do_not_know(db_app):

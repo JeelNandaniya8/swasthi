@@ -2306,5 +2306,10 @@ window.SaathiI18n.register({
   "Write another one": "બીજું લખો",
   "Nothing is written as hurting.": "કંઈ દુખે છે એવું લખ્યું નથી.",
   "{title}: since {day}.": "{title}: {day}થી.",
-  "{title}: {from} to {to}.": "{title}: {from}થી {to}."
+  "{title}: {from} to {to}.": "{title}: {from}થી {to}.",
+  "You talked to {title}.": "તમે {title} સાથે વાત કરી.",
+  "A story from {title}.": "{title} પાસેથી એક વાત.",
+  "{amount} was spent.": "{amount} ખર્ચ થયો.",
+  "{day}: nothing is written.": "{day}: કંઈ લખ્યું નથી.",
+  "{day}: this is what you wrote.": "{day}: તમે આ લખ્યું છે."
 });
