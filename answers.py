@@ -331,6 +331,15 @@ def last(cur, uid, words, ask, now, zone):
     return {'items': [{'title': title, 'day': day.isoformat(), 'days': (today - day).days} for title, day in sorted(found, key=lambda one: one[1], reverse=True)[:SHOWN]]}
 
 
+def ate(cur, uid, words, ask, now, zone):
+    """What was on the plate that day, from morning to evening."""
+    wanted = day_of(ask.get('from'))
+    if not timedelta(0) <= now.astimezone(zone).date() - wanted <= WIDEST:
+        raise ValueError('Choose a valid date.')
+    meals = [(food.MEALS.index(one['meal']), one['meal'], dish['name']) for dish in food.dishes(cur, uid) for one in dish['eaten'] if one['on'] == wanted.isoformat()]
+    return {'day': wanted.isoformat(), 'items': [{'title': name, 'meal': meal} for _, meal, name in sorted(meals)]}
+
+
 def where(cur, uid, words, ask, now, zone):
     """Where the keys are. Only what was given a place can answer."""
     if not words:
@@ -386,7 +395,7 @@ def every_day(cur, uid, words, ask, now, zone):
     return {'month': wanted.isoformat()[:7], 'items': [{'title': one['name'], **{key: one[key] for key in ('id', 'unit', 'monthly', 'count', 'came', 'away', 'total')}} for one in rows[:SHOWN]]}
 
 
-ANSWERS = {'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
+ANSWERS = {'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
 
 
 def register(app, b):
