@@ -37,7 +37,7 @@ def gather(cur, uid, first, last, zone, today, marked=False):
         add(kind, local.date(), row['title'], view, local.time(), row=row)
 
     begin, end = (datetime.combine(day, time(), zone).astimezone(timezone.utc) for day in (first, last + timedelta(days=1)))
-    tasks, timed_meetings, reminders, due_bills, birthdays, house, exams, lessons, called_off, ending = read_all(cur, [
+    tasks, timed_meetings, reminders, due_bills, birthdays, house, exams, lessons, called_off, ending, away = read_all(cur, [
         ('SELECT id,title,due_at FROM tasks WHERE user_id=%s AND NOT completed AND due_at>=%s AND due_at<%s ORDER BY due_at LIMIT %s', (uid, begin, end, SHOWN)),
         ("SELECT id,title,starts_at,repeats,minutes,remind_minutes FROM meetings WHERE user_id=%s AND starts_at<%s AND (repeats='weekly' OR starts_at>=%s) LIMIT %s", (uid, end, begin, SHOWN)),
         ("SELECT id,title,next_run_at,recurrence FROM reminders WHERE user_id=%s AND kind='general' AND active AND next_run_at<%s LIMIT %s", (uid, end, SHOWN)),
@@ -48,6 +48,7 @@ def gather(cur, uid, first, last, zone, today, marked=False):
         ('SELECT c.id,c.name,t.weekday,t.starts FROM class_times t JOIN classes c ON c.id=t.class_id WHERE c.user_id=%s LIMIT %s', (uid, SHOWN)),
         ("SELECT m.class_id,m.day,m.starts FROM class_marks m JOIN classes c ON c.id=m.class_id WHERE c.user_id=%s AND m.state='off' AND m.day BETWEEN %s AND %s", (uid, first, last)),
         (f'SELECT id,name AS title,{supplies.ENDS} AS day FROM supplies WHERE user_id=%s AND {supplies.ENDS} BETWEEN %s AND %s LIMIT %s', (uid, first, last, SHOWN)),
+        ('SELECT id,place AS title,leaves_on,leaves_at FROM trips WHERE user_id=%s AND leaves_on BETWEEN %s AND %s LIMIT %s', (uid, first, last, SHOWN)),
     ])
     for row in tasks:
         timed('task', row, 'tasks')
@@ -84,6 +85,8 @@ def gather(cur, uid, first, last, zone, today, marked=False):
             due = household.later(due, row['every_months'], row['next_day'] or due.day) if row['every_months'] else due + timedelta(days=row['every_days']) if row['every_days'] else None
     for row in ending:
         add('supply', row['day'], row['title'], 'supplies', row=row)
+    for row in away:
+        add('trip', row['leaves_on'], row['title'], 'trips', row['leaves_at'], row=row)
     for row in exams:
         add('exam', row['exam_date'], row['title'], 'exams', row=row)
     # A timetable repeats every week, so like a daily reminder it is listed without lighting the day.
@@ -101,6 +104,7 @@ NAMED = {
     'bill': {'en': 'Pay: {title}', 'gu': 'ભરવાનું: {title}', 'hi': 'भरना है: {title}'},
     'birthday': {'en': '{title}: birthday', 'gu': '{title}: જન્મદિવસ', 'hi': '{title}: जन्मदिन'},
     'supply': {'en': '{title}: runs out', 'gu': '{title}: ખૂટશે', 'hi': '{title}: ख़त्म'},
+    'trip': {'en': 'Leave for {title}', 'gu': 'નીકળવાનું: {title}', 'hi': 'निकलना है: {title}'},
     'exam': {'en': 'Exam: {title}', 'gu': 'પરીક્ષા: {title}', 'hi': 'परीक्षा: {title}'},
 }
 HALF_YEAR = timedelta(days=183)

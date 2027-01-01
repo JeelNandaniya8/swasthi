@@ -1,8 +1,8 @@
-const CACHE_NAME = "saathi-shell-eb0c10bad7";
+const CACHE_NAME = "saathi-shell-18ddce0ceb";
 const APP_SHELL = [
   "/", "/privacy", "/terms",
-  "/limitations", "/support", "/offline.html", "/account-clock.js?v=a0e254251d", "/care-words.js?v=a0e254251d", "/trouble.js?v=a0e254251d", "/away.js?v=a0e254251d", "/lock.js?v=a0e254251d", "/manifest.webmanifest",
-  "/saathi-icon.svg", "/public.css?v=a0e254251d", "/theme.js?v=a0e254251d", "/site-theme.css?v=a0e254251d"
+  "/limitations", "/support", "/offline.html", "/account-clock.js?v=0ab3e24a7c", "/care-words.js?v=0ab3e24a7c", "/trouble.js?v=0ab3e24a7c", "/away.js?v=0ab3e24a7c", "/lock.js?v=0ab3e24a7c", "/manifest.webmanifest",
+  "/saathi-icon.svg", "/public.css?v=0ab3e24a7c", "/theme.js?v=0ab3e24a7c", "/site-theme.css?v=0ab3e24a7c"
 ];
 
 // Pages we never want to cache (auth/account pages)
@@ -19,6 +19,7 @@ const CARE_ALERTS={
   meeting:{url:'/dashboard#meetings',en:'A meeting is coming up. Open Swasthi to see it.',gu:'તમારી એક મુલાકાત આવી રહી છે. જોવા માટે Swasthi ખોલો.',hi:'आपकी एक मुलाकात आने वाली है। देखने के लिए Swasthi खोलें।'},
   birthday:{url:'/dashboard#people',en:'Someone close to you has a birthday today. Open Swasthi to see who.',gu:'આજે તમારા એક પોતાના માણસનો જન્મદિવસ છે. કોનો, એ જોવા Swasthi ખોલો.',hi:'आज आपके किसी अपने का जन्मदिन है। किसका, यह देखने के लिए Swasthi खोलें।'},
   home:{url:'/dashboard#home',en:'Something at home needs you. Open Swasthi to see what.',gu:'ઘરની એક વાત યાદ રાખવાની છે. શું, એ જોવા Swasthi ખોલો.',hi:'घर की एक बात याद रखनी है। क्या, यह देखने के लिए Swasthi खोलें।'},
+  trip:{url:'/dashboard#trips',en:'You leave tomorrow. Open Swasthi to see what is still to be taken.',gu:'કાલે નીકળવાનું છે. હજી શું લેવાનું બાકી છે, એ જોવા Swasthi ખોલો.',hi:'कल निकलना है। अभी क्या लेना बाक़ी है, यह देखने के लिए Swasthi खोलें।'},
   supply:{url:'/dashboard#supplies',en:'Something at home will run out soon. Open Swasthi to see what.',gu:'ઘરમાં એક વસ્તુ ખૂટવા આવી છે. કઈ, એ જોવા Swasthi ખોલો.',hi:'घर में एक चीज़ ख़त्म होने वाली है। कौन सी, यह देखने के लिए Swasthi खोलें।'},
   family:{url:'/dashboard#family',en:'Someone at home is thinking of you.',gu:'ઘરનું કોઈ તમને યાદ કરે છે.',hi:'घर का कोई आपको याद कर रहा है।'},
   person:{url:'/dashboard#people',en:'Is there a moment today to call someone close, just to ask how they are?',gu:'આજે તમારા એક પોતાના માણસને ખાલી હાલચાલ પૂછવા ફોન કરશો?',hi:'आज अपने किसी करीबी को बस हालचाल पूछने के लिए फ़ोन करेंगे?'}
