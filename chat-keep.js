@@ -7,7 +7,7 @@
   let ready=null,offer=null,turn=0,input,box,options;
   const el=(tag,text,name)=>{const node=document.createElement(tag);if(text)node.textContent=text;if(name)node.className=name;return node};
   const press=(label,run)=>{const button=el('button',label,'sky-link');button.type='button';button.onclick=run;return button};
-  const load=()=>ready??=['/festivals.js?v=0bf0edcf16','/capture.js?v=0bf0edcf16','/answers.js?v=0bf0edcf16','/deeds.js?v=0bf0edcf16'].reduce((before,src)=>before.then(()=>new Promise((done,failed)=>{const script=el('script');script.src=src;script.onload=done;script.onerror=()=>{script.remove();failed(Error('offline'))};document.head.append(script)})),Promise.resolve()).then(()=>window.SaathiCapture.connect({api:options.api,notify:options.notify,saved:()=>{}})).catch(()=>{ready=null});
+  const load=()=>ready??=['/festivals.js?v=2b6a87c622','/capture.js?v=2b6a87c622','/answers.js?v=2b6a87c622','/deeds.js?v=2b6a87c622'].reduce((before,src)=>before.then(()=>new Promise((done,failed)=>{const script=el('script');script.src=src;script.onload=done;script.onerror=()=>{script.remove();failed(Error('offline'))};document.head.append(script)})),Promise.resolve()).then(()=>window.SaathiCapture.connect({api:options.api,notify:options.notify,saved:()=>{}})).catch(()=>{ready=null});
   function hide(){offer=null;box.hidden=true;box.replaceChildren()}
   async function look(){
     const mine=++turn,words=input.value.trim();if(!words||words.length>200||/\n/.test(words))return hide();
