@@ -1,4 +1,5 @@
-/* Planner, Reminders and Habits. Time runs down the page: today is the light at the top, later days sink into night.
+/* Planner, Reminders and Habits. The planner is a stepwell: a day to each storey, a lamp in each niche, and what is done
+   floats on the water. Reminders are bells on one long string: a due one is bright and sways, and a touch rings it.
    Habits are seven moons. A missed day stays an empty ring and is never counted against anyone. */
 (function(){
   'use strict';
@@ -11,7 +12,7 @@
 
   function row({kind,id,title,lines,check,pressed,onCheck,onOpen,openLabel,actions,strong}){
     const item=el('article',null,'plan-row'+(pressed?' done':'')+(strong?' strong':''));item.dataset.recordKind=kind;item.dataset.recordId=String(id);
-    const mark=el('button',null,'plan-check');mark.type='button';mark.setAttribute('aria-label',t(check)+': '+title);mark.onclick=async()=>{mark.disabled=true;await onCheck();mark.disabled=false};
+    const mark=el('button',null,'plan-check');mark.type='button';mark.setAttribute('aria-label',t(check)+': '+title);mark.onclick=async()=>{mark.disabled=true;if(!pressed){mark.classList.add('lit');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)await new Promise(done=>setTimeout(done,600))}await onCheck();mark.classList.remove('lit');mark.disabled=false};
     const name=own(el('button',title,'plan-name'));name.type='button';name.title=t(openLabel);name.onclick=onOpen;
     const copy=el('div',null,'plan-copy');copy.append(name);for(const line of lines.filter(Boolean))copy.append(own(el('small',line)));
     const rest=el('details',null,'plan-more'),dots=el('summary','···');dots.setAttribute('aria-label',t('More')+': '+title);const box=el('div');box.append(...actions.filter(Boolean));rest.append(dots,box);
@@ -30,6 +31,8 @@
       groups.week.length&&band('dusk',t('This week'),'',groups.week.map(draw)),groups.later.length&&band('blue',t('Later'),'',groups.later.map(draw)),groups.none.length&&band('deep',t('No date yet'),t('When it suits you'),groups.none.map(draw))].filter(Boolean);
   }
 
+  /** One small light on the water for each thing done, up to forty. They always float in the same places. */
+  const lights=number=>Array.from({length:Math.min(40,number)},(_,index)=>{const light=el('i',null,'well-light');light.style.left=3+(index*61.8)%94+'%';light.style.top=46+(index*37.3)%46+'%';return light});
   function taskItem(task){
     const late=task.due_at&&Date.parse(task.due_at)<Date.now(),move=days=>async()=>{
       const base=new Date(Math.max(Date.parse(today()+'T00:00Z'),0)+days*864e5).toISOString().slice(0,10),clock=task.due_at?window.SaathiClock.input(task.due_at).slice(10):'T18:00';
@@ -44,7 +47,7 @@
     for(const key of ['past',0,1,'week','later'])order(groups[key],at);const now=groups.past.length+groups[0].length;
     $('tasksTitle').textContent=!state.tasks.length?t('Put it down here, and let your mind rest.'):!open.length?t('Everything is done.'):!now?t('Nothing has to happen today.'):count('One thing for today.','{count} things for today.',now);
     const list=bands(groups,taskItem,'Still open');
-    if(done.length)list.push(band('done',t('Done'),String(done.length),done.slice(0,50).map(taskItem),true));if(state.taskFilter==='done'&&done.length)list.at(-1).open=true;
+    if(done.length)list.push(band('done',t('Done'),String(done.length),done.slice(0,50).map(taskItem),true));if(done.length)list.at(-1).firstChild.append(...lights(done.length));if(state.taskFilter==='done'&&done.length)list.at(-1).open=true;
     box.replaceChildren(...list);box.parentElement.classList.toggle('bare',!list.length);taskWords();
   }
   const repeats=value=>t({once:'once',daily:'every day',weekly:'every week'}[value]||value);

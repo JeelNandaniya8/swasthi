@@ -5,6 +5,7 @@
 ## One idea: your life under your own sky
 
 - **The day is the interface.** Time is shown as light, not as a grid. The sun is now.
+- **Today is one place.** The sky of this hour comes down to hills and a small house with its window lit. The box to put things down is the ground under it, and below lies the night with one light for every part of life. Nothing on the way is a white page.
 - **What you finish stays.** Each finished task is a star. Stars are present all day and become visible when the light goes. Today's are gold; the last 30 days stay white.
 - **The day has an end.** In the evening, unfinished items can be closed one at a time: tomorrow, no date, or done. Then the page says that it is enough.
 
@@ -75,7 +76,8 @@ Your people, Calendar, Your week, Memory, Study, Mock tests, Mind maps, Family, 
 - **Focus**: a dark room and one candle. It burns lower as the time passes, a pause puts it out, and there are no running digits to watch.
 - **Public pages, errors and search**: the same sky above, open ground below for reading. Privacy starts with the short version in all three languages, and a lost address says first that nothing was lost.
 - **The icon**: one sun over one hill. It has to be recognisable at the size of a fingernail, so it carries nothing else.
-- **Planner and Reminders**: time runs down the page, from today's light into night. Late items are "Still open", never a count of failures.
+- **Planner**: a stepwell, the kind Gujarat has built for a thousand years to walk down to water in the heat. Each day is a storey. Today is where the light still falls, later days are deeper and cooler. Each task is a clay lamp in a niche; touching it lights it. What is done floats on the water at the bottom, one small light each. Late things are "Still open", never a count of failures.
+- **Reminders**: a latkan, the string of brass bells beside a door. A due bell is bright and sways. Touch it and it has rung; a daily one is back on the string for tomorrow. Paused ones are grey and still.
 - **Habits**: every circle is a day. A missed day is an empty ring and is not counted.
 - **Check-in**: the height of the sun is the answer. There is no average and no verdict. Past days are suns over the same horizon: the height is the mood, the glow is the energy, and one day is read at a time.
 - **Care**: a night sea and one light that breathes. It keeps no record and asks nothing. Panic is met with one sense at a time, never a list.
