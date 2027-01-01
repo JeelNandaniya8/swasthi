@@ -97,11 +97,12 @@ def test_pages_that_skip_transactions_only_read(db_app):
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(RealDictCursor, 'execute', watch)
         talk = client.post('/api/conversations', json={}).json['conversation']['id']
+        key = {'Authorization': 'Bearer ' + client.post('/api/phone/key', json={}).json['key']}
         span = 'from=2026-12-01&to=2026-12-31&words=tea'
         questions = ['spent&' + span, 'owed&words=ravi', 'left', 'talked', 'coming&kind=bill&words=light', 'day&from=' + (datetime.now(timezone.utc).date() + timedelta(days=1)).isoformat(), 'reading&kind=sugar', 'slept', 'hurt&words=knee', 'past&from=2026-12-31', 'waiting', *(f'done&kind={kind}&words=milk' for kind in ('paid', 'talked', 'more', 'ate', 'back', 'finished', 'eased'))]
         for path in [*sorted(module.READ_ONLY_PATHS - {'/api/answer'}), *('/api/answer?about=' + one for one in questions), f'/api/conversations/{talk}/messages']:
             seen.clear()
-            answer = client.get(path + ('?q=abc' if path.endswith('search') else ''))
+            answer = client.get(path + ('?q=abc' if path.endswith('search') else ''), headers=key if path == '/api/phone/day' else None)
             assert answer.status_code == 200, (path, answer.json)
             assert seen and all(sql.lstrip().upper().startswith('SELECT') for sql in seen), (path, seen)
         # Today is the first thing anyone sees: signing in, then at most three trips for the page.
