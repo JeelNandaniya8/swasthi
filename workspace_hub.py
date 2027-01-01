@@ -37,6 +37,7 @@ ASKING = frozenset("""where what when which who how is are was the my our did do
     કેટલા કેટલું કેટલો કેટલી બાકી પાસે પાસેથી થી ભરવાનું ભરવાની ભરવાના આપવાના આપવાનું લેવાના થાય થશે આવશે આવ્યો છેલ્લું છેલ્લી
     कितना कितने कितनी बाकी पास भरना भरनी देने देना लेने लेना होगा आएगा आया आख़िरी आखिरी
     ક્યાં ક્યારે શું છે રાખ્યું રાખ્યો રાખી રાખ્યા મૂક્યું મૂક્યો મૂકી મૂક્યા મુક્યું મારો મારી મારું મારા કહ્યું કીધું
+    park parked parking kari karyu mane mujhe yaad nathi nahi remember પાર્ક કરી મને યાદ નથી पार्क की मुझे याद नहीं
     we eat ate eaten khadhi khadhu khadho khadha khaya khayi banavi banavyu ખાધી ખાધું ખાધો ખાધા બનાવી બનાવ્યું खाया खाई खाए बनाया बनाई
     कहाँ कहां कहा कब क्या है हैं रखा रखी रखे मेरा मेरी मेरे ने को का के की से""".split())
 # What people call the things that are kept without a title: a birthday, a blood group, a reading.

@@ -195,6 +195,16 @@ check('dada no blood test sugar fasting 128',{kind:'note',reading:null});assert.
 // A day's small spending said in one breath, and money that came by hand.
 assert.deepEqual(parts('shakbhaji 120 ane dudh 60'),['spent|shakbhaji||120','spent|dudh||60']);
 assert.deepEqual(several('kale petrol 500, chai 20, momos 80',now).map(got=>[got.kind,got.title,got.day,got.amount]),[['spent','petrol','2027-01-04','500'],['spent','chai','2027-01-04','20'],['spent','momos','2027-01-04','80']]);
+// Said in passing: money already gone, what a shop is owed, where the car stands, a bare hour for a meeting.
+for(const [text,want] of [
+  ['mobile recharge 28 divas nu karyu 299',{kind:'spent',title:'mobile recharge',amount:'299'}],['tuition fees 3000 bharai gai',{kind:'spent',title:'tuition fees',amount:'3000'}],['paying guest deposit 5000 aapyu',{kind:'spent',amount:'5000'}],['आज 200 का पेट्रोल डलवाया',{kind:'spent',title:'पेट्रोल',amount:'200'}],
+  ['Ravi e 200 pacha aapya',{kind:'came',title:'Ravi',amount:'200'}],['doodhwala na 1400 baki che',{kind:'debt',title:'doodhwala',amount:'1400'}],['light bill 900 baki che',{kind:'bill',amount:'900'}],
+  ['gadi B2 pillar 14 park kari',{kind:'thing',title:'gadi',place:'B2 pillar 14'}],['umbrella Riya pase che',{kind:'thing',title:'umbrella',place:'Riya pase'}],['gadi service ma che',{kind:'thing',title:'gadi'}],['exam bahu pase che',{kind:'task'}],['mari pase time che',{kind:'task'}],
+  ['meeting kale 5',{kind:'meeting',day:'2027-01-06',clock:'17:00'}],['interview tomorrow 11 at Infosys',{kind:'meeting',clock:'11:00'}],['meeting with 5 people tomorrow',{clock:null}],
+  ['bahu sardard che 2 divas thi',{kind:'ache'}],['Riya mari sathe gussa che',{kind:'page'}],['locker number 45',{kind:'note'}],['electricity reading 4521',{kind:'note'}],
+  ['I have a headache since morning',{kind:'ache',clock:null}],['savar thi mathu dukhe che',{kind:'ache'}],['mummy ne miss karu chu',{kind:'page'}],['bank ma 12000 che',{kind:'note'}]
+])check(text,want);
+assert.ok(asks('mane yaad nathi gadi kya park kari'));
 // Several things to do, said in one breath. The day is said once. A list of names or food is not a list of work.
 for(const [text,want] of [
   ['kale bank javanu che ane dudh lavvanu che ane mummy ne phone karvo',['task|bank javanu|2027-01-06','task|dudh lavvanu|2027-01-06','task|mummy ne phone karvo|2027-01-06']],
