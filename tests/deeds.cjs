@@ -18,6 +18,7 @@ for(const text of ['milk is gone','my exam went better','headache is not gone','
 const parts=text=>didAll(text)?.map(one=>one.deed.kind+':'+one.deed.words.join(' '));
 assert.deepEqual(parts('paid the light bill, talked to Ba'),['paid:light','talked:ba']);assert.deepEqual(parts('light bill bhari didhu ane ba sathe vaat thai, gas avi gayo'),['paid:light','talked:ba','more:gas']);assert.deepEqual(parts('લાઇટ બિલ ભરી દીધું અને બા સાથે વાત થઈ'),['paid:લાઇટ','talked:બા']);assert.deepEqual(parts('बिजली का बिल भर दिया और दादी से बात हो गई'),['paid:बिजली','talked:दादी']);
 for(const [text,words] of [['milk ane bread lai lidha',['milk','bread']],['bought rice and dal',['rice','dal']]])assert.deepEqual(didAll(text).map(one=>[one.deed.kind,one.deed.words[0]]),words.map(word=>['more',word]),text);
+for(const [text,words] of [['Interstellar joi lidhi',['interstellar']],['finished reading Sapiens',['sapiens']]])assert.deepEqual(did(text),{kind:'lived',words},text);
 for(const text of ['goli lai lidhi','loan lai lidhi'])assert.notEqual(did(text)?.kind,'more',text);
 for(const text of ['paid the light bill','paid light bill, doctor tomorrow at 5','milk, bread, eggs','talked to Ba and Dada'])assert.equal(didAll(text),null,text);
 // Run out, about to run out and dreamt are not done.
