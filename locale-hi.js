@@ -1926,5 +1926,6 @@ window.SaathiI18n.register({
   "See your nights": "अपनी रातें देखें",
   "Note down {title}": "{title} का नोट लिखें",
   "A page only you can read.": "ऐसा पन्ना जो सिर्फ़ आप पढ़ सकते हैं।",
-  "every {count} months": "हर {count} महीने"
+  "every {count} months": "हर {count} महीने",
+  "Swasthi will open Money.": "Swasthi पैसों का पन्ना खोलेगा।"
 },'hi');

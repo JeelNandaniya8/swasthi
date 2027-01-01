@@ -80,5 +80,5 @@
     await api(meeting?'/api/meetings':'/api/tasks',{method:'POST',body:JSON.stringify(meeting?{title:title.value,place:'',starts_at:when,minutes:60,repeats:'once',remind_minutes:60,client_id:clientId}:{title:title.value,details:'',due_at:when,priority:'medium',client_id:clientId})});
     $('monthSheet').close();await reload('calendar',meeting?'meetings':'tasks');$('monthTitle').focus();
   }});
-  window.SaathiMonth={render,moon};
+  window.SaathiMonth={render,moon,show:day=>go(day.slice(0,7),day)};
 })();

@@ -202,3 +202,39 @@ def test_search_answers_where_things_are_across_every_place(db_app):
     said = client.get('/api/workspace/search?q=doctor salt').json['items']
     assert [(item['kind'], item['id'], item['excerpt']) for item in said] == [('meeting', meeting, 'Walk every morning, less salt. Blood test in March')]
     assert len(client.get('/api/workspace/search?q=doctor').json['items']) == 1
+
+
+def test_search_answers_everyday_questions(db_app):
+    """A birthday, a blood group, the newest reading and the next weekly class are found by the words people use."""
+    _, client, db = db_app
+    insert(db, "INSERT INTO people(user_id,client_id,name,phone,every_days,since,birthday) VALUES(1,%s,'Ba','',7,'2027-01-01','03-14')", (str(uuid.uuid4()),))
+    insert(db, "INSERT INTO people(user_id,client_id,name,phone,every_days,since) VALUES(1,%s,'Kaka','',7,'2027-01-01')", (str(uuid.uuid4()),))
+    insert(db, "INSERT INTO body_facts(user_id,kind,value) VALUES(1,'blood','B+'),(2,'blood','O-')")
+    for value, second, at in ((140, 90, '2026-12-01'), (128, 82, '2026-12-30')):
+        insert(db, "INSERT INTO body_readings(user_id,client_id,kind,value,second,taken_at) VALUES(1,%s,'pressure',%s,%s,%s)", (str(uuid.uuid4()), value, second, at))
+    insert(db, "INSERT INTO meetings(user_id,client_id,title,place,starts_at,minutes,repeats) VALUES(1,%s,'Physics class','',NOW()-INTERVAL '20 days',60,'weekly')", (str(uuid.uuid4()),))
+    insert(db, "INSERT INTO debts(user_id,client_id,way,name,amount,note,since) VALUES(1,%s,'took','Riya',300,'','2027-01-02')", (str(uuid.uuid4()),))
+    ask = lambda words: [(item['kind'], item['title'], item['excerpt']) for item in client.get('/api/workspace/search', query_string={'q': words}).json['items']]
+    insert(db, "INSERT INTO people(user_id,client_id,name,phone,every_days,since,birthday) VALUES(1,%s,'દાદી','',7,'2027-01-01','06-03')", (str(uuid.uuid4()),))
+    assert ask('દાદીનો જન્મદિવસ ક્યારે છે?') == [('person', 'દાદી', '06-03')]
+    for words in ('Ba no birthday kyare che?', "when is Ba's birthday"):
+        assert ask(words) == [('person', 'Ba', '03-14')], words
+    for words in ('what is my blood group', 'maru blood group shu che', 'मेरा ब्लड ग्रुप क्या है'):
+        assert ask(words) == [('health', 'blood', 'B+')], words
+    # One thing has many names: the light bill is the one saved as Electricity.
+    for title in ('Electricity', 'વીજળી', 'Delightful plants'):
+        insert(db, "INSERT INTO bills(user_id,client_id,title,amount,due_date,due_day,repeats,active) VALUES(1,%s,%s,1500,'2030-01-09',9,'once',TRUE)", (str(uuid.uuid4()), title))
+    insert(db, "INSERT INTO quick_notes(user_id,client_id,title,content) VALUES(1,%s,'Coffee with a parent','for a moment')", (str(uuid.uuid4()),))
+    assert {title for _, title, _ in ask('light bill kyare bharvanu che?')} == {'Electricity', 'વીજળી', 'Delightful plants'}
+    assert {title for _, title, _ in ask('बिजली का बिल कब भरना है')} == {'Electricity', 'વીજળી'}
+    assert ask('ફી') == ask('kiraya') == ask('mummy') == []
+    insert(db, "INSERT INTO exam_plans(user_id,client_id,title,exam_date,timezone,daily_minutes,topics) VALUES(1,%s,'Physics paper',CURRENT_DATE+9,'UTC',30,'[]'),(1,%s,'Maths paper',CURRENT_DATE-9,'UTC',30,'[]')", (str(uuid.uuid4()), str(uuid.uuid4())))
+    assert ask('pariksha kyare che') == ask('when is my next exam') == [('exam', 'Physics paper', '')]
+    assert ask('maru bp ketlu hatu') == [('health', 'pressure', '128/82')]
+    assert ask('Riya ne ketla aapvana che') == ask('how much do I owe Riya') == [('debt', 'Riya', '')]
+    soon = client.get('/api/workspace/search', query_string={'q': 'physics class kyare che'}).json['items']
+    for name, days in (('Dentist old', -9), ('Dentist later', 30), ('Dentist soon', 2)):
+        insert(db, "INSERT INTO meetings(user_id,client_id,title,place,starts_at,minutes,repeats) VALUES(1,%s,%s,'',NOW()+%s*INTERVAL '1 day',60,'once')", (str(uuid.uuid4()), name, days))
+    assert [title for _, title, _ in ask('when is the next dentist')] == ['Dentist soon', 'Dentist later', 'Dentist old']
+    left = datetime.fromisoformat(soon[0]['at'].replace('Z', '+00:00')) - datetime.now(timezone.utc)
+    assert len(soon) == 1 and timedelta(0) < left <= timedelta(days=7)

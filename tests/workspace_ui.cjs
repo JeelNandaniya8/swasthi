@@ -423,6 +423,11 @@ module.exports=async function reviewUI(page,width,base){
  await page.getByLabel('What is on your mind?').fill('passport kya che?');assert.equal(await page.locator('#captureSave').textContent(),'Find it');assert.equal(await page.locator('#captureKinds [aria-pressed=true]').count(),0);await fits('capture question');
  await page.locator('#captureSave').click();await page.locator('.hub-result').first().waitFor();assert.equal(await page.locator('dialog[open] input[type=search]').inputValue(),'passport kya che?');await page.keyboard.press('Escape');
  await page.locator('[data-kind=task]').click();assert.equal(await page.locator('#captureSave').textContent(),'Save');
+ // A question about a day opens that day, and one about spending opens Money.
+ const posted=[];page.on('request',call=>{if(call.method()!=='GET'&&/api.(tasks|meetings|quick|notes)/.test(call.url()))posted.push(call.url())});
+ await page.getByLabel('What is on your mind?').fill('aa mahine ketla kharchya');assert.equal(await page.locator('#captureDetail').textContent(),'Swasthi will open Money.');await page.locator('#captureSave').click();await page.waitForFunction(()=>document.querySelector('.nav button[aria-current]')?.dataset.view==='money');await page.evaluate(()=>openView('overview'));
+ await page.getByLabel('What is on your mind?').fill('what do I have tomorrow?');await fits('capture day question');const day=await page.evaluate(()=>{const at=new Date(SaathiClock.input(new Date()).slice(0,10)+'T00:00Z');at.setUTCDate(at.getUTCDate()+1);return at.toISOString().slice(0,10)});
+ await page.locator('#captureSave').click();await page.waitForFunction(day=>document.querySelector('.nav button[aria-current]')?.dataset.view==='calendar'&&document.querySelector('#monthDays .chosen')?.dataset.date===day,day);await fits('day opened');assert.deepEqual(posted,[]);await page.evaluate(()=>openView('overview'));
  await page.getByLabel('What is on your mind?').fill('I want to die');assert.equal(await page.locator('#captureCare a').getAttribute('href'),'tel:14416');assert.ok(await page.locator('#captureCare').isVisible());
  await page.getByLabel('What is on your mind?').fill('');await page.unroute('**/api/meetings');
  // Closing the day: one unfinished item, one decision, then a clear end.
