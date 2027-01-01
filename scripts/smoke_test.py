@@ -26,7 +26,7 @@ def fetch(base_url, path, timeout):
 def run(base_url, timeout, expected_release=EXPECTED_RELEASE, expected_revision=None):
     failures = []
 
-    for path in ("/", "/privacy", "/terms", "/limitations", "/support"):
+    for path in ("/", "/privacy", "/terms", "/limitations", "/support", "/app"):
         status, _body, headers = fetch(base_url, path, timeout)
         if status != 200:
             failures.append(f"{path} returned {status}, expected 200")
