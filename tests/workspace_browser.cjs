@@ -125,6 +125,7 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
      else if(/^\/api\/applications(?:\/|$)/.test(pathname)){
       const id=Number(pathname.split('/').find(part=>/^\d+$/.test(part)));
       if(method==='GET')data={today:examDay(0),applications:[...chances].reverse()};
+      else if(method==='POST'&&body().news&&chances.some(item=>item.place===body().place)){const one=chances.find(item=>item.place===body().place),before={...one};one.stage=body().stage;data={application:one,before}}
       else if(method==='POST'){const one={id:chances.length+1,role:'',day:null,at:null,note:'',remind:true,moved_on:examDay(0),...body()};chances.push(one);data={application:one}}
       else if(method==='PUT'){const one=chances.find(item=>item.id===id);Object.assign(one,body());data={application:one}}
       else{chances=chances.filter(item=>item.id!==id);data={ok:true}}}

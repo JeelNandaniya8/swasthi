@@ -956,6 +956,8 @@
       if(same){const {name,place,need,held,there,times}=same;await options.api('/api/classes/'+same.id,{method:'PUT',body:JSON.stringify({name,place,need,held,there,times:[...times,...body.times]})});return put('/api/classes/'+same.id,'PUT',{name,place,need,held,there,times})}
     }
     const got=await options.api(url,{method:'POST',body:JSON.stringify(body)}),id=got.move||got.id||Object.values(got).find(part=>part?.id)?.id;
+    // News about one already there moved it. Taking the news back puts it where it was, and never removes it.
+    if(got.before)return put(url+'/'+id,'PUT',got.before);
     return got.known||!id?null:put(url+'/'+id,'DELETE');
   }
   function clear(){chosen=renamed=dreams=tree=null;out.clear();ids={};$('captureForm').reset();show()}
