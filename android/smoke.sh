@@ -17,7 +17,7 @@ adb shell "am start -a android.intent.action.VIEW -d swasthi://day -p $app --es 
 adb shell uiautomator dump /sdcard/seen.xml >/dev/null
 add=$(adb shell cat /sdcard/seen.xml | tr '>' '\n' | grep -iE 'text="(add|add automatically|add to home screen)"' | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | head -1 | tr -c '0-9' ' ' || true)
 adb shell cat /sdcard/seen.xml | grep -oE 'text="[^"]+"' | head -12 || true
-[ -n "$add" ] || { echo 'Android never asked where to put the day'; exit 1; }
+[ -n "$add" ] || { echo 'Android never asked where to put the day'; adb logcat -d | grep -iE 'swasthi|pinitem|AddItem|ShortcutService|AppWidgetService' | tail -40 || true; exit 1; }
 read -r a b c d <<< "$add"; adb shell input tap $(((a + c) / 2)) $(((b + d) / 2)); sleep 4
 adb shell input keyevent HOME; look placed
 jobs=$(adb shell dumpsys jobscheduler)

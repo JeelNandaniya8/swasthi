@@ -9,6 +9,7 @@ import android.widget.Toast;
 
 /** The person pressed "Show it there" or "Take it away" on the page. */
 public class LinkActivity extends Activity {
+    private static final long A_MOMENT = 1500;
     private boolean placing;
 
     @Override
@@ -28,14 +29,14 @@ public class LinkActivity extends Activity {
         if (!placing) finish();
     }
 
-    /** Android listens to this only from a screen that is really in front. */
+    /** Android listens to this only from a screen that is really in front, and it needs a moment to put its own question on top. */
     @Override
-    protected void onResume() {
-        super.onResume();
-        if (placing) getWindow().getDecorView().post(() -> {
-            place();
-            finish();
-        });
+    public void onWindowFocusChanged(boolean inFront) {
+        super.onWindowFocusChanged(inFront);
+        if (!placing || !inFront) return;
+        placing = false;
+        place();
+        getWindow().getDecorView().postDelayed(this::finish, A_MOMENT);
     }
 
     /** Android asks where to put it. The person can say no. */
