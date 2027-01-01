@@ -122,6 +122,9 @@ for(const [text,title,way] of [['Ravi ne 500 aapya','Ravi','lent'],['gave Ravi 5
 check('doodhwala ne 300 aapya',{kind:'spent',title:'doodhwala',amount:'300'});check('milkman ne 300 aapya',{kind:'spent',amount:'300'});check('Ba ne 2 goli aapi',{kind:'task'});check('Ravi e 500 pacha aapya',{owed:null});
 for(const text of ["I can't sleep",'mane uundh nathi aavti','મને ઊંઘ નથી આવતી','मुझे नींद नहीं आ रही'])check(text,{kind:'page'});
 check('idea: open a small library',{kind:'note'});
+// How much there is and how fast it goes is a count that runs down. A plan to do something is not.
+for(const [text,title,lasts] of [['30 BP tablets, 2 a day','BP tablets',['30','2',1,'']],['30 BP ni goli, roj 2','BP ni goli',['30','2',1,'']],['30 ગોળી, રોજ 2','ગોળી',['30','2',1,'']],['30 गोलियाँ, रोज़ 2','गोलियाँ',['30','2',1,'']],['5 kg rice, 1 a week','Rice',['5','1',7,'kg']],['1 gas cylinder, 1 a month','Gas cylinder',['1','1',30,'']],['30 goli roj ek','Goli',['30','1',1,'']]]){check(text,{kind:'supply',title});const got=parse(text,now).lasts;assert.deepEqual([got.amount,got.used,got.every_days,got.unit],lasts,text)}
+for(const text of ['30 pushups, 10 a day','milk 2 a day','read 30 pages, 2 a day','30 tablets','buy 2 kg rice','2 BP tablets, 30 a day'])check(text,{lasts:null});
 // Several things in one breath are parted only when each has a name and a day of its own.
 const parts=text=>several(text,now)?.map(got=>[got.kind,got.title,got.day,got.clock||got.amount||''].join('|').replace(/\|$/,''))||null;
 for(const [text,want] of [

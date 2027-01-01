@@ -7,11 +7,12 @@ import alerts
 import money
 import month
 import people
+import supplies
 from together import read_all
 from workspace_hub import other_names, search_pattern
 
 READINGS = ('pressure', 'sugar', 'weight', 'temperature', 'oxygen')
-COMING = ('bill', 'birthday', 'exam', 'meeting', 'class')
+COMING = ('bill', 'birthday', 'exam', 'meeting', 'class', 'supply')
 WIDEST = timedelta(days=366)
 SHOWN = 4
 
@@ -85,6 +86,9 @@ def coming(cur, uid, words, ask, now, zone):
     today = now.astimezone(zone).date()
     clock = now.astimezone(zone).strftime('%H:%M')
     items = [item for item in month.gather(cur, uid, today, today + WIDEST - timedelta(days=1), zone, today, True) if item['kind'] == kind and (item['day'] > today.isoformat() or not item['time'] or item['time'] >= clock)]
+    if kind == 'supply':
+        # Something that has already run out is still what was asked about.
+        items = [{'title': one['name'], 'day': one['ends_on'], 'time': None} for one in supplies.load(cur, uid, today)]
     if kind == 'bill':
         cur.execute('SELECT id,title,amount,due_date FROM bills WHERE user_id=%s AND active ORDER BY due_date,id', (uid,))
         rows = cur.fetchall()

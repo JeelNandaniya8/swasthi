@@ -5,6 +5,7 @@ stored, and no line judges, scores or names a condition."""
 from datetime import datetime, time, timedelta
 
 from meetings import kind_of
+from supplies import ENDS
 from together import read_all
 
 LATE = 3
@@ -12,6 +13,7 @@ FULL = 5
 WAITED = timedelta(days=30)
 SHORT = timedelta(hours=5)
 A_YEAR_OF = 20
+RUNS_LOW = 3
 
 
 def missed_measure(rows, now):
@@ -33,7 +35,7 @@ def small_things(cur, uid, now, zone):
     start = datetime.combine(today + timedelta(days=1), time(), zone)
     # A night belongs to the evening it began in, from six to six.
     last_evening = datetime.combine((local - timedelta(hours=6)).date(), time(18), zone)
-    moods, nights, tomorrow, measures, waiting, before, held, ahead, kept, keys, short, lived = read_all(cur, [
+    moods, nights, tomorrow, measures, waiting, before, held, ahead, kept, keys, short, ending, lived = read_all(cur, [
         ('SELECT mood FROM check_ins WHERE user_id=%s AND created_at>=%s ORDER BY created_at DESC,id DESC LIMIT 3', (uid, now - timedelta(days=8))),
         ('''SELECT COUNT(DISTINCT (completed_at AT TIME ZONE %s)::date) AS n FROM tasks WHERE user_id=%s AND completed AND completed_at>=%s
             AND (completed_at AT TIME ZONE %s)::time<TIME '04:00' ''', (zone.key, uid, now - timedelta(days=7), zone.key)),
@@ -58,6 +60,7 @@ def small_things(cur, uid, now, zone):
         ('''SELECT COUNT(*) AS n FROM (SELECT 1 FROM sleeps WHERE user_id=%s AND woke_at IS NOT NULL AND slept_at>=%s AND slept_at<%s
             GROUP BY (slept_at AT TIME ZONE %s-INTERVAL '18 hours')::date HAVING SUM(woke_at-slept_at)<%s) nights''',
          (uid, last_evening - timedelta(days=3), last_evening, zone.key, SHORT)),
+        (f'SELECT id,name,{ENDS} AS day FROM supplies WHERE user_id=%s AND {ENDS}<=%s ORDER BY 3,1 LIMIT 1', (uid, today + timedelta(days=RUNS_LOW))),
         # In the first days of January, whether the past year left enough to look back at.
         ('''SELECT (SELECT COUNT(*) FROM tasks WHERE user_id=%s AND completed AND completed_at>=%s)+(SELECT COUNT(*) FROM person_talks WHERE user_id=%s AND talked_on>=%s)
             +(SELECT COUNT(*) FROM moments WHERE user_id=%s AND day>=%s) AS n''', (uid, now - timedelta(days=365), uid, today - timedelta(days=365), uid, today - timedelta(days=365)))
@@ -71,6 +74,8 @@ def small_things(cur, uid, now, zone):
     for row in [row for row in ahead if kind_of(row['title'])][:1]:
         found.append({'kind': 'ready', 'id': row['id'], 'title': row['title'], 'about': kind_of(row['title']),
                       'count': (row['starts_at'].astimezone(zone).date() - today).days})
+    if ending:
+        found.append({'kind': 'ends', 'id': ending[0]['id'], 'title': ending[0]['name'], 'count': (ending[0]['day'] - today).days})
     if before:
         found.append({'kind': 'year', 'id': before[0]['id'], 'count': today.year - before[0]['entry_date'].year})
     if lived[0]['n'] >= A_YEAR_OF:
