@@ -85,6 +85,19 @@ def test_late_nights_are_counted_by_the_persons_own_clock(life):
     assert life.seen() == [{'kind': 'late', 'count': 3}]
 
 
+def test_three_short_nights_in_a_row_are_noticed_and_a_nap_counts(life):
+    def slept(start, hours):
+        life.write('INSERT INTO sleeps(user_id,client_id,slept_at,woke_at) VALUES(%s,gen_random_uuid(),%s,%s)', start, start + timedelta(hours=hours))
+    slept(at(3, 1), 4)
+    slept(at(3, 23, 30), 4.5)
+    assert life.seen(at(5, 9)) == []
+    slept(at(5, 2), 4)
+    for hour in (9, 20):
+        assert life.seen(at(5, hour)) == [{'kind': 'short', 'count': 3}]
+    slept(at(4, 14), 2)
+    assert life.seen(at(5, 9)) == []
+
+
 def test_a_full_tomorrow_is_mentioned_only_in_the_evening(life):
     for hour in range(9, 13):
         life.task(due=at(6, hour))

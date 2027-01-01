@@ -19,10 +19,10 @@ class Element{
 const tick=()=>new Promise(r=>setImmediate(r));
 function setup(api){
  const ids=Object.fromEntries(['careSmallStep','careLightenPlan','dailySettings','dailyPreferenceSummary','personaliseWorkspace'].map(id=>[id,new Element()]));
- const body=new Element('body'),document={body,getElementById:id=>ids[id]||null,createElement:tag=>new Element(tag),querySelector:()=>null};
+ const body=new Element('body'),document={body,documentElement:{lang:'en'},getElementById:id=>ids[id]||null,createElement:tag=>new Element(tag),querySelector:()=>null};
  const notices=[],opened=[],window={SaathiWorkspace:{openNotes:async()=>opened.push('notes'),openNote:async id=>opened.push(id)},open:()=>{}};
  const ctx={window,document,Intl,Date,Math,location:{hash:''}},options={api,notify:(...args)=>notices.push(args),openView:id=>opened.push(id),confirm:async()=>true,tasks:()=>[],refreshTasks:async()=>{}};
- vm.createContext(ctx);vm.runInContext(fs.readFileSync('daily-workspace.js','utf8'),ctx);
+ vm.createContext(ctx);vm.runInContext(fs.readFileSync('account-clock.js','utf8'),ctx);vm.runInContext(fs.readFileSync('daily-workspace.js','utf8'),ctx);
  return {ids,body,controller:window.SaathiDaily,options,notices,opened};
 }
 const pref={language:'en',goal:'explore',onboarding_done:true,timezone:'Asia/Kolkata',quiet_enabled:false,quiet_start:'22:00',quiet_end:'08:00',notification_mode:'immediate',digest_time:'18:00',celebrations:false};

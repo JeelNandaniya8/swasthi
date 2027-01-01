@@ -940,6 +940,9 @@ html[data-view="simple"] .workspace-polish.study-desk .back-to-today:not([hidden
 .body-card dd span { display: block; } .body-card dd span+span { font-size: calc(20px*var(--text,1)); font-weight: 400; }
 .workspace-polish.study-desk .body-card>p { margin: 0; color: #3f5560; font-size: calc(17px*var(--text,1)); }
 .workspace-polish.study-desk .body-card .sky-primary { background: #14414f; color: #fff; } .workspace-polish.study-desk .body-card .sky-link { color: #0b1d27; }
+.workspace-polish.study-desk .body-card dd .heard-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.body-line { display: block; width: 100%; max-width: 700px; height: auto; margin-top: 10px; } .body-line path { fill: none; stroke: #14414f; stroke-width: 2.5; } .body-line circle { fill: #14414f; } .body-line text { fill: #0b1d27; font-size: 21px; font-weight: 600; text-anchor: middle; } .body-line .day { fill: #3f5560; font-size: 18px; font-weight: 400; }
+@media (max-width:560px) { .body-line text { font-size: 30px; } .body-line .day { font-size: 25px; } }
 .body-card :is(button):focus-visible { outline-color: #14414f; }
 @media (max-width:780px) { .sky-page[data-scene="body"] .sky-stage { min-height: 540px; } .light.star b { font-size: calc(17px*var(--text,1)); } .light.star small { font-size: calc(16px*var(--text,1)); } }
 

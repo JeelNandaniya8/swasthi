@@ -19,7 +19,7 @@
   function localTime(pref,now=new Date()){return new Intl.DateTimeFormat('en-GB',{timeZone:pref.timezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now)}
   function quietAt(pref,now=new Date()){if(!pref?.quiet_enabled)return false;const t=localTime(pref,now),a=pref.quiet_start,b=pref.quiet_end;return a<b?t>=a&&t<b:t>=a||t<b}
   function allowImmediateAlerts(){return Boolean(state.prefs&&state.prefs.notification_mode==='immediate'&&!quietAt(state.prefs))}
-  function date(value,zone){return new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short',timeZone:zone||state.prefs?.timezone||'UTC'}).format(new Date(value))}
+  function date(value,zone){return window.SaathiClock.say(value,{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'},zone||state.prefs?.timezone||'UTC')}
   async function savePreferences(data){const result=await request('/api/workspace/preferences','PATCH',data);state.prefs=result.preferences;window.SaathiClock?.setZone(state.prefs.timezone);if(typeof CustomEvent==='function')window.dispatchEvent?.(new CustomEvent('saathi-timezone'));renderPreferenceSummary();return result}
   function renderPreferenceSummary(){
     const el=$('dailyPreferenceSummary'),p=state.prefs;if(!el)return;const t=value=>window.SaathiI18n?.t(value)||value,put=(text,values)=>Object.entries(values).reduce((line,[key,value])=>line.replace('{'+key+'}',value),t(text));

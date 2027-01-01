@@ -19,7 +19,7 @@ const t=k=>(copy[k]||[k,k,k])[({en:0,gu:1,hi:2})[document.documentElement.lang]|
 function node(tag,text,cls){const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n}
 function button(label,fn){const n=node('button',label,'dw-button');n.type='button';n.onclick=fn;return n}
 function field(label,type){const wrap=node('label',label,'dw-field'),input=node(type==='textarea'?'textarea':'input');if(type!=='textarea')input.type=type;wrap.append(input);return{wrap,input}}
-function date(value,zone){return new Intl.DateTimeFormat(document.documentElement.lang,{dateStyle:'medium',timeStyle:'short',timeZone:zone}).format(new Date(value))}
+function date(value,zone){return window.SaathiClock.say(value,{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'},zone)}
 async function open(){
  const d=node('dialog',null,'dw-dialog');d.setAttribute('data-user-content','');d.style.overflowWrap='anywhere';const title=node('h2',t('title'));title.id='care-routines-title';d.setAttribute('aria-labelledby',title.id);const head=node('header',null,'dw-dialog-head');head.append(title,button(t('close'),()=>{if(!d.dataset.saving)d.close()}));const error=node('p',null,'dw-error');error.setAttribute('role','alert');const body=node('div'),progress=node('p',null,'dw-muted');progress.setAttribute('role','status');d.append(head,node('p',t('boundary'),'dw-muted'),error,progress,body);document.body.append(d);d.showModal();d.addEventListener('close',()=>d.remove());d.addEventListener('cancel',e=>{if(d.dataset.saving)e.preventDefault()});
  let busy=false;
