@@ -1,6 +1,8 @@
 """Health card: facts and measured numbers are kept as written, stay private, and are never sent to the AI."""
 import os
 import uuid
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 import pytest
 from test_database_flows import db_app
@@ -19,7 +21,7 @@ def fact(client, kind, value):
 
 def test_facts_and_numbers_are_kept_as_written(db_app):
     b, client, _ = db_app
-    assert client.get('/api/body').json == {'facts': {}, 'readings': []}
+    assert client.get('/api/body').json == {'facts': {}, 'readings': [], 'aches': []}
     assert fact(client, 'blood', 'B+').status_code == 200 and fact(client, 'allergies', '  Penicillin,   peanuts ').status_code == 200
     fact(client, 'blood', 'O-')
     same = str(uuid.uuid4())
@@ -58,7 +60,53 @@ def test_health_validates_and_stays_private(db_app):
     fact(client, 'conditions', 'Asthma')
     entry = measure(client).json['id']
     switch(client, 2)
-    assert client.get('/api/body').json == {'facts': {}, 'readings': []}
+    assert client.get('/api/body').json == {'facts': {}, 'readings': [], 'aches': []}
     client.delete(f'/api/body/readings/{entry}')
     switch(client, 1)
     assert len(client.get('/api/body').json['readings']) == 1
+
+
+def test_what_hurts_since_when_and_until_when(db_app):
+    b, client, _ = db_app
+    today = datetime.now(ZoneInfo('Asia/Kolkata')).date()
+
+    def hurts(words, ago=0, **changes):
+        return client.post('/api/body/aches', json={'client_id': str(uuid.uuid4()), 'words': words, 'began_on': (today - timedelta(days=ago)).isoformat(), **changes})
+    key = str(uuid.uuid4())
+    head = hurts(' Mathu  dukhe che ', 1, client_id=key).json['ache']
+    assert (head['words'], head['days'], head['ended_on']) == ('Mathu dukhe che', 2, None)
+    assert hurts('Mathu dukhe che', 1, client_id=key).json['ache']['id'] == head['id'], 'A retry keeps one'
+    again = hurts('mathu dukhe che', 4).json['ache']
+    assert (again['id'], again['days']) == (head['id'], 5), 'Said again it is the same one, and may have begun earlier'
+    assert hurts('mathu dukhe che').json['ache']['days'] == 5
+    for bad in (hurts(''), hurts('x' * 121), hurts('Knee', -1), hurts('Knee', began_on='soon'), hurts('Knee', client_id='1')):
+        assert bad.status_code == 400
+    hurts('My knee hurts')
+
+    def asked(words=''):
+        return client.get('/api/answer?about=done&kind=eased&words=' + words).json['items']
+    assert [one['title'] for one in asked()] == ['My knee hurts', 'Mathu dukhe che']
+    for words in ('headache', 'mathu', 'માથું', 'सिर'):
+        assert [one['id'] for one in asked(words)] == [head['id']], words
+    assert asked('tooth') == []
+    noticed = [one for one in client.get('/api/workspace/today').json['noticed'] if one['kind'] == 'ache']
+    assert [(one['title'], one['count']) for one in noticed] == [('Mathu dukhe che', 5)]
+    change = lambda ended: client.put(f"/api/body/aches/{head['id']}", json={'ended': ended})
+    assert change('yes').status_code == 400
+    done = change(True).json['ache']
+    assert done['ended_on'] == today.isoformat() and done['days'] == 5
+    assert change(True).json['ache']['ended_on'] == today.isoformat()
+    assert change(False).json['ache']['ended_on'] is None
+    change(True)
+    second = hurts('Mathu dukhe che').json['ache']
+    assert second['id'] != head['id'], 'It came back, and that is a new one'
+    assert change(False).status_code == 409
+    assert [(one['words'], bool(one['ended_on'])) for one in client.get('/api/body').json['aches']] == [('Mathu dukhe che', False), ('My knee hurts', False), ('Mathu dukhe che', True)]
+    assert len(client.get('/api/export-data').json['body_aches']) == 3
+    switch(client, 2)
+    assert client.get('/api/body').json['aches'] == [] and asked() == [] and change(True).status_code == 409
+    client.delete(f"/api/body/aches/{head['id']}")
+    switch(client, 1)
+    assert len(client.get('/api/body').json['aches']) == 3
+    client.delete(f"/api/body/aches/{head['id']}")
+    assert len(client.get('/api/body').json['aches']) == 2

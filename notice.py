@@ -14,6 +14,7 @@ WAITED = timedelta(days=30)
 SHORT = timedelta(hours=5)
 A_YEAR_OF = 20
 RUNS_LOW = 3
+STILL_HURTS = 3
 
 
 def missed_measure(rows, now):
@@ -35,7 +36,7 @@ def small_things(cur, uid, now, zone):
     start = datetime.combine(today + timedelta(days=1), time(), zone)
     # A night belongs to the evening it began in, from six to six.
     last_evening = datetime.combine((local - timedelta(hours=6)).date(), time(18), zone)
-    moods, nights, tomorrow, measures, waiting, before, held, ahead, kept, keys, short, ending, theirs, lived = read_all(cur, [
+    moods, nights, tomorrow, measures, waiting, before, held, ahead, kept, keys, short, ending, theirs, hurting, lived = read_all(cur, [
         ('SELECT mood FROM check_ins WHERE user_id=%s AND created_at>=%s ORDER BY created_at DESC,id DESC LIMIT 3', (uid, now - timedelta(days=8))),
         ('''SELECT COUNT(DISTINCT (completed_at AT TIME ZONE %s)::date) AS n FROM tasks WHERE user_id=%s AND completed AND completed_at>=%s
             AND (completed_at AT TIME ZONE %s)::time<TIME '04:00' ''', (zone.key, uid, now - timedelta(days=7), zone.key)),
@@ -66,6 +67,9 @@ def small_things(cur, uid, now, zone):
             JOIN supplies s ON s.user_id=f.user_id JOIN users u ON u.id=f.user_id
             WHERE f.supplies AND f.user_id<>%s AND %s IN (t.owner_user_id,t.contact_user_id) AND f.user_id IN (t.owner_user_id,t.contact_user_id)
             AND {ENDS} BETWEEN %s AND %s ORDER BY 5,1 LIMIT 1''', (uid, uid, today - timedelta(days=7), today + timedelta(days=RUNS_LOW))),
+        # The newest thing that has hurt for some days. What is a year old is known to the person, and not asked about.
+        ('SELECT id,words,began_on FROM body_aches WHERE user_id=%s AND ended_on IS NULL AND began_on BETWEEN %s AND %s ORDER BY began_on DESC,id DESC LIMIT 1',
+         (uid, today - timedelta(days=60), today - timedelta(days=STILL_HURTS - 1))),
         # In the first days of January, whether the past year left enough to look back at.
         ('''SELECT (SELECT COUNT(*) FROM tasks WHERE user_id=%s AND completed AND completed_at>=%s)+(SELECT COUNT(*) FROM person_talks WHERE user_id=%s AND talked_on>=%s)
             +(SELECT COUNT(*) FROM moments WHERE user_id=%s AND day>=%s) AS n''', (uid, now - timedelta(days=365), uid, today - timedelta(days=365), uid, today - timedelta(days=365)))
@@ -79,6 +83,8 @@ def small_things(cur, uid, now, zone):
     for row in [row for row in ahead if kind_of(row['title'])][:1]:
         found.append({'kind': 'ready', 'id': row['id'], 'title': row['title'], 'about': kind_of(row['title']),
                       'count': (row['starts_at'].astimezone(zone).date() - today).days})
+    if hurting:
+        found.append({'kind': 'ache', 'id': hurting[0]['id'], 'title': hurting[0]['words'], 'count': (today - hurting[0]['began_on']).days + 1})
     if ending:
         found.append({'kind': 'ends', 'id': ending[0]['id'], 'title': ending[0]['name'], 'count': (ending[0]['day'] - today).days})
     if theirs:

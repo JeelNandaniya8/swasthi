@@ -2,11 +2,14 @@
 
 Nothing here is given to the AI."""
 from contextlib import contextmanager
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from functools import wraps
 from uuid import UUID
 
 from flask import jsonify, request
+
+import alerts
 
 FACTS = ('blood', 'allergies', 'conditions', 'medicines')
 GROUPS = ('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-')
@@ -15,6 +18,9 @@ GROUPS = ('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-')
 LIMITS = {'pressure': ((50, 300),), 'sugar': ((20, 900),), 'weight': ((1, 400),), 'temperature': ((86, 113), (30, 45)), 'oxygen': ((40, 100),)}
 KEPT = 12
 READING_LIMIT = 5000
+ACHE_LIMIT = 2000
+PAST_ACHES = 20
+ACHES = 'SELECT id,words,began_on,ended_on FROM body_aches WHERE user_id=%s'
 
 
 def number(value, ranges):
@@ -29,6 +35,13 @@ def number(value, ranges):
 
 def plain(value):
     return None if value is None else format(value.normalize(), 'f')
+
+
+def ache_dict(row, today):
+    """One thing that hurts. The first day counts, so what began yesterday has been there for two days."""
+    last = row['ended_on'] or today
+    return {'id': row['id'], 'words': row['words'], 'began_on': row['began_on'].isoformat(), 'ended_on': row['ended_on'] and row['ended_on'].isoformat(),
+            'days': max(1, (last - row['began_on']).days + 1)}
 
 
 def register(app, b):
@@ -62,6 +75,9 @@ def register(app, b):
             raise ValueError('Check the health details.')
         return data
 
+    def local_today(cur, uid):
+        return datetime.now(timezone.utc).astimezone(alerts.zone_of(cur, uid)).date()
+
     @app.get('/api/body')
     @private
     def body_card(uid):
@@ -73,7 +89,11 @@ def register(app, b):
                 WHERE place<=%s ORDER BY taken_at DESC,id DESC''', (uid, KEPT))
             readings = [{'id': row['id'], 'kind': row['kind'], 'value': plain(row['value']), 'second': plain(row['second']),
                          'meal': row['meal'], 'taken_at': row['taken_at'].isoformat()} for row in cur.fetchall()]
-        return jsonify(facts=facts, readings=readings)
+            today = local_today(cur, uid)
+            cur.execute('''SELECT id,words,began_on,ended_on FROM (SELECT *,ROW_NUMBER() OVER (PARTITION BY ended_on IS NULL ORDER BY COALESCE(ended_on,began_on) DESC,id DESC) AS place FROM body_aches WHERE user_id=%s) all_of_them
+                WHERE ended_on IS NULL OR place<=%s ORDER BY ended_on IS NOT NULL,place''', (uid, PAST_ACHES))
+            aches = [ache_dict(row, today) for row in cur.fetchall()]
+        return jsonify(facts=facts, readings=readings, aches=aches)
 
     @app.put('/api/body/facts/<kind>')
     @private
@@ -121,5 +141,59 @@ def register(app, b):
     def body_forget(uid, reading_id):
         with db() as (conn, cur):
             cur.execute('DELETE FROM body_readings WHERE id=%s AND user_id=%s', (reading_id, uid))
+            conn.commit()
+        return jsonify(ok=True)
+
+    @app.post('/api/body/aches')
+    @private
+    def ache_begins(uid):
+        data = details()
+        words = data.get('words')
+        words = ' '.join(words.split()) if isinstance(words, str) else ''
+        if not words or len(words) > 120:
+            raise ValueError('Say in a few words what hurts.')
+        try:
+            client_id, began = str(UUID(str(data.get('client_id')))), date.fromisoformat(str(data.get('began_on')))
+        except ValueError:
+            raise ValueError('Check the health details.') from None
+        with db() as (conn, cur):
+            today = local_today(cur, uid)
+            if not today - timedelta(days=3650) <= began <= today:
+                raise ValueError('It has to have begun today or before.')
+            cur.execute('SELECT COUNT(*) AS n FROM body_aches WHERE user_id=%s', (uid,))
+            if cur.fetchone()['n'] >= ACHE_LIMIT:
+                raise ValueError('You have reached the limit for saved entries.')
+            # Said again while it still hurts, it is the same one. It may turn out to have begun earlier.
+            cur.execute('''INSERT INTO body_aches(user_id,client_id,words,began_on) SELECT %s,%s,%s,%s WHERE NOT EXISTS(SELECT 1 FROM body_aches WHERE user_id=%s AND client_id=%s)
+                ON CONFLICT(user_id,LOWER(words)) WHERE ended_on IS NULL DO UPDATE SET began_on=LEAST(body_aches.began_on,EXCLUDED.began_on) RETURNING id''', (uid, client_id, words, began, uid, client_id))
+            row = cur.fetchone()
+            cur.execute(ACHES + (' AND id=%s' if row else ' AND client_id=%s'), (uid, row['id'] if row else client_id))
+            ache = ache_dict(cur.fetchone(), today)
+            conn.commit()
+        return jsonify(ache=ache), 201
+
+    @app.put('/api/body/aches/<int:ache_id>')
+    @private
+    def ache_changes(uid, ache_id):
+        ended = details().get('ended')
+        if not isinstance(ended, bool):
+            raise ValueError('Check the health details.')
+        with db() as (conn, cur):
+            today = local_today(cur, uid)
+            # Taking it back while the same words were written anew would leave two of them.
+            cur.execute('''UPDATE body_aches a SET ended_on=CASE WHEN %s THEN COALESCE(ended_on,GREATEST(began_on,%s)) END WHERE id=%s AND user_id=%s
+                AND (%s OR NOT EXISTS(SELECT 1 FROM body_aches o WHERE o.user_id=a.user_id AND o.id<>a.id AND o.ended_on IS NULL AND LOWER(o.words)=LOWER(a.words))) RETURNING id,words,began_on,ended_on''',
+                        (ended, today, ache_id, uid, ended))
+            row = cur.fetchone()
+            conn.commit()
+        if not row:
+            return jsonify(error='This changed in another window. Look at it again.'), 409
+        return jsonify(ache=ache_dict(row, today))
+
+    @app.delete('/api/body/aches/<int:ache_id>')
+    @private
+    def ache_forgets(uid, ache_id):
+        with db() as (conn, cur):
+            cur.execute('DELETE FROM body_aches WHERE id=%s AND user_id=%s', (ache_id, uid))
             conn.commit()
         return jsonify(ok=True)

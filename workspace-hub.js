@@ -287,7 +287,7 @@
       if(late&&Date.now()-Date.parse(lying.slept_at)<4*36e5)box.append(node('p',t('Sleep well.'),'plain-ask'));
       box.append(window.SaathiSky.action('I am up',async()=>{
         // A night left open too long needs its hours asked, and that sentence lives on the Sleep page.
-        if(Date.now()-Date.parse(lying.slept_at)>16*36e5)await state.openView('sleep');
+        if(Date.now()-Date.parse(lying.slept_at)>16*36e5)await reach('sleep');
         await (await sleep()).up();await state.refreshToday();
       },late?'sky-secondary':'sky-primary'));
     }else if(late)box.append(window.SaathiSky.action('Good night',async()=>{await (await sleep()).begin();await state.refreshToday()},'sky-secondary'));
@@ -311,10 +311,12 @@
       call.onclick=()=>{calling=person.id;setTimeout(()=>renderPlain(latestToday),900)};return call;
     }));
   }
-  async function year(){await state.openView('week');await window.loadViewSections('week');await window.SaathiTools.load('year');await window.SaathiYear.open()}
+  // A page is ready only when its tools and its own data have come.
+  const reach=async view=>{state.openView(view);await window.loadViewSections(view)};
+  async function year(){await reach('week');await window.SaathiTools.load('year');await window.SaathiYear.open()}
   // One small thing a day, said once. "Not now" keeps that kind quiet for two weeks, on this device.
   const HUSHED='swasthi-hushed';
-  const meetingsAt=async id=>{await state.openView('meetings');await window.SaathiMeetings?.show(id)};
+  const meetingsAt=async id=>{await reach('meetings');await window.SaathiMeetings?.show(id)};
   let stillLying=false;
   function renderNoticed(data){
     const box=document.getElementById('todayNoticed');if(!box)return;
@@ -326,25 +328,27 @@
     let hushed={};try{hushed=JSON.parse(localStorage.getItem(HUSHED)||'{}')||{}}catch(_){}
     const today=clock().date(),key=item=>item.kind+(item.id||''),quiet=item=>Date.parse(today)-Date.parse(hushed[key(item)]||0)<14*864e5;
     const away=window.SaathiAway?.missed()?[{kind:'away'}]:[],item=hushed.last===today?null:[...away,...(data.noticed||[])].find(item=>!quiet(item));box.hidden=!item;if(!item){box.replaceChildren();return}
+    const hush=()=>{try{localStorage.setItem(HUSHED,JSON.stringify({...hushed,last:today,...(item.kind==='ache'?{}:{[key(item)]:today})}))}catch(_){}box.hidden=true};
     const names=window.SaathiSky.health.names,ways={
       heavy:['These days have been heavy. You do not have to carry them alone.','Call someone',()=>state.openView('people')],
       went:['How did {title} go?','Write a line',()=>meetingsAt(item.id)],
       ready:[item.about==='exam'?(item.count?'{title} is tomorrow. Is everything to carry in one place?':'{title} is today. Is everything to carry with you?'):(item.count?'{title} is tomorrow. What do you want to ask?':'{title} is today. What do you want to ask?'),item.about==='exam'?'Make a small list':'Write it down',()=>meetingsAt(item.id)],
-      year:[item.count===1?'A year ago today, you wrote something in your journal.':'{count} years ago today, you wrote something in your journal.','Read it',async()=>{await state.openView('journal');if(item.id)await window.SaathiJournal?.show(item.id)}],
-      ends:[item.count<0?'{title} should have run out by now.':item.count===0?'{title} runs out today.':item.count===1?'{title} runs out tomorrow.':'{title} runs out in {count} days.','Look at the shelf',async()=>{await state.openView('supplies');window.SaathiSupplies?.show(item.id)}],
-      theirs:[item.count<0?'{title} should have run out by now for {name}.':item.count===0?'{title} runs out today for {name}.':item.count===1?'{title} runs out tomorrow for {name}.':'{title} runs out in {count} days for {name}.','See their home',async()=>{await state.openView('family');window.SaathiFamily?.show(item.contact)}],
+      year:[item.count===1?'A year ago today, you wrote something in your journal.':'{count} years ago today, you wrote something in your journal.','Read it',async()=>{await reach('journal');if(item.id)await window.SaathiJournal?.show(item.id)}],
+      ends:[item.count<0?'{title} should have run out by now.':item.count===0?'{title} runs out today.':item.count===1?'{title} runs out tomorrow.':'{title} runs out in {count} days.','Look at the shelf',async()=>{await reach('supplies');window.SaathiSupplies?.show(item.id)}],
+      ache:['You wrote “{title}”. It has been {count} days. Has it stopped?','Yes, it stopped',async()=>{await state.api('/api/body/aches/'+item.id,{method:'PUT',body:JSON.stringify({ended:true})});state.notify(t('Good. The day it stopped is written down.'),'success');hush();await window.SaathiSky.reload('body')}],
+      theirs:[item.count<0?'{title} should have run out by now for {name}.':item.count===0?'{title} runs out today for {name}.':item.count===1?'{title} runs out tomorrow for {name}.':'{title} runs out in {count} days for {name}.','See their home',async()=>{await reach('family');window.SaathiFamily?.show(item.contact)}],
       turned:['A new year has begun. The last one left a lot of light.','See the whole year',()=>year()],
       full:['Tomorrow already holds {count} things. One of them may be able to wait.','Look at tomorrow',()=>state.openView('tasks')],
       late:['{count} nights this week ran past midnight. Tonight can end a little earlier.','Rest for a minute',()=>state.openView('healer')],
       short:['Three short nights in a row. Tonight can begin a little earlier.','See your nights',()=>state.openView('sleep')],
       measure:['You usually write down your {what}. The last time was {count} days ago.','Write it',()=>state.openView('body')],
       waiting:['{title} has waited {count} days. It is all right to let it go.','Decide now',()=>openItem({kind:'task',id:item.id})],
-      keys:['It is a year since you looked at {title}. Is it still true?','Look at it',async()=>{await state.openView('keys');window.SaathiKeys?.show(item.key)}],
+      keys:['It is a year since you looked at {title}. Is it still true?','Look at it',async()=>{await reach('keys');window.SaathiKeys?.show(item.key)}],
       away:['The internet went away for a while. Your week can stay on this phone for next time.','Keep it here',async()=>{const kept=await window.SaathiAway.keep(true,state.user.id);state.notify(t(kept?'Your week now opens without the internet too.':'This phone could not keep it.'),kept?'success':'error');box.hidden=true;awaySwitch()}]
     },way=ways[item.kind];if(!way){box.hidden=true;return}
     const words=node('p',null,'noticed-words');window.SaathiSky.say(words,way[0],{count:String(item.count??''),what:document.createTextNode(t(names[item.what]||'').toLocaleLowerCase()),title:item.key?t({call:'Who to call first',papers:'Where the papers are',bank:'Bank and savings',cover:'Insurance and pension',owed:'What is owed',runs:'What runs by itself',accounts:'Photos and accounts',letter:'Words for them'}[item.key]):item.title||'',name:item.name||''});
-    const light=item.light?[button('Read something good you kept',async()=>{await state.openView('moments');await window.SaathiMoments?.another()},'sky-link')]:[];
-    box.replaceChildren(words,button(way[1],way[2],'sky-link noticed-way'),...light,button('Not now',()=>{try{localStorage.setItem(HUSHED,JSON.stringify({...hushed,last:today,[key(item)]:today}))}catch(_){}box.hidden=true;document.getElementById('captureText')?.focus({preventScroll:true})},'sky-link'));
+    const light=item.kind==='ache'?[button('It is still there',async()=>{hush();await reach('body');window.SaathiBody?.hurting(item.id)},'sky-link')]:item.light?[button('Read something good you kept',async()=>{await reach('moments');await window.SaathiMoments?.another()},'sky-link')]:[];
+    box.replaceChildren(words,button(way[1],way[2],'sky-link noticed-way'),...light,button('Not now',()=>{if(item.kind==='ache')hushed[key(item)]=today;hush();document.getElementById('captureText')?.focus({preventScroll:true})},'sky-link'));
   }
   function awaySwitch(){
     const box=document.getElementById('keepWeek'),away=window.SaathiAway;if(!box||!away)return;box.checked=away.keeping();
