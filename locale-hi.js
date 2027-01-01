@@ -1927,7 +1927,7 @@ window.SaathiI18n.register({
   "Note down {title}": "{title} का नोट लिखें",
   "A page only you can read.": "ऐसा पन्ना जो सिर्फ़ आप पढ़ सकते हैं।",
   "every {count} months": "हर {count} महीने",
-  "Swasthi will open Money.": "Swasthi पैसों का पन्ना खोलेगा।",
+  "Swasthi will open {page}.": "Swasthi “{page}” खोलेगा।",
   "Your year, seen all at once.": "आपका साल, एक नज़र में।",
   "From the middle outwards: people, good moments, habits, home, work.": "बीच से बाहर की ओर: लोग, अच्छे पल, आदतें, घर, काम।",
   "Months": "महीने",

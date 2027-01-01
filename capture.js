@@ -234,6 +234,8 @@
   /** "What do I have tomorrow" opens that day, and "how much did I spend" opens Money. Anything else is looked for. */
   function toward(text,now){
     if(/how much (?:did|have) i spen|(?:ket?l[aiou]|kitn[aei]) (?:paisa |rupiya )?(?:kharch|vapr|vapar)|(?:kharch|kharcho) (?:ket?l|kitn)|કેટલ[\p{L}\p{M}]+ (?:પૈસા |રૂપિયા )?(?:ખર્ચ|વાપર)|कितन[\p{L}\p{M}]+ (?:पैसे )?खर्च/iu.test(text))return {view:'money'};
+    if(asks(text)&&/(?:^|[^\p{L}\p{M}])(?:classes|time ?table|lectures|ટાઇમટેબલ|ટાઈમટેબલ|ક્લાસિસ|टाइम ?टेबल)(?![\p{L}\p{M}])/iu.test(text))return {view:'classes'};
+    if(/^(?:how (?:was|did) my year|show (?:me )?(?:my|the whole) year|my year$)|(?:maru|mare|mera|gayu|gaya|pichh?la|aakhu|pura) (?:varsh|varas|saal)(?= (?:kevu|kaisa|kem|batav|dikhao|juo)|\?|$)|(?:મારું|ગયું|આખું) વર્ષ(?= (?:કેવું|બતાવ)|\?|$)|(?:मेरा|पिछला|बीता|पूरा) साल(?= (?:कैसा|दिखा)|\?|$)/iu.test(text))return {view:'year'};
     const open=/^(?:what(?: (?:do i have|have i got|is there|is)|'s|’s)(?: on| for| planned for| happening)?|(?:aaje|aje|aaj|kale|kaale|kal|parmdivse|param divase|parso|\S*va+re?|આજે|કાલે|પરમ દિવસે|\S+વારે?|आज|कल|परसों|\S+वार(?: को)?) (?:mare |mane |mujhe |maru |મારે |मुझे |मेरा )?(?:shu|su|shun|kya|શું|क्या)(?= ))/iu.test(text),rest=text.replace(/[?.!]+$/,'').replace(/^what['’]s /i,'').replace(/(?:^|(?<= ))(?:what|do|i|have|got|is|there|on|for|planned|happening|next|this|mare|mane|mujhe|maru|shu|su|shun|kya|che|chhe|hai|hain|karvanu|karna|karvu|kaam|plan|ko|મારે|શું|છે|કરવાનું|કામ|मुझे|मेरा|क्या|है|हैं|करना|काम|को)(?= |$)/giu,'').replace(/\s+/g,' ').trim();
     if(!open)return null;const g=parse(rest||text,now);
     return g.day&&rest.split(' ').length<=2&&g.title.replace(/[\s.?]/g,'').toLocaleLowerCase()===rest.replace(/[\s.?]/g,'').toLocaleLowerCase()?{day:g.day}:null;
@@ -286,7 +288,7 @@
     const path=chosen===null&&!g.danger?toward(g.text,window.SaathiClock.input(new Date())):null,finding=!!path||chosen===null&&!g.danger&&asks(g.text),kind=finding?null:chosen||g.kind,kinds=['task','reminder','meeting','spent','reading','thing','debt','bill','person','birthday','came','note','page','good','story','dream','sleep'].filter(item=>(item!=='birthday'||g.birthday)&&(item!=='came'||g.amount&&(kind==='came'||kind==='spent'))&&(item!=='page'||kind==='page'||kind==='note')&&(item!=='sleep'||g.night)&&(item!=='dream'||g.aside)&&(item!=='good'||g.glad)&&(item!=='story'||g.told)&&(item!=='debt'||g.owed)&&(item!=='person'||g.talk||kind==='person')&&(item!=='spent'||g.amount)&&(item!=='reading'||g.reading)&&(item!=='thing'||kind==='thing'));
     box.hidden=false;$('captureSave').textContent=t(finding?'Find it':'Save');$('captureCare').hidden=!g.danger;
     $('captureKinds').replaceChildren(...kinds.map(item=>{const button=document.createElement('button');button.type='button';button.dataset.kind=item;button.textContent=t(NAMES[item]);button.setAttribute('aria-pressed',String(item===kind));button.onclick=()=>{chosen=item;show();$('captureKinds').querySelector('[aria-pressed=true]').focus()};return button}));
-    if(finding){$('captureTrees').hidden=$('captureTitle').closest('label').hidden=true;$('captureDetail').textContent=path?.day?when(path.day):t(path?'Swasthi will open Money.':'Swasthi will look in everything you have kept.');$('captureSave').disabled=false;return}
+    if(finding){$('captureTrees').hidden=$('captureTitle').closest('label').hidden=true;$('captureDetail').textContent=path?.day?when(path.day):path?t('Swasthi will open {page}.').replace('{page}',t({money:'Money',classes:'Classes',year:'The whole year'}[path.view])):t('Swasthi will look in everything you have kept.');$('captureSave').disabled=false;return}
     const title=$('captureTitle');trees(kind,g);title.closest('label').hidden=['note','page','reading','good','story','dream','sleep'].includes(kind);title.maxLength=['person','birthday','came','spent','debt'].includes(kind)?80:120;if(renamed===null)title.value=kind==='birthday'?g.birthday.name:kind==='person'?g.name:g.title;
     $('captureDetail').textContent=detail(kind,g);$('captureSave').disabled=busy||!ready(kind,g)||kind==='dream'&&!(dreams&&meant(g));
   }
@@ -325,7 +327,7 @@
     input().oninput=()=>{chosen=renamed=tree=null;if(!input().value.trim()&&sorting!==null){sorting=null;waiting()}show()};$('captureTitle').oninput=event=>{renamed=event.target.value};
     form.onsubmit=async event=>{
       event.preventDefault();const g=guess(),kind=chosen||g.kind;const path=chosen===null&&!g.danger?toward(g.text,window.SaathiClock.input(new Date())):null;
-      if(path){clear();window.openView(path.view||'calendar');if(path.day){await window.SaathiTools.load('calendar');await window.SaathiMonth.show(path.day)}return}
+      if(path){clear();if(path.view==='year')return window.SaathiHub.year();window.openView(path.view||'calendar');if(path.day){await window.SaathiTools.load('calendar');await window.SaathiMonth.show(path.day)}return}
       if(chosen===null&&!g.danger&&asks(g.text)){window.SaathiHub.search(g.text);return}if(busy||!g.text||!ready(kind,g)||kind==='dream'&&!(dreams&&meant(g)))return;
       const title=['note','page','reading','good','story','dream','sleep'].includes(kind)?g.text:$('captureTitle').value.trim();if(!title){$('captureTitle').focus();return}
       busy=true;show();
