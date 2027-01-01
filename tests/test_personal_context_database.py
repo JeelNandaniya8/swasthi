@@ -45,6 +45,21 @@ def test_exam_preview_required_idempotent_owned_and_tasks_retained(db_app):
     assert c.post('/api/exam-plans',json=body).json['replayed']
     assert one(connect,'SELECT COUNT(*) AS n FROM tasks WHERE user_id=1')['n']==6
     plan_id=result.json['id']
+    shown=c.get('/api/exam-plans').json
+    assert [s['title'] for s in shown['plans'][0]['stops']]==['Recall: Algebra','Recall: Python','Practice: Algebra','Practice: Python','Revision: Algebra','Revision: Python']
+    assert not any(s['completed'] for s in shown['plans'][0]['stops']) and shown['plans'][0]['topics']==['Algebra','Python'] and shown['noted']==[]
+    # An exam written down elsewhere is offered. Studying for one, the past, and a plan that exists are not.
+    with connect() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""INSERT INTO tasks(user_id,title,details,due_at,priority,completed,created_at,updated_at) VALUES
+                (1,'Physics exam','',NOW()+INTERVAL '9 days','medium',FALSE,NOW(),NOW()),(1,'Study for the exam','',NOW()+INTERVAL '8 days','medium',FALSE,NOW(),NOW()),
+                (1,'Exam form','',NOW()+INTERVAL '8 days','medium',FALSE,NOW(),NOW()),(1,'Old exam','',NOW()-INTERVAL '8 days','medium',FALSE,NOW(),NOW()),
+                (1,'ગણિત પરીક્ષા','',NOW()+INTERVAL '10 days','medium',FALSE,NOW(),NOW()),(2,'Private exam','',NOW()+INTERVAL '9 days','medium',FALSE,NOW(),NOW())""")
+        conn.commit()
+    assert [n['title'] for n in c.get('/api/exam-plans').json['noted']]==['Physics exam','ગણિત પરીક્ષા']
+    with connect() as conn:
+        with conn.cursor() as cur:cur.execute("DELETE FROM tasks WHERE id NOT IN (SELECT task_id FROM exam_plan_tasks)")
+        conn.commit()
     with c.session_transaction() as session:session['user_id']=2
     assert c.get('/api/exam-plans').json['plans']==[]
     assert c.delete('/api/exam-plans/'+str(plan_id)).status_code==404
