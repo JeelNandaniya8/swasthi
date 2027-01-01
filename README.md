@@ -87,6 +87,7 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 - **Good moments.** Parijat is a flower that opens only in the dark. Write one good thing and one opens on the bough. On a day that is heavy, Swasthi can read you one of your own.
 - **Notes.** A thought is like a bird: write it down and it stays. Each one sits on its wire at the hour it came.
 - **Home.** Where the passport is, when the gas is due, when a warranty ends. Each thing is a window in a house at dusk that lights as its day comes near.
+- **Food.** "What shall we eat?" is asked in every home, every day. The moon is a thali, each dish your home knows is a bowl on it, and the one that has waited longest is offered first. No calories and no diets.
 - **Keys for home.** Who to call, where the papers are, which bank, what gets paid by itself. Hang a key for each thing only you know, print one page for the cupboard, and your family never has to ask. Swasthi refuses passwords and full numbers, and once a year it asks whether a key is still true.
 - **Health.** Write "BP 130/85" or "sugar 142 after lunch" and it is kept beside your blood group, allergies and medicines. At the clinic the last seven readings stand as one small line, each with its number and its day. Swasthi never says whether a number is good or bad. That is the doctor's work.
 - **Sleep.** Press once when you lie down and once when you get up, or write "slept at 11 woke at 6:30". Each night hangs like a hammock between two hours. The hours are counted and never graded.

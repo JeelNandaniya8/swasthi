@@ -1,4 +1,4 @@
-"""User-entered food planning and explicitly accepted, limited care sharing.
+"""Explicitly accepted, limited care sharing.
 
 No AI, inferred treatment, automatic escalation or messages are sent here.
 """
@@ -12,74 +12,6 @@ from uuid import UUID
 from flask import jsonify, request
 from psycopg2.extras import Json
 import care_routines
-
-
-def food_preview(data):
-    if not isinstance(data, dict) or data.get('confirmed') is not True:
-        raise ValueError('Confirm these user-entered food preferences first.')
-    options = data.get('options')
-    if not isinstance(options, list) or not 1 <= len(options) <= 20:
-        raise ValueError('Enter 1–20 food options and their ingredients.')
-    if type(data.get('days')) is not int or not 1 <= data['days'] <= 7:
-        raise ValueError('Choose 1–7 days.')
-    for key in ('clinical_context', 'clinician_reviewed_options'):
-        if type(data.get(key)) is not bool:
-            raise ValueError('Choose whether clinical review is needed and whether options were reviewed.')
-    allergens = data.get('allergens', [])
-    restrictions = data.get('restrictions', '')
-    preference = data.get('preferences', '')
-    currency = data.get('currency', 'INR')
-    if not isinstance(allergens,list) or len(allergens)>20 or any(not isinstance(x,str) or not 1<=len(x.strip())<=60 for x in allergens):
-        raise ValueError('Enter up to 20 explicit allergens or avoidances.')
-    if any(not isinstance(x,str) or len(x)>500 for x in (restrictions,preference)):
-        raise ValueError('Keep preferences and clinician restrictions within 500 characters each.')
-    if not isinstance(currency,str) or len(currency)!=3 or not currency.isascii() or not currency.isalpha():
-        raise ValueError('Use a three-letter currency code.')
-    def amount(value):
-        if value in (None,''):return None
-        if isinstance(value,bool) or len(str(value))>40:raise ValueError('Enter a valid user-estimated cost.')
-        try:
-            number=Decimal(str(value))
-            if not number.is_finite() or not 0<=number<=100000:raise ValueError()
-            return number.quantize(Decimal('.01'))
-        except (InvalidOperation,ValueError):raise ValueError('Enter a valid user-estimated cost.') from None
-    budget=amount(data.get('daily_budget'))
-    normalized=[]
-    for option in options:
-        if not isinstance(option,dict) or not isinstance(option.get('name'),str) or not 1<=len(option['name'].strip())<=160:
-            raise ValueError('Enter a short name for every food option.')
-        ingredients=option.get('ingredients')
-        if not isinstance(ingredients,list) or not 1<=len(ingredients)<=30 or any(not isinstance(i,str) or not 1<=len(i.strip())<=80 for i in ingredients):
-            raise ValueError('List all known ingredients for each option; do not guess.')
-        cost=amount(option.get('cost'))
-        normalized.append({'name':option['name'].strip(),'ingredients':[i.strip() for i in ingredients], 'cost':str(cost) if cost is not None else None})
-    needs_review=bool(data['clinical_context'] or allergens or restrictions.strip())
-    reviewed=data['clinician_reviewed_options']
-    blocked=[];eligible=[]
-    for option in normalized:
-        # Conservative text matching is only an extra check, never allergy clearance.
-        haystack=' '.join([option['name'],*option['ingredients']]).casefold()
-        if any(a.strip().casefold() in haystack for a in allergens):blocked.append(option['name'])
-        else:eligible.append(option)
-    items=[];unscheduled=data['days']*3
-    if not needs_review or reviewed:
-        for day in range(1,data['days']+1):
-            remaining=budget
-            for slot in range(3):
-                choices=[o for o in eligible if remaining is None or (o['cost'] is not None and Decimal(o['cost'])<=remaining)]
-                if not choices:continue
-                option=choices[((day-1)*3+slot)%len(choices)]
-                items.append({'day':day,'slot':slot,'name':option['name'],'ingredients':option['ingredients'],'estimated_cost':option['cost']})
-                if remaining is not None:remaining-=Decimal(option['cost'])
-        unscheduled-=len(items)
-    inputs={'options':normalized,'days':data['days'],'allergens':[x.strip() for x in allergens], 'restrictions':restrictions.strip(),'preferences':preference.strip(),
-        'clinical_context':data['clinical_context'],'clinician_reviewed_options':reviewed,'daily_budget':str(budget) if budget is not None else None,'currency':currency.upper()}
-    result={'items':items,'unscheduled':unscheduled,'blocked_options':blocked,'needs_clinical_review':needs_review and not reviewed,
-        'unverified_clinician_source':needs_review and reviewed,'cost_uncertain':any(o['cost'] is None for o in normalized),
-        'inputs':inputs,'generated_by_ai':False,'estimated_only':True,
-        'warning':'User-entered food choices and estimated costs only, not a therapeutic diet or allergy clearance. Check actual ingredients, labels and cross-contact. No quantities, calories, carbs, fluid prescription or medicine changes are inferred.'}
-    result['preview_token']=hashlib.sha256(json.dumps(result,sort_keys=True).encode()).hexdigest()
-    return result
 
 
 def register(app,b):
@@ -101,44 +33,6 @@ def register(app,b):
         data=request.get_json(silent=True)
         if not isinstance(data,dict) or data.get('confirmed') is not True:raise ValueError('Confirm this action first.')
         return data
-
-    @app.post('/api/care/food-plans/preview')
-    @private
-    def preview(uid):return jsonify(plan=food_preview(request.get_json(silent=True)))
-
-    @app.route('/api/care/food-plans',methods=['GET','POST'])
-    @private
-    def food_plans(uid):
-        if request.method=='GET':
-            with db() as (_,cur):
-                cur.execute('SELECT id,preview,created_at FROM food_plans WHERE user_id=%s ORDER BY id DESC LIMIT 30',(uid,));rows=cur.fetchall()
-            return jsonify(plans=rows)
-        data=confirmed()
-        if data.get('save_confirmed') is not True:raise ValueError('Confirm storing this plan, including any user-entered health restrictions.')
-        try:client_id=str(UUID(str(data.get('client_id'))))
-        except ValueError:raise ValueError('Reopen the form before saving.') from None
-        plan=food_preview(data)
-        if data.get('preview_token')!=plan['preview_token']:return jsonify(error='Choices changed. Preview again.'),409
-        if not plan['items']:raise ValueError('Review food choices with a qualified professional before saving a plan.')
-        with db() as (conn,cur):
-            cur.execute('SELECT id FROM users WHERE id=%s FOR UPDATE',(uid,))
-            cur.execute('SELECT id FROM food_plans WHERE user_id=%s AND client_id=%s',(uid,client_id));saved=cur.fetchone()
-            if saved:return jsonify(id=saved['id'],replayed=True)
-            cur.execute('SELECT COUNT(*) n FROM food_plans WHERE user_id=%s',(uid,))
-            if cur.fetchone()['n']>=30:raise ValueError('Keep up to 30 food plans. Remove an older one first.')
-            cur.execute('INSERT INTO food_plans(user_id,client_id,inputs,preview) VALUES(%s,%s,%s,%s) RETURNING id',(uid,client_id,Json(plan['inputs']),Json(plan)))
-            saved=cur.fetchone();conn.commit()
-        return jsonify(id=saved['id']),201
-
-    @app.delete('/api/care/food-plans/<int:pid>')
-    @private
-    def delete_food(uid,pid):
-        confirmed()
-        with db() as (conn,cur):
-            cur.execute('DELETE FROM food_plans WHERE id=%s AND user_id=%s RETURNING id',(pid,uid))
-            if not cur.fetchone():return jsonify(error='Plan not found.'),404
-            conn.commit()
-        return jsonify(ok=True)
 
     def relationship(cur,owner,recipient):
         cur.execute("SELECT id FROM trusted_contacts WHERE status='accepted' AND ((owner_user_id=%s AND contact_user_id=%s) OR (owner_user_id=%s AND contact_user_id=%s)) LIMIT 1",(owner,recipient,recipient,owner))
