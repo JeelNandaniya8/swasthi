@@ -49,9 +49,11 @@
   function draw(shown,selected){
     const stage=$('meetingStage');stage.style.minHeight='';const width=stage.clientWidth;let height=stage.clientHeight;if(!width)return;
     const phone=width<500,tall=phone?132:106;let far,near,tops;
+    // On a wide screen the words stand beside the road. The horizon stays above them, never through them.
+    const words=phone?Infinity:$('meetingsTitle').getBoundingClientRect().top-stage.getBoundingClientRect().top-26;
     // Each side of the road keeps its lamps apart. The road grows longer when it has to.
     for(let turn=0;turn<8;turn++){
-      far=phone?34:height*.16;near=height-(phone?112:104);tops=[];
+      far=phone?34:Math.max(40,Math.min(height*.16,words));near=height-(phone?112:104);tops=[];
       shown.forEach((item,index)=>{const y=far+(near-far)/(1+.42*index);tops.push(index<2?y:Math.min(y,tops[index-2]-tall))});
       const over=far-26-Math.min(...tops,far);if(over<=1)break;height=Math.ceil(height+over*1.25+4);
     }
