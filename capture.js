@@ -564,6 +564,7 @@
   function connect(value){
     options=value;const form=$('captureForm');if(!form)return;
     input().oninput=()=>{voiced=false;window.SaathiAnswers?.hush();chosen=renamed=tree=null;out.clear();if(!input().value.trim()&&sorting!==null){sorting=null;waiting()}show()};$('captureTitle').oninput=event=>{renamed=event.target.value};
+    $('captureHow').onclick=()=>void window.SaathiAnswers?.answer({about:'hello',lost:true},t('Show me how'),options.api,false);
     // A one-line box drops line breaks, and with them where one thing ends. They are kept as a small mark.
     input().addEventListener('paste',event=>{
       const words=event.clipboardData?.getData('text/plain')||'';const lines=marked(words);if(!lines)return;

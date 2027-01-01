@@ -121,7 +121,7 @@
   const PLACE={spent:['money','Money'],left:['money','Money'],owed:['debts','Lent and borrowed'],talked:['people','Your people'],reading:['body','Health'],hurt:['body','Health'],past:['week','Your week'],slept:['sleep','Sleep'],waiting:['tasks','Planner'],day:['calendar','Calendar'],exam:['exams','Exams'],meeting:['meetings','Meetings'],class:['classes','Classes'],birthday:['people','Your people'],bill:['bills','Bills'],supply:['supplies','What runs out'],hello:['chat','']};
   /** The sentence, a few smaller lines under it, and whether anything was found. */
   function told(ask,got){
-    if(ask.about==='hello')return {found:true,line:t(ask.lost?'Write anything here, the way you would say it.':'It is good to see you. How is today?'),more:[...(ask.lost?[]:[t('Tell me anything, in your own words.')]),...(ask.lost?[t('In danger right now? Call 112.')]:[])],tries:['Wake me at 5','Vegetables 120 and milk 60','Call Ba on Sunday','How much did I spend this month?'].map(line=>t(line))};
+    if(ask.about==='hello')return {found:true,line:t(ask.lost?'Write anything here, the way you would say it.':'It is good to see you. How is today?'),more:[...(ask.lost?[]:[t('Tell me anything, in your own words.')])],tries:['Wake me at 5','Vegetables 120 and milk 60','Call Ba on Sunday','How much did I spend this month?'].map(line=>t(line))};
     const word=(ask.words||[]).join(' '),items=got.items||[],first=items[0];
     if(got.about==='spent'){
       const amount=Number(got.amount),bills=Number(got.bills),when=t(ask.when);if(!amount&&!bills)return {found:!word,line:fill('{when}: nothing is written as spent.',{when}),more:[]};
@@ -200,7 +200,7 @@
       const speak=()=>{const said=new SpeechSynthesisUtterance([words.line,...words.more].join(' \n'));said.voice=voice;said.lang=voice.lang;said.rate=.92;speaking=said;said.onend=said.onerror=()=>{if(speaking===said){speaking=null;el.textContent=t('Hear it')}};speechSynthesis.cancel();speechSynthesis.speak(said);el.textContent=t('Stop')};
       acts.append(el);if(aloud)speak();
     }
-    if(ask.about==='hello'){const talk=node('a',t('Talk with Swasthi'),'sky-link');talk.href='/chat';acts.append(talk)}
+    if(ask.about==='hello'){const talk=node('a',t('Talk with Swasthi'),'sky-link');talk.href='/chat';acts.append(talk);if(ask.lost){const now=node('a',t('Emergency: call 112'),'sky-link');now.href='tel:112';acts.append(now)}}
     else acts.append(link(fill('Open {page}',{page:t(page)}),async()=>{hush();window.openView(view);if(ask.about==='day'){await window.SaathiTools.load('calendar');await window.SaathiMonth.show(got.day)}}),link(t('Look everywhere'),()=>{hush();window.SaathiHub.search(question)}));
     box.replaceChildren(asked,line,...(more.children.length?[more]:[]),...(words.note?[node('p',t(words.note),'answer-note')]:[]),acts);box.hidden=false;line.focus({preventScroll:true});line.scrollIntoView({block:'nearest',behavior:window.SaathiSky?.calm.matches?'auto':'smooth'});return true;
   }
