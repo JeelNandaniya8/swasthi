@@ -56,6 +56,7 @@
   }
   // "Savare 8 bus": a bare number beside the part of the day is its hour, unless it counts something.
   const PART_HOUR=/(?:^|\s)(?:savare|savaare|bapore|sanje|saanje|raate|ratre|subah|shaam|dopahar|raat|સવારે|બપોરે|સાંજે|રાત્રે|રાતે|सुबह|दोपहर|शाम|रात)(?: ko| को)? (\d{1,2})(?=\s+(?:bus|train|flight|class|gym|yoga|walk|meeting|doctor|tuition|exam|call|બસ|ટ્રેન|ક્લાસ|બસની|बस|ट्रेन|क्लास)(?![\p{L}\p{M}])|\s*$)/iu;
+  const FEAST=typeof module!=='undefined'?require('./festivals.js'):window.SwasthiFestivals;
   const BANK=typeof module!=='undefined'?require('./bank-words.js'):window.SwasthiBankWords;
   const CARE=typeof module!=='undefined'?require('./care-words.js'):window.SwasthiCareWords;
   const pad=value=>String(value).padStart(2,'0');
@@ -254,6 +255,8 @@
         clock=pad(h)+':'+pad(m);
       }else if(part||waking&&early)clock={morning:waking||early?'06:00':'09:00',noon:'14:00',evening:'18:00',night:'21:00'}[part||'morning'];
     }
+    // "Diwali pehla" and "by Holi" are days everyone at home knows without a number.
+    if(!day&&!asked&&!kindWord){const feast=FEAST?.around(text,today);if(feast&&find('('+feast.words.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')'))day=feast.day}
     if(months&&!day)day=monthsOn(months)
     const dated=!!day;if(clock&&!day)day=today+'T'+clock>now?today:plus(today,1);
     let amount=null;

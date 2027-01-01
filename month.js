@@ -9,6 +9,7 @@
   const clock=value=>window.SaathiClock.say('2024-01-01T'+value+':00Z',{hour:'numeric',minute:'2-digit'},'UTC');
   const moved=(month,by)=>{const at=new Date(month+'-01T00:00:00Z');at.setUTCMonth(at.getUTCMonth()+by);return at.toISOString().slice(0,7)};
   const length=month=>new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5)),0)).getUTCDate();
+  const feasts=day=>(window.SwasthiFestivals?.on(day)||[]).map(item=>window.SwasthiFestivals.named(item,lang()));
   const of=day=>data.items.filter(item=>item.day===day);
 
   /** How far the moon is from the sun, in degrees: 0 is new, 180 is full. The largest terms of Meeus, good to well under an hour of phase. */
@@ -32,11 +33,11 @@
     const month=data.month,first=new Date(month+'-01T00:00:00Z').getUTCDay(),list=$('monthDays');weekdays();
     $('monthName').textContent=say(month+'-01',{month:'long',year:'numeric'});
     list.replaceChildren(...Array.from({length:length(month)},(_,index)=>{
-      const day=month+'-'+pad(index+1),seen=sky(day),things=of(day),loud=things.filter(item=>!item.quiet).length,item=el('li'),button=el('button',null,'moon'+(loud?' full-day':'')+(day===data.today?' today':'')+(day<data.today?' gone':''));
+      const day=month+'-'+pad(index+1),seen=sky(day),things=of(day),loud=things.filter(item=>!item.quiet).length,item=el('li'),button=el('button',null,'moon'+(loud?' full-day':'')+(day===data.today?' today':'')+(day<data.today?' gone':'')+(feasts(day).length?' feast':''));
       if(!index)item.style.gridColumnStart=first+1;
       button.type='button';button.dataset.date=day;if(day===data.today)button.setAttribute('aria-current','date');
       button.innerHTML=face(seen.angle);button.append(own(el('b',new Intl.NumberFormat(lang()+'-IN',{numberingSystem:'latn'}).format(index+1))));
-      button.setAttribute('aria-label',[say(day,{weekday:'long',day:'numeric',month:'long'}),things.length?t(things.length===1?'One thing':'{count} things').replace('{count}',things.length):t('Nothing waiting'),seen.name&&t(seen.name)].filter(Boolean).join(', '));button.setAttribute('data-user-content','');
+      button.setAttribute('aria-label',[say(day,{weekday:'long',day:'numeric',month:'long'}),things.length?t(things.length===1?'One thing':'{count} things').replace('{count}',things.length):t('Nothing waiting'),...feasts(day),seen.name&&t(seen.name)].filter(Boolean).join(', '));button.setAttribute('data-user-content','');
       button.onclick=()=>{chosen=day;open=false;mark();words()};item.append(button);return item;
     }));
   }
@@ -45,7 +46,7 @@
   function words(){
     const things=of(chosen),seen=sky(chosen),title=$('monthTitle'),line=$('monthSay'),acts=$('monthActs');acts.replaceChildren();
     own(title).textContent=say(chosen,{weekday:'long',day:'numeric',month:'long'});
-    own(line).textContent=[seen.name&&t(seen.name)+'.',things.length?'':t(chosen<data.today?'Nothing is left here.':'Nothing is waiting. The day is yours.')].filter(Boolean).join(' ');line.hidden=!line.textContent;
+    own(line).textContent=[...feasts(chosen).map(name=>name+'.'),seen.name&&t(seen.name)+'.',things.length?'':t(chosen<data.today?'Nothing is left here.':'Nothing is waiting. The day is yours.')].filter(Boolean).join(' ');line.hidden=!line.textContent;
     const rows=(open||things.length<7?things:things.slice(0,5)).map(item=>{const row=el('button',null,'month-row');row.type='button';row.append(own(el('span',item.time?clock(item.time):t(WORDS[item.kind]))),own(el('b',item.title)));row.setAttribute('aria-label',[item.time&&clock(item.time),!item.time&&t(WORDS[item.kind]),item.title,item.time&&t(WORDS[item.kind])].filter(Boolean).join(', '));row.setAttribute('data-user-content','');row.onclick=()=>openView(item.view);return row});
     if(rows.length<things.length)rows.push(action(t('And {count} more').replace('{count}',things.length-rows.length),()=>{open=true;words()}));
     $('monthList').replaceChildren(...rows);
