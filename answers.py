@@ -19,8 +19,8 @@ from together import read_all
 from workspace_hub import other_names, search_pattern
 
 READINGS = ('pressure', 'sugar', 'weight', 'temperature', 'oxygen')
-DEEDS = ('paid', 'talked', 'more', 'ate', 'back', 'finished', 'eased')
-COMING = ('bill', 'birthday', 'exam', 'meeting', 'class', 'supply')
+DEEDS = ('out', 'paid', 'talked', 'more', 'ate', 'back', 'finished', 'eased')
+COMING = ('plan', 'bill', 'birthday', 'exam', 'meeting', 'class', 'supply')
 WIDEST = timedelta(days=366)
 SHOWN = 4
 
@@ -93,7 +93,7 @@ def coming(cur, uid, words, ask, now, zone):
         raise ValueError('Ask it in another way.')
     today = now.astimezone(zone).date()
     clock = now.astimezone(zone).strftime('%H:%M')
-    items = [item for item in month.gather(cur, uid, today, today + WIDEST - timedelta(days=1), zone, today, True) if item['kind'] == kind and (item['day'] > today.isoformat() or not item['time'] or item['time'] >= clock)]
+    items = [item for item in month.gather(cur, uid, today, today + WIDEST - timedelta(days=1), zone, today, True) if (item['kind'] == kind or kind == 'plan' and item['kind'] in ('meeting', 'reminder', 'task', 'home', 'bill', 'exam')) and (item['day'] > today.isoformat() or not item['time'] or item['time'] >= clock)]
     if kind == 'supply':
         # Something that has already run out is still what was asked about.
         items = [{'title': one['name'], 'day': one['ends_on'], 'time': None} for one in supplies.load(cur, uid, today)]
@@ -193,9 +193,9 @@ def done(cur, uid, words, ask, now, zone):
         name, values = named('p.name', words)
         cur.execute(people.ROWS + name + ' ORDER BY p.id LIMIT 6', (uid, *values))
         rows = [{'id': one['id'], 'title': one['name'], 'already': one['last'] == today.isoformat()} for one in (people.person_dict(row, today) for row in cur.fetchall())]
-    elif kind == 'more':
+    elif kind in ('more', 'out'):
         known = {one['id']: one for one in supplies.load(cur, uid, today)}
-        rows = [{**{key: value for key, value in known[number].items() if key != 'name'}, 'title': known[number]['name']} for number in meant(cur, {number: one['name'] for number, one in known.items()}, words)]
+        rows = [{**{key: value for key, value in known[number].items() if key != 'name'}, 'title': known[number]['name'], 'already': kind == 'out' and known[number]['left'] == '0'} for number in meant(cur, {number: one['name'] for number, one in known.items()}, words)]
     elif kind == 'ate':
         known = {one['id']: one for one in food.dishes(cur, uid)}
         rows = [{'id': number, 'title': known[number]['name']} for number in meant(cur, {number: one['name'] for number, one in known.items()}, words)]
@@ -244,7 +244,52 @@ def saved(cur, uid, words, ask, now, zone):
     return {'items': [{'id': row['id'], 'title': row['name'], 'saved': str(row['saved']), 'left': str(row['amount'] - row['saved'])} for row in cur.fetchall()]}
 
 
-ANSWERS = {'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
+def came(cur, uid, words, ask, now, zone):
+    """Money that came in between two days: pay, a pension, what the shop took."""
+    first, last = day_of(ask.get('from')), day_of(ask.get('to'))
+    if not timedelta(0) <= last - first <= WIDEST:
+        raise ValueError('Choose a valid date.')
+    note, values = named('note', words)
+    total, most = read_all(cur, [
+        (f"SELECT COALESCE(SUM(amount),0) AS amount FROM money_entries WHERE user_id=%s AND kind='came' AND happened_on BETWEEN %s AND %s{note}", (uid, first, last, *values)),
+        (f"""SELECT MIN(note) AS note,SUM(amount) AS amount FROM money_entries WHERE user_id=%s AND kind='came' AND note<>'' AND happened_on BETWEEN %s AND %s{note}
+            GROUP BY LOWER(note) ORDER BY 2 DESC,1 LIMIT 3""", (uid, first, last, *values)),
+    ])
+    return {'amount': str(total[0]['amount']), 'items': [{'title': row['note'], 'amount': str(row['amount'])} for row in most]}
+
+
+def last(cur, uid, words, ask, now, zone):
+    """The day something was last done: the tank cleaned, the rent paid, the cylinder filled."""
+    if not words:
+        raise ValueError('Ask it in another way.')
+    _, values = named('title', words)
+    cur.execute(f"""SELECT MIN(title) AS title,MAX(day) AS day FROM (
+            SELECT title,done_on AS day FROM home_things WHERE user_id=%(uid)s AND done_on IS NOT NULL
+            UNION ALL SELECT title,(completed_at AT TIME ZONE %(zone)s)::date FROM tasks WHERE user_id=%(uid)s AND completed AND completed_at IS NOT NULL
+            UNION ALL SELECT b.title,(p.paid_at AT TIME ZONE %(zone)s)::date FROM bill_payments p JOIN bills b ON b.id=p.bill_id WHERE p.user_id=%(uid)s
+            UNION ALL SELECT h.name,e.entry_date FROM habit_entries e JOIN habits h ON h.id=e.habit_id WHERE h.user_id=%(uid)s
+            UNION ALL SELECT title,(starts_at AT TIME ZONE %(zone)s)::date FROM meetings WHERE user_id=%(uid)s AND repeats<>'weekly' AND starts_at<%(now)s
+            UNION ALL SELECT name,counted_on FROM supplies WHERE user_id=%(uid)s AND amount=filled
+        ) AS things(title,day) WHERE day<=%(today)s{''.join(f' AND (title ILIKE %(like{n})s OR title ~* %(name{n})s)' for n in range(len(words)))}
+        GROUP BY LOWER(title) ORDER BY 2 DESC,1 LIMIT {SHOWN}""",
+                {'uid': uid, 'zone': str(zone), 'now': now, 'today': now.astimezone(zone).date(), **{f'like{n}': values[2 * n] for n in range(len(words))}, **{f'name{n}': values[2 * n + 1] for n in range(len(words))}})
+    today = now.astimezone(zone).date()
+    found = [(row['title'], row['day']) for row in cur.fetchall()]
+    plates = {one['id']: one for one in food.dishes(cur, uid) if one['eaten']}
+    found += [(plates[number]['name'], date.fromisoformat(max(meal['on'] for meal in plates[number]['eaten']))) for number in meant(cur, {number: one['name'] for number, one in plates.items()}, words)]
+    return {'items': [{'title': title, 'day': day.isoformat(), 'days': (today - day).days} for title, day in sorted(found, key=lambda one: one[1], reverse=True)[:SHOWN]]}
+
+
+def where(cur, uid, words, ask, now, zone):
+    """Where the keys are. Only what was given a place can answer."""
+    if not words:
+        raise ValueError('Ask it in another way.')
+    title, values = named('title', words)
+    cur.execute(f"SELECT id,title,place FROM home_things WHERE user_id=%s AND place<>''{title} ORDER BY id DESC LIMIT %s", (uid, *values, SHOWN))
+    return {'items': [{'title': row['title'], 'place': row['place']} for row in cur.fetchall()]}
+
+
+ANSWERS = {'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
 
 
 def register(app, b):

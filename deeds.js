@@ -29,13 +29,24 @@
   const plainly=names=>names.length>1&&names.some(name=>!POLITE.test(name))?names.filter(name=>!POLITE.test(name)).map(bare):names.map(bare),bare=name=>name.replace(/(?<=[\p{L}\p{M}]{3})(?:bhai|ben|ભાઈ|બેન|બહેન|भाई|बहन)$/u,'');
   const POLITE=/^(?:bhai|ben|bahen|ji|sir|madam|ભાઈ|બેન|બહેન|જી|સર|भाई|बहन|जी|सर)$/u;
   const digits=text=>text.replace(/[૦-૯]/g,c=>c.charCodeAt(0)-0xAE6).replace(/[०-९]/g,c=>c.charCodeAt(0)-0x966);
+  // "Khand khalas", "દવા પૂરી થઈ ગઈ", "we are out of rice". Homework that is finished is something else, so the softer words count only after something a house uses up.
+  const STOCK='(?:dudh|doodh|milk|gas|tel|oil|atta|aato|lot|chokha|chawal|khand|sugar|chini|mithu|namak|salt|dava|dawa|dawai|goli|golio|tablets?|medicine|shampoo|sabu|toothpaste|દૂધ|ગેસ|તેલ|લોટ|ચોખા|ખાંડ|મીઠું|દવા|ગોળી|दूध|गैस|तेल|आटा|चावल|चीनी|नमक|दवा|दवाई|गोली|rice|sugar|salt|bread|flour|dal|daal|daar|cha|chai|tea|coffee|soap|ghee|besan|medicines|insulin|diapers?|pani ni bottle|ચા|ઘી|દાળ|સાબુ|દવાઓ|ગોળીઓ|चाय|घी|दाल|साबुन|शक्कर|नमक|दवाइयाँ|गोलियाँ)',
+    AFTER='(?: (?:thai|thay|ho|gay?[aiou]|gai|gya|che|chhe|hai|hain|થઈ|થઇ|ગઈ|ગયું|ગયો|ગયા|ગઇ|છે|हो|गई|गया|गए|गयी|है|हैं))*$',
+    OUT=[new RegExp('^(.{2,50}?) (?:khalas|khallas|khuti|khutyu|khuta|khali(?= (?:thai|ho))|ran out|has run out|is finished(?<=(?:^| )'+STOCK+' is finished)|ખલાસ|ખૂટી|ખુટી|ખાલી(?= થ)|ख़ाली(?= हो)|खाली(?= हो))'+AFTER,'u'),new RegExp('^((?:.{2,40} )?'+STOCK+') (?:khatam|khatm|puru|puri|puro|pura|pati|over|finished|ખતમ|પૂરું|પૂરી|પૂરો|પૂરા|પતી|खत्म|ख़त्म|पूरी|पूरा)'+AFTER,'u'),/^(?:i |we )?(?:(?:am |are )?(?:all )?out of|ran out of|have run out of) (.{2,50})$/u];
+  function ranOut(text){
+    for(const one of OUT){const hit=one.exec(text);if(!hit)continue;if(/(?:^| )(?:time|money|paisa|patience|battery|charge|balance|data|bed|order|office|town|station|પૈસા|બેટરી|पैसे|बैटरी)(?= |$)/u.test(hit[1]))return null;
+      const words=hit[1].replace(/^(?:stock|ghar|kitchen|rasoda) ?ma /u,'').split(' ').filter(item=>!SMALL.has(item)&&!UNIT.test(item)&&!/^(?:stock|ghar|gharma|kitchen|rasoda|rasoi|home|ઘરમાં|રસોડામાં|घर|रसोई|₹|\d.*)$/u.test(item)).map(item=>item.replace(/(?<=[\p{L}\p{M}]{2})(?:ની|નું|નો|ના)$/u,''));
+      return words.length&&words.length<5?{kind:'out',words}:null}
+    return null;
+  }
   /** What someone says they have done: {kind, words, amount}, or null when it is not that. */
   function did(raw){
     if(/[?\n¶]/.test(raw))return null;
     const text=digits(String(raw)).toLocaleLowerCase().replace(/(\d),(?=\d{2,3})/g,'$1').replace(/[₹"“”]/g,' ₹ ').replace(/[.,!।;:]+(?= |$)/gu,' ').replace(/[’']s(?![\p{L}])/gu,'').replace(/\s+/g,' ').trim();
     if(!text||text.split(' ').length>10||NOT.test(text)||OTHER.test(text))return null;
     // A dream that came, a thing about to run out and milk that has run out are not work that was done.
-    if(/(?:^| )(?:sapn[aou]|swapna|સપનું|सपना|thav?a+ aa?v[^ ]*|periods?|masik|maasik|hone wal[^ ]*|થવા આવ[^ ]*|होने वाल[^ ]*)(?= |$)/u.test(text)||/(?:^| )(?:dudh|doodh|milk|gas|tel|oil|atta|aato|lot|chokha|chawal|khand|sugar|chini|mithu|namak|salt|dava|dawa|dawai|goli|golio|tablets?|medicine|shampoo|sabu|toothpaste|દૂધ|ગેસ|તેલ|લોટ|ચોખા|ખાંડ|મીઠું|દવા|ગોળી|दूध|गैस|तेल|आटा|चावल|चीनी|नमक|दवा|दवाई|गोली) (?:khatam|khatm|khalas|khallas|puru|puri|puro|pura|pati|ખતમ|ખલાસ|પૂરું|પૂરી|खत्म|ख़त्म) /u.test(text))return null;
+    if(/(?:^| )(?:sapn[aou]|swapna|સપનું|सपना|thav?a+ aa?v[^ ]*|periods?|masik|maasik|hone wal[^ ]*|થવા આવ[^ ]*|होने वाल[^ ]*)(?= |$)/u.test(text))return null;
+    const out=ranOut(text);if(out)return out;
     for(const [kind,said] of DID){
       if(!said.test(text)||kind==='eased'&&!PAINED.test(text)||kind==='more'&&/%|(?:^| )(?:marks?|results?|percent|late|ma (?:a+vy|a+vi)[^ ]*|માર્ક્સ|પરિણામ|नंबर|रिज़ल्ट)(?= |$)/u.test(text))continue;
       const left=text.replace(said,' ').replace(/(\d)(?=[\p{L}])/gu,'$1 ').split(/\s+/).filter(Boolean),number=left.find(item=>/^\d{1,8}(?:\.\d{1,2})?$/.test(item)),rupees=/₹|\b(?:rs|rupees?|rupiya|rupaye)\b|રૂપિયા|रुपये|रुपए/u.test(text);
@@ -64,8 +75,8 @@
   const t=value=>window.SaathiI18n?.t(value)||value,fill=(text,values)=>Object.entries(values).reduce((line,[key,value])=>line.replaceAll('{'+key+'}',value),t(text));
   const lang=()=>document.documentElement.lang||'en',rupees=value=>new Intl.NumberFormat(lang()+'-IN',{style:'currency',currency:'INR',minimumFractionDigits:Number(value)%1?2:0}).format(value);
   const date=day=>window.SaathiClock.say(day+'T00:00Z',{weekday:'long',day:'numeric',month:'long'},'UTC');
-  const PAGE={paid:['bills','Bills'],talked:['people','Your people'],more:['supplies','What runs out'],ate:['food','Food'],back:['debts','Lent and borrowed'],finished:['tasks','Planner'],eased:['body','Health']},OF={thing:['home','Home'],habit:['habits','Habits']},place=(deed,item)=>OF[item?.of]||PAGE[deed.kind];
-  const ALREADY={paid:'{title} is already marked as paid.',talked:'Your talk with {title} is already written for today.',ate:'{title} is already written for today.',finished:'{title} was already done today.'};
+  const PAGE={paid:['bills','Bills'],talked:['people','Your people'],more:['supplies','What runs out'],out:['supplies','What runs out'],ate:['food','Food'],back:['debts','Lent and borrowed'],finished:['tasks','Planner'],eased:['body','Health']},OF={thing:['home','Home'],habit:['habits','Habits']},place=(deed,item)=>OF[item?.of]||PAGE[deed.kind];
+  const ALREADY={out:'{title} is already marked as run out.',paid:'{title} is already marked as paid.',talked:'Your talk with {title} is already written for today.',ate:'{title} is already written for today.',finished:'{title} was already done today.'};
   const lasted=days=>t(days===1?'It was there for 1 day.':'It was there for {count} days.').replace('{count}',new Intl.NumberFormat(lang()+'-IN').format(days));
   const node=(tag,text,name)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(name)el.className=name;return el};
   /** One thing that was done: how to mark it, how to take that back, and the sentence that says it. */
@@ -83,6 +94,8 @@
       return {now:send('/api/supplies/'+item.id+'/more','POST',{amount:added,ends_on:item.ends_on}),undo:()=>send('/api/supplies/'+item.id,'PUT',{name:item.title,unit:item.unit,amount:item.left,filled:item.filled,bought:item.bought,used:item.used,every_days:item.every_days,remind_days:item.remind_days}),
         line:()=>fill('{title}: {amount} more is added.',{title:item.title,amount:[new Intl.NumberFormat(lang()+'-IN').format(added),item.unit].filter(Boolean).join(' ')}),more:got=>[fill('Enough until {day}.',{day:date(got.supply.ends_on)})]};
     }
+    if(deed.kind==='out')return {now:send('/api/supplies/'+item.id+'/gone','POST',{}),undo:()=>send('/api/supplies/'+item.id,'PUT',{name:item.title,unit:item.unit,amount:item.left,filled:item.filled,bought:item.bought,used:item.used,every_days:item.every_days,remind_days:item.remind_days}),
+      line:()=>fill('{title} is marked as run out.',{title:item.title}),more:()=>[fill('When you bring more, say “bought {title}”.',{title:item.title})]};
     if(deed.kind==='back'){
       const rest=Math.round((Number(item.amount)-Number(item.returned))*100)/100,sum=Number(deed.amount||rest),total=(Math.round((Number(item.returned)+sum)*100)/100).toFixed(2);if(sum>rest)return null;
       return {now:send('/api/debts/'+item.id+'/returned','PUT',{total,seen:item.returned,closed:null}),undo:got=>send('/api/debts/'+item.id+'/returned','PUT',{total:item.returned,seen:got.debt.returned,closed:got.debt.closed}),

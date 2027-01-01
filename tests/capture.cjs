@@ -115,7 +115,7 @@ measured('sugar 142 after lunch',{kind:'sugar',value:'142',meal:'after'});measur
 measured('fever 101.2',{kind:'temperature',value:'101.2'});measured('vajan 62.5 kg',{kind:'weight',value:'62.5'});measured('oxygen 97',{kind:'oxygen',value:'97'});
 for(const text of ['Buy sugar 2 kg','sugar 100 g','sugar 50 rs','Pay weight machine 500 on 10 January','BP 85/130'])assert.notEqual(parse(text,now).kind,'reading',text);
 check('Passport is kept in the blue cupboard',{kind:'thing',title:'Passport',place:'the blue cupboard'});check('I kept the spare keys under the lamp',{kind:'thing',title:'Spare keys',place:'under the lamp'});
-check('પાસપોર્ટ કબાટમાં મૂક્યો છે',{kind:'thing',title:'પાસપોર્ટ કબાટમાં મૂક્યો'});check('Fridge warranty 12 March 2028',{kind:'thing',title:'Fridge warranty',day:'2028-03-12'});check('Passport expires on 5 June 2027',{kind:'thing',day:'2027-06-05'});
+check('પાસપોર્ટ કબાટમાં મૂક્યો છે',{kind:'thing',title:'પાસપોર્ટ',place:'કબાટમાં'});check('Fridge warranty 12 March 2028',{kind:'thing',title:'Fridge warranty',day:'2028-03-12'});check('Passport expires on 5 June 2027',{kind:'thing',day:'2027-06-05'});
 check('Ravi is in the hospital',{kind:'task'});
 // What someone told them is a story when it speaks of a time gone by. Otherwise it is only offered, and a thing to do stays a thing to do.
 for(const [text,who,words] of [
@@ -252,5 +252,11 @@ console.log('PASS capture box: money spent, bills, meetings, people, reminders, 
   assert.equal(full.status,303);const [path,words]=full.url.split('#share=');assert.equal(path,'/dashboard');assert.equal(decodeURIComponent(words),'Fees\nPay 500 & more #1\nhttps://example.com/?a=1');
   assert.equal((await share({title:'',text:'  '})).url,'/dashboard#share-again');
   assert.equal((await receive({formData:async()=>{throw Error('broken')}})).url,'/dashboard#share-again');
-  console.log('PASS sharing from another app stays on the device');
+  // Treatment that comes several days a week, a medicine twice a day, a shop's day, and where things are.
+{const at='2027-01-05T10:00',many=text=>several(text,at)?.map(g=>[g.kind,g.title,g.day,g.clock,g.repeats].join(' ')),one=text=>{const g=parse(text,at);return [g.kind,g.title,g.amount||g.clock||g.place||''].join(' | ')};
+assert.deepEqual(many('dialysis mangal guru shani savare 7'),['reminder dialysis 2027-01-12 07:00 weekly','reminder dialysis 2027-01-07 07:00 weekly','reminder dialysis 2027-01-09 07:00 weekly']);
+assert.deepEqual(many('insulin roj savare 8 vage ane sanje 8 vage'),['reminder insulin 2027-01-06 08:00 daily','reminder insulin 2027-01-05 20:00 daily']);
+assert.equal(many('maths 8 to 9 and physics 10 to 11'),undefined);assert.equal(many('Ravi ne mangal 6 vage'),undefined);
+for(const [text,want] of [['aaj no vakro 6500','came | vakro | 6500'],['magfali vechi 24000','came | magfali vechi | 24000'],['500 no note Riya ne aapyo','debt | Riya | 500'],['gave 200 to the maid','spent | maid | 200'],['chaavi drawer ma muki che','thing | chaavi | drawer ma'],['the file is in progress','task | file is in progress | '],['remind me tomorrow 7 to call mom','reminder | call mom | 19:00'],['Mahesh bhai no udhar 1200 baki che','debt | Mahesh bhai | 1200'],['pet ma bale che','ache | pet ma bale | '],['walk 30 min kari','page | walk 30 min kari | ']])assert.equal(one(text),want,text);}
+console.log('PASS sharing from another app stays on the device');
 })().catch(error=>{console.error(error);process.exitCode=1});
