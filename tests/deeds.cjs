@@ -27,4 +27,5 @@ for(const text of ['good night message to Riya','kale vahela uthvu','su karu chu
 // A glass of water is counted each time it is said. Water for the plants is other work.
 for(const [text,many] of [['pani pidhu','1'],['2 glass pani pidhu','2'],['pani na be glass pidha','2'],['drank 3 glasses of water','3'],['એક ગ્લાસ પાણી પીધું','1'],['दो गिलास पानी पिया','2']])assert.deepEqual(did(text),{kind:'drank',words:[],amount:many},text);
 for(const text of ['pani nathi pidhu','pani pivanu che','chhod ne pani aapyu','90 glass pani pidhu'])assert.notEqual(did(text)?.kind,'drank',text);
+assert.deepEqual(did('Ravi e paisa pacha aapya').words,['ravi']);
 console.log('PASS deeds: paid, talked, given back, bought, eaten and finished in English, Gujarati and Hindi');
