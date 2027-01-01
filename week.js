@@ -3,13 +3,13 @@
 (function(){
   'use strict';
   const {t,el,own,action,sentence,field,sheet,watch}=window.SaathiSky,$=id=>document.getElementById(id);
-  const WORDS={task:'To do',bill:'Bill',talk:'You talked',habit:'Habit',meeting:'Meeting',home:'Home',practice:'Practice',focus:'Quiet work',journal:'You wrote in your journal',good:'A good moment'};
+  const WORDS={task:'To do',bill:'Bill',talk:'You talked',habit:'Habit',meeting:'Meeting',home:'Home',practice:'Practice',focus:'Quiet work',journal:'You wrote in your journal',good:'A good moment',story:'Story'};
   let data=null,chosen=null,asking=0;
   const lang=()=>document.documentElement.lang||'en';
   const format=(day,options)=>new Intl.DateTimeFormat(lang()+'-IN',{timeZone:'UTC',...options}).format(new Date(day+'T00:00:00Z'));
   const clock=minute=>minute===null?'':new Intl.DateTimeFormat(lang()+'-IN',{timeZone:'UTC',hour:'numeric',minute:'2-digit'}).format(new Date(minute*6e4));
   const plus=(day,by)=>new Date(Date.parse(day)+by*864e5).toISOString().slice(0,10),days=()=>Array.from({length:7},(_,n)=>plus(data.start,n));
-  const named=star=>star.title||t(WORDS[star.kind]),span=()=>format(data.start,{day:'numeric',month:'long'})+' – '+format(data.end,{day:'numeric',month:'long'});
+  const named=star=>star.kind==='story'?t('A story from {name}').replace('{name}',star.title):star.title||t(WORDS[star.kind]),span=()=>format(data.start,{day:'numeric',month:'long'})+' – '+format(data.end,{day:'numeric',month:'long'});
 
   function draw(){
     const stage=$('weekStage'),width=stage.clientWidth,height=stage.clientHeight;if(!width)return;

@@ -58,6 +58,7 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 - **Family.** One press says "I am well" and a light comes on in the window that your family sees. Each person chooses what the other can see. Invite a parent in their own language, and Swasthi opens for them in large letters. No location, no last seen, no tracking.
 - **Lent and borrowed.** Money between two people is a lamp-boat on a river, and it is wherever the money is. Swasthi can word a gentle message for you, and it never reminds anyone on its own.
 - **Dreams.** A laptop, a journey, a wedding. Each is a tree that grows with what you put aside, and the money for each day changes with it. Swasthi holds no money; it only remembers.
+- **Stories.** Some things only they know. Swasthi offers one question to ask someone you love ("What did you play when you were a child?"), and the answer is kept as an ember above a fire. All of them can be printed as a small book.
 - **Good moments.** Parijat is a flower that opens only in the dark. Write one good thing and one opens on the bough. On a day that is heavy, Swasthi can read you one of your own.
 - **Home.** Where the passport is, when the gas is due, when a warranty ends. Each thing is a window in a house at dusk that lights as its day comes near.
 - **Health.** Write "BP 130/85" or "sugar 142 after lunch" and it is kept beside your blood group, allergies and medicines. Swasthi never says whether a number is good or bad. That is the doctor's work.

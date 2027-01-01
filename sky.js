@@ -53,5 +53,12 @@
   const count=value=>new Intl.NumberFormat((document.documentElement.lang||'en')+'-IN',{maximumFractionDigits:2,useGrouping:false}).format(value);
   const shown=item=>item.kind==='pressure'?count(item.value)+'/'+count(item.second):count(item.value)+{sugar:' mg/dL',weight:' kg',temperature:Number(item.value)>50?' °F':' °C',oxygen:'%'}[item.kind];
   const meal=item=>item.meal?t(item.meal==='fasting'?'before food':'after food'):'';
-  window.SaathiSky={health:{names,count,shown,meal},t,el,own,action,say,more,lights,sentence,field,choices,sheet,watch,small,focus,reload,calm};
+  /** Questions to ask someone you love: small and easy first. What they have already been asked is not offered again. */
+  const questions=["What did you play when you were a child?", "What did your home smell like in the evening?", "How did you get your name?", "Who was your best friend at school?", "What was the road to your school like?", "What was the naughtiest thing you did?", "What did you eat on festival days?", "What made your parents laugh?", "What did you do with the first money you earned?", "Which song takes you back?", "Who taught you something you still use?", "Which dish was only ever made in your home?", "What did you want to become?", "Which journey do you never forget?", "What were evenings like before there was a screen?", "What were you afraid of when you were small?", "What was the hardest year, and what carried you through it?", "Which advice turned out to be right?", "What do you miss that is no longer there?", "Which day would you live once more?", "What did you do that nobody knows about?", "What do you wish people asked you?", "What should our family never forget?", "What makes you happy these days?"];
+  function beginning(person,shift=0){
+    const asked=person.asked||[],left=questions.filter(one=>!asked.includes(one)&&!asked.includes(t(one))),pool=left.length?left:questions;
+    // The first talks stay with the light ones. The deeper ones come closer as those are asked.
+    return pool[((Number(person.id)+Math.floor(Date.now()/6048e5))%Math.min(8,pool.length)+shift)%pool.length];
+  }
+  window.SaathiSky={questions,beginning,health:{names,count,shown,meal},t,el,own,action,say,more,lights,sentence,field,choices,sheet,watch,small,focus,reload,calm};
 })();

@@ -77,10 +77,11 @@ def person_dict(row, today):
         due = min(due, today)
     return {'id': row['id'], 'name': row['name'], 'phone': row['phone'], 'every_days': row['every_days'], 'since': row['since'].isoformat(),
             'last': last.isoformat(), 'days': (today - last).days, 'due': not row['paused'] and due <= today, 'due_on': due.isoformat(),
-            'paused': row['paused'], 'birthday': row['birthday'], 'birthday_in': birthday_in, 'talked_today': row['talked'] == today}
+            'paused': row['paused'], 'birthday': row['birthday'], 'birthday_in': birthday_in, 'talked_today': row['talked'] == today, 'asked': row['asked']}
 
 
-ROWS = '''SELECT p.*,(SELECT MAX(talked_on) FROM person_talks t WHERE t.person_id=p.id) AS talked FROM people p WHERE p.user_id=%s'''
+ROWS = '''SELECT p.*,(SELECT MAX(talked_on) FROM person_talks t WHERE t.person_id=p.id) AS talked,
+    ARRAY(SELECT s.question FROM stories s WHERE s.person_id=p.id AND s.question<>'')::text[] AS asked FROM people p WHERE p.user_id=%s'''
 
 
 def load(cur, uid, today):
@@ -181,6 +182,8 @@ def register(app, b):
             if request.method == 'DELETE':
                 for kind in ('person', 'birthday'):
                     alerts.put(cur, uid, kind, person_id, '', None)
+                # What they told stays, under the name they had here.
+                cur.execute('UPDATE stories SET who=%s WHERE person_id=%s AND user_id=%s', (current['name'], person_id, uid))
                 cur.execute('DELETE FROM people WHERE id=%s AND user_id=%s', (person_id, uid))
                 conn.commit()
                 return jsonify(ok=True)

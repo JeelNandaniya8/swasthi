@@ -2,7 +2,7 @@
    Swasthi says only what the person has noted. It never claims to know whether they talked. */
 (function(){
   'use strict';
-  const {t,el,own,action,say,more,lights,sentence,field,choices,sheet,watch,focus,reload}=window.SaathiSky,$=id=>document.getElementById(id);
+  const {t,el,own,action,say,more,lights,sentence,field,choices,sheet,watch,focus,reload,beginning}=window.SaathiSky,$=id=>document.getElementById(id);
   let data=null,chosen=null,calling=null,returned=null,editing=null,clientId=null,open=false;
   const rhythm=days=>t({3:'every 3 days',7:'every week',14:'every 2 weeks',30:'every month',90:'every 3 months'}[days]||'every {count} days').replace('{count}',days);
   const lastTalk=person=>person.days<1?t('You talked today'):person.days===1?t('Last talk yesterday'):t('Last talk {count} days ago').replace('{count}',person.days);
@@ -15,7 +15,7 @@
   }
   async function change(person,values){await api('/api/people/'+person.id,{method:'PATCH',body:JSON.stringify(values)});await reload('people');$('peopleTitle').focus()}
   async function remove(person){
-    if(!await confirmAction({title:t('Remove this person?'),message:t('Their name, number and talks will be deleted from Swasthi.'),confirmLabel:t('Remove')}))return;
+    if(!await confirmAction({title:t('Remove this person?'),message:t('Their name, number and talks will be deleted from Swasthi. Stories they told you stay until you delete them.'),confirmLabel:t('Remove')}))return;
     await api('/api/people/'+person.id,{method:'DELETE'});chosen=null;await reload('people');$('peopleTitle').focus();
   }
 
@@ -61,7 +61,7 @@
     thread.innerHTML=spot?`<path class="thread" pathLength="1" d="M${you.x} ${you.y-30} Q${(you.x+(spot.x-you.x)*.1-26).toFixed(1)} ${(spot.y+(you.y-spot.y)*.5).toFixed(1)} ${spot.x.toFixed(1)} ${(spot.y+64).toFixed(1)}"/>`:'';
   }
   function words(person){
-    const title=$('peopleTitle'),line=$('peopleSay'),acts=$('peopleActs');acts.replaceChildren();line.removeAttribute('data-user-content');
+    const title=$('peopleTitle'),line=$('peopleSay'),acts=$('peopleActs');acts.replaceChildren();$('peopleAsk').replaceChildren();line.removeAttribute('data-user-content');
     if(!data.people.length){title.textContent=t('Who do you want to keep close?');line.textContent=t('Add one person. Their light comes closer each time you talk.');acts.append(action('Add someone',()=>write(null),'sky-primary'));return}
     if(!person){title.textContent=t('Everyone you chose is close.');line.textContent=t('The closer the light, the more recently you talked.');return}
     const name=person.name;
@@ -71,13 +71,16 @@
     }
     if(returned===person.id)say(title,'{name} is close again.',{name});else if(born(person))say(title,'It is {name}’s birthday today.',{name});else if(person.due)say(title,'Hear {name}’s voice today?',{name});else title.replaceChildren(own(el('span',name)));
     own(line).textContent=person.paused?t('Not asking about them'):[soon(person),lastTalk(person),rhythm(person.every_days)].filter(Boolean).join(', ');
+    // The hardest part of a call is how to begin, so one question waits beside the name.
+    if(person.due&&!person.paused)say($('peopleAsk'),'If you want a beginning, ask: {question}',{question:document.createTextNode(t(beginning(person)))});
+    if(returned===person.id)acts.append(action('Keep what they told you',async()=>{openView('stories');await loadViewSections('stories');window.SaathiStories?.from(name)},'sky-primary'));
     if(person.phone&&returned!==person.id){const call=el('a',t('Call'),'sky-primary');call.href='tel:'+person.phone;call.setAttribute('aria-label',t('Call')+': '+name);call.onclick=()=>{calling=person.id;setTimeout(render,800)};acts.append(call)}
     if(!person.talked_today)acts.append(action('We talked',()=>answer(person,'talked'),person.phone?'sky-secondary':'sky-primary'));else acts.append(action('Undo',()=>answer(person,'undo')));
     if(person.due)acts.append(action('Not today',()=>answer(person,'later')));
     acts.append(...more('peopleMore',name,open,()=>{open=!open;render()},[action('Edit',()=>write(person)),action(person.paused?'Ask again':'Stop asking',()=>change(person,{paused:!person.paused})),action('Remove',()=>remove(person))]));
   }
   function render(value){
-    if(value?.people)data=value;if(!data)return;
+    if(value?.people){data=value;state.loadedSections?.delete('stories')}if(!data)return;
     if(chosen!==null&&!find(chosen))chosen=null;
     const person=chosen!==null?find(chosen):data.people.find(item=>item.due)||null;
     $('peopleAdd').hidden=!data.people.length;$('peopleSky').style.setProperty('--crowd',data.people.length);words(person);draw(person);phrase();
