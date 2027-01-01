@@ -10,8 +10,8 @@
   let lang='en',plan='plus',busy=false;
 
   // Where the sun stands when each part of the day is in the middle of the screen: across and down, in screen shares.
-  const wide=[['.opening',.76,.84],['#morning',.93,.46],['#study',.62,.14],['#bills',.93,.6],['.horizon',.8,.9],['#people',.8,1.4]];
-  const narrow=[['.opening',.76,.85],['#morning',.86,.3],['#study',.84,.13],['#bills',.86,.5],['.horizon',.76,.8],['#people',.76,1.4]];
+  const wide=[['.opening',.76,.84],['#morning',.93,.46],['#study',.62,.14],['#ask',.93,.15],['#bills',.93,.6],['.horizon',.8,.9],['#people',.8,1.4]];
+  const narrow=[['.opening',.76,.85],['#morning',.86,.3],['#study',.84,.13],['#ask',.9,.03],['#bills',.86,.5],['.horizon',.76,.8],['#people',.76,1.4]];
   const sun=$('sun');let waiting=false;
   function moveSun(){
     waiting=false;const middle=scrollY+innerHeight/2,path=innerWidth>820?wide:narrow;
@@ -23,6 +23,18 @@
   const follow=()=>{if(!waiting){waiting=true;requestAnimationFrame(moveSun)}};
   addEventListener('scroll',follow,{passive:true});addEventListener('resize',follow);addEventListener('load',follow);moveSun();
 
+  // One question and its one sentence. It is read aloud by the phone itself, when the phone has a voice for this language.
+  const hear=$('askHear'),voice=()=>{const all=window.speechSynthesis?.getVoices?.().filter(one=>one.lang?.toLowerCase().split(/[-_]/)[0]===lang)||[];return all.find(one=>/[-_]IN$/i.test(one.lang))||all[0]};
+  function hearable(){window.speechSynthesis?.cancel?.();hear.hidden=!voice()}
+  document.querySelectorAll('[data-ask]').forEach(button=>button.addEventListener('click',()=>{
+    window.speechSynthesis?.cancel?.();
+    document.querySelectorAll('[data-told]').forEach(one=>{one.hidden=one.dataset.told!==button.dataset.ask});
+    document.querySelectorAll('[data-ask]').forEach(one=>{one.hidden=one===button});
+    document.querySelector('[data-ask]:not([hidden])').focus({preventScroll:true});
+  }));
+  hear.addEventListener('click',()=>{const chosen=voice();if(!chosen)return;speechSynthesis.cancel();const words=new SpeechSynthesisUtterance(document.querySelector('[data-told]:not([hidden]) .sentence').textContent);words.voice=chosen;words.lang=chosen.lang;words.rate=.92;speechSynthesis.speak(words)});
+  window.speechSynthesis?.addEventListener?.('voiceschanged',hearable);
+
   function update(value){
     lang=copy[value]?value:'en';const words=copy[lang];document.documentElement.lang=lang;
     $('waitlistTitle').textContent=words.title;$('waitlistLabel').textContent=words.email;$('waitlistPrivacy').textContent=words.privacy;submit.textContent=busy?words.busy:words.title;
@@ -31,6 +43,7 @@
     const meta=metadata[lang];document.title=meta.title;document.querySelector('meta[name="description"]').content=meta.description;
     for(const key of ['title','description','locale'])document.querySelector(`meta[property="og:${key}"]`).content=meta[key];
     document.querySelector('meta[property="og:url"]').content=document.querySelector('link[rel="canonical"]').href=url.origin+'/?lang='+lang;
+    hearable();
     follow();
   }
   window.updateLandingLanguage=update;

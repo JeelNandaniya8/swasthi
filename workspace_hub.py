@@ -17,6 +17,7 @@ import notice
 import people
 import sleep
 import supplies
+from sounds import sounds_like
 from together import read_all, together
 
 
@@ -80,7 +81,8 @@ def other_names(word):
     same = next((group for group in NAMES if word.lower() in group), [])
     # Gujarati and Hindi join endings to a name, so only its beginning is held to.
     names = [name + r'(?![[:alnum:]])' if name.isascii() else name for name in same if name != word.lower() and (name.isascii() or len(name) > 2)]
-    return '(^|[^[:alnum:]])(' + '|'.join(names) + ')' if names else '^$.'
+    # And the same word in another script: "Gas cylinder" is found by ગેસ.
+    return '|'.join(filter(None, ['(?:^|[^[:alnum:]])(?:' + '|'.join(names) + ')' if names else '', sounds_like(word)])) or '^$.'
 
 
 def search_pattern(value):
