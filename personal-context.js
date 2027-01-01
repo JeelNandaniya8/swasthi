@@ -1,44 +1,66 @@
-/* Optional context, used only with permission; no automatic AI calls. */
+/* What a person tells about themselves, kept as a blue inland letter. Each line is read by the AI only if they allow that line. */
 (function(){
-'use strict';
-let api,notify,openView,refreshTasks;
-const words={
-gentle:['Gentle','સૌમ્ય','सौम्य'],direct:['Direct and respectful','સીધી અને આદરપૂર્ણ','सीधी और सम्मानपूर्ण'],
-care:['Care profile','સંભાળ પ્રોફાઇલ','देखभाल प्रोफ़ाइल'],study:['Study profile','અભ્યાસ પ્રોફાઇલ','पढ़ाई प्रोफ़ाइल'],profile:['Personal context','વ્યક્તિગત માહિતી','व्यक्तिगत जानकारी'],optional:['Optional, with your permission','વૈકલ્પિક, તમારી મંજૂરીથી','वैकल्पिक, आपकी अनुमति से'],review:['Review','જુઓ','देखें'],close:['Close','બંધ કરો','बंद करें'],save:['Save','સેવ કરો','सेव करें'],remove:['Delete','કાઢી નાખો','हटाएँ'],retry:['Retry','ફરી પ્રયાસ કરો','फिर कोशिश करें'],loading:['Loading…','લોડ થઈ રહ્યું છે…','लोड हो रहा है…'],saved:['Saved.','સેવ થયું.','सेव हुआ।'],deleted:['Deleted.','કાઢી નાખ્યું.','हटा दिया।'],
-conditions:['Conditions you report','તમે જણાવેલી આરોગ્ય સ્થિતિ','आपकी बताई स्वास्थ्य स्थितियाँ'],allergies:['Allergies you report','તમે જણાવેલી એલર્જી','आपकी बताई एलर्जी'],clinician_instructions:['Instructions you enter from your clinician','તમે લખેલી ડોક્ટરની સૂચનાઓ','आपके लिखे चिकित्सक के निर्देश'],food_preferences:['Food preferences and budget','ખોરાકની પસંદગી અને બજેટ','भोजन की पसंद और बजट'],accessibility:['Accessibility preferences','સુલભતાની પસંદગી','सुगमता की पसंद'],level:['Study level','અભ્યાસનું સ્તર','पढ़ाई का स्तर'],subjects:['Subjects','વિષયો','विषय'],goal:['Study goal','અભ્યાસનું લક્ષ્ય','पढ़ाई का लक्ष्य'],available_time:['Available study time','અભ્યાસ માટેનો સમય','पढ़ाई के लिए समय'],tone:['Preferred tone','વાતચીતની પસંદગી','बातचीत की पसंद'],
-private:['Stored privately; excluded from AI','ખાનગી સંગ્રહ; AIને મોકલાતું નથી','निजी संग्रह; AI को नहीं भेजा जाता'],permitted:['Permitted for relevant AI mode','સંબંધિત AI મોડ માટે મંજૂરી છે','संबंधित AI मोड के लिए अनुमति है'],confirm:['I confirm this information and agree to store it in my account.','આ માહિતીની પુષ્ટિ કરું છું અને મારા એકાઉન્ટમાં સંગ્રહની મંજૂરી આપું છું.','मैं जानकारी की पुष्टि और अपने खाते में इसके संग्रह की अनुमति देता/देती हूँ।'],allow:['Allow this field in relevant AI replies','સંબંધિત AI જવાબમાં આ માહિતી વાપરવાની મંજૂરી','संबंधित AI जवाबों में इस जानकारी के उपयोग की अनुमति'],
-boundary:['Off by default. Care fields are sent only in Wellbeing mode; study fields only in study modes. The configured AI provider processes permitted fields. Nothing is shared with caregivers. Review every 90 days; older fields are excluded.','મૂળભૂત રીતે બંધ. સંભાળની માહિતી ફક્ત સુખાકારી મોડમાં અને અભ્યાસની માહિતી અભ્યાસ મોડમાં મોકલાય છે. મંજૂર માહિતી AI સેવા પ્રોસેસ કરે છે. સંભાળ રાખનાર સાથે શેર થતી નથી. દર 90 દિવસે તપાસો; જૂની માહિતી મોકલાતી નથી.','शुरू में बंद। देखभाल की जानकारी केवल स्वास्थ्य मोड और पढ़ाई की जानकारी अध्ययन मोड में भेजी जाती है। अनुमत जानकारी AI सेवा प्रोसेस करती है। देखभाल करने वालों से साझा नहीं होती। हर 90 दिन में जाँचें; पुरानी जानकारी नहीं भेजी जाती।'],
-source:['Source: you. Clinician instructions are entered by you, not independently verified.','સ્ત્રોત: તમે. ડોક્ટરની સૂચનાઓ તમે લખી છે; સ્વતંત્ર ચકાસણી થઈ નથી.','स्रोत: आप। चिकित्सक के निर्देश आपने लिखे हैं; स्वतंत्र सत्यापन नहीं हुआ है।'],revoke:['Stop all profile use in AI','પ્રોફાઇલનો AIમાં ઉપયોગ બંધ કરો','प्रोफ़ाइल का AI में उपयोग बंद करें'],revoked:['Future profile use in AI stopped. Previously sent information cannot be recalled.','હવે પ્રોફાઇલ AIને મોકલાશે નહીં. અગાઉ મોકલેલી માહિતી પાછી ખેંચી શકાતી નથી.','आगे प्रोफ़ाइल AI को नहीं भेजी जाएगी। पहले भेजी जानकारी वापस नहीं ली जा सकती।'],last:['Last reviewed','છેલ્લી તપાસ','अंतिम समीक्षा'],empty:['Not saved','સેવ નથી','सेव नहीं है'],deleteConfirm:['Confirm deletion','કાઢવાની પુષ્ટિ કરો','हटाने की पुष्टि करें'],
-past:['Review older information before permitting it again.','ફરી મંજૂરી આપતા પહેલાં જૂની માહિતી તપાસો.','फिर अनुमति देने से पहले पुरानी जानकारी जाँचें।'],error:['Could not complete this action. Your entries are still here; retry.','કામ પૂરું ન થયું. તમારી વિગતો અહીં છે; ફરી પ્રયાસ કરો.','काम पूरा नहीं हुआ। आपकी जानकारी यहाँ है; फिर कोशिश करें।']
-};
-const text=key=>(words[key]||[key,key,key])[({en:0,gu:1,hi:2})[document.documentElement.lang]||0];
-const fields={care:['conditions','allergies','clinician_instructions','food_preferences','accessibility'],study:['level','subjects','goal','available_time','tone']};
-function node(tag,value,cls){const n=document.createElement(tag);if(value)n.textContent=value;if(cls)n.className=cls;return n}
-function button(label,fn){const n=node('button',label,'dw-button');n.type='button';n.onclick=fn;return n}
-function field(label,type,value){const wrap=node('label',label,'dw-field'),el=node(type==='textarea'?'textarea':'input');if(type!=='textarea')el.type=type;el.value=value||'';wrap.append(el);return {wrap,el}}
-function check(label){const wrap=node('label',null,'dw-check'),el=node('input');el.type='checkbox';wrap.append(el,node('span',label));return {wrap,el}}
-function modal(title){const d=node('dialog',null,'dw-dialog'),head=node('header',null,'dw-dialog-head'),h=node('h2',title);h.id='personal-'+crypto.randomUUID();d.setAttribute('aria-labelledby',h.id);d.setAttribute('data-user-content','');d.style.overflowWrap='anywhere';head.append(h,button(text('close'),()=>{if(!d.dataset.saving)d.close()}));d.append(head);d.addEventListener('cancel',e=>{if(d.dataset.saving)e.preventDefault()});d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();return d}
-function errorNode(){const n=node('p',null,'dw-error');n.setAttribute('role','alert');return n}
-async function request(path,method,body){return api(path,{method,body:JSON.stringify(body)})}
-async function run(control,error,fn){if(control.disabled)return;control.disabled=true;error.textContent='';try{await fn()}catch(e){error.textContent=e.message||text('error')}finally{control.disabled=false}}
-async function lockDialog(d,fn){d.dataset.saving='true';const controls=[...d.querySelectorAll('input,textarea,button')].map(n=>[n,n.disabled]);controls.forEach(([n])=>n.disabled=true);try{return await fn()}finally{delete d.dataset.saving;controls.forEach(([n,disabled])=>n.disabled=disabled)}}
-async function profiles(category){
- const d=modal(text(category)),list=node('div'),error=errorNode();d.append(node('p',text('boundary'),'dw-muted'),list,error);
- const load=async()=>{list.textContent=text('loading');const data=await api('/api/personal-context');if(!d.isConnected)return;list.replaceChildren();
- const switches=node('div',null,'dw-actions');for(const kind of Object.keys(fields))switches.append(button(text(kind),()=>{d.close();profiles(kind)}));list.append(switches);
- for(const key of fields[category]){const saved=data.fields.find(x=>x.category===category&&x.field===key),row=node('article',null,'dw-panel');row.append(node('h3',text(key)),node('p',saved?.value||text('empty')));if(saved){row.append(node('small',text(saved.use_in_ai?'permitted':'private')+' · '+text('last')+': '+new Date(saved.reviewed_at).toLocaleDateString(document.documentElement.lang)));if(Date.now()-new Date(saved.reviewed_at)>90*86400000)row.append(node('p',text('past'),'dw-muted'))}row.append(button(text('review'),()=>editField(category,key,saved,load)));list.append(row)}
- const revoke=button(text('revoke'),()=>run(revoke,error,async()=>{await request('/api/personal-context/revoke','POST',{});notify(text('revoked'));await load()}));list.append(revoke)};
- try{await load()}catch(e){list.textContent='';error.textContent=e.message||text('error');const retry=button(text('retry'),()=>run(retry,error,load));d.append(retry)}
-}
-function editField(category,key,saved,reload){
- const d=modal(text(key)),form=node('form',null,'dw-form'),value=field(text(key),'textarea',saved?.value),consent=check(text('confirm')),allow=check(text('allow')),error=errorNode();value.el.required=true;value.el.maxLength=1500;allow.el.checked=Boolean(saved?.use_in_ai);consent.el.required=true;
- if(category==='study'&&key==='tone'){const select=node('select');for(const [key,label] of [['Gentle',text('gentle')],['Direct and respectful',text('direct')]]){const option=node('option',label);option.value=key;select.append(option)}if(saved?.value&&!['Gentle','Direct and respectful'].includes(saved.value)){const custom=node('option',saved.value);custom.value=saved.value;select.append(custom)}select.value=saved?.value||'Gentle';value.el.replaceWith(select);value.el=select;select.required=true;}
- const save=node('button',text('save'),'dw-button dw-primary');save.type='submit';form.append(value.wrap,node('p',text('source'),'dw-muted'),allow.wrap,node('p',text('boundary'),'dw-muted'),consent.wrap,error,save);d.append(form);
- form.onsubmit=e=>{e.preventDefault();const payload={value:value.el.value,version:saved?.version||0,confirmed:consent.el.checked,use_in_ai:allow.el.checked};run(save,error,()=>lockDialog(d,async()=>{await request('/api/personal-context/'+category+'/'+key,'PUT',payload);d.close();notify(text('saved'));await reload()}))};
- if(saved){let confirmed=false;const remove=button(text('remove'),()=>{if(!confirmed){confirmed=true;remove.textContent=text('deleteConfirm');return}run(remove,error,()=>lockDialog(d,async()=>{await request('/api/personal-context/'+category+'/'+key,'DELETE',{version:saved.version});d.close();notify(text('deleted'));await reload()}))});form.append(remove)}
-}
-function labels(){document.querySelectorAll('[data-personal-label]').forEach(n=>n.textContent=text(n.dataset.personalLabel))}
-function connect(options){({api,notify,openView,refreshTasks}=options);document.querySelectorAll('[data-personal-context]').forEach(b=>b.onclick=()=>profiles(b.dataset.personalContext));labels()}
-new MutationObserver(labels).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-window.SaathiPersonal={connect};
+  'use strict';
+  const {t,el,own,action}=window.SaathiSky,DAY=864e5,TONES=['Gentle','Direct and respectful'];
+  const LINES={
+    care:[['conditions','I live with','For example: diabetes, back pain'],['allergies','What does not suit me','For example: peanuts, penicillin'],['clinician_instructions','My doctor told me','In the doctor’s words'],['food_preferences','How I eat','For example: no onion, simple food'],['accessibility','What helps me','For example: short answers, large words']],
+    study:[['level','What I study','For example: second year, mechanical'],['subjects','My subjects','For example: maths, thermodynamics'],['goal','What I want','For example: to clear maths this time'],['available_time','My time for it','For example: two hours in the evening'],['tone','Speak to me','']]
+  };
+  let api,notify,sheet=null,about='care',fields=[],writing=null,drafts={};
+  const find=key=>fields.find(item=>item.category===about&&item.field===key),old=item=>Date.now()-new Date(item.reviewed_at)>90*DAY;
+  const said=(key,value)=>key==='tone'&&TONES.includes(value)?t(value==='Gentle'?'gently':'plainly, with respect'):value;
+  const path=key=>'/api/personal-context/'+about+'/'+key;
+  async function load(){fields=(await api('/api/personal-context')).fields;if(sheet)draw()}
+  const back=key=>sheet?.querySelector(`[data-line="${key}"]`)?.focus();
+
+  function write(key,label,hint,item){
+    const form=el('form',null,'letter-write'),name=el('label',t(label)),allow=el('label',null,'letter-allow'),tick=el('input'),error=el('p',null,'letter-error'),acts=el('div',null,'letter-acts'),save=el('button',t('Save'),'letter-save');let words;
+    if(key==='tone'){words=el('select');for(const value of [...TONES,...(item&&!TONES.includes(item.value)?[item.value]:[])]){const option=own(el('option',said('tone',value)));option.value=value;words.append(option)}words.value=item?.value||TONES[0]}
+    else{words=own(el('textarea'));words.maxLength=1500;words.rows=3;words.placeholder=t(hint);words.value=item?.value||''}
+    words.value=drafts[about+key]??words.value;words.oninput=()=>{drafts[about+key]=words.value};
+    words.required=true;words.id='letterWords';name.htmlFor='letterWords';error.setAttribute('role','alert');tick.type='checkbox';tick.checked=Boolean(item?.use_in_ai);save.type='submit';
+    allow.append(tick,el('span',t(about==='care'?'Swasthi may read this line when we talk about my health.':'Swasthi may read this line when we study.')));
+    const leave=()=>{delete drafts[about+key];writing=null;draw();back(key)};
+    acts.append(save,action('Close',leave,'letter-link'));
+    if(item)acts.append(action('Remove',async()=>{if(!await confirmAction({title:t('Remove this line?'),message:t('It is deleted from your account.'),confirmLabel:t('Remove')}))return;await api(path(key),{method:'DELETE',body:JSON.stringify({version:item.version})});writing=null;await load();back(key)},'letter-link'));
+    form.append(name,words,allow,error,acts);
+    form.onsubmit=async event=>{event.preventDefault();if(save.disabled)return;save.disabled=true;error.textContent='';try{await put(key,words.value,tick.checked,item);delete drafts[about+key];writing=null;await load();back(key)}catch(problem){error.textContent=t(problem.message);save.disabled=false}};
+    return form;
+  }
+  // Pressing Save on words one has just written is the confirmation itself.
+  const put=(key,value,use_in_ai,item)=>api(path(key),{method:'PUT',body:JSON.stringify({value,use_in_ai,version:item?.version||0,confirmed:true})});
+  function draw(){
+    const head=el('header'),title=el('h2',t(about==='care'?'About my health':'About my studies')),body=el('div',null,'letter-lines'),foot=el('footer'),other=about==='care'?'study':'care';title.id='letterTitle';
+    head.append(title,action(other==='care'?'About my health':'About my studies',()=>{about=other;writing=null;draw();sheet.querySelector('h2').focus()},'letter-link'));title.tabIndex=-1;
+    for(const [key,label,hint] of LINES[about]){
+      const item=find(key),line=el('div',null,'letter-line');
+      if(writing===key){line.append(write(key,label,hint,item));body.append(line);continue}
+      const open=el('button');open.type='button';open.dataset.line=key;open.append(el('span',t(label)));if(item)open.append(own(el('b',said(key,item.value))));else open.append(el('i',t('write here')));
+      open.onclick=()=>{writing=key;draw();document.getElementById('letterWords').focus()};line.append(open);
+      if(item){
+        const state=el('p',null,'letter-state');
+        if(old(item))state.append(el('span',t('You wrote this more than 90 days ago, so it is not read.')+' '),action('It is still true',async()=>{await put(key,item.value,item.use_in_ai,item);await load();back(key)},'letter-link'));
+        else state.textContent=t(item.use_in_ai?'Swasthi may read this line.':'Only you can read this line.');
+        line.append(state);
+      }
+      body.append(line);
+    }
+    foot.append(el('p',t('No line is read until you allow it. A line you allow goes to the AI service that writes the replies, and only in talks about this subject. Your family never sees this letter.')));
+    if(fields.some(item=>item.use_in_ai))foot.append(action('Let Swasthi read none of it',async()=>{await api('/api/personal-context/revoke',{method:'POST',body:'{}'});notify(t('No line will be read from now on. What was already sent cannot be taken back.'));await load()},'letter-link'));
+    foot.append(action('Fold the letter',()=>sheet.close(),'letter-link'));
+    sheet.replaceChildren(head,body,foot);
+  }
+  async function open(kind){
+    about=kind;writing=null;sheet?.close();
+    const here=sheet=el('dialog',null,'letter');here.setAttribute('aria-labelledby','letterTitle');const wait=el('h2',t('Loading...'));wait.id='letterTitle';here.append(wait);
+    here.addEventListener('close',()=>{here.remove();if(sheet===here)sheet=null});
+    // A stray Escape closes the line, not the letter, and the words wait in it.
+    here.addEventListener('cancel',event=>{if(writing){event.preventDefault();const key=writing;writing=null;draw();back(key)}});
+    document.body.append(here);here.showModal();
+    const begin=async()=>{try{await load();sheet?.querySelector('h2').focus()}catch(error){if(sheet!==here)return;const line=el('p',t(error.message),'letter-error');line.setAttribute('role','alert');const title=el('h2',t('The letter could not be opened.'));title.id='letterTitle';const acts=el('div',null,'letter-acts');acts.append(action('Try again',begin,'letter-save'),action('Close',()=>here.close(),'letter-link'));here.replaceChildren(title,line,acts)}};
+    await begin();
+  }
+  function connect(options){({api,notify}=options);document.querySelectorAll('[data-personal-context]').forEach(button=>button.onclick=()=>open(button.dataset.personalContext))}
+  new MutationObserver(()=>{if(sheet&&!writing)draw()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  window.SaathiPersonal={connect,open};
 })();

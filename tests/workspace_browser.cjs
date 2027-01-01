@@ -254,20 +254,16 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    await page.evaluate(()=>{cancelReminderEdit();openView('account')});
    // Actual forms: off-by-default health consent, revoke and preview-before-save.
    await page.locator('#selfList [data-key="keeps"]').click();await page.locator('#account [data-personal-context]').click();
-   let profile=page.locator('dialog[open]').last();
-   await profile.getByRole('button',{name:'Review',exact:true}).first().click();
-   let editor=page.locator('dialog[open]').last();
-   await editor.getByLabel('Conditions you report',{exact:true}).fill('User-provided detail');
-   assert.equal(await editor.getByLabel('Allow this field in relevant AI replies').isChecked(),false);
-   await editor.getByLabel('Allow this field in relevant AI replies').check();
-   await editor.getByLabel('I confirm this information and agree to store it in my account.').check();
-   await editor.getByRole('button',{name:'Save',exact:true}).click();
-   await page.locator('dialog[open]').getByText('User-provided detail',{exact:true}).waitFor();
-   assert.equal(profileFields[0].use_in_ai,true);
-   await page.locator('dialog[open]').getByRole('button',{name:'Stop all profile use in AI',exact:true}).click();
-   await page.locator('dialog[open]').getByText(/Stored privately; excluded from AI/).waitFor();
-   assert.equal(profileFields[0].use_in_ai,false);
-   await page.keyboard.press('Escape');
+   // A letter about oneself: no line is read by the AI until that line is allowed, and one press takes it all back.
+   const letter=page.locator('dialog.letter');await letter.locator('[data-line="conditions"]').click();
+   await page.locator('#letterWords').fill('User-provided detail');assert.equal(await letter.locator('.letter-allow input').isChecked(),false);
+   await page.keyboard.press('Escape');assert.ok(await letter.isVisible(),'Escape closes the line, not the letter');assert.equal(await page.evaluate(()=>document.activeElement.dataset.line),'conditions');
+   await letter.locator('[data-line="conditions"]').click();assert.equal(await page.locator('#letterWords').inputValue(),'User-provided detail','The words wait in the line');
+   await letter.getByLabel('Swasthi may read this line when we talk about my health.',{exact:true}).check();await letter.getByRole('button',{name:'Save',exact:true}).click();
+   await letter.getByText('User-provided detail',{exact:true}).waitFor();assert.equal(profileFields[0].use_in_ai,true);assert.equal(await letter.locator('.letter-state').textContent(),'Swasthi may read this line.');
+   assert.ok(await letter.evaluate(node=>node.getBoundingClientRect().width<=innerWidth&&node.scrollWidth<=node.clientWidth+1),'The letter fits');
+   await letter.getByRole('button',{name:'Let Swasthi read none of it',exact:true}).click();await letter.getByText('Only you can read this line.',{exact:true}).waitFor();assert.equal(profileFields[0].use_in_ai,false);
+   await letter.getByRole('button',{name:'About my studies',exact:true}).click();assert.equal(await letter.locator('.letter-line').count(),5);await letter.getByRole('button',{name:'Fold the letter',exact:true}).click();await letter.waitFor({state:'detached'});
    // An exam is a journey: what was missed moves ahead in one press, and a new plan is shown before it is saved.
    await page.evaluate(()=>openView('study'));await page.getByRole('button',{name:/^Plan for an exam/}).click();
    await page.waitForFunction(()=>document.getElementById('examsTitle').textContent==='Chemistry is 5 days away.');assert.equal(await page.locator('#examsSay').textContent(),'1 stop was not reached on its day. It can move to the days ahead.');
