@@ -4,7 +4,7 @@
   const {t,el,own,action,say,more,lights,sentence,field,choices,sheet,watch,small,focus,reload}=window.SaathiSky,$=id=>document.getElementById(id),clock=window.SaathiClock;
   let data=null,chosen=null,writing=null,editing=null,clientId=null,open=false,told=null,wanted=null,draft='',sending=false;
   const lang=()=>document.documentElement.lang||'en';
-  const format=(at,options)=>new Intl.DateTimeFormat(lang()+'-IN',{timeZone:clock.zone(),...options}).format(new Date(at));
+  const format=(at,options)=>clock.say(at,options);
   const time=at=>format(at,{hour:'numeric',minute:'2-digit'});
   const away=at=>Math.round((Date.parse(clock.date(at))-Date.parse(clock.date()))/864e5);
   const day=(at,brief)=>{const days=away(at);return days===0?t('Today'):days===1?t('Tomorrow'):days===-1?t('Yesterday'):format(at,brief?{weekday:'short',day:'numeric',month:'short'}:{weekday:'long',day:'numeric',month:'long'})};

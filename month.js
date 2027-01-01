@@ -6,7 +6,7 @@
   const kept=new Map();let data=null,chosen=null,open=false,clientId=null,asking=0;
   const lang=()=>document.documentElement.lang||'en',pad=value=>String(value).padStart(2,'0');
   const say=(day,options)=>new Intl.DateTimeFormat(lang()+'-IN',{timeZone:'UTC',...options}).format(new Date(day+'T00:00:00Z'));
-  const clock=value=>new Intl.DateTimeFormat(lang()+'-IN',{timeZone:'UTC',hour:'numeric',minute:'2-digit'}).format(new Date('2024-01-01T'+value+':00Z'));
+  const clock=value=>window.SaathiClock.say('2024-01-01T'+value+':00Z',{hour:'numeric',minute:'2-digit'},'UTC');
   const moved=(month,by)=>{const at=new Date(month+'-01T00:00:00Z');at.setUTCMonth(at.getUTCMonth()+by);return at.toISOString().slice(0,7)};
   const length=month=>new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5)),0)).getUTCDate();
   const of=day=>data.items.filter(item=>item.day===day);

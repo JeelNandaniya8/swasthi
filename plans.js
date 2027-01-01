@@ -4,7 +4,7 @@
   'use strict';
   const {t,el,own,action,sentence,choices,field,sheet}=window.SaathiSky,$=id=>document.getElementById(id);
   const lang=()=>document.documentElement.lang||'en',today=()=>window.SaathiClock.date(),dayOf=at=>window.SaathiClock.date(at);
-  const format=(at,options)=>new Intl.DateTimeFormat(lang()+'-IN',{timeZone:window.SaathiClock.zone(),...options}).format(new Date(at));
+  const format=(at,options)=>window.SaathiClock.say(at,options);
   const away=at=>Math.round((Date.parse(dayOf(at))-Date.parse(today()))/864e5),time=at=>format(at,{hour:'numeric',minute:'2-digit'});
   const when=at=>{const days=away(at);return days===0||days===1?time(at):(days>1&&days<7?format(at,{weekday:'long'}):format(at,{day:'numeric',month:'long'}))+', '+time(at)};
   const count=(one,many,number)=>number===1?t(one):t(many).replace('{count}',number);
@@ -108,7 +108,7 @@
   function energy(){const value=Number($('energyInput').value);$('energyValue').textContent=t(powers[value-1]);$('energyInput').setAttribute('aria-valuetext',t(powers[value-1]));$('checkinSky').style.setProperty('--energy',value)}
   function renderCheckins(){
     queueMicrotask(()=>openLinkedRecord('checkin',state.checkins));const recent=state.checkins.filter((item,index)=>index<30||item.id===chosenDay).reverse(),shown=recent.find(item=>item.id===chosenDay)||recent.at(-1),row=$('checkinTrend');$('trendTitle').hidden=row.hidden=$('checkinList').hidden=!recent.length;
-    const when=item=>format(item.created_at,{day:'numeric',month:'long'})+', '+format(item.created_at,{hour:'numeric',minute:'2-digit'}),add=row.childElementCount!==recent.length;
+    const when=item=>format(item.created_at,{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}),add=row.childElementCount!==recent.length;
     row.replaceChildren(...recent.map(item=>{const entry=el('li'),sun=el('button',null,'mood-day');sun.type='button';sun.dataset.recordKind='checkin';sun.dataset.recordId=String(item.id);sun.setAttribute('aria-pressed',String(item===shown));sun.setAttribute('aria-label',t(moods[item.mood-1])+', '+when(item));sun.style.setProperty('--mood',item.mood);sun.style.setProperty('--energy',item.energy);
       sun.append(el('i'),own(el('small',format(item.created_at,{day:'numeric',month:'short'}))));sun.onclick=()=>{chosenDay=item.id;const at=row.scrollLeft;renderCheckins();row.scrollLeft=at;row.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})};entry.append(sun);return entry}));
     if(add)row.scrollLeft=row.scrollWidth;if(!shown){$('checkinList').replaceChildren();return}

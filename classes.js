@@ -5,7 +5,7 @@
   const {t,el,own,action,say,more,lights,sentence,field,choices,sheet,watch,small,focus,reload}=window.SaathiSky,$=id=>document.getElementById(id);
   const MOST=14;let data=null,chosen=null,editing=null,clientId=null,open=false,last=null,slots=[];
   const lang=()=>document.documentElement.lang||'en',find=id=>data.classes.find(item=>item.id===id);
-  const clock=value=>new Intl.DateTimeFormat(lang()+'-IN',{timeZone:'UTC',hour:'numeric',minute:'2-digit'}).format(new Date('2027-01-04T'+value+':00Z'));
+  const clock=value=>window.SaathiClock.say('2027-01-04T'+value+':00Z',{hour:'numeric',minute:'2-digit'},'UTC');
   const weekday=(number,style='long')=>new Intl.DateTimeFormat(lang()+'-IN',{timeZone:'UTC',weekday:style}).format(new Date(Date.UTC(2027,0,4+number)));
   const number=value=>new Intl.NumberFormat(lang()+'-IN').format(value),share=item=>item.held?Math.floor(item.there*100/item.held):null;
   const fill=(text,values)=>t(text).replace(/\{(\w+)\}/g,(whole,key)=>values[key]??whole);

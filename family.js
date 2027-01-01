@@ -5,7 +5,7 @@
   const SHARES=['light','bills','home','health'];
   let data=null,chosen=null,open=false,editing=null,shared=null,asking=0;
   const lang=()=>document.documentElement.lang||'en',zone=()=>window.SaathiClock.zone?.()||undefined;
-  const format=(value,options)=>new Intl.DateTimeFormat(lang()+'-IN',{timeZone:zone(),...options}).format(new Date(value));
+  const format=(value,options)=>window.SaathiClock.say(value,options,zone());
   const find=id=>data.people.find(person=>person.id===id),close=()=>data.people.filter(person=>person.state==='close'),called=person=>person.name||person.email;
   const watching=()=>close().filter(person=>person.mine.light).length;
   const lit=light=>Boolean(light&&light.days===0);

@@ -1,7 +1,7 @@
 const CACHE_NAME = "saathi-shell-v39";
 const APP_SHELL = [
   "/", "/privacy", "/terms",
-  "/limitations", "/support", "/offline.html", "/away.js?v=20270101s", "/lock.js?v=20270101s", "/manifest.webmanifest",
+  "/limitations", "/support", "/offline.html", "/account-clock.js?v=20270101s", "/away.js?v=20270101s", "/lock.js?v=20270101s", "/manifest.webmanifest",
   "/saathi-icon.svg", "/public.css?v=20270101s", "/theme.js?v=20260915", "/site-theme.css?v=20260915"
 ];
 

@@ -66,7 +66,7 @@
   function shortTime(at){
     const clock=window.SaathiClock;if(!clock)return new Date(at).toLocaleString();
     const today=clock.date(at)===clock.date();
-    return new Intl.DateTimeFormat(document.documentElement.lang||'en',{timeZone:clock.zone(),hour:'numeric',minute:'2-digit',...(today?{}:{day:'numeric',month:'short'})}).format(new Date(at));
+    return clock.say(at,{hour:'numeric',minute:'2-digit',...(today?{}:{day:'numeric',month:'short'})});
   }
   // The first task is the one thing: larger, with one action. The rest wait below it.
   function todayTask(task,lead){
@@ -97,7 +97,7 @@
   const skyAt=minute=>minute<300||minute>=1170?'night':minute<480?'dawn':minute<1020?'day':'dusk';
   const height=x=>84-72*Math.sin(Math.PI*x);
   function place(el,minute){el.style.left=minute/14.4+'%';el.style.top=height(minute/1440)+'%'}
-  function clockLabel(minute){return new Intl.DateTimeFormat(document.documentElement.lang||'en',{timeZone:'UTC',hour:'numeric',minute:'2-digit'}).format(Date.UTC(2026,0,1,0,minute))}
+  function clockLabel(minute){return window.SaathiClock.say(Date.UTC(2026,0,1,0,minute),{hour:'numeric',minute:'2-digit'},'UTC')}
   let dayTimer=null,looking=null,travel=0;
   function briefLine(template,item,values){
     const line=node(item?'button':'p',null,'day-line');let text=t(template);
@@ -218,7 +218,7 @@
     const path=document.getElementById('dayPath'),scrub=document.getElementById('dayScrub');if(!path||!scrub||!clock())return;
     const points=Array.from({length:49},(_,i)=>`${i/48*100},${height(i/48)}`).join(' ');
     path.innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${points}"/></svg>`;
-    for(const hour of [6,12,18]){const mark=node('span',new Intl.DateTimeFormat(document.documentElement.lang||'en',{timeZone:'UTC',hour:'numeric'}).format(Date.UTC(2026,0,1,hour)),'day-hour');mark.style.left=hour/24*100+'%';path.append(mark)}
+    for(const hour of [6,12,18]){const mark=node('span',window.SaathiClock.say(Date.UTC(2026,0,1,hour),{hour:'numeric'},'UTC'),'day-hour');mark.style.left=hour/24*100+'%';path.append(mark)}
     for(const item of moments){const dot=node('i',null,'day-dot '+item.kind);place(dot,minutesOf(item.at));path.append(dot)}
     const sun=node('i',null,'day-sun');sun.id='daySun';path.append(sun);
     scrub.oninput=()=>{hush();closing=false;looking=Number(scrub.value);showMinute(looking);renderBrief(looking)};

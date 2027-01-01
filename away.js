@@ -31,7 +31,7 @@
   const $=id=>document.getElementById(id),el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;if(cls)node.className=cls;return node};
   const kept=get(WEEK,null),spoken=(navigator.language||'').slice(0,2),lang=SAID[kept?.lang]?kept.lang:SAID[spoken]?spoken:'en',say=SAID[lang];
   const pad=value=>String(value).padStart(2,'0'),dated=at=>at.getFullYear()+'-'+pad(at.getMonth()+1)+'-'+pad(at.getDate()),now=new Date(),today=dated(now),clock=pad(now.getHours())+':'+pad(now.getMinutes());
-  const plus=(day,by)=>new Date(Date.parse(day)+by*864e5).toISOString().slice(0,10),form=(at,options)=>new Intl.DateTimeFormat(lang+'-IN',options).format(at);
+  const plus=(day,by)=>new Date(Date.parse(day)+by*864e5).toISOString().slice(0,10),form=(at,options)=>window.SaathiClock.say(at,options,options.timeZone||Intl.DateTimeFormat().resolvedOptions().timeZone);
   const items=Array.isArray(kept?.items)?kept.items.filter(item=>item&&item.day>=today):[],fresh=kept&&today<=plus(kept.from,6);
   document.documentElement.lang=lang;
   $('awayTitle').textContent=fresh?say.have:say.none;
