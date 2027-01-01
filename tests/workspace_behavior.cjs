@@ -35,7 +35,7 @@ location.hash='#unknown';ctx.syncWorkspaceHistory();assert.equal(state.currentVi
 media.matches=true;ctx.setNavigation(false);assert.equal($('sidebar').inert,true);ctx.setNavigation(true);assert.equal(main.inert,true);assert.equal($('sidebar').inert,false);ctx.openView('tasks');assert.equal(main.inert,false);assert.equal($('sidebar').inert,true);
 media.matches=false;media.onchange();assert.equal($('sidebar').inert,false);
 vm.runInContext(fs.readFileSync('workspace.js','utf8'),ctx);ctx.SaathiWorkspace=ctx.window.SaathiWorkspace;
-vm.runInContext(source.slice(source.indexOf('function checkDueReminders()'),source.indexOf('async function installApp()')),ctx);
+vm.runInContext(source.slice(source.indexOf('function checkDueReminders()'),source.indexOf("$('confirmCancel').onclick")),ctx);
 assert.doesNotThrow(()=>ctx.checkDueReminders(),'Missing Notification API must not crash dashboard');
 ctx.window.Notification=function(){};ctx.Notification={permission:'granted'};state.reminders=[{active:true,id:1,next_run_at:'2020-01-01'}];
 assert.doesNotThrow(()=>ctx.checkDueReminders(),'Unsupported constructor must not crash dashboard');

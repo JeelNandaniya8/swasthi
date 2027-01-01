@@ -77,3 +77,15 @@ def test_landing_screens_are_served_only_by_known_names(client):
             assert response.status_code==200 and response.mimetype=='image/webp'
     for bad in ('/landing-other-en.webp','/landing-study-fr.webp','/landing-..-en.webp'):
         assert client.get(bad).status_code==404
+
+def test_download_page_and_file(client, monkeypatch):
+    import zipfile, io
+    for lang in ('en', 'gu', 'hi'):
+        page = client.get('/app?lang=' + lang).get_data(as_text=True)
+        assert f'<html lang="{lang}">' in page and '{{' not in page and '/download/Swasthi.apk' in page
+    assert '<html lang="en">' in client.get('/app?lang="><script>').get_data(as_text=True)
+    reply = client.get('/download/Swasthi.apk')
+    assert reply.mimetype == 'application/vnd.android.package-archive'
+    assert 'attachment' in reply.headers['Content-Disposition']
+    names = zipfile.ZipFile(io.BytesIO(reply.data)).namelist()
+    assert 'AndroidManifest.xml' in names and 'classes.dex' in names

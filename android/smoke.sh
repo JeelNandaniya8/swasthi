@@ -8,7 +8,12 @@ mkdir -p "$out"
 adb() { timeout 60 "$(type -P adb)" "$@" < /dev/null; }
 timeout 120 "$(type -P adb)" wait-for-device
 timeout 240 "$(type -P adb)" shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
-adb shell 'svc wifi disable; svc data disable; settings put global window_animation_scale 0'
+# A phone that says it has started may still be waking its parts. Ask until they answer.
+for try in 1 2 3 4 5 6; do
+  adb shell 'svc wifi disable && svc data disable && settings put global window_animation_scale 0' && adb shell pm path android && break
+  [ "$try" -lt 6 ] || { echo 'The phone never finished waking'; exit 1; }
+  sleep 10
+done
 adb install -r app/build/outputs/apk/release/app-release.apk
 adb logcat -c
 look() { echo "- $1"; sleep 6; adb exec-out screencap -p > "$out/$1.png"; adb shell dumpsys activity activities | grep -i 'topResumedActivity' || true; }

@@ -1,12 +1,12 @@
-const CACHE_NAME = "saathi-shell-2b352a6768";
+const CACHE_NAME = "saathi-shell-c3822dacb2";
 const APP_SHELL = [
   "/", "/privacy", "/terms",
-  "/limitations", "/support", "/offline.html", "/account-clock.js?v=4f4ac7bde7", "/care-words.js?v=4f4ac7bde7", "/away.js?v=4f4ac7bde7", "/lock.js?v=4f4ac7bde7", "/manifest.webmanifest",
-  "/saathi-icon.svg", "/public.css?v=4f4ac7bde7", "/theme.js?v=4f4ac7bde7", "/site-theme.css?v=4f4ac7bde7"
+  "/limitations", "/support", "/offline.html", "/account-clock.js?v=25878c0b74", "/care-words.js?v=25878c0b74", "/away.js?v=25878c0b74", "/lock.js?v=25878c0b74", "/manifest.webmanifest",
+  "/saathi-icon.svg", "/public.css?v=25878c0b74", "/theme.js?v=25878c0b74", "/site-theme.css?v=25878c0b74"
 ];
 
 // Pages we never want to cache (auth/account pages)
-const NO_CACHE_PATHS = ["/account", "/api/"];
+const NO_CACHE_PATHS = ["/account", "/api/", "/download/"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));

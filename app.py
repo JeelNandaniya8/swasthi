@@ -1035,7 +1035,7 @@ def join_waitlist():
     plan = data.get("plan")
     language = data.get("language", "en")
     if (not isinstance(email, str) or len(email) > 200 or not EMAIL_RE.fullmatch(email.strip())
-            or plan not in ("plus", "family") or language not in ("en", "gu", "hi")):
+            or plan not in ("plus", "family", "iphone") or language not in ("en", "gu", "hi")):
         return jsonify(error="Please check your email and plan.", code="invalid"), 400
     conn = None
     try:
@@ -1153,6 +1153,8 @@ def public_styles():
 @app.get("/bills.js")
 @app.get("/money.js")
 @app.get("/phone.js")
+@app.get("/get.js")
+@app.get("/get.css")
 @app.get("/statement.js")
 @app.get("/body.js")
 @app.get("/month.js")
