@@ -2326,5 +2326,6 @@ window.SaathiI18n.register({
   "How much did I spend this month?": "इस महीने कितना खर्च हुआ?",
   "Talk with Swasthi": "Swasthi से बात कीजिए",
   "Swasthi will answer.": "Swasthi से जवाब मिलेगा।",
-  "Show me how": "कैसे लिखूँ, दिखाइए"
+  "Show me how": "कैसे लिखूँ, दिखाइए",
+  "Answer from what I wrote": "मेरे लिखे हुए से जवाब दें"
 },'hi');

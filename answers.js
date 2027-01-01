@@ -201,7 +201,7 @@
       acts.append(el);if(aloud)speak();
     }
     if(ask.about==='hello'){const talk=node('a',t('Talk with Swasthi'),'sky-link');talk.href='/chat';acts.append(talk);if(ask.lost){const now=node('a',t('Emergency: call 112'),'sky-link');now.href='tel:112';acts.append(now)}}
-    else acts.append(link(fill('Open {page}',{page:t(page)}),async()=>{hush();window.openView(view);if(ask.about==='day'){await window.SaathiTools.load('calendar');await window.SaathiMonth.show(got.day)}}),link(t('Look everywhere'),()=>{hush();window.SaathiHub.search(question)}));
+    else acts.append(link(fill('Open {page}',{page:t(page)}),async()=>{hush();if(!window.openView){location.href='/dashboard#'+view;return}window.openView(view);if(ask.about==='day'){await window.SaathiTools.load('calendar');await window.SaathiMonth.show(got.day)}}),link(t('Look everywhere'),()=>{hush();window.SaathiHub.search(question)}));
     box.replaceChildren(asked,line,...(more.children.length?[more]:[]),...(words.note?[node('p',t(words.note),'answer-note')]:[]),acts);box.hidden=false;line.focus({preventScroll:true});line.scrollIntoView({block:'nearest',behavior:window.SaathiSky?.calm.matches?'auto':'smooth'});return true;
   }
   addEventListener('pagehide',hush);

@@ -640,5 +640,14 @@
     doubt(words);
     if(line.length>limit)options.notify(t('That was long, so only the first part is here.'),'info');
   }
-  window.SaathiCapture={connect,show,hear,waiting};
+  /** For words written outside this box: what they would be kept as, or the question they ask. Null unless it is plain. */
+  const SURE=['reminder','meeting','bill','spent','came','debt','birthday','class','sleep','reading','thing','supply','task','person'];
+  function offer(words){
+    const now=window.SaathiClock.input(new Date()),g=parse(words,now);if(!g.text||g.danger||g.urgent)return null;
+    const path=toward(words,now),ask=path?.day>=now.slice(0,10)?{about:'day',from:path.day}:window.SaathiAnswers?.asked(words,now,parse);
+    if(ask)return ask.about==='hello'?null:{ask};if(path||asks(words)||/[?]\s*$/.test(words))return null;
+    const list=several(words,now)||[g];if(!list.every(item=>SURE.includes(item.kind)&&ready(item.kind,item)&&(!['task','thing'].includes(item.kind)||item.day||item.place)&&(item.kind!=='reading'||words.length<60)))return null;
+    return {items:list.map(item=>({title:['reading','sleep'].includes(item.kind)?item.text:called(item),line:item.kind==='reading'?'':detail(item.kind,item),view:VIEWS[item.kind],place:NAMES[item.kind]})),keep:async()=>{for(const item of list)await keep(item.kind,item,called(item))}};
+  }
+  window.SaathiCapture={connect,show,hear,waiting,offer};
 })();
