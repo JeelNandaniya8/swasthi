@@ -1057,7 +1057,7 @@ def join_waitlist():
 def account_page():
     if session.get("user_id") and require_user_id():
         destination = request.args.get("next", "/dashboard")
-        if not re.fullmatch(r"/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|calendar|week|money|body|home|keys|sleep|bills|people|urgent|real|classes|debts|dreams|moments|stories|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
+        if not re.fullmatch(r"/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|calendar|week|money|body|home|keys|sleep|bills|people|urgent|real|classes|exams|debts|dreams|moments|stories|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
             destination = "/dashboard"
         return redirect(destination)
     return send_from_directory(".", "account.html")
@@ -1156,6 +1156,7 @@ def public_styles():
 @app.get("/sleep.js")
 @app.get("/journal.js")
 @app.get("/classes.js")
+@app.get("/exams.js")
 @app.get("/debts.js")
 @app.get("/dreams.js")
 @app.get("/moments.js")

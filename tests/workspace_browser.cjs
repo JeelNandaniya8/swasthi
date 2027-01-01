@@ -11,6 +11,7 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
   for(const width of [1280,768,390,360,320]){
    const context=await browser.newContext({viewport:{width,height:900},hasTouch:width<=390,isMobile:width<=390,serviceWorkers:'block'}),page=await context.newPage(),errors=[],requests=[];
    let chatProfilePending=false,historyWhileProfilePending=false,profileFields=[],planSaves=0,replanSaves=0,classroomAdds=0,classroomConnected=true,careSaves=[],careEdits=[],foodSaves=0,foodPreview=null,sharedStatus="pending",classroomExplains=0,classroomSchedules=0,ocrReads=0;
+   const examDay=days=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date(Date.now()+days*864e5)),examStops=[{id:71,title:'Recall: Algebra of reactions',due_at:examDay(-3)+'T12:30:00Z',completed:true},{id:72,title:'Recall: Salts',due_at:examDay(-2)+'T12:30:00Z',completed:false},{id:73,title:'Practice: Salts',due_at:examDay(3)+'T12:30:00Z',completed:false}];
    let inlineSaved=null,inlineJobs=[],cardCorrections=0,conversationCreateGate=null;
    let fixtureNote={id:3,title:'Search',content:'Search',updated_at:original.created_at,version:1};
    let chatPlanSaves=0,actionSaves=0,inlineGenerations=0,inlineSubmits=0,contextPrefs={tasks:false,reminders:false,classroom:false};
@@ -120,11 +121,10 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
       else profileFields=[];data={ok:true};
      }
      else if(pathname==='/api/personal-context/revoke'){profileFields=profileFields.map(x=>({...x,use_in_ai:false,version:x.version+1}));data={ok:true}}
-     else if(pathname==='/api/exam-plans/preview')data={plan:{...body(),preview_token:'fixture-plan',coverage_limited:false,rest_date:'2026-12-31',items:[{date:'2026-12-20',phase:'recall',topic:'Algebra',minutes:25}]}};
-     else if(pathname==='/api/exam-plans'){if(method==='POST'){planSaves++;assert.equal(body().preview_token,'fixture-plan');data={id:1,created:1}}else data={plans:planSaves?[{id:1,title:'Semester exam',exam_date:'2027-01-01',timezone:'UTC'}]:[]}}
-
-     else if(pathname==='/api/exam-plans/1/replan/preview'){assert.equal(body().confirmed,true);data={plan:{items:[{id:1,title:'Recall: Algebra',from:'2026-10-01T18:00:00Z',due_at:'2026-10-10T18:00:00Z'}],unscheduled:0,preserved:[],exam_date:body().exam_date,rest_date:'2026-10-19',date_changed:true,outside_window:0,preview_token:'replan-fixture'}}}
-     else if(pathname==='/api/exam-plans/1/replan/apply'){assert.equal(body().preview_token,'replan-fixture');assert.equal(body().confirmed,true);assert.equal(body().exam_date,'2026-10-20');replanSaves++;data={ok:true,moved:1}}
+     else if(pathname==='/api/exam-plans/preview')data={plan:{...body(),preview_token:'fixture-plan',coverage_limited:false,rest_date:examDay(11),items:[{date:examDay(1),phase:'recall',topic:'Algebra',minutes:25},{date:examDay(3),phase:'practice',topic:'Algebra',minutes:25}]}};
+     else if(pathname==='/api/exam-plans'){if(method==='POST'){planSaves++;assert.equal(body().preview_token,'fixture-plan');assert.deepEqual(body().topics,['Algebra','Number theory']);data={id:9,created:2}}else data={plans:[{id:3,title:'Chemistry',exam_date:examDay(5),timezone:'Asia/Kolkata',stops:examStops},{id:4,title:'Mathematics for computer engineers, second paper',exam_date:examDay(30),timezone:'Asia/Kolkata',stops:[]},{id:5,title:'English',exam_date:examDay(-9),timezone:'Asia/Kolkata',stops:[]}],noted:[{title:'Physics, Mid sem exam',at:examDay(20)+'T04:30:00+00:00'}]}}
+     else if(pathname==='/api/exam-plans/3/replan/preview'){assert.equal(body().confirmed,true);data={plan:{items:[{id:72,title:'Recall: Salts',from:examDay(-2)+'T12:30:00Z',due_at:examDay(2)+'T12:30:00Z'}],unscheduled:0,preserved:[],exam_date:body().exam_date,rest_date:examDay(4),date_changed:false,outside_window:0,preview_token:'replan-fixture'}}}
+     else if(pathname==='/api/exam-plans/3/replan/apply'){assert.equal(body().preview_token,'replan-fixture');assert.equal(body().exam_date,examDay(5));replanSaves++;examStops[1].due_at=examDay(2)+'T12:30:00Z';data={ok:true,moved:1}}
      else {status=404;data={error:'Unmocked fixture endpoint: '+pathname}}
      return route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});
     }
@@ -166,7 +166,7 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    // The menu: every place in sight, named in large words, and nothing to unfold.
    await page.locator('#menuButton').click();await page.waitForFunction(()=>document.querySelector('.sidebar').getBoundingClientRect().left>-1);
    const places=await page.evaluate(()=>{return [...document.querySelectorAll('.nav-group button')].map(node=>{const box=node.getBoundingClientRect();return [node.dataset.view,box.width>0&&box.left>=0&&box.right<=document.querySelector('.sidebar').getBoundingClientRect().right+1,box.height>=44,parseFloat(getComputedStyle(node).fontSize)>=18]})});
-   assert.equal(places.length,28);assert.deepEqual(places.filter(([,...good])=>good.includes(false)),[],'Each place can be read and pressed');
+   assert.equal(places.length,29);assert.deepEqual(places.filter(([,...good])=>good.includes(false)),[],'Each place can be read and pressed');
    assert.equal(await page.evaluate(()=>document.activeElement.dataset.view),'account','The menu opens on the place you are in');
    assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('.nav .waiting')].map(node=>[node.dataset.view,node.getAttribute('aria-description')]).find(([view])=>view==='study')),['study','Something is waiting here'],'An exam in two days lights Study in the menu');
    await page.evaluate(()=>{const side=document.querySelector('.sidebar');side.scrollTop=side.scrollHeight});
@@ -268,30 +268,19 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    await page.locator('dialog[open]').getByText(/Stored privately; excluded from AI/).waitFor();
    assert.equal(profileFields[0].use_in_ai,false);
    await page.keyboard.press('Escape');
+   // An exam is a journey: what was missed moves ahead in one press, and a new plan is shown before it is saved.
+   await page.evaluate(()=>openView('study'));await page.getByRole('button',{name:/^Plan for an exam/}).click();
+   await page.waitForFunction(()=>document.getElementById('examsTitle').textContent==='Chemistry is 5 days away.');assert.equal(await page.locator('#examsSay').textContent(),'1 stop was not reached on its day. It can move to the days ahead.');
+   assert.equal(await page.locator('#examBoardName').textContent(),'Recall: Salts');assert.equal(await page.locator('#examsList .light').count(),2,'A past exam is not ahead');assert.equal(await page.locator('.exam-past li').count(),1);
+   assert.ok(await page.evaluate(()=>{const board=document.getElementById('examBoard').getBoundingClientRect(),stage=document.getElementById('examsStage').getBoundingClientRect();return board.left>=stage.left-1&&board.right<=stage.right+1&&board.bottom<=stage.bottom+1&&document.documentElement.scrollWidth<=innerWidth+1}),'The board stays in the scene');
+   assert.equal(replanSaves,0);await page.getByRole('button',{name:'Move them ahead',exact:true}).click();await page.waitForFunction(()=>document.activeElement?.id==='examsTitle');assert.equal(replanSaves,1);assert.match(await page.locator('#examsSay').textContent(),/^The next stop is for .+ 1 of 3 are behind you\.$/);
+   await page.locator('.exam-noted button').click();assert.equal(await page.locator('#examName').inputValue(),'Physics, Mid sem exam');await page.locator('#examClose').click();
+   await page.locator('#examsAdd').click();await page.locator('#examName').fill('Semester exam');await page.locator('#examDate').fill(examDay(12));await page.locator('#examTopics').fill('1. Algebra\n- Number theory\nalgebra');
+   await page.locator('#examSave').click();await page.locator('#examLaid').getByText(/^2 stops, from /).waitFor();assert.equal(planSaves,0);assert.equal(await page.locator('#examSave').textContent(),'Start the journey');
+   assert.ok(await page.locator('#examSheet').evaluate(el=>el.getBoundingClientRect().width<=innerWidth),'The sheet fits mobile');
+   await page.locator('#examName').fill('Semester exams');assert.equal(await page.locator('#examSave').textContent(),'Lay the track','A change asks for a new look');await page.locator('#examSave').click();await page.locator('#examLaid').getByText(/^2 stops/).waitFor();
+   await page.locator('#examSave').click();await page.waitForFunction(()=>!document.getElementById('examSheet').open);assert.equal(planSaves,1);
    await page.evaluate(()=>openView('study'));
-   await page.locator('[data-exam-plans]').click();
-   const exam=page.locator('dialog[open]');
-   await exam.getByLabel('Exam name',{exact:true}).fill('Semester exam');
-   await exam.getByLabel('Confirmed exam date',{exact:true}).fill('2027-01-01');
-   await exam.getByLabel('Topics, one per line',{exact:true}).fill('Algebra');
-   await exam.getByLabel('I confirm the exam date and topics. These are not assignment deadlines.').check();
-   assert.equal(planSaves,0);
-   await exam.getByRole('button',{name:'Preview plan',exact:true}).click();
-   await exam.getByText('2026-12-20 · Recall: Algebra · 25 min',{exact:true}).waitFor();
-   assert.ok(await exam.evaluate(el=>el.getBoundingClientRect().width<=innerWidth),'New dialogs fit mobile');
-   await exam.getByRole('button',{name:'Add this plan to Planner',exact:true}).click();
-   await page.waitForFunction(()=>state.currentView==='tasks');assert.equal(planSaves,1);
-   await page.evaluate(()=>openView('study'));await page.locator('[data-exam-plans]').click();
-   await page.getByRole('button',{name:'Reschedule missed blocks',exact:true}).click();
-   const replan=page.getByRole('dialog',{name:'Reschedule missed blocks',exact:true});
-   await replan.getByLabel('I have reviewed completed work in Planner.',{exact:true}).check();
-   await replan.getByLabel('Confirmed exam date',{exact:true}).fill('2026-10-20');
-   await replan.getByRole('button',{name:'Preview plan',exact:true}).click();
-   await replan.getByRole('button',{name:'Confirm new dates',exact:true}).waitFor();
-   assert.equal(replanSaves,0);
-   await replan.getByRole('button',{name:'Confirm new dates',exact:true}).click();
-   await replan.waitFor({state:'detached'});assert.equal(replanSaves,1);
-   await page.locator('dialog[open]').getByRole('button',{name:'Close',exact:true}).click();
    await page.locator('[data-classroom]').click();
    const classroom=page.getByRole('dialog',{name:'Google Classroom',exact:true});
    await classroom.getByText('No confirmed deadline',{exact:true}).waitFor();
@@ -647,19 +636,11 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    }
    await page.evaluate(()=>SaathiI18n.setLanguage('en'));
    await page.locator('#chatInput').fill(composerDraft);
-   const personalLoads=requests.filter(p=>p==='/personal-context.js').length;
+   // The exam page opens beside the conversation, never in its place.
    await page.getByRole('button',{name:'Study tools',exact:true}).click();
-   await page.getByRole('dialog',{name:'Study tools',exact:true}).getByRole('button',{name:'Plan for an exam',exact:true}).click();
-   const inlineExam=page.getByRole('dialog',{name:'Plan for an exam',exact:true});
-   await inlineExam.getByLabel('Confirmed exam date',{exact:true}).waitFor();
-   assert.equal(new URL(page.url()).pathname,'/chat','Exam planning keeps the conversation open');
-   assert.equal(requests.filter(p=>p==='/personal-context.js').length,personalLoads+1);
-   await inlineExam.getByRole('button',{name:'Close',exact:true}).click();
-   await page.getByRole('button',{name:'Study tools',exact:true}).click();
-   await page.getByRole('dialog',{name:'Study tools',exact:true}).getByRole('button',{name:'Plan for an exam',exact:true}).click();
-   await page.getByRole('dialog',{name:'Plan for an exam',exact:true}).getByLabel('Confirmed exam date',{exact:true}).waitFor();
-   assert.equal(requests.filter(p=>p==='/personal-context.js').length,personalLoads+1,'Planner assets are reused');
-   await page.getByRole('dialog',{name:'Plan for an exam',exact:true}).getByRole('button',{name:'Close',exact:true}).click();
+   const examLink=page.getByRole('dialog',{name:'Study tools',exact:true}).getByRole('link',{name:'Plan for an exam',exact:true});
+   assert.deepEqual(await examLink.evaluate(link=>[link.getAttribute('href'),link.target,link.rel]),['/dashboard#exams','_blank','noopener']);
+   await page.getByRole('dialog',{name:'Study tools',exact:true}).getByRole('button',{name:'Close',exact:true}).click();
    await page.getByRole('button',{name:'Chat context',exact:true}).click();
    let chatContext=page.getByRole('dialog',{name:'Chat context',exact:true});
    assert.equal(await chatContext.getByLabel('Planner tasks',{exact:true}).isChecked(),false);

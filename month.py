@@ -81,7 +81,7 @@ def gather(cur, uid, first, last, zone, today, marked=False):
             add('home', due, row['title'], 'home', row=row)
             due = household.later(due, row['every_months'], row['next_day'] or due.day) if row['every_months'] else None
     for row in exams:
-        add('exam', row['exam_date'], row['title'], 'study', row=row)
+        add('exam', row['exam_date'], row['title'], 'exams', row=row)
     # A timetable repeats every week, so like a daily reminder it is listed without lighting the day.
     off = {(row['class_id'], row['day'], row['starts']) for row in called_off}
     for row in lessons:

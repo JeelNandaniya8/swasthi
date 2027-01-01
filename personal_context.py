@@ -10,6 +10,8 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from flask import jsonify, request
 from psycopg2.extras import Json
 
+from together import read_all
+
 FIELDS = {
     'care': {'conditions', 'allergies', 'clinician_instructions', 'food_preferences', 'accessibility'},
     'study': {'level', 'subjects', 'goal', 'available_time', 'tone'},
@@ -105,6 +107,10 @@ def preview_plan(data, now=None):
     return plan
 
 
+# The words a person uses for an exam. "Study for the exam" and "exam form" are things to do about one, not the exam.
+EXAM_WORDS = r'^(?!.*(study|prepar|taiyari|form|fee|result|hall ticket|blood|તૈયાર|ફોર્મ|तैयारी|फॉर्म|फ़ॉर्म)).*(\mexams?\M|\mtest\M|\mpaper\M|\mpariksha\M|પરીક્ષા|परीक्षा)'
+
+
 def register(app, b):
     @contextmanager
     def db():
@@ -184,13 +190,22 @@ def register(app, b):
     def exam_plans(uid):
         if request.method == 'GET':
             with db() as (_, cur):
-                cur.execute('SELECT * FROM exam_plans WHERE user_id=%s ORDER BY exam_date LIMIT 30', (uid,))
-                plans = cur.fetchall()
+                # Exams that are written down somewhere but have no plan yet are offered, never planned by themselves.
+                plans, stops, noted = read_all(cur, [
+                    ('SELECT * FROM exam_plans WHERE user_id=%s ORDER BY exam_date,id LIMIT 30', (uid,)),
+                    ('''SELECT e.plan_id,t.id,t.title,t.due_at,t.completed FROM exam_plan_tasks e JOIN exam_plans p ON p.id=e.plan_id
+                        JOIN tasks t ON t.id=e.task_id WHERE p.user_id=%s ORDER BY t.due_at NULLS LAST,t.id''', (uid,)),
+                    ('''SELECT title,at FROM (
+                        SELECT title,due_at AS at FROM tasks t WHERE user_id=%s AND NOT completed AND NOT EXISTS(SELECT 1 FROM exam_plan_tasks e WHERE e.task_id=t.id)
+                        UNION ALL SELECT title,starts_at FROM meetings WHERE user_id=%s AND repeats='once') AS written
+                        WHERE at>NOW()+INTERVAL '2 days' AND at<NOW()+INTERVAL '365 days' AND title ~* %s ORDER BY at LIMIT 12''', (uid, uid, EXAM_WORDS))])
+            planned = {p['title'].strip().casefold() for p in plans}
             for p in plans:
+                p['stops'] = [{'id': s['id'], 'title': s['title'], 'due_at': s['due_at'] and s['due_at'].isoformat(), 'completed': s['completed']} for s in stops if s['plan_id'] == p['id']]
                 p['exam_date'] = p['exam_date'].isoformat()
                 p['created_at'] = p['created_at'].isoformat()
                 p['client_id'] = str(p['client_id'])
-            return jsonify(plans=plans)
+            return jsonify(plans=plans, noted=[{'title': n['title'][:80], 'at': n['at'].isoformat()} for n in noted if n['title'][:80].strip().casefold() not in planned][:6])
         data = request.get_json(silent=True)
         if not isinstance(data, dict):
             raise ValueError('Enter your exam details.')

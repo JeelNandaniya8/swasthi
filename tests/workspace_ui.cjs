@@ -1,7 +1,7 @@
 // Visual regressions use the same isolated API fixtures as the core browser suite.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 module.exports=async function reviewUI(page,width,base){
- const views=['overview','tasks','calendar','week','money','body','home','keys','sleep','bills','people','urgent','real','classes','debts','dreams','moments','stories','meetings','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
+ const views=['overview','tasks','calendar','week','money','body','home','keys','sleep','bills','people','urgent','real','classes','exams','debts','dreams','moments','stories','meetings','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
  const artifacts=process.env.SAATHI_UI_ARTIFACTS;
  if(artifacts)fs.mkdirSync(artifacts,{recursive:true});
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -234,6 +234,11 @@ module.exports=async function reviewUI(page,width,base){
  let lesson=null;await page.route('**/api/classes',route=>route.request().method()==='POST'?(lesson=route.request().postDataJSON(),route.fulfill({status:201,contentType:'application/json',body:'{"id":4}'})):route.fallback());
  await page.locator('#classesAdd').click();await page.locator('#className').fill('Biology');await page.locator('#classMoreTime').click();assert.equal(await page.evaluate(()=>document.activeElement.value),'2');await page.locator('#classThere').fill('3');await page.locator('#classHeld').fill('4');await fits('class sheet');
  await page.locator('#classForm [type=submit]').click();await page.waitForFunction(()=>document.activeElement?.id==='classesTitle');delete lesson.client_id;assert.deepEqual(lesson,{name:'Biology',place:'',need:75,there:3,held:4,times:[{weekday:1,starts:'09:00'},{weekday:2,starts:'09:00'}]});await page.unroute('**/api/classes');
+ // The next exam is chosen first, the other one can be pressed, and the board and the timetable name the same stop.
+ await page.evaluate(()=>openView('exams'));await page.locator('#examsList .light').first().waitFor();await fits('exams');
+ assert.equal(await page.locator('#examsList .chosen b').textContent(),'Chemistry');assert.equal(await page.locator('.exam-stops input').count(),3);assert.equal(await page.locator('.exam-stops .late').count(),1);assert.ok(await page.evaluate(()=>[...document.querySelectorAll('.exam-stops label,#examsActs button')].every(node=>node.getBoundingClientRect().height>=44)));
+ await page.locator('#examsList .light').nth(1).click();assert.match(await page.locator('#examsTitle').textContent(),/^Mathematics for computer engineers, second paper is 30 days away/);await fits('exams, long name');
+ await page.locator('#examsMore').click();await page.getByRole('button',{name:'The date changed',exact:true}).click();await fits('exam date sheet');await page.keyboard.press('Escape');
  await page.evaluate(()=>openView('real'));await page.locator('#realActs .sky-primary').waitFor();await fits('real');
  await page.locator('#realPaper').fill('Mummy, I will be late tonight');await page.locator('#realActs .sky-primary').click();assert.equal(await page.locator('#realTitle').textContent(),'No sign that I know.');assert.equal(await page.locator('#realBelow').isVisible(),false);
  await page.getByRole('button',{name:'Another message'}).click();assert.equal(await page.evaluate(()=>document.activeElement.id),'realPaper');assert.equal(await page.locator('#realPaper').inputValue(),'');
