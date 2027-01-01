@@ -52,7 +52,7 @@ Your people, Calendar, Your week, Memory, Study, Mock tests, Mind maps, Family, 
 - **Family**: homes on dark hills. Only the person inside can light a window, so it is a gift and never a report. A dark window means only that nobody pressed. A refusal is never shown to the one who asked, and a kind thought is sent at most once a day. An invitation is written in the language of the person who will read it, and its link can open Swasthi in large, calm letters, so the first screen a grandparent sees is already theirs.
 - **Home**: a house at dusk. Each thing is a window, dim while nothing is needed and lit when its day comes. A place alone is enough; a date is optional.
 - **Health**: a constellation in the shape of a person. A star lights when its answer is known. A number is kept as measured and never called good or bad; the doctor does that. One screen hands everything over.
-- **Meetings**: lamps along a road. The next one stands closest.
+- **Meetings**: lamps along a road. The next one stands closest. What someone wants to ask or carry is kept as small lights that go out once it is done. For a doctor, an interview or an exam, Today asks the day before whether anything is written, and afterwards how it went.
 - **Account**: the person is the light in the middle and everything else goes around them. Leaving stands farthest away, and it is never hidden. Nothing here sells anything.
 - **The first words**: one sentence with three blanks, in the language the person picks, and one press to skip it.
 - **Today**: say it in one box, do one thing, then see the whole life as lights. A light is warm when something waits.

@@ -1,4 +1,5 @@
 """Meetings with a time, a place or link, and what was decided. Swasthi never contacts the other people."""
+import re
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from functools import wraps
@@ -10,7 +11,16 @@ import alerts
 from together import read_all, together
 
 LIMIT = 200
+ASKS = 20
+# Places people come back from with "I forgot to ask". Found by words in the name, on this server, by plain rules.
+KINDS = (('doctor', r'\bdoctors?\b|\bdr\b|\bclinic|\bhospital|\bdentist|\bcheck ?-?up|\bblood\b|\bdavakhan|ડૉક્ટર|ડોક્ટર|દવાખાન|હોસ્પિટલ|डॉक्टर|डाक्टर|अस्पताल|क्लिनिक'),
+         ('interview', r'\binterview|ઇન્ટરવ્યૂ|ઈન્ટરવ્યૂ|ઇન્ટરવ્યુ|ઈન્ટરવ્યુ|इंटरव्यू|साक्षात्कार'),
+         ('exam', r'\bexams?\b|\bexamination|\bviva\b|\btest\b|\bpariksha|પરીક્ષા|परीक्षा'))
 WEEK = timedelta(days=7)
+
+
+def kind_of(title):
+    return next((kind for kind, words in KINDS if re.search(words, title, re.I)), None)
 
 
 def around(row, now, zone):
@@ -54,7 +64,7 @@ def clean(data):
 
 def meeting_dict(row, now, zone):
     _, following = around(row, now, zone)
-    return {'id': row['id'], 'title': row['title'], 'place': row['place'], 'minutes': row['minutes'], 'repeats': row['repeats'],
+    return {'id': row['id'], 'title': row['title'], 'kind': kind_of(row['title']), 'place': row['place'], 'minutes': row['minutes'], 'repeats': row['repeats'],
             'remind_minutes': row['remind_minutes'], 'starts_at': (following or row['starts_at']).isoformat(), 'over': following is None}
 
 
@@ -135,10 +145,11 @@ def register(app, b):
                     schedule(cur, uid, row, now, zone)
                 conn.commit()
                 return jsonify(meeting=meeting_dict(row, now, zone)), 201
-            (notes, started, held_before), ahead = together(cur, lambda c: read_all(c, [('''SELECT n.*,m.title FROM meeting_notes n JOIN meetings m ON m.id=n.meeting_id
+            (notes, started, held_before, asks), ahead = together(cur, lambda c: read_all(c, [('''SELECT n.*,m.title FROM meeting_notes n JOIN meetings m ON m.id=n.meeting_id
                 WHERE n.user_id=%s ORDER BY n.held_at DESC,n.id DESC LIMIT 24''', (uid,)),
                 ('SELECT * FROM meetings WHERE user_id=%s AND starts_at<%s ORDER BY starts_at DESC LIMIT %s', (uid, now, LIMIT)),
-                ('SELECT meeting_id,held_at FROM meeting_notes WHERE user_id=%s', (uid,))]), lambda c: upcoming(c, uid, now, zone))
+                ('SELECT meeting_id,held_at FROM meeting_notes WHERE user_id=%s', (uid,)),
+                ('SELECT id,meeting_id,words,done_at FROM meeting_asks WHERE user_id=%s ORDER BY id', (uid,))]), lambda c: upcoming(c, uid, now, zone))
             past = [{'meeting_id': row['meeting_id'], 'title': row['title'], 'held_at': row['held_at'].isoformat(),
                      'note': row['note'], 'next_step': row['next_step'], 'open': False} for row in notes]
             # The latest finished occurrence can still be written down. It is asked about for two days, then only listed.
@@ -147,7 +158,15 @@ def register(app, b):
             past += [{'meeting_id': row['id'], 'title': row['title'], 'held_at': held.isoformat(), 'note': '', 'next_step': '',
                       'open': now - held < timedelta(days=2)} for row, held in ended if held and (row['id'], held) not in written]
             past.sort(key=lambda item: item['held_at'], reverse=True)
-            return jsonify(meetings=ahead, past=past[:24])
+            lists = {}
+            for row in asks:
+                lists.setdefault(row['meeting_id'], []).append({'id': row['id'], 'words': row['words'], 'done': row['done_at'] is not None})
+            for item in ahead:
+                item['asks'] = lists.get(item['id'], [])
+            past = past[:24]
+            for item in past:
+                item['asks'] = lists.get(item['meeting_id'], []) if item['open'] else []
+            return jsonify(meetings=ahead, past=past)
 
     @app.route('/api/meetings/<int:meeting_id>', methods=['PATCH', 'DELETE'])
     @private
@@ -203,5 +222,49 @@ def register(app, b):
             if added:
                 cur.execute('''INSERT INTO tasks(user_id,title,details,due_at,priority,completed,created_at,updated_at)
                     VALUES(%s,%s,'',NULL,'medium',FALSE,NOW(),NOW())''', (uid, step))
+            if row['repeats'] == 'weekly':
+                # What was asked is finished. What was not asked waits for next week.
+                cur.execute('DELETE FROM meeting_asks WHERE meeting_id=%s AND done_at IS NOT NULL', (meeting_id,))
             conn.commit()
         return jsonify(ok=True, task_added=added)
+
+    def ask_dict(row):
+        return {'id': row['id'], 'words': row['words'], 'done': row['done_at'] is not None}
+
+    @app.post('/api/meetings/<int:meeting_id>/asks')
+    @private
+    def add_ask(uid, meeting_id):
+        words = body().get('words')
+        words = ' '.join(words.split()) if isinstance(words, str) else ''
+        if not 1 <= len(words) <= 200:
+            raise ValueError('Write it in up to 200 characters.')
+        with db() as (conn, cur):
+            if not owned(cur, uid, meeting_id):
+                return missing()
+            cur.execute('SELECT COUNT(*) AS n FROM meeting_asks WHERE meeting_id=%s AND words<>%s', (meeting_id, words))
+            if cur.fetchone()['n'] >= ASKS:
+                raise ValueError('That is a full list. Finish or remove one first.')
+            # The same words twice, or a tap sent twice, stay one line.
+            cur.execute('''INSERT INTO meeting_asks(meeting_id,user_id,words) VALUES(%s,%s,%s)
+                ON CONFLICT(meeting_id,words) DO UPDATE SET done_at=NULL RETURNING *''', (meeting_id, uid, words))
+            row = cur.fetchone()
+            conn.commit()
+        return jsonify(ask=ask_dict(row)), 201
+
+    @app.route('/api/meetings/<int:meeting_id>/asks/<int:ask_id>', methods=['PUT', 'DELETE'])
+    @private
+    def change_ask(uid, meeting_id, ask_id):
+        with db() as (conn, cur):
+            if request.method == 'DELETE':
+                cur.execute('DELETE FROM meeting_asks WHERE id=%s AND meeting_id=%s AND user_id=%s RETURNING *', (ask_id, meeting_id, uid))
+            else:
+                done = body().get('done')
+                if type(done) is not bool:
+                    raise ValueError('Check the details.')
+                cur.execute('''UPDATE meeting_asks SET done_at=CASE WHEN %s THEN COALESCE(done_at,NOW()) END
+                    WHERE id=%s AND meeting_id=%s AND user_id=%s RETURNING *''', (done, ask_id, meeting_id, uid))
+            row = cur.fetchone()
+            if not row:
+                return missing()
+            conn.commit()
+        return jsonify(ask=ask_dict(row))
