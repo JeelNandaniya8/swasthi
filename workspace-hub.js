@@ -130,7 +130,7 @@
     for(const [key,value] of Object.entries(values||{}))text=text.replace('{'+key+'}',value);
     const [before,after]=text.split('{title}');line.append(document.createTextNode(before));
     if(after!==undefined){const title=node('b',item.title);title.setAttribute('data-user-content','');line.append(title,document.createTextNode(after))}
-    if(item){line.type='button';line.classList.add('day-moment',item.kind);line.onclick=()=>item.kind==='task'||item.kind==='exam'?openItem({kind:item.kind,id:item.id}):state.openView({bill:'bills',person:'people',meeting:'meetings',family:'family'}[item.kind]||'reminders')}
+    if(item){line.type='button';line.classList.add('day-moment',item.kind);line.onclick=()=>item.kind==='task'||item.kind==='exam'?openItem({kind:item.kind,id:item.id}):state.openView({bill:'bills',festival:'calendar',person:'people',meeting:'meetings',family:'family'}[item.kind]||'reminders')}
     return line;
   }
   // A star keeps its place for as long as its task stays finished. Stars that would sit behind words step back.
@@ -200,6 +200,8 @@
     const owed=looking===null?(data.bills||[]).filter(item=>item.days<=0):[];
     if(owed.length>1){const line=briefLine('{count} bills need paying.',{kind:'bill'},{count:owed.length});line.setAttribute('data-user-content','');lines.push(line)}
     else if(owed.length)lines.push(briefLine(owed[0].days<0?'{title} is past its due date.':'{title} is due today.',{...owed[0],kind:'bill'}));
+    // A day the whole street keeps is said on the day, and on the day before it, when there is still time.
+    if(looking===null&&window.SwasthiFestivals){const F=window.SwasthiFestivals,today=clock().date(),next=new Date(Date.parse(today)+864e5).toISOString().slice(0,10),say=day=>new Intl.ListFormat((document.documentElement.lang||'en')+'-IN').format(F.on(day).map(item=>F.named(item,document.documentElement.lang)));for(const [day,words] of [[today,'Today is {title}.'],[next,'Tomorrow is {title}.']])if(say(day)){lines.push(briefLine(words,{kind:'festival',title:say(day)}));break}}
     const close=(data.people||[]).find(person=>person.due);
     if(looking===null&&close&&minute>=(close.birthday?360:480)&&minute<1290)lines.push(briefLine(close.birthday?'It is {title}’s birthday today.':'Talk to {title} today?',{id:close.id,title:close.name,kind:'person'}));
     if(looking===null&&data.family?.thoughts){const line=briefLine('Someone in your family is thinking of you.',{kind:'family'});lines.push(line)}

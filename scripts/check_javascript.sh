@@ -52,6 +52,8 @@ node tests/chat_actions.cjs
 node --check account-clock.js
 node --check care-words.js
 node --check bank-words.js
+node --check festivals.js
+node tests/festivals.cjs
 node --check get.js
 node tests/bank_words.cjs
 node --check chat-keep.js
