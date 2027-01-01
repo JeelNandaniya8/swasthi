@@ -54,7 +54,9 @@
   function missed(text){
     const said=WHEN_AWAY.exec(text),left=text.replace(WHEN_AWAY,' ').replace(/\s+/g,' ').trim();
     for(const [one,past] of AWAY){const hit=one.exec(left);if(!hit||/^there|^no /u.test(one.source.slice(4,9))&&!said)continue;
-      const words=hit[1].split(' ').filter(item=>!SMALL.has(item)&&!/^\d/.test(item)).map(item=>item.replace(/(?<=[\p{L}\p{M}]{2})(?:વાળા|વાળી)$/u,''));
+      // "Three days off at college" is not about one who comes here.
+      if(/\d|(?:^| )(?:ma|mein|માં|में)(?: |$)|માં(?: |$)/u.test(hit[1]))return null;
+      const words=hit[1].split(' ').filter(item=>!SMALL.has(item)).map(item=>item.replace(/(?<=[\p{L}\p{M}]{2})(?:વાળા|વાળી)$/u,''));
       // "Kale" is yesterday for what did not happen and tomorrow for what will not.
       return words.length&&words.length<5?{kind:'away',words,shift:!said||/^(?:today|aaje|aaj|aje|this|આજ|आज)/u.test(said[1])?0:/^(?:yesterday|gai|ગઈ)/u.test(said[1])?-1:/^(?:tomorrow|aavti|આવતી)/u.test(said[1])?1:past||-1}:null}
     return null;

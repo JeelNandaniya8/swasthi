@@ -83,6 +83,20 @@ def test_questions_are_answered_from_what_was_written(db_app):
     assert ask(c, 'waiting') == {'about': 'waiting', 'many': 1, 'items': [{'title': 'Fill the form', 'at': None}]}
 
 
+def test_what_was_eaten_is_told_by_the_day(db_app):
+    _, c, _ = db_app
+    today = datetime.now(ZONE).date()
+    yesterday = (today - timedelta(days=1)).isoformat()
+    assert ask(c, 'ate', **{'from': yesterday}) == {'about': 'ate', 'day': yesterday, 'items': []}
+    made(c, '/api/food', dishes=[{'name': 'Khichdi'}])
+    dish, = c.get('/api/food').json['dishes']
+    for meal in ('evening', 'morning'):
+        assert c.post(f"/api/food/{dish['id']}/eaten", json={'on': yesterday, 'meal': meal}).status_code == 200
+    assert ask(c, 'ate', **{'from': yesterday})['items'] == [{'title': 'Khichdi', 'meal': 'morning'}, {'title': 'Khichdi', 'meal': 'evening'}]
+    assert ask(c, 'ate', **{'from': today.isoformat()})['items'] == []
+    assert c.get('/api/answer', query_string={'about': 'ate', 'from': (today + timedelta(days=1)).isoformat()}).status_code == 400
+
+
 def test_a_day_that_is_over_is_told_from_what_was_written(db_app):
     _, c, _ = db_app
     today = datetime.now(ZONE).date()
