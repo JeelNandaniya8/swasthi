@@ -24,6 +24,8 @@ def test_preferences_are_owned_validated_exported_and_csrf_protected(db_app):
     r=c.patch('/api/workspace/preferences',json=body);assert r.status_code==200,r.json
     assert r.json['preferences']['language']=='gu'
     assert c.get('/api/me').json['user']['language']=='gu'
+    # A tool that is not set up on this server is not offered as a door.
+    assert c.get('/api/me').json['tools']=={'medication':False,'classroom':False}
     assert c.patch('/api/workspace/preferences',json={'timezone':'nonsense'}).status_code==400
     assert c.patch('/api/workspace/preferences',json=body,headers={'X-CSRF-Token':''}).status_code==403
     exported=c.get('/api/export-data');assert exported.status_code==200
