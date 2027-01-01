@@ -133,7 +133,7 @@ function drawMaps(){
   const ground=(row,x)=>front-row*gap+Math.sin(x/width*2.3+row*2.1)*(phone?8:16);
   mapSky.lights($('mindmapsHistoryList'),maps.map((map,n)=>{const row=Math.floor(n/across),many=Math.min(across,maps.length-row*across),x=width/2+(n%across-(many-1)/2)*cell;return {key:map.id,x,y:ground(row,x)-76,w,name:map.topic,line:map.created_at?mapDay(map):'',cls:'tree',vars:{'--near':'0'}}}),id=>loadSavedMindmap(id));
   $('mapHills').setAttribute('viewBox',`0 0 ${width} ${height}`);
-  $('mapHills').innerHTML=Array.from({length:used},(_,n)=>{const row=used-1-n;let edge='';for(let x=-1600;x<=width+1600;x+=20)edge+=`L${x} ${ground(row,x).toFixed(1)}`;return `<path style="--depth:${(1-row*.3).toFixed(2)}" d="M-1600 ${height+400}${edge}V${height+400}Z"/>`}).join('');
+  $('mapHills').innerHTML=Array.from({length:used},(_,n)=>{const row=used-1-n;let edge='';for(let x=-1600;x<=width+1600;x+=20)edge+=`L${x} ${ground(row,x).toFixed(1)}`;return `<path style="--depth:${(1-row*.3).toFixed(2)}" d="M-1600 ${height+400}${edge}V${height+400}Z"/>`}).join('')+(maps.length?'':`<g class="hint-of" transform="translate(${(width/2-75).toFixed(0)} ${(ground(0,width/2)-143).toFixed(0)}) scale(1.5)">${mapTree(8).match(/<g>.*<\/g>/)[0]}</g>`);
   for(const button of $('mindmapsHistoryList').querySelectorAll('.tree'))if(!button.querySelector('svg'))button.firstChild.innerHTML=mapTree(Number(button.dataset.key));
 }
 function mapDay(map){return new Intl.DateTimeFormat((document.documentElement.lang||'en')+'-IN',{timeZone:window.SaathiClock?.zone?.()||undefined,day:'numeric',month:'long'}).format(new Date(map.created_at))}

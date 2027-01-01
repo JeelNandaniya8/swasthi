@@ -1923,5 +1923,6 @@ window.SaathiI18n.register({
   "Check the two times. Getting up comes after lying down, within one day.": "બંને સમય જુઓ. ઊઠવાનું સૂવા પછી અને એક દિવસની અંદર હોય.",
   "Another night is already written for these hours.": "આ કલાકો માટે બીજી રાત લખેલી છે.",
   "Three short nights in a row. Tonight can begin a little earlier.": "સળંગ ત્રણ રાત ઓછી ઊંઘ. આજની રાત થોડી વહેલી શરૂ થઈ શકે.",
-  "See your nights": "તમારી રાતો જુઓ"
+  "See your nights": "તમારી રાતો જુઓ",
+  "Note down {title}": "{title} ની નોંધ લખો"
 });

@@ -65,7 +65,7 @@
   }
   function list(){
     const groups=new Map();for(const item of data.moments){const key=month(item.day);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(item)}
-    $('momentsRows').replaceChildren(...[...groups].map(([name,items])=>{const box=el('section'),all=el('ul');box.append(el('h3',name),all);for(const item of items){const entry=el('li'),row=el('button',null,'sky-row');row.type='button';row.append(own(el('b',item.words)),el('span',new Intl.DateTimeFormat(lang()+'-IN',{timeZone:'UTC',day:'numeric',month:'long'}).format(new Date(item.day))));row.onclick=()=>{read(item);$('momentsSky').scrollIntoView()};entry.append(row);all.append(entry)}return box}));
+    $('momentsRows').replaceChildren(...[...groups].map(([name,items])=>{const box=el('section'),all=el('ul');box.append(el('h2',name),all);for(const item of items){const entry=el('li'),row=el('button',null,'sky-row');row.type='button';row.append(own(el('b',item.words)),el('span',new Intl.DateTimeFormat(lang()+'-IN',{timeZone:'UTC',day:'numeric',month:'long'}).format(new Date(item.day))));row.onclick=()=>{read(item);$('momentsSky').scrollIntoView()};entry.append(row);all.append(entry)}return box}));
     $('momentsBelow').hidden=!data.moments.length;$('momentsOlder').hidden=!data.more;
   }
   function render(value){

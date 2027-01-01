@@ -24,6 +24,8 @@ function testLine(test){return test.score!=null?testSay('{known} of {total}',{kn
 function drawTests(){
   const stage=$('testStage'),width=stage.clientWidth,height=stage.clientHeight;if(!width)return;
   const phone=width<560,across=phone?2:3,rows=Math.max(1,Math.min(3,Math.floor((height-(phone?40:110))/136))),tests=(state.mockTests||[]).slice(0,across*rows),cell=width/across,w=Math.min(cell-10,180),step=Math.min(176,(height-(phone?40:110))/rows),lead=Math.max(28,(height-(phone?20:90)-step*Math.ceil(tests.length/across))/2);
+  // Before the first test, the ring that is waiting to be lit.
+  const hint=$('testHint');hint.hidden=!!tests.length;if(!tests.length&&!hint.firstChild)hint.innerHTML=testStars(7,0,150);
   testSky.lights($('testList'),tests.map((test,n)=>({key:test.id,x:cell*(n%across+.5),y:lead+step*Math.floor(n/across)+(n%across%2?phone?0:22:0),w,name:test.topic,line:testLine(test),chosen:test.id===state.mockChosen,cls:'ring',vars:{'--near':'0'}})),id=>{state.mockChosen=id;renderMockTestHistory(false);testSky.focus($('testTitle'),$('testSky'))});
   for(const button of $('testList').querySelectorAll('.ring')){const test=tests.find(item=>String(item.id)===button.dataset.key),mark=testCount(test)+'/'+(test.score??0);if(button.dataset.mark!==mark){button.dataset.mark=mark;button.firstChild.innerHTML=testStars(testCount(test),test.score??0)}}
 }

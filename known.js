@@ -18,7 +18,7 @@
       return {key:memory.id,x,y,w,name:memory.label,line:memory.active?'':t('Asleep'),chosen:memory.id===chosen,cls:'firefly'+(memory.active?'':' asleep'),vars:{'--beat':(5+spread(memory.id)*4).toFixed(1)+'s','--late':(-spread(memory.id*2.3)*8).toFixed(1)+'s'}};
     }),pick);
     let grass='';for(let x=-1600;x<width+1600;x+=7){const tall=16+spread(x*1.7)*(phone?34:52),lean=(spread(x*.9)-.5)*22;grass+=`M${x} ${height+90}L${x+1} ${height-22}Q${(x+lean*.3).toFixed(1)} ${(height-22-tall*.6).toFixed(1)} ${(x+lean).toFixed(1)} ${(height-22-tall).toFixed(1)}Q${(x+5+lean*.3).toFixed(1)} ${(height-22-tall*.5).toFixed(1)} ${x+6} ${height-22}L${x+8} ${height+90}Z`}
-    const field=$('knownGrass');field.setAttribute('viewBox',`0 0 ${width} ${height}`);field.innerHTML=`<path d="${grass}"/>`;
+    const field=$('knownGrass');field.setAttribute('viewBox',`0 0 ${width} ${height}`);field.innerHTML=`<path d="${grass}"/>`+(all().length?'':`<circle class="hint-glow" cx="${width/2}" cy="${height-(phone?118:150)}" r="44"/><circle class="hint-fly" cx="${width/2}" cy="${height-(phone?118:150)}" r="5"/>`);
   }
   async function change(memory,values){const data=await api('/api/memories/'+memory.id,{method:'PATCH',body:JSON.stringify(values)});state.memories=all().map(item=>item.id===memory.id?data.memory:item);render();$('knownTitle').focus()}
   async function release(memory){
