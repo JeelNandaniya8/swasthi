@@ -936,6 +936,8 @@ html[data-view="simple"] .workspace-polish.study-desk .back-to-today:not([hidden
 .family-choice b { display: block; font-size: calc(21px*var(--text,1)); font-weight: 500; } .family-choice small { display: block; color: #b9ced9; font-size: calc(17px*var(--text,1)); line-height: 1.35; }
 #familyRows { padding: 26px 0; } .workspace-polish.study-desk #familyRows h3 { margin: 18px 0 4px; color: #ffe0a3; font-size: calc(19px*var(--text,1)); font-weight: 500; } .family-quiet { color: #cfdfe7; }
 .workspace-polish.study-desk .sky-sentence #familyEmail { width: 11em; max-width: 100%; } .workspace-polish.study-desk .sky-sentence #familyWords { width: 13em; max-width: 100%; }
+.family-note { margin: 20px 0 8px; padding: 2px 0 2px 20px; border-left: 3px solid #ffd588; color: #e6eef3; font-size: calc(20px*var(--text,1)); line-height: 1.55; overflow-wrap: anywhere; }
+.workspace-polish.study-desk .sky-sentence :is(#familyTongue,#familyOpens) { max-width: 100%; }
 @media (forced-colors:active) { .workspace-polish.study-desk .family-choice input { appearance: auto; } }
 @media (min-width:781px) { .light.hearth i { height: 62px; } .light.hearth i::before { width: 58px; height: 54px; background-size: 17px 18px; } .light.hearth.mine i { height: 84px; } .light.hearth.mine i::before { width: 90px; height: 80px; background-size: 25px 27px; } }
 @media (max-width:780px) { .sky-page[data-scene="family"] .sky-stage { min-height: 460px; } }

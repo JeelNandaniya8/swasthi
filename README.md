@@ -52,7 +52,7 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 - **Study.** Ask about a photo or a PDF and get answers tied to its pages. Make mock tests, mind maps and flashcards. What you missed comes back when it is time, one question at a time.
 - **Calendar.** A month of real moons. A day turns gold when something is waiting there, whether it is a task, a meeting, a bill, a birthday or an exam.
 - **Your week.** A look back without a score. Each finished thing is a star you can press, and one line about the week can go into your journal.
-- **Family.** One press says "I am well" and a light comes on in the window that your family sees. Each person chooses what the other can see. No location, no last seen, no tracking.
+- **Family.** One press says "I am well" and a light comes on in the window that your family sees. Each person chooses what the other can see. Invite a parent in their own language, and Swasthi opens for them in large letters. No location, no last seen, no tracking.
 - **Home.** Where the passport is, when the gas is due, when a warranty ends. Each thing is a window in a house at dusk that lights as its day comes near.
 - **Health.** Write "BP 130/85" or "sugar 142 after lunch" and it is kept beside your blood group, allergies and medicines. Swasthi never says whether a number is good or bad. That is the doctor's work.
 - **The small things.** At most once a day, Swasthi says one thing it noticed in what you wrote: three late nights, a full tomorrow, a year since a journal page. Plain rules, no AI, and "Not now" is always there.
