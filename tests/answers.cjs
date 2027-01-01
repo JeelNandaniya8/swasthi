@@ -67,6 +67,7 @@ for(const text of ['how to write an application','leave application kyare aapvan
 for(const [text,want] of [['gadi ketla km chali',{about:'care',kind:'km',words:['gadi']}],['ghar ma shu bagdyu che',{about:'care',kind:'broken',words:[]}],['what is broken',{about:'care',kind:'broken',words:[]}],['bike ni service kyare karavi hati',{about:'last',words:['bike','service']}]])assert.deepEqual(ask(text),want,text);
 assert.notEqual(ask('aaje ketla km chalyo')?.about,'care');
 for(const [text,words] of [['Ramesh e ketlo chandlo aapyo hato',['ramesh']],["how much did we give at Priya's wedding",['priya']],['રમેશભાઈએ કેટલો ચાંદલો આપ્યો હતો?',['રમેશભાઈ']]])assert.deepEqual(ask(text),{about:'gift',words},text);
+for(const [text,kind] of [['bore thay che',''],['what should I read','read'],['shu joi e aaje','watch'],['free time ma shu karu','']])assert.deepEqual(ask(text),{about:'someday',kind},text);
 for(const text of ['bazaar thi shu lavvanu che','what do I need to buy?','shopping list','બજારમાંથી શું લાવવાનું છે?','मुझे क्या लाना है'])assert.deepEqual(ask(text),{about:'bring'},text);
 for(const text of ['what gift should I buy for mom','chandlo ketlo aapvu'])assert.notEqual(ask(text)?.about,'gift',text);
 console.log('PASS questions: money, lending, people, days, health and sleep in English, Gujarati and Hindi');

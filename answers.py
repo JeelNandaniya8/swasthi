@@ -19,6 +19,7 @@ import applications
 import gifts
 import trips
 import supplies
+import someday
 import bring
 import water
 import week
@@ -26,7 +27,7 @@ from together import read_all
 from workspace_hub import other_names, search_pattern
 
 READINGS = ('pressure', 'sugar', 'weight', 'temperature', 'oxygen')
-DEEDS = ('off', 'move', 'out', 'away', 'paid', 'talked', 'more', 'ate', 'back', 'finished', 'eased')
+DEEDS = ('off', 'move', 'out', 'away', 'paid', 'talked', 'more', 'ate', 'back', 'finished', 'lived', 'eased')
 COMING = ('plan', 'bill', 'birthday', 'exam', 'meeting', 'class', 'supply')
 WIDEST = timedelta(days=366)
 SHOWN = 4
@@ -246,6 +247,13 @@ def done(cur, uid, words, ask, now, zone):
         said, values = named('words', words)
         cur.execute(f'SELECT id,words FROM body_aches WHERE user_id=%s AND ended_on IS NULL{said} ORDER BY began_on DESC,id DESC LIMIT 6', (uid, *values))
         rows = [{'id': row['id'], 'title': row['words']} for row in cur.fetchall()]
+    elif kind == 'lived':
+        title, values = named('title', words)
+        cur.execute(f"SELECT id,title,lived_on FROM someday WHERE user_id=%s AND (lived_on IS NULL OR lived_on=%s){title} ORDER BY lived_on NULLS FIRST,id LIMIT 6", (uid, today, *values))
+        rows = [{'id': row['id'], 'title': row['title'], 'of': 'wish', 'already': bool(row['lived_on'])} for row in cur.fetchall()]
+        if not rows:
+            cur.execute(f'SELECT id,title FROM tasks WHERE user_id=%s AND NOT completed{title} ORDER BY due_at NULLS LAST,id LIMIT 6', (uid, *values))
+            rows = [{'id': row['id'], 'title': row['title'], 'of': 'task'} for row in cur.fetchall()]
     else:
         # A thing to do once, something the house needs again, or a habit that has no moon yet today.
         title, values = named('title', words)
@@ -455,7 +463,14 @@ def to_bring(cur, uid, words, ask, now, zone):
     return {'items': [{'title': one['name'], 'amount': one['amount']} for one in bring.waiting(cur, uid)]}
 
 
-ANSWERS = {'bring': to_bring, 'care': cared, 'gift': given, 'chance': chances, 'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
+def one_day(cur, uid, words, ask, now, zone):
+    """Something for a free evening. By chance, so the answer is not always the same."""
+    kind = ask.get('kind') if ask.get('kind') in someday.KINDS else None
+    cur.execute('SELECT id,kind,title,told_by FROM someday WHERE user_id=%s AND lived_on IS NULL AND (%s::text IS NULL OR kind=%s) ORDER BY random() LIMIT 3', (uid, kind, kind))
+    return {'items': [dict(row) for row in cur.fetchall()]}
+
+
+ANSWERS = {'someday': one_day, 'bring': to_bring, 'care': cared, 'gift': given, 'chance': chances, 'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
 
 
 def register(app, b):
