@@ -127,6 +127,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          cache: gradle
 
       # Signed for testing only: the real key is never on GitHub.
       - name: Build, test and check the app

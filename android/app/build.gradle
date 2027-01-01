@@ -45,3 +45,17 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.16'
 }
+
+// The pretend phone the tests run on is fetched by Gradle, which tries again when a download fails.
+configurations { pretendPhone }
+dependencies { pretendPhone('org.robolectric:android-all-instrumented:15-robolectric-13954326-i7') { transitive = false } }
+def fetchPhone = tasks.register('fetchPhone', Sync) {
+    from configurations.pretendPhone
+    into layout.buildDirectory.dir('phone')
+}
+tasks.withType(Test).configureEach {
+    dependsOn fetchPhone
+    systemProperty 'robolectric.offline', 'true'
+    systemProperty 'robolectric.dependency.dir', layout.buildDirectory.dir('phone').get().asFile.path
+    testLogging { exceptionFormat = 'full'; events 'failed' }
+}
