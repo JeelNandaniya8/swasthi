@@ -64,6 +64,7 @@ import dreams
 import answers
 import food
 import supplies
+import water
 import moments
 import stories
 import home_keys
@@ -4671,20 +4672,22 @@ def habits():
         rows = cur.fetchall()
         cur.execute(
             """
-            SELECT habit_id, entry_date FROM habit_entries
+            SELECT habit_id, entry_date, times FROM habit_entries
             WHERE user_id = %s AND entry_date >= %s
             ORDER BY entry_date DESC
             """,
             (user_id, today - timedelta(days=370)),
         )
-        dates_by_habit = {}
+        dates_by_habit, times_today = {}, {}
         for entry in cur.fetchall():
+            if entry["entry_date"] == today:
+                times_today[entry["habit_id"]] = entry["times"]
             dates_by_habit.setdefault(entry["habit_id"], []).append(entry["entry_date"])
         cur.close()
         conn.close()
         return jsonify({
             "date": today.isoformat(),
-            "habits": [habit_to_dict(row, dates_by_habit.get(row["id"], ()), today) for row in rows],
+            "habits": [{**habit_to_dict(row, dates_by_habit.get(row["id"], ()), today), "times_today": times_today.get(row["id"], 0)} for row in rows],
         })
 
     data = request.get_json(force=True, silent=True) or {}
@@ -5978,6 +5981,7 @@ dreams.register(app, globals())
 food.register(app, globals())
 supplies.register(app, globals())
 answers.register(app, globals())
+water.register(app, globals())
 moments.register(app, globals())
 stories.register(app, globals())
 home_keys.register(app, globals())

@@ -42,11 +42,16 @@
   // The last words of a day and the first of the next one. They begin and end the night on the Sleep page.
   const NIGHT=/^(?:(?:ok |chalo |hu |hve |have |ab |main |mai |હું |હવે |ચાલો |अब |मैं )*(?:su jau|su jav|suva jau|suva jav|sui jau|sone ja (?:raha|rahi)|so (?:raha|rahi)|સૂઈ જાઉં|સુઈ જાઉં|સૂવા જાઉં|સુવા જાઉં|सोने जा (?:रहा|रही)|सो (?:रहा|रही))(?: (?:chu|chhu|hu|hoon|hun|છું|हूँ|हूं))?|good ?night|gn|shubh ra+t(?:ri|ree)?|(?:i am |i’m |i'm |im )?(?:going|off) to (?:sleep|bed)|શુભ રાત્રિ|શુભ રાત્રી|शुभ रात्रि)(?: swasthi)?$/u,
     UP=/^(?:(?:hu |me |main |mai |હું |मैं )?(?:uthi gay[aiou]|uthi gai|jagi gay[aiou]|jagi gai|uth gay[aei]|jag gay[aei]|ઊઠી ગય[ોી]|ઊઠી ગઈ|ઉઠી ગયો|ઉઠી ગઈ|જાગી ગયો|જાગી ગઈ|उठ गया|उठ गई|जाग गया|जाग गई)(?: (?:chu|chhu|hu|hoon|છું|हूँ|हूं))?|i(?: am|’m|'m) (?:up|awake)|i woke up|just woke up)(?: swasthi)?$/u;
+  // A glass of water, however often it is said. Water for the plants is not meant.
+  const MANY={a:1,one:1,ek:1,two:2,be:2,do:2,three:3,tran:3,teen:3,four:4,char:4,chaar:4,five:5,panch:5,paanch:5,એક:1,બે:2,ત્રણ:3,ચાર:4,પાંચ:5,एक:1,दो:2,तीन:3,चार:4,पाँच:5,पांच:5},HOW='(?:(\\d{1,2}|'+Object.keys(MANY).join('|')+') )?(?:(?:more|biju|bija|aur|બીજું|બીજા|और) )?',GLASS='(?:glass(?:es)?|gilas|galas|ગ્લાસ|ગિલાસ|गिलास|ग्लास)',SIP='(?:pidh[aiou](?: (?:che|chhe))?|pi+dh[aiou]|pi+ lidh[aiou]|piy[aeou]|pi+ liy[ae]|પીધું|પીધુ|પીધા|પીધો|પી લીધું|पिया|पिये|पिए|पी लिया)',AQUA='(?:water|paa?ni|પાણી|पानी)',
+    DRANK=[new RegExp('^(?:(?:me|maine|hamna|aaje|aaj|મેં|હમણાં|આજે|मैंने|आज) )*'+HOW+'(?:'+GLASS+' )?'+AQUA+' '+SIP+'$','u'),new RegExp('^(?:(?:me|maine|મેં|मैंने) )?'+AQUA+' (?:(?:na|nu|no|ke|ka|ના|નો|के|का) )?'+HOW+GLASS+' '+SIP+'$','u'),new RegExp('^(?:i |i have |i just |just )?(?:drank|had|drunk) '+HOW+'(?:'+GLASS+' (?:of )?)?'+AQUA+'(?: (?:now|just now|today))?$','u')];
+  function drank(text){for(const one of DRANK){const hit=one.exec(text);if(hit){const many=hit[1]?MANY[hit[1]]||Number(hit[1]):1;return many>=1&&many<=20?{kind:'drank',words:[],amount:String(many)}:null}}return null}
   /** What someone says they have done: {kind, words, amount}, or null when it is not that. */
   function did(raw){
     if(/[?\n¶]/.test(raw))return null;
     const text=digits(String(raw)).toLocaleLowerCase().replace(/(\d),(?=\d{2,3})/g,'$1').replace(/[₹"“”]/g,' ₹ ').replace(/[.,!।;:]+(?= |$)/gu,' ').replace(/[’']s(?![\p{L}])/gu,'').replace(/\s+/g,' ').trim();
     const bed=text&&(NIGHT.test(text)?'night':UP.test(text)?'morning':'');if(bed)return {kind:bed,words:[]};
+    const sip=text&&drank(text);if(sip)return sip;
     if(!text||text.split(' ').length>10||NOT.test(text)||OTHER.test(text))return null;
     // A dream that came, a thing about to run out and milk that has run out are not work that was done.
     if(/(?:^| )(?:sapn[aou]|swapna|સપનું|सपना|thav?a+ aa?v[^ ]*|periods?|masik|maasik|hone wal[^ ]*|થવા આવ[^ ]*|होने वाल[^ ]*)(?= |$)/u.test(text))return null;
@@ -79,7 +84,7 @@
   const t=value=>window.SaathiI18n?.t(value)||value,fill=(text,values)=>Object.entries(values).reduce((line,[key,value])=>line.replaceAll('{'+key+'}',value),t(text));
   const lang=()=>document.documentElement.lang||'en',rupees=value=>new Intl.NumberFormat(lang()+'-IN',{style:'currency',currency:'INR',minimumFractionDigits:Number(value)%1?2:0}).format(value);
   const date=day=>window.SaathiClock.say(day+'T00:00Z',{weekday:'long',day:'numeric',month:'long'},'UTC');
-  const PAGE={paid:['bills','Bills'],talked:['people','Your people'],more:['supplies','What runs out'],out:['supplies','What runs out'],ate:['food','Food'],back:['debts','Lent and borrowed'],finished:['tasks','Planner'],eased:['body','Health']},OF={thing:['home','Home'],habit:['habits','Habits']},place=(deed,item)=>OF[item?.of]||PAGE[deed.kind];
+  const PAGE={paid:['bills','Bills'],talked:['people','Your people'],more:['supplies','What runs out'],out:['supplies','What runs out'],ate:['food','Food'],back:['debts','Lent and borrowed'],finished:['tasks','Planner'],eased:['body','Health'],drank:['habits','Habits']},OF={thing:['home','Home'],habit:['habits','Habits']},place=(deed,item)=>OF[item?.of]||PAGE[deed.kind];
   const ALREADY={out:'{title} is already marked as run out.',paid:'{title} is already marked as paid.',talked:'Your talk with {title} is already written for today.',ate:'{title} is already written for today.',finished:'{title} was already done today.'};
   const lasted=days=>t(days===1?'It was there for 1 day.':'It was there for {count} days.').replace('{count}',new Intl.NumberFormat(lang()+'-IN').format(days));
   const node=(tag,text,name)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(name)el.className=name;return el};
@@ -92,6 +97,7 @@
       const clock=window.SaathiClock.input(new Date()),hour=Number(clock.slice(11,13)),meal={on:clock.slice(0,10),meal:hour<11?'morning':hour<17?'noon':'evening'};
       return {now:send('/api/food/'+item.id+'/eaten','POST',meal),undo:()=>send('/api/food/'+item.id+'/eaten','DELETE',meal),line:()=>fill('{title} is written for today.',{title:item.title}),more:()=>[]};
     }
+    if(deed.kind==='drank'){const many=Number(deed.amount),glasses=(text,value)=>fill(value===1?text[0]:text[1],{count:new Intl.NumberFormat(lang()+'-IN').format(value)});return {now:send('/api/water','POST',{glasses:many,name:item.title}),undo:()=>send('/api/water','POST',{glasses:-many}),line:()=>glasses(['One glass of water is written.','{count} glasses of water are written.'],many),more:got=>got.today>many?[glasses(['1 glass so far today.','{count} glasses so far today.'],got.today)]:[]}}
     if(deed.kind==='eased')return {now:send('/api/body/aches/'+item.id,'PUT',{ended:true}),undo:()=>send('/api/body/aches/'+item.id,'PUT',{ended:false}),line:()=>fill('{title}: it stopped today.',{title:item.title}),more:got=>[lasted(got.ache.days)]};
     if(deed.kind==='more'){
       const added=Number(deed.amount)>0?deed.amount:item.bought;
@@ -119,7 +125,7 @@
     box.replaceChildren(asked,line,...(more.length?[list]:[]),row);box.hidden=false;line.focus({preventScroll:true});box.scrollIntoView({block:'nearest',behavior:window.SaathiSky?.calm.matches?'auto':'smooth'});
     const voice=aloud&&window.SaathiHub?.voice?.();if(voice){const words=new SpeechSynthesisUtterance([text,...more].join(' \n'));words.voice=voice;words.lang=voice.lang;words.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(words)}
   };
-  const look=async(deed,api)=>{if(['night','morning'].includes(deed.kind))return [];const query=new URLSearchParams({about:'done',kind:deed.kind});if(deed.words.length)query.set('words',deed.words.join(' '));return (await api('/api/answer?'+query)).items};
+  const look=async(deed,api)=>{if(['night','morning'].includes(deed.kind))return [];if(deed.kind==='drank')return [{title:t('Drink water')}];const query=new URLSearchParams({about:'done',kind:deed.kind});if(deed.words.length)query.set('words',deed.words.join(' '));return (await api('/api/answer?'+query)).items};
   /** "Su jau chu" begins the night and "uthi gayo" ends it. Said at noon, or with no night begun, it is only answered kindly. */
   async function bed(deed,said,tools){
     const {api,changed}=tools,draw=drawer(said,tools),now=new Date(),hour=Number(window.SaathiClock.input(now).slice(11,13)),going=(await api('/api/sleep')).nights.find(item=>!item.woke_at),hours=going?(now-Date.parse(going.slept_at))/36e5:0;

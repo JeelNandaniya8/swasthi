@@ -81,7 +81,7 @@
   const rhythm=value=>t({daily:'every day',weekdays:'on weekdays',weekly:'once a week'}[value]);
   function habitItem(habit){
     const item=el('li',null,'moon-row'+(habit.active?'':' resting')),copy=el('div',null,'moon-copy'),moons=el('div',null,'moons'),done=new Set(habit.recent_dates),base=Date.parse(localDate()+'T00:00Z');
-    copy.append(own(el('b',habit.name)),el('span',habit.active?rhythm(habit.frequency):t('Paused')));
+    copy.append(own(el('b',habit.name)),el('span',!habit.active?t('Paused'):habit.completed_today&&habit.times_today>1?t('{count} times today').replace('{count}',new Intl.NumberFormat(lang()+'-IN').format(habit.times_today)):rhythm(habit.frequency)));
     for(let back=6;back>0;back--){const day=new Date(base-back*864e5),moon=el('i',null,done.has(day.toISOString().slice(0,10))?'moon full':'moon');moon.dataset.day=new Intl.DateTimeFormat(lang(),{timeZone:'UTC',weekday:'narrow'}).format(day);moons.append(moon)}
     const now=el('button',null,'moon now'+(habit.completed_today?' full':''));now.type='button';now.dataset.day=t('Today');now.setAttribute('aria-pressed',String(habit.completed_today));now.setAttribute('aria-label',t('Done today')+': '+habit.name);now.disabled=!habit.active;now.onclick=()=>toggleHabitToday(habit);
     const seen=[...moons.children].filter(node=>node.classList.contains('full')).length+(habit.completed_today?1:0);moons.setAttribute('role','group');moons.setAttribute('aria-label',t('{count} of the last 7 days').replace('{count}',seen));moons.append(now);

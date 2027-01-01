@@ -207,3 +207,47 @@ def test_the_day_something_was_last_done(db_app):
     assert ask(c, 'last', words='khichdi')['items'] == []
     assert c.post(f"/api/food/{dish['id']}/eaten", json={'on': today, 'meal': 'evening'}).status_code == 200
     assert ask(c, 'last', words='ખીચડી')['items'] == [{'title': 'Khichdi', 'day': today, 'days': 0}]
+
+
+def test_water_habits_numbers_and_what_took_the_most(db_app):
+    _, c, db = db_app
+    today = datetime.now(ZONE).date()
+    day = lambda n: (today + timedelta(days=n)).isoformat()
+    span = {'from': day(-6), 'to': day(0)}
+    assert ask(c, 'water') == {'about': 'water', 'today': 0, 'days': []}
+    c.post('/api/habits', json={'name': 'Water the roses', 'frequency': 'daily'})
+    c.post('/api/habits', json={'name': 'Water the plants', 'frequency': 'daily'})
+    assert c.post('/api/water', json={'glasses': 2, 'name': 'Pani'}).json == {'today': 2}
+    assert c.post('/api/water', json={'glasses': 1}).json == {'today': 3}
+    assert ask(c, 'water')['today'] == 3
+    habits = {one['name']: one for one in c.get(f'/api/habits?date={day(0)}').json['habits']}
+    assert habits['Pani']['times_today'] == 3 and not habits['Water the plants']['completed_today']
+    got = ask(c, 'times', words='pani', **span)['items']
+    assert [(one['title'], one['many'], one['day']) for one in got][0] == ('Pani', 1, day(0))
+    assert c.post('/api/water', json={'glasses': -3}).json == {'today': 0} and ask(c, 'water')['today'] == 0
+    for wrong in (0, 21, '2', None, True):
+        assert c.post('/api/water', json={'glasses': wrong}).status_code == 400
+
+    made(c, '/api/people', name='Ravi', phone='+919800000000', every_days=90, since=day(-2))
+    made(c, '/api/home', title='Locker number', place='42')
+    assert ask(c, 'number', words='ravi')['items'][0]['phone'] == '+919800000000'
+    assert ask(c, 'number', words='locker')['items'] == [{'title': 'Locker number', 'place': '42'}]
+
+    for amount, note in (('120', 'Petrol'), ('80', 'petrol'), ('40', 'tea')):
+        made(c, '/api/money/entries', kind='spent', amount=amount, note=note, day=day(0))
+    bill = made(c, '/api/bills', title='Rent', amount='8000', due_date=day(0), repeats='once', remind_days=1)['bill']
+    assert c.post(f"/api/bills/{bill['id']}/payment", json={'due_date': day(0), 'paid': True}).status_code == 200
+    assert [one['title'].lower() for one in ask(c, 'spent', kind='most', **span)['items']] == ['rent', 'petrol', 'tea']
+
+    assert ask(c, 'glad')['items'] == []
+    made(c, '/api/moments', words='Ba laughed today')
+    assert ask(c, 'glad')['items'] == [{'title': 'Ba laughed today', 'day': day(0)}]
+    assert 'Rent' in [one['title'] for one in ask(c, 'past', **span)['items']]
+    assert c.get('/api/answer', query_string={'about': 'past', 'from': day(-60), 'to': day(0)}).status_code == 400
+
+
+def test_a_bill_at_the_end_of_the_month_stays_at_the_end(db_app):
+    _, c, db = db_app
+    bill = made(c, '/api/bills', title='Rent', amount='8000', due_date='2027-02-28', repeats='monthly', remind_days=1, month_end=True)['bill']
+    paid = c.post(f"/api/bills/{bill['id']}/payment", json={'due_date': '2027-02-28', 'paid': True})
+    assert paid.status_code == 200 and [one['due_date'] for one in c.get('/api/bills').json['bills'] if one['id'] == bill['id']] == ['2027-03-31'], paid.json

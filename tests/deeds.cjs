@@ -24,4 +24,7 @@ for(const text of ['gas khatam thava aavyo che','aaje sapnu aavyu','khand khalas
 // The last words of a day and the first of the next.
 all({kind:'night',words:[]},'good night','su jau chu','hve suva jau chu','shubh raat','સૂઈ જાઉં છું','सोने जा रहा हूँ','Good night Swasthi');all({kind:'morning',words:[]},'uthi gayo','uthi gai','I woke up','ઊઠી ગઈ','उठ गया');
 for(const text of ['good night message to Riya','kale vahela uthvu','su karu chu','uthi ne pani pivu'])assert.ok(!['night','morning'].includes(did(text)?.kind),text);
+// A glass of water is counted each time it is said. Water for the plants is other work.
+for(const [text,many] of [['pani pidhu','1'],['2 glass pani pidhu','2'],['pani na be glass pidha','2'],['drank 3 glasses of water','3'],['એક ગ્લાસ પાણી પીધું','1'],['दो गिलास पानी पिया','2']])assert.deepEqual(did(text),{kind:'drank',words:[],amount:many},text);
+for(const text of ['pani nathi pidhu','pani pivanu che','chhod ne pani aapyu','90 glass pani pidhu'])assert.notEqual(did(text)?.kind,'drank',text);
 console.log('PASS deeds: paid, talked, given back, bought, eaten and finished in English, Gujarati and Hindi');
