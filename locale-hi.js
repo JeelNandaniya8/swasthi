@@ -1379,7 +1379,6 @@ window.SaathiI18n.register({
   "All of it is yours. Take it with you, or let it go.": "यह सब आपका है। साथ ले जाएँ या जाने दें।",
   "Leaving": "विदा",
   "Log out or delete": "लॉग आउट या हटाना",
-  "The door is never locked.": "दरवाज़ा कभी बंद नहीं होता।",
   "Your space": "आपकी जगह",
   "Share the link": "लिंक भेजें",
   "Check my bonus days": "मेरे बोनस दिन देखें",
@@ -1805,5 +1804,14 @@ window.SaathiI18n.register({
   "Their name, number and talks will be deleted from Swasthi. Stories they told you stay until you delete them.": "उनका नाम, नंबर और बातचीत की प्रविष्टि Swasthi से हट जाएगी। उनकी बताई बातें आपके हटाने तक रहेंगी।",
   "A story from {name}": "{name} की बात",
   "Story": "किस्सा",
-  "Search chats, notes, tasks, stories and good moments.": "बातचीत, नोट्स, काम, किस्से और अच्छे पल खोजें।"
+  "Search chats, notes, tasks, stories and good moments.": "बातचीत, नोट्स, काम, किस्से और अच्छे पल खोजें।",
+  "A lock on this device": "इस फ़ोन पर ताला",
+  "It opens with your fingerprint, face or phone code. It hides Swasthi from someone who is holding your phone. It is not a second password.": "आपकी उँगली, चेहरे या फ़ोन के कोड से खुलता है। फ़ोन किसी और के हाथ में हो, तब Swasthi छिपा रहता है। यह दूसरा पासवर्ड नहीं है।",
+  "Lock it": "ताला लगाएँ",
+  "Take the lock off": "ताला हटाएँ",
+  "The lock is off.": "ताला हट गया।",
+  "Locked. Swasthi closes when you have been away for a minute.": "ताला लग गया। एक मिनट दूर रहने पर Swasthi बंद होगा।",
+  "Nothing changed. It needs your fingerprint, face or phone code.": "कुछ नहीं बदला। उँगली, चेहरा या फ़ोन का कोड चाहिए।",
+  "This device could not do it.": "इस फ़ोन से यह नहीं हो पाया।",
+  "You can go whenever you want, and come back the same way.": "जब चाहें जा सकते हैं, और वैसे ही लौट सकते हैं।"
 },'hi');

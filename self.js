@@ -7,7 +7,7 @@
     look:['How it looks','Light, letters, Simple view','How it looks','These belong to this device only.',[-.58,.24],[-.32,.5]],
     voice:['When it speaks','Alerts and quiet hours','When it speaks','Swasthi speaks only when you allow it, and never tries to call you back.',[.52,-.34],[.32,-.62]],
     keeps:['What it keeps','Your words and your data','What it keeps','All of it is yours. Take it with you, or let it go.',[.34,.72],[.62,.66]],
-    leave:['Leaving','Log out or delete','Leaving','The door is never locked.',[-.56,-.8],[-.6,-.78]]
+    leave:['Leaving','Log out or delete','Leaving','You can go whenever you want, and come back the same way.',[-.56,-.8],[-.6,-.78]]
   };
   function draw(){
     const stage=$('selfStage'),width=stage.clientWidth,height=stage.clientHeight;if(!width||!state.user)return;
@@ -21,9 +21,17 @@
     title.textContent=chosen==='you'?state.user.name:t(part?part[2]:'Everything here goes around you.');line.textContent=chosen==='you'?state.user.email:t(part?part[3]:'Press a light to change something. The one in the middle is you.');if(chosen==='you'){own(title);own(line)}
     sentence($('selfSpeak'),'Swasthi speaks {language}.',{language:$('languageSelect')});sentence($('profileSentence'),'Call me {name}. My username is {username}.',{name:$('profileName'),username:$('profileUsername')});
     for(const node of document.querySelectorAll('#account [data-part]'))node.hidden=node.dataset.part!==(chosen||'all');
-    $('selfBack').hidden=!chosen;$('selfSky').classList.toggle('open',Boolean(chosen));renderReferralData();window.SaathiDaily?.renderPreferenceSummary();draw();
+    $('selfBack').hidden=!chosen;$('selfSky').classList.toggle('open',Boolean(chosen));renderReferralData();lock();window.SaathiDaily?.renderPreferenceSummary();draw();
   }
   function open(key){chosen=chosen===key?null:key;render();focus($('selfTitle'),$('selfSky'))}
+  async function lock(){
+    const can=await window.SaathiLock.possible(),on=window.SaathiLock.on(),button=$('lockToggle');button.disabled=!can&&!on;button.textContent=t(on?'Take the lock off':can?'Lock it':'Not available');
+  }
+  $('lockToggle').onclick=async()=>{
+    const button=$('lockToggle'),on=window.SaathiLock.on();button.disabled=true;
+    try{await (on?window.SaathiLock.turnOff():window.SaathiLock.turnOn());toast(t(on?'The lock is off.':'Locked. Swasthi closes when you have been away for a minute.'),'success')}
+    catch(error){toast(t(error.name==='NotAllowedError'?'Nothing changed. It needs your fingerprint, face or phone code.':'This device could not do it.'),'error')}finally{await lock();button.focus()}
+  };
   $('selfBack').onclick=()=>{chosen=null;render();$('selfTitle').focus()};watch($('selfSky'),$('selfStage'),draw);render();
   window.SaathiSelf={render,open:key=>{chosen=key;render()}};
 })();
