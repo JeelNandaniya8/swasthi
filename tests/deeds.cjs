@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),{did}=require('../deeds.js');
+const assert=require('node:assert/strict'),{did,didAll}=require('../deeds.js');
 const all=(want,...texts)=>{for(const text of texts){const got=did(text);assert.ok(got,text);assert.deepEqual(got,want,text+' '+JSON.stringify(got))}};
 all({kind:'paid',words:['light']},'light bill bhari didhu','I paid the light bill','Light bill paid','light bill bhar diya','paid my light bill today');
 all({kind:'paid',words:['લાઇટ']},'લાઇટ બિલ ભરી દીધું','આજે લાઇટનું બિલ ભર્યું');all({kind:'paid',words:['बिजली']},'बिजली का बिल भर दिया');
@@ -11,4 +11,7 @@ all({kind:'finished',words:['lab','file']},'finished lab file','lab file puri ka
 all({kind:'finished',words:['assignment','2']},'assignment 2 done');
 for(const text of ['paid 200 rickshaw','paid 300 for lunch','petrol 200','light bill 5 jan','pay light bill 5 jan','have not paid the light bill','light bill nathi bharyu','did I pay the light bill?','light bill kale bhari didhu','talked to Ba yesterday','call mummy tomorrow','gas kyare khutshe?','doctor tomorrow at 5','Ravi ne 500 udhar aapya','bought shoes for 1200 rs','finished','had a fight','got the job','bill when paid','lent Ravi 500','30 BP tablets, 2 a day','bp 128/82','today I finally understood what my father meant when he talked about patience','buy milk','maths class monday 9 am',''])
   assert.ok(did(text)===null,text+' '+JSON.stringify(did(text)));
+const parts=text=>didAll(text)?.map(one=>one.deed.kind+':'+one.deed.words.join(' '));
+assert.deepEqual(parts('paid the light bill, talked to Ba'),['paid:light','talked:ba']);assert.deepEqual(parts('light bill bhari didhu ane ba sathe vaat thai, gas avi gayo'),['paid:light','talked:ba','more:gas']);assert.deepEqual(parts('લાઇટ બિલ ભરી દીધું અને બા સાથે વાત થઈ'),['paid:લાઇટ','talked:બા']);assert.deepEqual(parts('बिजली का बिल भर दिया और दादी से बात हो गई'),['paid:बिजली','talked:दादी']);
+for(const text of ['paid the light bill','paid light bill, doctor tomorrow at 5','bought rice and dal','milk, bread, eggs','talked to Ba and Dada'])assert.equal(didAll(text),null,text);
 console.log('PASS deeds: paid, talked, given back, bought, eaten and finished in English, Gujarati and Hindi');

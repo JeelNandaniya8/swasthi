@@ -2274,5 +2274,8 @@ window.SaathiI18n.register({
   "{title} runs out today for {name}.": "{name} પાસે {title} આજે ખૂટશે.",
   "{title} runs out tomorrow for {name}.": "{name} પાસે {title} કાલે ખૂટશે.",
   "{title} runs out in {count} days for {name}.": "{name} પાસે {title} {count} દિવસમાં ખૂટશે.",
-  "See their home": "તેમનું ઘર જુઓ"
+  "See their home": "તેમનું ઘર જુઓ",
+  "Swasthi will find each of them and mark it.": "Swasthi દરેકને શોધીને થઈ ગયું ગણશે.",
+  "{count} things are marked.": "{count} વાત નોંધાઈ ગઈ.",
+  "Some words did not fit anything here. They are still in the box.": "અમુક શબ્દો અહીં કશા સાથે મળ્યા નહીં. તે હજુ ખાનામાં છે."
 });

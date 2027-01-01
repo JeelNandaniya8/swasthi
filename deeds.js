@@ -46,7 +46,12 @@
     }
     return null;
   }
-  if(typeof module!=='undefined'){module.exports={did};return}
+  /** "Light bill bhari didhu, ba sathe vaat thai" is two things. They are parted only when each is something that was done. */
+  function didAll(raw){
+    const parts=String(raw).split(/\s*(?:[\n¶;,]|\s(?:and|ane|aur|અને|और)\s)\s*/u).map(part=>part.trim()).filter(Boolean);if(parts.length<2||parts.length>6)return null;
+    const all=parts.map(text=>({text,deed:did(text)}));return all.every(one=>one.deed)?all:null;
+  }
+  if(typeof module!=='undefined'){module.exports={did,didAll};return}
 
   const t=value=>window.SaathiI18n?.t(value)||value,fill=(text,values)=>Object.entries(values).reduce((line,[key,value])=>line.replaceAll('{'+key+'}',value),t(text));
   const lang=()=>document.documentElement.lang||'en',rupees=value=>new Intl.NumberFormat(lang()+'-IN',{style:'currency',currency:'INR',minimumFractionDigits:Number(value)%1?2:0}).format(value);
@@ -64,8 +69,8 @@
       return {now:send('/api/food/'+item.id+'/eaten','POST',meal),undo:()=>send('/api/food/'+item.id+'/eaten','DELETE',meal),line:()=>fill('{title} is written for today.',{title:item.title}),more:()=>[]};
     }
     if(deed.kind==='more'){
-      const same=!deed.amount||Number(deed.amount)>0,added=same&&deed.amount||item.filled;
-      return {now:send('/api/supplies/'+item.id+'/more','POST',{amount:added,ends_on:item.ends_on}),undo:()=>send('/api/supplies/'+item.id,'PUT',{name:item.title,unit:item.unit,amount:item.left,used:item.used,every_days:item.every_days,remind_days:item.remind_days}),
+      const added=Number(deed.amount)>0?deed.amount:item.bought;
+      return {now:send('/api/supplies/'+item.id+'/more','POST',{amount:added,ends_on:item.ends_on}),undo:()=>send('/api/supplies/'+item.id,'PUT',{name:item.title,unit:item.unit,amount:item.left,filled:item.filled,bought:item.bought,used:item.used,every_days:item.every_days,remind_days:item.remind_days}),
         line:()=>fill('{title}: {amount} more is added.',{title:item.title,amount:[new Intl.NumberFormat(lang()+'-IN').format(added),item.unit].filter(Boolean).join(' ')}),more:got=>[fill('Enough until {day}.',{day:date(got.supply.ends_on)})]};
     }
     if(deed.kind==='back'){
@@ -75,17 +80,19 @@
     }
     return {now:send('/api/tasks/'+item.id,'PATCH',{completed:true}),undo:()=>send('/api/tasks/'+item.id,'PATCH',{completed:false}),line:()=>fill('Finished: {title}',{title:item.title}),more:()=>[t('One thing less to carry.')]};
   }
+  /** One large sentence, smaller lines and what can be pressed, in the place where answers stand. */
+  const drawer=(said,{notify,aloud})=>(text,more,acts)=>{
+    const box=document.getElementById('captureAnswer');
+    const line=node('p',text,'answer-line'),list=node('ul',null,'answer-more'),row=node('div',null,'answer-acts'),asked=node('p',said,'answer-asked');for(const el of [asked,line,list])el.setAttribute('data-user-content','');
+    line.tabIndex=-1;list.append(...more.map(item=>node('li',item)));row.append(...acts.map(([label,run,own])=>{const el=node('button',label,'sky-link');el.type='button';if(own)el.setAttribute('data-user-content','');el.onclick=async()=>{for(const one of row.children)one.disabled=true;try{await run()}catch(error){notify(t(error.message),'error');for(const one of row.children)one.disabled=false}};return el}));
+    box.replaceChildren(asked,line,...(more.length?[list]:[]),row);box.hidden=false;line.focus({preventScroll:true});box.scrollIntoView({block:'nearest',behavior:window.SaathiSky?.calm.matches?'auto':'smooth'});
+    const voice=aloud&&window.SaathiHub?.voice?.();if(voice){const words=new SpeechSynthesisUtterance([text,...more].join(' \n'));words.voice=voice;words.lang=voice.lang;words.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(words)}
+  };
+  const look=async(deed,api)=>{const query=new URLSearchParams({about:'done',kind:deed.kind});if(deed.words.length)query.set('words',deed.words.join(' '));return (await api('/api/answer?'+query)).items};
   /** Finds what was meant and marks it. Returns false when nothing by that name is kept, so the words can be saved as they are. */
-  async function tell(deed,said,{api,notify,changed,aloud}){
-    const box=document.getElementById('captureAnswer'),query=new URLSearchParams({about:'done',kind:deed.kind});if(deed.words.length)query.set('words',deed.words.join(' '));
-    const all=(await api('/api/answer?'+query)).items,found=all.filter(item=>item.already||steps(deed,item));if(!found.length){if(all.length)notify(t('That is more than what was left.'),'info');return all.length?'more':false}
+  async function tell(deed,said,tools){
+    const {api,notify,changed}=tools,draw=drawer(said,tools),all=await look(deed,api),found=all.filter(item=>item.already||steps(deed,item));if(!found.length){if(all.length)notify(t('That is more than what was left.'),'info');return all.length?'more':false}
     window.SaathiAnswers.hush();
-    const draw=(text,more,acts)=>{
-      const line=node('p',text,'answer-line'),list=node('ul',null,'answer-more'),row=node('div',null,'answer-acts'),asked=node('p',said,'answer-asked');for(const el of [asked,line,list])el.setAttribute('data-user-content','');
-      line.tabIndex=-1;list.append(...more.map(item=>node('li',item)));row.append(...acts.map(([label,run,own])=>{const el=node('button',label,'sky-link');el.type='button';if(own)el.setAttribute('data-user-content','');el.onclick=async()=>{for(const one of row.children)one.disabled=true;try{await run()}catch(error){notify(t(error.message),'error');for(const one of row.children)one.disabled=false}};return el}));
-      box.replaceChildren(asked,line,...(more.length?[list]:[]),row);box.hidden=false;line.focus({preventScroll:true});box.scrollIntoView({block:'nearest',behavior:window.SaathiSky?.calm.matches?'auto':'smooth'});
-      const voice=aloud&&window.SaathiHub?.voice?.();if(voice){const words=new SpeechSynthesisUtterance([text,...more].join(' \n'));words.voice=voice;words.lang=voice.lang;words.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(words)}
-    };
     const [view,page]=PAGE[deed.kind],open=[fill('Open {page}',{page:t(page)}),()=>{window.SaathiAnswers.hush();window.openView(view)}];
     const go=({path,method,body})=>api(path,{method,body:JSON.stringify(body)});
     const mark=async item=>{
@@ -97,5 +104,21 @@
     else draw(t('Which one?'),[],found.map(item=>[item.title+(deed.kind==='paid'?', '+date(item.day):''),()=>mark(item),true]));
     return true;
   }
-  window.SaathiDeeds={did,tell};
+  /** Several things at once. Each that is surely one thing is marked; the words of the others are given back. */
+  async function tellAll(list,said,tools){
+    const {api,changed}=tools,done=[],left=[];let failed=null;
+    for(const {text,deed} of list)try{
+      const found=(await look(deed,api)).filter(item=>item.already||steps(deed,item));if(found.length!==1){left.push(text);continue}
+      const [item]=found;if(item.already){done.push({line:fill(ALREADY[deed.kind],{title:item.title})});continue}
+      const step=steps(deed,item),got=await api(step.now.path,{method:step.now.method,body:JSON.stringify(step.now.body)});done.push({line:step.line(),undo:step.undo(got),view:PAGE[deed.kind][0]});
+    }catch(error){left.push(text);failed=error}
+    if(!done.length){if(failed)throw failed;return left}
+    const fresh=done.filter(one=>one.undo),count=new Intl.NumberFormat(lang()+'-IN').format(fresh.length),draw=drawer(said,tools),refresh=async()=>{for(const view of new Set(fresh.map(one=>one.view)))await changed(view)};window.SaathiAnswers.hush();
+    draw(fresh.length===1?fresh[0].line:fresh.length?fill('{count} things are marked.',{count}):done[0].line,(fresh.length===1?done.filter(one=>one!==fresh[0]):fresh.length?done:done.slice(1)).map(one=>one.line),fresh.length?[[t('Undo'),async()=>{
+      // The last one first, and one that was taken back is not tried twice.
+      while(fresh.length){const {path,method,body}=fresh.at(-1).undo;await api(path,{method,body:JSON.stringify(body)});await changed(fresh.pop().view)}draw(t('It is as it was before.'),[],[]);
+    }]]:[]);
+    await refresh();return left;
+  }
+  window.SaathiDeeds={did,didAll,tell,tellAll};
 })();

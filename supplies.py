@@ -60,7 +60,7 @@ def plain(value):
 
 def supply_dict(row, today):
     end = ends(row)
-    return {'id': row['id'], 'name': row['name'], 'unit': row['unit'], 'left': plain(left(row, today)), 'filled': plain(row['filled']), 'used': plain(row['used']),
+    return {'id': row['id'], 'name': row['name'], 'unit': row['unit'], 'left': plain(left(row, today)), 'filled': plain(row['filled']), 'bought': plain(row['bought'] or row['filled']), 'used': plain(row['used']),
             'every_days': row['every_days'], 'remind_days': row['remind_days'], 'ends_on': end.isoformat(), 'days': (end - today).days + 1, 'counted_on': row['counted_on'].isoformat()}
 
 
@@ -145,8 +145,8 @@ def register(app, b):
                 cur.execute('SELECT COUNT(*) AS n FROM supplies WHERE user_id=%s', (uid,))
                 if cur.fetchone()['n'] >= LIMIT:
                     raise ValueError('You have reached the limit for saved entries.')
-                cur.execute('''INSERT INTO supplies(user_id,client_id,name,unit,amount,filled,used,every_days,counted_on,remind_days) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
-                    ON CONFLICT(user_id,client_id) DO UPDATE SET client_id=EXCLUDED.client_id RETURNING *''', (uid, client_id, name, unit, amount, amount, used, every, today, remind))
+                cur.execute('''INSERT INTO supplies(user_id,client_id,name,unit,amount,filled,bought,used,every_days,counted_on,remind_days) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                    ON CONFLICT(user_id,client_id) DO UPDATE SET client_id=EXCLUDED.client_id RETURNING *''', (uid, client_id, name, unit, amount, amount, amount, used, every, today, remind))
                 row = cur.fetchone()
                 ring(cur, uid, row)
             conn.commit()
@@ -165,10 +165,14 @@ def register(app, b):
                 conn.commit()
                 return jsonify(ok=True)
             # What is written now is what was counted now.
-            name, unit, amount, used, every, remind = clean(details())
+            data = details()
+            name, unit, amount, used, every, remind = clean(data)
             today = local_today(cur, uid)
-            cur.execute('UPDATE supplies SET name=%s,unit=%s,amount=%s,filled=CASE WHEN counted_on=%s THEN %s ELSE GREATEST(filled,%s) END,used=%s,every_days=%s,counted_on=%s,remind_days=%s,updated_at=NOW() WHERE id=%s RETURNING *',
-                        (name, unit, amount, today, amount, amount, used, every, today, remind, supply_id))
+            # Taking back a purchase also brings back how full the jar once was, and what is usually bought.
+            filled, bought = (amount_of(data[key], CENT) if data.get(key) is not None else None for key in ('filled', 'bought'))
+            cur.execute('''UPDATE supplies SET name=%s,unit=%s,amount=%s,filled=GREATEST(%s,COALESCE(%s,CASE WHEN counted_on=%s THEN %s ELSE filled END)),
+                bought=COALESCE(%s,CASE WHEN counted_on=%s AND bought=filled THEN %s ELSE bought END),used=%s,every_days=%s,counted_on=%s,remind_days=%s,updated_at=NOW() WHERE id=%s RETURNING *''',
+                        (name, unit, amount, amount, filled, today, amount, bought, today, amount, used, every, today, remind, supply_id))
             row = cur.fetchone()
             ring(cur, uid, row)
             conn.commit()
@@ -190,7 +194,7 @@ def register(app, b):
             total = left(row, today) + added
             if total > MOST:
                 raise ValueError('Check the number and try again.')
-            cur.execute('UPDATE supplies SET amount=%s,filled=%s,counted_on=%s,updated_at=NOW() WHERE id=%s RETURNING *', (total, total, today, supply_id))
+            cur.execute('UPDATE supplies SET amount=%s,filled=%s,bought=%s,counted_on=%s,updated_at=NOW() WHERE id=%s RETURNING *', (total, total, added, today, supply_id))
             row = cur.fetchone()
             ring(cur, uid, row)
             conn.commit()
