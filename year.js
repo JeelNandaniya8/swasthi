@@ -80,5 +80,7 @@
   }
   function close(){asking++;cancelAnimationFrame(frame);if(!$('yearSky').hidden)swap(false)}
   watch($('yearSky'),$('yearStage'),()=>{if(data&&!$('yearSky').hidden)draw()});
+  // Leaving the page folds the year away, so that Your week opens as the week.
+  new MutationObserver(()=>{if(!$('week').classList.contains('active'))close()}).observe($('week'),{attributes:true,attributeFilter:['class']});
   window.SaathiYear={open:()=>go(0),close};
 })();

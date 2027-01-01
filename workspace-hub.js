@@ -330,6 +330,7 @@
       went:['How did {title} go?','Write a line',()=>meetingsAt(item.id)],
       ready:[item.about==='exam'?(item.count?'{title} is tomorrow. Is everything to carry in one place?':'{title} is today. Is everything to carry with you?'):(item.count?'{title} is tomorrow. What do you want to ask?':'{title} is today. What do you want to ask?'),item.about==='exam'?'Make a small list':'Write it down',()=>meetingsAt(item.id)],
       year:[item.count===1?'A year ago today, you wrote something in your journal.':'{count} years ago today, you wrote something in your journal.','Read it',async()=>{await state.openView('journal');if(item.id)await window.SaathiJournal?.show(item.id)}],
+      turned:['A new year has begun. The last one left a lot of light.','See the whole year',async()=>{await state.openView('week');await window.loadViewSections('week');await window.SaathiTools.load('year');await window.SaathiYear.open()}],
       full:['Tomorrow already holds {count} things. One of them may be able to wait.','Look at tomorrow',()=>state.openView('tasks')],
       late:['{count} nights this week ran past midnight. Tonight can end a little earlier.','Rest for a minute',()=>state.openView('healer')],
       short:['Three short nights in a row. Tonight can begin a little earlier.','See your nights',()=>state.openView('sleep')],

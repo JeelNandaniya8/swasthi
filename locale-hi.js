@@ -1944,5 +1944,7 @@ window.SaathiI18n.register({
   "The year before": "पिछला साल",
   "The year after": "अगला साल",
   "This did not work. Please try again.": "यह नहीं हो पाया। फिर कोशिश करें।",
-  "The picture is saved. It has no names in it, only light.": "तस्वीर सहेज ली गई। इसमें किसी का नाम नहीं, सिर्फ़ रोशनी है।"
+  "The picture is saved. It has no names in it, only light.": "तस्वीर सहेज ली गई। इसमें किसी का नाम नहीं, सिर्फ़ रोशनी है।",
+  "A new year has begun. The last one left a lot of light.": "नया साल शुरू हुआ है। बीता साल बहुत रोशनी छोड़ गया है।",
+  "See the whole year": "पूरा साल देखें"
 },'hi');
