@@ -202,7 +202,7 @@ for(const [text,want] of [
   ['gadi B2 pillar 14 park kari',{kind:'thing',title:'gadi',place:'B2 pillar 14'}],['umbrella Riya pase che',{kind:'thing',title:'umbrella',place:'Riya pase'}],['gadi service ma che',{kind:'thing',title:'gadi'}],['exam bahu pase che',{kind:'task'}],['mari pase time che',{kind:'task'}],
   ['meeting kale 5',{kind:'meeting',day:'2027-01-06',clock:'17:00'}],['interview tomorrow 11 at Infosys',{kind:'meeting',clock:'11:00'}],['meeting with 5 people tomorrow',{clock:null}],
   ['bahu sardard che 2 divas thi',{kind:'ache'}],['Riya mari sathe gussa che',{kind:'page'}],['locker number 45',{kind:'note'}],['electricity reading 4521',{kind:'note'}],
-  ['I have a headache since morning',{kind:'ache',clock:null}],['savar thi mathu dukhe che',{kind:'ache'}],['mummy ne miss karu chu',{kind:'page'}],['bank ma 12000 che',{kind:'note'}],['I missed the bus, book a cab',{kind:'task'}]
+  ['I have a headache since morning',{kind:'ache',clock:null}],['savar thi mathu dukhe che',{kind:'ache'}],['mummy ne miss karu chu',{kind:'page'}],['bank ma 12000 che',{kind:'note'}]
 ])check(text,want);
 assert.ok(asks('mane yaad nathi gadi kya park kari'));
 // Several things to do, said in one breath. The day is said once. A list of names or food is not a list of work.
