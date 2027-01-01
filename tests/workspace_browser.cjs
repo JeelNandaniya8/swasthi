@@ -16,7 +16,7 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    let fixtureNote={id:3,title:'Search',content:'Search',updated_at:original.created_at,version:1};
    let chatPlanSaves=0,actionSaves=0,inlineGenerations=0,inlineSubmits=0,contextPrefs={tasks:false,reminders:false,classroom:false};
    let dishes=[],supplies=[],comers=[];
-   let language='en',focus=null,failMindmaps=!process.env.SAATHI_UI_REVIEW,searches=0,fixtureTasks=[{...task}],failClassroomExplain=false,classroomSyncs=0,classroomSelections=0,failClassroomSync=false,classroomError=null,classroomConnects=0;
+   let language='en',familyLit=false,focus=null,failMindmaps=!process.env.SAATHI_UI_REVIEW,searches=0,fixtureTasks=[{...task}],failClassroomExplain=false,classroomSyncs=0,classroomSelections=0,failClassroomSync=false,classroomError=null,classroomConnects=0;
    const chatPlan={kind:'plan',title:'DNA recall',text:'Two sessions',items:[{kind:'task',title:'DNA Day 1',text:'Recall\nDuration: 15 minutes',duration_minutes:15,at:'2026-10-17T12:30:00Z'},{kind:'task',title:'DNA Day 2',text:'Practice\nDuration: 15 minutes',duration_minutes:15,at:'2026-10-18T12:30:00Z'}]};
    const user=()=>({id:1,name:'Search',username:'fixture',email:'fixture@example.test',plan:'free',timezone:'Asia/Kolkata',language});
    page.on('pageerror',error=>errors.push(error.message));
@@ -44,7 +44,8 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
      else if(pathname==='/api/me')data={user:user(),csrf_token:'fixture',chat_modes:[{id:'normal',label:'Normal',description:'A balanced everyday reply'},{id:'quiz',label:'Quiz',description:'Practice questions'}],chat_attachments:{enabled:true,per_message:3,max_bytes:8388608,total_max_bytes:8388608,remaining_today:5}};
      else if(pathname==='/api/preferences'){language=body().language;data={user:user()}}
      else if(pathname==='/api/workspace/preferences')data={preferences:{onboarding_done:true,timezone:'Asia/Kolkata',language,notification_mode:'immediate',quiet_enabled:false,celebrations:false}};
-     else if(pathname==='/api/workspace/today')data={tasks:fixtureTasks.filter(item=>!item.completed),revision_due:2,recent_chat:{id:7,title:'Search'},next_exam:{id:4,title:'Owned upcoming exam',days_left:2},open_tasks:3,people:[{id:1,name:'Ba',days:12,due:false,birthday:false,phone:'+919800000000'},{id:2,name:'Riya',days:2,due:false,birthday:false,phone:''}],money:{today_left:'228',over:false,short:'0'},stars:[{id:21,today:true},{id:22,today:false}],day:[{kind:'task',id:1,title:'Timed fixture',at:new Date(Date.now()+19800000).toISOString().slice(0,10)+'T23:50:00+05:30'}]};
+     else if(pathname==='/api/family/light')familyLit=route.request().method()==='PUT';
+     else if(pathname==='/api/workspace/today')data={tasks:fixtureTasks.filter(item=>!item.completed),revision_due:2,recent_chat:{id:7,title:'Search'},next_exam:{id:4,title:'Owned upcoming exam',days_left:2},open_tasks:3,family:{people:1,mine:familyLit,lit:0,thoughts:0,asked:0},people:[{id:1,name:'Ba',days:12,due:false,birthday:false,phone:'+919800000000'},{id:2,name:'Riya',days:2,due:false,birthday:false,phone:''}],money:{today_left:'228',over:false,short:'0'},stars:[{id:21,today:true},{id:22,today:false}],day:[{kind:'task',id:1,title:'Timed fixture',at:new Date(Date.now()+19800000).toISOString().slice(0,10)+'T23:50:00+05:30'}]};
      else if(pathname==='/api/overview')data={pending_tasks:1,conversations:1,active_reminders:0,active_memories:0};
      else if(pathname==='/api/memories')data={memories:[]};
      else if(pathname==='/api/week/year'){const back=Number(url.searchParams.get('back')||0);data=back?{back,earlier:true,start:'2025-02-01',days:365,name:'',months:{},marks:[]}:{back,earlier:true,start:'2026-02-01',days:365,name:'Ba',months:{'2026-10':{count:31,talks:5,good:'The evening walk with a deliberately long description of everything that was seen'},'2026-11':{count:1,talks:1,good:''}},marks:Array.from({length:200},(_,n)=>[(n*37)%365,n%5,1+n%6])}}
@@ -190,14 +191,16 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    // Simple view: one thing, the people to call, a way back from every page, and a way out.
    await page.locator('#account [data-simple-view]').click();
    assert.deepEqual(await page.evaluate(()=>[document.documentElement.dataset.view,document.documentElement.dataset.textSize,state.currentView]),['simple','large','overview']);
-   assert.equal(await page.locator('#captureText').isVisible(),false);assert.equal(await page.locator('.topbar').isVisible(),false);
+   assert.ok(await page.locator('#plainSay #captureText').isVisible(),'The writing box stands among the large buttons');assert.equal(await page.locator('.topbar').isVisible(),false);
+   assert.equal(await page.locator('#plainToday .plain-help').getAttribute('href'),'tel:112');assert.ok((await page.locator('#plainToday .plain-help').boundingBox()).height>=70);
+   await page.locator('#plainWell').getByRole('button',{name:'I am well',exact:true}).click();await page.locator('#plainWell .plain-lit').waitFor();assert.equal(familyLit,true);
    const callBa=page.locator('#plainPeople a');assert.equal(await callBa.count(),1,'Only people with a number get a button');
    assert.equal(await callBa.getAttribute('href'),'tel:+919800000000');assert.equal(await callBa.textContent(),'Call Ba');assert.ok((await callBa.boundingBox()).height>=70);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Simple view fits');
    await callBa.evaluate(link=>link.addEventListener('click',event=>event.preventDefault()));await callBa.click();
-   await page.locator('.plain-ask').waitFor();assert.equal(await page.locator('.plain-ask').textContent(),'Did you talk to Ba?');await page.locator('#plainPeople').getByRole('button',{name:'Not yet',exact:true}).click();await callBa.waitFor();
+   await page.locator('#plainPeople .plain-ask').waitFor();assert.equal(await page.locator('#plainPeople .plain-ask').textContent(),'Did you talk to Ba?');await page.locator('#plainPeople').getByRole('button',{name:'Not yet',exact:true}).click();await callBa.waitFor();
    for(const view of ['bills','account','tasks']){await page.evaluate(id=>openView(id),view);assert.ok(await page.locator('#backToToday').isVisible(),'A way back from '+view);await page.locator('#backToToday').click()}
-   await page.locator('#plainToday [data-simple-view]').click();assert.ok(await page.locator('#captureText').isVisible());
+   await page.locator('#plainToday [data-simple-view]').click();assert.ok(await page.locator('#daySky + #captureForm #captureText').isVisible(),'The box goes back to its own place');
    // A pasted exam timetable becomes one line for each paper, and any of them can be left out before saving.
    await page.evaluate(()=>{const paste=new DataTransfer(),box=document.getElementById('captureText');paste.setData('text/plain','Mid sem exam\n1. Physics - 12/02/2099 10:00 am\n2. Maths - 14/02/2099 10:00 am');box.focus();box.dispatchEvent(new ClipboardEvent('paste',{clipboardData:paste,bubbles:true,cancelable:true}))});
    assert.deepEqual(await page.locator('#captureList strong').allTextContents(),['Physics, Mid sem exam','Maths, Mid sem exam']);assert.equal(await page.locator('#captureDetail').textContent(),'2 things will be kept.');assert.equal(await page.locator('#captureKinds button').count(),0);
@@ -398,7 +401,7 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    assert.ok(await medication.evaluate(el=>el.getBoundingClientRect().width<=innerWidth));
    await medication.getByRole('button',{name:'Close',exact:true}).click();
    // A hard day: what can wait is set down by choice, and a match asks for two minutes only.
-   {const today=new Date(Date.now()+36e5).toISOString(),later=new Date(Date.now()+25*36e5).toISOString();let moves=[],finished=[],refuse=true,things=[{id:71,title:'Close <b>',due_at:today,proposed_at:later,priority:'medium'},{id:72,title:'Call the bank',due_at:today,proposed_at:later,priority:'low'}];
+   {const today=new Date(Date.now()+36e5).toISOString(),later=new Date(Date.now()+864e5+198e5).toISOString().slice(0,10)+'T06:30:00.000Z';let moves=[],finished=[],refuse=true,things=[{id:71,title:'Close <b>',due_at:today,proposed_at:later,priority:'medium'},{id:72,title:'Call the bank',due_at:today,proposed_at:later,priority:'low'}];
    const json=(route,data,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});
    await page.route('**/api/care/plan-preview',route=>json(route,{tasks:things,timezone:'Asia/Kolkata'}));
    await page.route('**/api/care/lighten-plan',route=>{if(refuse){refuse=false;things=things.slice(0,1);return json(route,{error:'A selected task changed. Review the current plan before applying changes.'},409)}const {items}=route.request().postDataJSON();moves.push(items);return json(route,{ok:true,moved:items.length})});

@@ -876,7 +876,10 @@
       const mine=ear=new Recognition();mine.lang={gu:'gu-IN',hi:'hi-IN'}[document.documentElement.lang]||'en-IN';mine.interimResults=true;mine.continuous=false;
       mine.onresult=event=>{if(ear!==mine)return;const said=[...event.results].map(result=>result[0].transcript).join(' ').trim();if(!said)return;heard=true;input().value=spoken(said).slice(0,input().maxLength);chosen=null;renamed=null;voiced=true;window.SaathiAnswers?.hush();show()};
       mine.onerror=event=>{if(ear!==mine)return;rest(event.error==='aborted'?'':['not-allowed','service-not-allowed'].includes(event.error)?'The microphone is blocked. Allow it in your browser, or type instead.':event.error==='network'?'The speech service cannot be reached. Please type it instead.':'Nothing was heard. Please try once more.')};
-      mine.onend=()=>{if(ear!==mine)return;rest(heard?'':'Nothing was heard. Please try once more.');if(heard)($('captureSave').disabled?input():$('captureSave')).focus()};
+      mine.onend=()=>{if(ear!==mine)return;rest(heard?'':'Nothing was heard. Please try once more.');
+        // In simple view a spoken question is answered at once. Anything that would be kept still waits for Save.
+        if(heard&&window.SaathiSimpleView?.on()){const g=guess();if(!mended(g)&&answerable(g,toward(g.text,window.SaathiClock.input(new Date())))){$('captureForm').requestSubmit();return}}
+        if(heard)($('captureSave').disabled?input():$('captureSave')).focus()};
       button.classList.add('listening');button.setAttribute('aria-pressed','true');help.textContent=t('Listening. Your browser turns the sound into words, and its maker may process it. Swasthi never keeps the sound.');
       try{mine.start()}catch(_){rest('Nothing was heard. Please try once more.')}
     };

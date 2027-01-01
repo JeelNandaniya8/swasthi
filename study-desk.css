@@ -961,12 +961,12 @@ body.study-desk .quick-notes-dialog .qn-note :is(b,span,small) { display: block;
 
 /* Simple view: Today is one sky with the next thing and the people to call. Everything else waits behind one link. */
 .plain-today { display: none; }
-html[data-view="simple"] .study-desk :is(.topbar,.capture,.noticed,.today-next,.today-quiet,.life-sky,.day-arc,.day-looking,.workspace-bottom-nav,#dayBrief>.day-line:nth-child(n+4)) { display: none !important; }
-html[data-view="simple"] .workspace-polish.study-desk .day-sky { display: flex; flex-direction: column; min-height: 100dvh; margin-top: 0; margin-bottom: 0; padding-top: 56px; padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+html[data-view="simple"] .study-desk :is(.topbar,.noticed,.today-next,.today-quiet,.life-sky,.day-arc,.day-looking,.workspace-bottom-nav,#dayBrief>.day-line:nth-child(n+4)) { display: none !important; }
+html[data-view="simple"] .workspace-polish.study-desk .day-sky { display: flex; flex-direction: column; min-height: 100dvh; margin-top: 0; margin-bottom: 0 !important; padding-top: 56px; padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
 html[data-view="simple"] .study-desk .content { padding-top: 0 !important; }
 html[data-view="simple"] .study-desk .content:has(#overview.active) { padding-bottom: 0 !important; }
 html[data-view="simple"] .study-desk .day-sky>:not(.day-stars) { width: 100%; margin-inline: 0; }
-html[data-view="simple"] .day-brief { min-height: 0; }
+html[data-view="simple"] .day-brief { min-height: 0; } html[data-view="simple"] #dayBrief>.day-choice { display: none; }
 html[data-view="simple"] .plain-today { display: flex; flex-direction: column; align-items: stretch; gap: 14px; margin-top: auto; padding-top: 40px; }
 .plain-people,.plain-night:not([hidden]) { display: grid; gap: 14px; }
 .plain-today>* { width: 100%; max-width: 560px; }
@@ -974,6 +974,26 @@ html[data-view="simple"] .plain-today { display: flex; flex-direction: column; a
 .workspace-polish.study-desk .plain-today .sky-secondary { background: rgb(8 28 41/.92); color: #f5fafc; }
 .workspace-polish.study-desk .plain-ask { margin: 0; color: inherit; font-size: 30px; font-weight: 600; line-height: 1.25; }
 .plain-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px; margin-top: 10px; }
+/* In simple view the microphone is the sun of the page, the people are lamps in a window, and 112 is never a small link. */
+.plain-due[hidden],.plain-well[hidden] { display: none; } .plain-due:not([hidden]) { display: grid; gap: 10px; margin-bottom: 14px; }
+.workspace-polish.study-desk .plain-due .sky-link { min-height: 56px; margin: 0; color: #f5fafc; font-size: 22px; text-align: center; }
+.workspace-polish.study-desk .plain-lit { margin: 6px 0; padding-left: 34px; position: relative; color: #ffe0a3; font-size: 24px; line-height: 1.35; } .plain-lit:focus { outline: 0; }
+.plain-lit::before { content: ""; position: absolute; left: 4px; top: .4em; width: 16px; height: 16px; border-radius: 50%; background: #ffd77c; box-shadow: 0 0 0 7px rgb(255 215 124/.2); }
+html[data-view="simple"] .plain-today .capture { --ink: #f5fafc; --muted: #d5e2ea; display: flex; flex-direction: column; margin: 0 0 18px; }
+html[data-view="simple"] .plain-today .capture>label { order: 1; color: #f5fafc; font-size: 24px; font-weight: 500; }
+html[data-view="simple"] .plain-today .capture>* { order: 3; } html[data-view="simple"] .plain-today .capture>.capture-text { order: 2; }
+html[data-view="simple"] .workspace-polish.study-desk #overview .plain-today .capture-text { min-height: 68px; font-size: 26px; }
+html[data-view="simple"] .plain-today :is(.capture-help,.capture-how) { display: none; } html[data-view="simple"] .plain-today .capture:has(.listening) .capture-help { order: 1; font-size: 20px; }
+html[data-view="simple"] .workspace-polish.study-desk .plain-today .capture-speak:not([hidden]) { position: static; order: 0; flex-direction: column; justify-content: center; gap: 12px; width: 100%; margin: 4px 0 22px; padding: 14px 0; font-size: 30px; font-weight: 600; }
+html[data-view="simple"] .plain-today .capture-speak i { display: grid; place-items: center; width: 124px; height: 124px; box-shadow: 0 0 0 14px rgb(255 215 124/.14); }
+html[data-view="simple"] .plain-today .capture-speak i::before { content: ""; width: 44px; height: 62px; background: #14212a; -webkit-mask: var(--mic) center/contain no-repeat; mask: var(--mic) center/contain no-repeat; --mic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 62'%3E%3Crect x='13' width='18' height='36' rx='9'/%3E%3Cpath d='M5 26v2a17 17 0 0 0 34 0v-2M22 45v14M12 59h20' fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E"); }
+html[data-view="simple"] .workspace-polish.study-desk .plain-today .capture-end { flex-wrap: wrap; } html[data-view="simple"] .workspace-polish.study-desk .plain-today .capture-end p { flex: 1 1 100%; font-size: 24px; } html[data-view="simple"] .workspace-polish.study-desk .plain-today .capture-end .primary { width: 100%; min-height: 76px; border: 0; border-radius: 38px; background: #f6cf7a; color: #14212a; font-size: 26px; font-weight: 600; }
+html[data-view="simple"] .plain-today :is(.capture-kinds,.capture-name) { display: none; } html[data-view="simple"] .plain-today .capture-trees:not([hidden]) .capture-kinds { display: flex; }
+.plain-people:has(.plain-call) { display: flex; flex-wrap: wrap; justify-content: space-evenly; gap: 24px 10px; margin: 14px 0 20px; } .plain-people>.plain-call { flex: 0 1 calc(50% - 5px); } @media (min-width:560px) { .plain-people>.plain-call { flex-basis: 128px; } }
+html[data-view="simple"] .study-desk .day-stars { opacity: .24; }
+.workspace-polish.study-desk .plain-call { display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; color: #f5fafc; font-size: 24px; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; overflow-wrap: anywhere; } .plain-call>span { max-width: 100%; }
+.plain-call>i::before { content: attr(data-first); } .plain-call>i { display: grid; place-items: center; width: 92px; height: 92px; border-radius: 50%; background: radial-gradient(circle at 38% 34%,#fff1c9,#f0c466 78%); color: #14212a; font-size: 40px; font-style: normal; font-weight: 600; box-shadow: 0 0 34px rgb(255 205 110/.34); } .plain-call:focus-visible { outline: 3px solid #fff; outline-offset: 8px; border-radius: 20px; }
+.workspace-polish.study-desk .plain-help { display: grid; place-items: center; min-height: 76px; margin-top: 14px; padding: 12px 24px; border-radius: 38px; background: #b3261e; color: #fff; font-size: 26px; font-weight: 600; text-align: center; text-decoration: none; }
 .workspace-polish.study-desk .plain-foot .sky-link { display: inline-flex; align-items: center; min-height: 56px; margin: 0; color: inherit; font-size: 20px; }
 html[data-view="simple"] .workspace-polish.study-desk .back-to-today:not([hidden]) { position: relative; z-index: 4; display: inline-flex !important; min-height: 64px; margin: 14px 0; padding: 0 24px; border: 0; border-radius: 32px; background: #f6cf7a; color: #14212a; font-size: 24px; font-weight: 600; }
 
