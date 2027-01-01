@@ -89,3 +89,12 @@ def test_download_page_and_file(client, monkeypatch):
     assert 'attachment' in reply.headers['Content-Disposition']
     names = zipfile.ZipFile(io.BytesIO(reply.data)).namelist()
     assert 'AndroidManifest.xml' in names and 'classes.dex' in names
+    # Each computer gets a file of its own kind, and the page names every one of them.
+    for name, starts in (('Swasthi-Setup.exe', b'MZ'), ('Swasthi.deb', b'!<arch>'), ('Swasthi.rpm', b'\xed\xab\xee\xdb')):
+        file = client.get('/download/' + name)
+        assert file.status_code == 200 and file.data.startswith(starts) and name in file.headers['Content-Disposition']
+        assert f'href="/download/{name}"' in page
+    # A disk image says what it is at its end.
+    assert client.get('/download/Swasthi.dmg').data[-512:-508] == b'koly' and 'href="/download/Swasthi.dmg"' in page
+    for wrong in ('other.exe', '..%2Fapp.py', 'Swasthi.apk.bak'):
+        assert client.get('/download/' + wrong).status_code == 404

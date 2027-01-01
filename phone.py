@@ -11,7 +11,11 @@ PACKAGE = 'io.github.jeelnandaniya8.swasthi'
 # The public fingerprint of the key the app is signed with. It is not a secret; the key itself is never in this project.
 SIGNED_BY = ('61:00:86:6D:E6:D7:C0:E1:17:AB:E4:3C:15:C4:72:66:65:01:4D:81:DD:16:0D:54:D9:81:06:8A:C4:22:26:31',)
 VERSION = '1.0'
-APP = Path(__file__).resolve().parent / 'downloads' / 'Swasthi.apk'
+FILES = Path(__file__).resolve().parent / 'downloads'
+# What each device takes, and the name its size has on the page.
+KINDS = {'Swasthi.apk': ('SIZE', 'application/vnd.android.package-archive'), 'Swasthi-Setup.exe': ('SIZE_WINDOWS', 'application/vnd.microsoft.portable-executable'),
+         'Swasthi.dmg': ('SIZE_MAC', 'application/x-apple-diskimage'), 'Swasthi.deb': ('SIZE_LINUX', 'application/vnd.debian.binary-package'),
+         'Swasthi.rpm': ('SIZE_FEDORA', 'application/x-rpm')}
 KEPT_FOR = 400 * 24 * 60 * 60
 
 
@@ -38,13 +42,16 @@ def register(app, b):
     def phone_page():
         language = request.args.get('lang')
         page = b['public_file_response']('get.html').get_data(as_text=True)
-        for name, value in (('LANG', language if language in ('gu', 'hi') else 'en'), ('VERSION', VERSION), ('SIZE', f'{APP.stat().st_size / 1e6:.1f}')):
+        sizes = [(name, f'{(FILES / file).stat().st_size / 1e6:.1f}') for file, (name, _) in KINDS.items()]
+        for name, value in (('LANG', language if language in ('gu', 'hi') else 'en'), ('VERSION', VERSION), *sizes):
             page = page.replace('{{' + name + '}}', value)
         return Response(page, mimetype='text/html')
 
-    @app.get('/download/Swasthi.apk')
-    def phone_file():
-        return send_file(APP, mimetype='application/vnd.android.package-archive', as_attachment=True, download_name='Swasthi.apk', max_age=300)
+    @app.get('/download/<name>')
+    def app_file(name):
+        if name not in KINDS:
+            return jsonify(error='There is no such file here.'), 404
+        return send_file(FILES / name, mimetype=KINDS[name][1], as_attachment=True, download_name=name, max_age=300)
 
     @app.get('/open')
     def opened_by_app():

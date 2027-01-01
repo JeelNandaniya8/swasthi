@@ -329,6 +329,10 @@ fn open_window(app: &AppHandle, hidden: bool) -> tauri::Result<WebviewWindow> {
             if url.origin() == origin || ["tauri", "about", "blob"].contains(&url.scheme()) || url.host_str() == Some("tauri.localhost") {
                 return true;
             }
+            // Google draws its button in a small frame of its own. That is not the person going anywhere.
+            if url.host_str() == Some("accounts.google.com") && url.path().starts_with("/gsi/") {
+                return true;
+            }
             outside(&mine, url);
             false
         })

@@ -102,6 +102,7 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 - **Before and after.** Write what you want to ask the doctor, or what to carry to the exam, as it comes to you. The day before, Swasthi checks that nothing is missing. Afterwards it asks how it went.
 - **A message from the bank.** Share it, or pick its words, and Swasthi writes down how much, to whom and on which day. It is read on your phone; the account number and the balance are left behind. A secret code is refused, with a reminder to give it to nobody.
 - **On your home screen.** The Android app is the same Swasthi with a door outside it: today's sky, the next thing in it, and one round button. Press it, say it, and your words are waiting in the box. The button is also in the panel you pull down from the top, and words picked in any other app can be given to Swasthi. The app asks for no messages, calls, contacts or location. It is downloaded from Swasthi's own page, [/app](https://saathi-md5w.onrender.com/app).
+- **On your computer.** Windows, Mac and Linux have an app too, about as large as one photo. Swasthi gets its own window, and when you close it a small sun stays by the clock and moves through the day. Three keys open one line to write in, whatever you were doing. You can log in through your own browser, where your passwords already are. It is on the same page, [/app](https://saathi-md5w.onrender.com/app).
 - **Without the internet.** If you say yes once, the coming week stays readable on your phone: names and times, no amounts. Words you write while the line is down wait there until they find their place.
 - **Calendar.** A month of real moons. A day turns gold when something is waiting there, whether it is a task, a meeting, a bill, a birthday or an exam. One press puts the next six months into your phone’s own calendar, so it can remind you even when Swasthi is closed.
 - **Your week.** A look back without a score. Each finished thing is a star you can press, and one line about the week can go into your journal. **The whole year** is one long look: every finished thing leaves a line of light around a still star, and the picture can be kept without a single name in it.
@@ -162,6 +163,7 @@ There is no front-end framework and no build step, because the people it is for 
 | `dashboard.html`, `chat.html`, `sky.js`, `study-desk.css` | The signed-in places and the sky they share |
 | `migrations/` | Numbered database changes that run once, in order |
 | `statement.py` | Reads a bank or UPI statement in memory (PDF, CSV, .xlsx) and keeps nothing by itself |
+| `desktop/`, `desk.py` | The app for Windows, Mac and Linux in Rust with Tauri, and the three minute code that lets it in through the browser |
 | `android/`, `phone.py` | The Android app in plain Java, under 1 MB, and the one short answer its home screen may read |
 | `functions/alertsclock/` | The small clock that sends alerts on time |
 | `tests/` | Over 1,100 server tests, and real-browser checks at five widths in three languages |
@@ -194,6 +196,8 @@ bash scripts/check_javascript.sh   # browser code
 ## Where it stands
 
 Swasthi is young and free, and runs on free hosting. The first visit after a quiet spell can take about a minute to wake. Alerts are best effort, so use a separate alarm for anything you must not miss. Payments are switched off.
+
+The computer apps are new too. Each is built, installed and opened on GitHub's own Windows, Mac and Linux machines, and nobody has lived with one yet; they are not signed with a paid certificate, so Windows and Mac warn before the first opening. How they are made is in [desktop/README.md](desktop/README.md).
 
 The Android app is new and has been tried on an emulator, not yet on many real phones. How to build it is in [android/README.md](android/README.md). What changed so far is in [docs/HISTORY.md](docs/HISTORY.md).
 

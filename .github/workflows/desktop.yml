@@ -14,8 +14,7 @@ jobs:
       matrix:
         include:
           - {on: windows-latest, target: x86_64-pc-windows-msvc, bundles: nsis}
-          - {on: macos-latest, target: aarch64-apple-darwin, bundles: dmg}
-          - {on: macos-latest, target: x86_64-apple-darwin, bundles: dmg}
+          - {on: macos-latest, target: universal-apple-darwin, bundles: dmg}
           - {on: ubuntu-22.04, target: x86_64-unknown-linux-gnu, bundles: 'deb,rpm'}
     runs-on: ${{ matrix.on }}
     timeout-minutes: 45
@@ -28,7 +27,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Keep what was compiled before
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: |
             ~/.cargo/registry
@@ -41,7 +40,7 @@ jobs:
 
       - name: Build and test
         run: |
-          rustup target add ${{ matrix.target }}
+          rustup target add $([ '${{ runner.os }}' = macOS ] && echo aarch64-apple-darwin x86_64-apple-darwin || echo ${{ matrix.target }})
           cargo test --locked
           npx --yes @tauri-apps/cli@2 build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
           mkdir -p ready && find target/${{ matrix.target }}/release/bundle -type f \( -name '*.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.rpm' \) -exec cp {} ready/ \;
@@ -59,5 +58,28 @@ jobs:
           path: |
             desktop/ready
             desktop/seen
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # The same file on a Mac with the older chip.
+  intel:
+    needs: build
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: desktop-universal-apple-darwin
+          path: desktop
+      - name: Open it
+        shell: bash
+        working-directory: desktop
+        run: bash smoke.sh universal-apple-darwin
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: desktop-seen-intel
+          path: desktop/seen
           if-no-files-found: ignore
           retention-days: 14
