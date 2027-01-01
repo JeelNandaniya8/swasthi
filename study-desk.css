@@ -1035,6 +1035,11 @@ html[data-view="simple"] .workspace-polish.study-desk .back-to-today:not([hidden
 .workspace-polish.study-desk .sky-sentence #weekLine { width: 15em; max-width: 100%; }
 @media (max-width:760px) { .sky-page[data-scene="week"]::after { bottom: calc(-196px + env(safe-area-inset-bottom)); } }
 @media (prefers-reduced-motion:reduce) { .week-star i { transition: none; } }
+/* The whole year: a long look at the sky around one still star. */
+#week>:is(.sky-page,.sky-below)[hidden] { display: none; } .sky-page[data-scene="year"] { background: radial-gradient(120% 90% at 62% 40%,#10283f 0%,#081426 55%,#040814 100%); } .sky-page[data-scene="year"]::after { left: -110%; right: -110%; bottom: -318px; }
+#yearTrails { position: absolute; inset: 0; width: 100%; height: 100%; } #yearMonths { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; } .year-key { opacity: .78; }
+.workspace-polish.study-desk #yearMonths button { position: absolute; min-width: 40px; min-height: 34px; margin: 0; padding: 0 4px; border: 0; border-radius: 17px; background: transparent; box-shadow: none; color: #e4eef3; font-size: calc(15px*var(--text,1)); transform: translate(-50%,-50%); } .workspace-polish.study-desk #yearMonths button.dim { color: #93abb9; } .workspace-polish.study-desk #yearMonths button:is(:hover,[aria-pressed="true"]) { color: #ffd588; }
+@media (max-width:760px) { .sky-page[data-scene="year"]::after { bottom: calc(-214px + env(safe-area-inset-bottom)); } .workspace-polish.study-desk #yearMonths button { font-size: 14px; } }
 
 /* Memory: fireflies over a night meadow. The awake ones glow; the sleeping ones are only embers. */
 .sky-page[data-scene="known"] { background: linear-gradient(180deg,#040b14 0%,#0a2029 52%,#16382f 100%); }

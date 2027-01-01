@@ -1927,5 +1927,22 @@ window.SaathiI18n.register({
   "Note down {title}": "{title} का नोट लिखें",
   "A page only you can read.": "ऐसा पन्ना जो सिर्फ़ आप पढ़ सकते हैं।",
   "every {count} months": "हर {count} महीने",
-  "Swasthi will open Money.": "Swasthi पैसों का पन्ना खोलेगा।"
+  "Swasthi will open Money.": "Swasthi पैसों का पन्ना खोलेगा।",
+  "Your year, seen all at once.": "आपका साल, एक नज़र में।",
+  "From the middle outwards: people, good moments, habits, home, work.": "बीच से बाहर की ओर: लोग, अच्छे पल, आदतें, घर, काम।",
+  "Months": "महीने",
+  "What each month held": "हर महीने में क्या था",
+  "The whole year": "पूरा साल",
+  "A quiet year.": "एक शांत साल।",
+  "The shutter has just opened.": "आसमान की तस्वीर अभी शुरू हुई है।",
+  "Whatever you finish from today leaves a line of light here.": "आज से जो भी पूरा होगा, उसकी यहाँ रोशनी की एक लकीर रहेगी।",
+  "You talked with {name} most often.": "सबसे ज़्यादा बात {name} से हुई।",
+  "You kept: “{words}”": "आपने सँजोया: “{words}”",
+  "Open this month in the calendar": "यह महीना कैलेंडर में खोलें",
+  "Keep this picture": "यह तस्वीर रखें",
+  "Back to the week": "सप्ताह पर वापस",
+  "The year before": "पिछला साल",
+  "The year after": "अगला साल",
+  "This did not work. Please try again.": "यह नहीं हो पाया। फिर कोशिश करें।",
+  "The picture is saved. It has no names in it, only light.": "तस्वीर सहेज ली गई। इसमें किसी का नाम नहीं, सिर्फ़ रोशनी है।"
 },'hi');

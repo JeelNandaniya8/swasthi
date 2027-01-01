@@ -487,7 +487,7 @@ def generate_otp():
 # --------------------------------------------------------------------
 # These answer with plain SELECTs. Without BEGIN and ROLLBACK each one saves two trips to a far database.
 READ_ONLY_PATHS = frozenset("/api/" + name for name in (
-    "workspace/today workspace/search workspace/preferences tasks bills money body calendar calendar.ics ahead week home keys sleep classes debts dreams moments moments/any stories meetings people family "
+    "workspace/today workspace/search workspace/preferences tasks bills money body calendar calendar.ics ahead week week/year home keys sleep classes debts dreams moments moments/any stories meetings people family "
     "reminders habits journal check-ins memories revision mock-tests/history mindmaps/history conversations quick-notes me "
     "exam-plans chat-context push/config personal-context").split())
 
@@ -1144,6 +1144,7 @@ def public_styles():
 @app.get("/body.js")
 @app.get("/month.js")
 @app.get("/week.js")
+@app.get("/year.js")
 @app.get("/known.js")
 @app.get("/self.js")
 @app.get("/study.js")
