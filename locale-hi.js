@@ -1111,7 +1111,6 @@ window.SaathiI18n.register({
   "Take back the invitation?": "निमंत्रण वापस लें?",
   "You will no longer see each other here. They are not told.": "अब यहाँ एक-दूसरे को नहीं देख पाएँगे। उन्हें बताया नहीं जाता।",
   "They will no longer find it here.": "अब उन्हें यह यहाँ नहीं दिखेगा।",
-  "I would like us to keep a light on for each other. Join me on Swasthi with this email: {email}": "चलिए, एक-दूसरे के लिए एक दीया जलता रखें। इस ईमेल से Swasthi पर मेरे साथ जुड़ें: {email}",
   "This phone could not share it.": "इस फ़ोन से भेजा नहीं जा सका।",
   "What they see": "उन्हें क्या दिखे",
   "A light for the people at home.": "घर के लोगों के लिए एक दीया।",
@@ -1483,5 +1482,13 @@ window.SaathiI18n.register({
   "You usually write down your {what}. The last time was {count} days ago.": "आप आम तौर पर {what} लिख लेते हैं। आख़िरी बार {count} दिन पहले लिखा था।",
   "{title} has waited {count} days. It is all right to let it go.": "{title} {count} दिन से इंतज़ार में है। इसे जाने देना भी ठीक है।",
   "Decide now": "अभी तय करें",
-  "Call someone": "किसी को फ़ोन करें"
+  "Call someone": "किसी को फ़ोन करें",
+  "How Swasthi opens for them": "उनके लिए Swasthi कैसे खुले",
+  "Their language": "उनकी भाषा",
+  "large, calm letters": "बड़े अक्षरों में",
+  "everything at once": "सब कुछ एक साथ",
+  "Write to them in {language}. For them, Swasthi opens with {view}.": "उन्हें {language} में लिखें। उनके लिए Swasthi इस तरह खुलेगा: {view}।",
+  "In their own language": "उनकी अपनी भाषा में",
+  "Someone at home is waiting for you.": "घर का कोई आपकी राह देख रहा है।",
+  "Use the email address they wrote to you about, so you can find each other.": "उन्होंने संदेश में जो ईमेल लिखा है वही इस्तेमाल करें, ताकि आप एक-दूसरे से मिल सकें।"
 },'hi');

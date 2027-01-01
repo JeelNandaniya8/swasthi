@@ -1,7 +1,7 @@
 /* Two homes on dark hills. A window is lit only by the person inside, and a dark one never means that something is wrong. */
 (function(){
   'use strict';
-  const {t,el,own,action,say,more,lights,sentence,field,sheet,watch,small,focus,reload,health}=window.SaathiSky,$=id=>document.getElementById(id);
+  const {t,el,own,action,say,more,lights,sentence,field,choices,sheet,watch,small,focus,reload,health}=window.SaathiSky,$=id=>document.getElementById(id);
   const SHARES=['light','bills','home','health'];
   let data=null,chosen=null,open=false,editing=null,shared=null,asking=0;
   const lang=()=>document.documentElement.lang||'en',zone=()=>window.SaathiClock.zone?.()||undefined;
@@ -33,11 +33,23 @@
     if(!await confirmAction({title:t(person.state==='close'?'Stop sharing with them?':'Take back the invitation?'),message:t(person.state==='close'?'You will no longer see each other here. They are not told.':'They will no longer find it here.'),confirmLabel:t('Remove')}))return;
     await api('/api/family/'+person.id,{method:'DELETE'});chosen=null;await again();
   }
-  async function tell(person){
-    const text=t('I would like us to keep a light on for each other. Join me on Swasthi with this email: {email}').replace('{email}',person.email)+'\n'+location.origin;
-    try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);toast(t('Copied. You can paste it in a message.'),'success')}}
-    catch(error){if(error.name!=='AbortError')toast(t('This phone could not share it.'),'error')}
+  /* The invitation speaks the language of the person who will read it, whatever language is used here. */
+  const ASK={
+    en: "I would like us to keep a light on for each other. Join me on Swasthi with this email: {email}",
+    gu: "ચાલો, એકબીજા માટે એક દીવો ચાલુ રાખીએ. આ ઈમેલથી Swasthi પર મારી સાથે જોડાઓ: {email}",
+    hi: "चलिए, एक-दूसरे के लिए एक दीया जलता रखें। इस ईमेल से Swasthi पर मेरे साथ जुड़ें: {email}"
+  };
+  const tongue=field('select','familyTongue'),opens=field('select','familyOpens');let asked=null;
+  choices(tongue,['en','gu','hi'],value=>({en:'English',gu:'ગુજરાતી',hi:'हिन्दी'})[value]);tongue.setAttribute('data-user-content','');
+  const invitation=()=>ASK[tongue.value].replace('{email}',asked.email);
+  const doorway=()=>location.origin+'/account?'+new URLSearchParams({tab:'signup',lang:tongue.value,...(opens.value==='simple'&&{view:'simple'}),next:'/dashboard#family'});
+  function read(){const note=$('familyTellWords');note.lang=tongue.value;note.textContent=invitation()}
+  function tell(person){
+    asked=person;tongue.value=lang();opens.setAttribute('aria-label',t('How Swasthi opens for them'));tongue.setAttribute('aria-label',t('Their language'));
+    choices(opens,['simple','full'],value=>t(value==='simple'?'large, calm letters':'everything at once'));opens.value='simple';
+    sentence($('familyTellLine'),'Write to them in {language}. For them, Swasthi opens with {view}.',{language:tongue,view:opens});$('familyTellError').textContent='';read();$('familyTellSheet').showModal();tongue.focus();
   }
+  tongue.onchange=read;
   function words(person){
     const title=$('familyTitle'),line=$('familySay'),acts=$('familyActs');acts.replaceChildren();for(const node of [title,line]){node.removeAttribute('data-user-content');node.textContent=''}
     const see=()=>action('What they see',()=>write(person)),drop=()=>action('Remove',()=>remove(person));
@@ -108,6 +120,12 @@
   }});
   sheet({dialog:$('familyWordsSheet'),form:$('familyWordsForm'),error:$('familyWordsError'),close:$('familyWordsClose'),back:$('familyAdd'),save:async()=>{
     await api('/api/family/light',{method:'PUT',body:JSON.stringify({words:words_.value})});chosen=null;$('familyWordsSheet').close();await again();
+  }});
+  sheet({dialog:$('familyTellSheet'),form:$('familyTellForm'),error:$('familyTellError'),close:$('familyTellClose'),back:$('familyAdd'),save:async()=>{
+    const text=invitation()+'\n'+doorway();
+    try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);toast(t('Copied. You can paste it in a message.'),'success')}}
+    catch(error){throw new Error(error.name==='AbortError'?'':'This phone could not share it.')}
+    $('familyTellSheet').close();$('familyTitle').focus({preventScroll:true});
   }});
   $('familyAdd').onclick=()=>write(null);
   watch($('familySky'),$('familyStage'),()=>render());

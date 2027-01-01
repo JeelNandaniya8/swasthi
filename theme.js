@@ -44,7 +44,11 @@
 
 /* Simple view, chosen on a device: Today keeps one thing at a time, and the people to call. */
 (function(){
-  let simple=false;try{simple=localStorage.getItem('swasthi-simple')==='on'}catch(_){}
+  let simple=false;try{
+    // Someone at home can send a link that opens this way the first time.
+    if(location.pathname==='/account'&&new URLSearchParams(location.search).get('view')==='simple'){localStorage.setItem('swasthi-simple','on');window.SaathiTextSize?.apply(true)}
+    simple=localStorage.getItem('swasthi-simple')==='on';
+  }catch(_){}
   function refresh(){
     document.documentElement.dataset.view=simple?'simple':'full';
     const copy={en:['Use simple view','Show everything'],gu:['સરળ દેખાવ રાખો','બધું બતાવો'],hi:['सरल रूप रखें','सब कुछ दिखाएँ']}[document.documentElement.lang]||['Use simple view','Show everything'];
