@@ -6,14 +6,16 @@
   const lang=()=>document.documentElement.lang||'en';
   const away=item=>item.next_on?Math.round((Date.parse(item.next_on)-Date.parse(data.today))/864e5):null;
   const day=value=>new Intl.DateTimeFormat(lang()+'-IN',{timeZone:'UTC',day:'numeric',month:'long',...(value.slice(0,4)===data.today.slice(0,4)?{}:{year:'numeric'})}).format(new Date(value));
-  const every=value=>t({'':'only once',1:'every month',2:'every 2 months',3:'every 3 months',6:'every 6 months',12:'every year'}[value??'']);
+  // "d7" is seven days and "3" is three months, so one list holds both.
+  const cycle=item=>item.every_days?'d'+item.every_days:item.every_months??'';
+  const every=value=>{const days=/^d(\d+)$/.exec(value??''),n=days?+days[1]:Number(value);return n?t(days?{1:'every day',7:'every week',14:'every 2 weeks'}[n]||'every {count} days':{1:'every month',2:'every 2 months',3:'every 3 months',6:'every 6 months',12:'every year'}[n]||'every {count} months').replace('{count}',n):t('only once')};
   const remind=value=>t({'':'not at all',0:'on that day',1:'1 day before',7:'a week before',30:'a month before'}[value??'']);
   function when(item){const days=away(item);return days===null?'':days<0?t('Waiting since {date}').replace('{date}',day(item.next_on)):days===0?t('Today'):days===1?t('Tomorrow'):days<=14?t('In {count} days').replace('{count}',days):day(item.next_on)}
   async function done(item){
     await api('/api/home/'+item.id+'/done',{method:'POST',body:JSON.stringify({next_on:item.next_on})});
     settled=item;chosen=null;open=false;await reload('home');$('homeTitle').focus();
   }
-  async function back(item){await api('/api/home/'+item.id,{method:'PATCH',body:JSON.stringify({next_on:item.next_on,every_months:item.every_months,remind_days:item.remind_days,done_on:item.done_on})});settled=null;chosen=item.id;await reload('home');$('homeTitle').focus()}
+  async function back(item){await api('/api/home/'+item.id,{method:'PATCH',body:JSON.stringify({next_on:item.next_on,every_months:item.every_months,every_days:item.every_days,remind_days:item.remind_days,done_on:item.done_on})});settled=null;chosen=item.id;await reload('home');$('homeTitle').focus()}
   async function remove(item){
     if(!await confirmAction({title:t('Forget this?'),message:t('Swasthi will no longer know where it is or when it is due.'),confirmLabel:t('Delete')}))return;
     await api('/api/home/'+item.id,{method:'DELETE'});chosen=null;await reload('home');$('homeTitle').focus();
@@ -42,7 +44,7 @@
       if(next)say(line,'Next is {title}, {when}.',{title:next.title,when:when(next).toLocaleLowerCase(lang())});else line.textContent=t('Press a window to see where something is.');return;
     }
     own(title).textContent=item.title;
-    const facts=[];if(item.place)facts.push(t('Kept: {place}').replace('{place}',item.place));if(item.next_on)facts.push(when(item)+(item.every_months?', '+every(item.every_months):''));if(item.done_on)facts.push(t('Last done on {date}').replace('{date}',day(item.done_on)));
+    const facts=[];if(item.place)facts.push(t('Kept: {place}').replace('{place}',item.place));if(item.next_on)facts.push(when(item)+(cycle(item)?', '+every(cycle(item)):''));if(item.done_on)facts.push(t('Last done on {date}').replace('{date}',day(item.done_on)));
     own(line).textContent=facts.join('. ');
     if(item.next_on)acts.append(action('Taken care of',()=>done(item),'sky-primary'));
     const edit=action('Edit',()=>write(item),item.next_on?'sky-link':'sky-primary'),drop=action('Delete',()=>remove(item));
@@ -63,17 +65,17 @@
 
   const title=field('input','homeName',{maxLength:120,required:true,autocomplete:'off'}),place=field('input','homePlace',{maxLength:120,autocomplete:'off'}),next=field('input','homeNext',{type:'date'}),again=field('select','homeEvery'),alert=field('select','homeRemind');
   function phrase(){
-    title.placeholder=t('Passport');place.placeholder=t('blue cupboard, top shelf');choices(again,['',1,2,3,6,12],every);choices(alert,[7,30,1,0,''],remind);
+    title.placeholder=t('Passport');place.placeholder=t('blue cupboard, top shelf');choices(again,['','d7','d15',1,2,3,6,12],every);choices(alert,[7,30,1,0,''],remind);
     for(const [node,label] of [[title,'What it is'],[place,'Where it is kept'],[next,'The next date'],[again,'Repeat'],[alert,'Alert me']])node.setAttribute('aria-label',t(label));
     sentence($('homeSentence'),'{title} is kept in {place}. The next date is {next}, {every}. Remind me {remind}.',{title,place,next,every:again,remind:alert});
   }
   function write(item){
-    editing=item?.id??null;clientId=null;$('homeError').textContent='';phrase();title.value=item?.title||'';place.value=item?.place||'';next.value=item?.next_on||'';again.value=item?.every_months??'';alert.value=item?.next_on?item.remind_days??'':'7';
+    editing=item?.id??null;clientId=null;$('homeError').textContent='';phrase();title.value=item?.title||'';place.value=item?.place||'';next.value=item?.next_on||'';if(item&&cycle(item))choices(again,[cycle(item)],every);again.value=item?cycle(item):'';alert.value=item?.next_on?item.remind_days??'':'7';
     $('homeSheet').showModal();title.focus();
   }
   $('homeAdd').onclick=()=>write(null);$('homeFind').oninput=list;
   sheet({dialog:$('homeSheet'),form:$('homeForm'),error:$('homeError'),close:$('homeClose'),back:$('homeAdd'),save:async()=>{
-    clientId??=crypto.randomUUID();const whole=value=>value===''?null:Number(value),thing={title:title.value,place:place.value,next_on:next.value||null,every_months:whole(again.value),remind_days:whole(alert.value)};
+    clientId??=crypto.randomUUID();const whole=value=>value===''?null:Number(value),thing={title:title.value,place:place.value,next_on:next.value||null,every_months:again.value[0]==='d'?null:whole(again.value),every_days:again.value[0]==='d'?Number(again.value.slice(1)):null,remind_days:whole(alert.value)};
     const saved=await api(editing?'/api/home/'+editing:'/api/home',{method:editing?'PATCH':'POST',body:JSON.stringify(editing?thing:{...thing,client_id:clientId})});
     chosen=saved.thing?.id??null;settled=null;open=false;$('homeSheet').close();await reload('home');$('homeTitle').focus();
   }});

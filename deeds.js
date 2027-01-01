@@ -8,6 +8,8 @@
   const DID=[
     // Something that hurt and no longer does. Only said of the body: "the milk is gone" is another matter.
     ['eased',word("(?:is |has |have |feels? )?(?:completely |all |much )?(?:gone(?: away)?|stopped(?: hurting)?|better|cured|healed)|(?:mati|mti|utri|utari|sara|saru|saro|sari|band|ochh?u|ochh?o) (?:thai |thay )?(?:gay?[aiou]|che)|maty[aou]|utry[ao]|saru|(?:theek|thik|band|khatam) (?:ho )?(?:gay[aei]|hai)|utar gaya|chala gaya|(?:મટી|ઊતરી|ઉતરી|સારું થઈ|સારો થઈ|બંધ થઈ) (?:ગયું|ગયો|ગઈ)|મટ્યું|મટ્યો|(?:ठीक हो|उतर|चला|बंद हो) (?:गया|गई|गए)")],
+    // Work that comes round again: the tank, the clothes, the plants. "Gave water" is looked at before "gave".
+    ['finished',word("^(?:i |we |have |just )*(?:cleaned|washed|watered|changed|replaced|serviced|repaired|fixed|swept|mopped|ironed)|(?:is |are |has been |have been )?(?:cleaned|washed|watered|changed|replaced|serviced|repaired|fixed|swept|mopped|ironed)$|(?:saa?f|clean|change|service|repair|wash) (?:kary[aou]|kari(?: (?:didh|lidh|nakhy)[aiou])?|kar (?:diy[ae]|liy[ae]|di|li)|kiy[ae]|ki|thai gay?[aiou]|ho gay[aei])|dhoy[aou]|dhoi (?:nakhy|lidh|didh)[aiou]|dho (?:diy[ae]|liy[ae]|di|li)|badl(?:y|avy)[aou]|badl(?:av)?i (?:nakhy|lidh|didh)[aiou]|badal (?:diy[ae]|liy[ae]|di|li)|pani (?:a?apy[aou]|a?api didh[aiou]|pivda[vd]y[aou]|nakhy[aou]|diya|de diya|dala)|સાફ (?:કરી|કર્યું|કર્યો|કર્યા|કરી દીધું|કરી દીધી|કરી નાખ્યું|કરી નાખી|થઈ ગયું|થઈ ગઈ)|ધોયા|ધોયું|ધોયો|ધોઈ (?:નાખ્યા|નાખ્યું|લીધા|દીધા)|બદલ્યું|બદલ્યો|બદલ્યા|બદલી (?:નાખ્યું|નાખ્યો|દીધું|દીધો|લીધું)|પાણી (?:આપ્યું|આપી દીધું|પાયું|નાખ્યું)|(?:साफ़|साफ) (?:किया|की|किए|कर दिया|कर दी|कर ली|कर लिया|हो गया|हो गई)|धोए|धोया|धो (?:दिए|दिया|लिए|लिया|दी)|बदला|बदली|बदल (?:दिया|दी|ली|लिया)|पानी (?:दिया|दे दिया|डाला)")],
     ['back',word("(?:gave|paid|returned|sent)(?: me| it)? back|returned|(?:pacha|pachha|pachu|pachhu|pachi|wapas|vapas|wapis)(?: (?:aapya|apya|apyu|aapyu|aapi didha|aapi gay?[aiou]|mali gay?[aiou]|malya|diya|diye|de diy[ae]|mil gay[ae]|aay[ae]))|lauta diy[ae]|પાછા (?:આપ્યા|આપી દીધા|મળ્યા|મળી ગયા)|(?:वापस|वापिस) (?:दिए|किए|दे दिए|मिल गए|मिले|कर दिए)|लौटा दिए")],
     ['talked',word("^(?:i |we |just |have |had )*(?:talked|spoke|spoken|called|phoned|rang)(?: to| with)?|(?:vaa?t|vato|baa?t|phone|call)(?: (?:thai|thayi|thay?i gay?i|kari|kari lidhi|kidhi|karyo|karyu|kari lidho|ki|hui|ho gay?i|kar li|kiya|kar liya))|(?:વાત|ફોન) (?:થઈ|થઇ|થઈ ગઈ|થઇ ગઇ|કરી|કરી લીધી|કર્યો|કરી લીધો)|(?:बात|फ़ोन|फोन) (?:हुई|हो गई|की|कर ली|किया|कर लिया)")],
     ['paid',word("(?:i |we |have |already |just )*paid(?: off)?|(?:is |are )?paid|(?:bhari|chukvi|chukavi|aapi|api) (?:didh[aiou]|nakhy?[aiou]|lidh[aiou])|bhary[aou]|(?:bhar|chuka|de|jama kar) (?:diy[ae]|diya|di)|(?:ભરી|ચૂકવી|આપી) (?:દીધું|દીધો|દીધી|દીધા|નાખ્યું|લીધું)|ભર્યું|ભર્યો|ભરાઈ ગયું|(?:भर|चुका|दे|जमा कर) (?:दिया|दी|दिए)")],
@@ -60,8 +62,8 @@
   const t=value=>window.SaathiI18n?.t(value)||value,fill=(text,values)=>Object.entries(values).reduce((line,[key,value])=>line.replaceAll('{'+key+'}',value),t(text));
   const lang=()=>document.documentElement.lang||'en',rupees=value=>new Intl.NumberFormat(lang()+'-IN',{style:'currency',currency:'INR',minimumFractionDigits:Number(value)%1?2:0}).format(value);
   const date=day=>window.SaathiClock.say(day+'T00:00Z',{weekday:'long',day:'numeric',month:'long'},'UTC');
-  const PAGE={paid:['bills','Bills'],talked:['people','Your people'],more:['supplies','What runs out'],ate:['food','Food'],back:['debts','Lent and borrowed'],finished:['tasks','Planner'],eased:['body','Health']};
-  const ALREADY={paid:'{title} is already marked as paid.',talked:'Your talk with {title} is already written for today.',ate:'{title} is already written for today.'};
+  const PAGE={paid:['bills','Bills'],talked:['people','Your people'],more:['supplies','What runs out'],ate:['food','Food'],back:['debts','Lent and borrowed'],finished:['tasks','Planner'],eased:['body','Health']},OF={thing:['home','Home'],habit:['habits','Habits']},place=(deed,item)=>OF[item?.of]||PAGE[deed.kind];
+  const ALREADY={paid:'{title} is already marked as paid.',talked:'Your talk with {title} is already written for today.',ate:'{title} is already written for today.',finished:'{title} was already done today.'};
   const lasted=days=>t(days===1?'It was there for 1 day.':'It was there for {count} days.').replace('{count}',new Intl.NumberFormat(lang()+'-IN').format(days));
   const node=(tag,text,name)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(name)el.className=name;return el};
   /** One thing that was done: how to mark it, how to take that back, and the sentence that says it. */
@@ -84,6 +86,10 @@
       return {now:send('/api/debts/'+item.id+'/returned','PUT',{total,seen:item.returned,closed:null}),undo:got=>send('/api/debts/'+item.id+'/returned','PUT',{total:item.returned,seen:got.debt.returned,closed:got.debt.closed}),
         line:()=>fill(item.way==='lent'?'{amount} came back from {title}.':'{amount} went back to {title}.',{amount:rupees(sum),title:item.title}),more:()=>[rest>sum?fill(item.way==='lent'?'{amount} is still to come back.':'{amount} is still to be given back.',{amount:rupees(rest-sum)}):t('Nothing is left between you.')]};
     }
+    // What comes round again: the house says when it is next, a habit gets its moon for today.
+    if(item.of==='thing')return {now:send('/api/home/'+item.id+'/done','POST',{next_on:item.next_on}),undo:()=>send('/api/home/'+item.id,'PATCH',{next_on:item.next_on,every_months:item.every_months,every_days:item.every_days,remind_days:item.remind_days,done_on:item.done_on}),
+      line:()=>fill('{title} is taken care of.',{title:item.title}),more:got=>got.thing.next_on?[fill('Swasthi will bring it back on {date}.',{date:date(got.thing.next_on)})]:[]};
+    if(item.of==='habit'){const on=window.SaathiClock.date();return {now:send('/api/habits/'+item.id+'/entries','POST',{completed:true,date:on}),undo:()=>send('/api/habits/'+item.id+'/entries','POST',{completed:false,date:on}),line:()=>fill('{title} is done for today.',{title:item.title}),more:()=>[]}}
     return {now:send('/api/tasks/'+item.id,'PATCH',{completed:true}),undo:()=>send('/api/tasks/'+item.id,'PATCH',{completed:false}),line:()=>fill('Finished: {title}',{title:item.title}),more:()=>[t('One thing less to carry.')]};
   }
   /** One large sentence, smaller lines and what can be pressed, in the place where answers stand. */
@@ -99,9 +105,10 @@
   async function tell(deed,said,tools){
     const {api,notify,changed}=tools,draw=drawer(said,tools),all=await look(deed,api),found=all.filter(item=>item.already||steps(deed,item));if(!found.length){if(all.length)notify(t('That is more than what was left.'),'info');return all.length?'more':false}
     window.SaathiAnswers.hush();
-    const [view,page]=PAGE[deed.kind],open=[fill('Open {page}',{page:t(page)}),()=>{window.SaathiAnswers.hush();window.openView(view)}];
+    const door=item=>{const [view,page]=place(deed,item);return {view,open:[fill('Open {page}',{page:t(page)}),()=>{window.SaathiAnswers.hush();window.openView(view)}]}};
     const go=({path,method,body})=>api(path,{method,body:JSON.stringify(body)});
     const mark=async item=>{
+      const {view,open}=door(item);
       if(item.already)return draw(fill(ALREADY[deed.kind],{title:item.title}),[],[open]);
       const step=steps(deed,item),got=await go(step.now);
       draw(step.line(),step.more(got),[[t('Undo'),async()=>{await go(step.undo(got));draw(t('It is as it was before.'),[],[open]);await changed(view)}],open]);await changed(view);
@@ -116,7 +123,7 @@
     for(const {text,deed} of list)try{
       const found=(await look(deed,api)).filter(item=>item.already||steps(deed,item));if(found.length!==1){left.push(text);continue}
       const [item]=found;if(item.already){done.push({line:fill(ALREADY[deed.kind],{title:item.title})});continue}
-      const step=steps(deed,item),got=await api(step.now.path,{method:step.now.method,body:JSON.stringify(step.now.body)});done.push({line:step.line(),undo:step.undo(got),view:PAGE[deed.kind][0]});
+      const step=steps(deed,item),got=await api(step.now.path,{method:step.now.method,body:JSON.stringify(step.now.body)});done.push({line:step.line(),undo:step.undo(got),view:place(deed,item)[0]});
     }catch(error){left.push(text);failed=error}
     if(!done.length){if(failed)throw failed;return left}
     const fresh=done.filter(one=>one.undo),count=new Intl.NumberFormat(lang()+'-IN').format(fresh.length),draw=drawer(said,tools),refresh=async()=>{for(const view of new Set(fresh.map(one=>one.view)))await changed(view)};window.SaathiAnswers.hush();

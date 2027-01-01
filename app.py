@@ -4677,6 +4677,13 @@ def habits():
     now = datetime.now(timezone.utc)
     conn = get_db()
     cur = conn.cursor()
+    # The same words sent twice, after a lost reply, are one habit.
+    cur.execute("SELECT * FROM habits WHERE user_id=%s AND active AND LOWER(name)=LOWER(%s) AND frequency=%s AND created_at>%s ORDER BY id LIMIT 1", (user_id, name, frequency, now - timedelta(minutes=10)))
+    row = cur.fetchone()
+    if row:
+        cur.close()
+        conn.close()
+        return jsonify({"habit": habit_to_dict(row, (), today)}), 201
     cur.execute(
         """
         INSERT INTO habits (user_id, name, frequency, active, created_at, updated_at)

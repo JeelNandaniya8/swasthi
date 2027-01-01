@@ -2314,5 +2314,7 @@ window.SaathiI18n.register({
   "{day}: this is what you wrote.": "{day}: आपने यह लिखा है।",
   "What you saved is safe.": "आपका सहेजा हुआ सब सुरक्षित है।",
   "Past tests could not load.": "पिछले टेस्ट खुल नहीं सके।",
-  "Some pages could not load.": "कुछ पन्ने खुल नहीं सके।"
+  "Some pages could not load.": "कुछ पन्ने खुल नहीं सके।",
+  "{title} is done for today.": "{title}: आज का हो गया।",
+  "{title} was already done today.": "{title}: आज पहले ही हो चुका है।"
 },'hi');

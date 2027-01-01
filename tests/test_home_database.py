@@ -64,7 +64,7 @@ def test_home_validates_and_stays_private(db_app):
     same = str(uuid.uuid4())
     first = add(client, client_id=same).json['thing']
     assert add(client, client_id=same).json['thing']['id'] == first['id']
-    for wrong in ({'title': ' '}, {'title': 'x' * 121}, {'place': 'x' * 121}, {'next_on': 'soon'}, {'next_on': '1999-01-01'}, {'every_months': 5}, {'every_months': True}, {'remind_days': 3}, {'client_id': 'x'}):
+    for wrong in ({'title': ' '}, {'title': 'x' * 121}, {'place': 'x' * 121}, {'next_on': 'soon'}, {'next_on': '1999-01-01'}, {'every_months': 25}, {'every_months': True}, {'every_days': 7}, {'every_months': None, 'every_days': 0}, {'every_months': None, 'every_days': 366}, {'every_months': None, 'every_days': '7'}, {'remind_days': 3}, {'client_id': 'x'}):
         assert add(client, **wrong).status_code == 400, wrong
     assert client.patch(f"/api/home/{first['id']}", json={'done_on': 'x'}).status_code == 400
     switch(client, 2)
@@ -72,3 +72,28 @@ def test_home_validates_and_stays_private(db_app):
     assert client.patch(f"/api/home/{first['id']}", json={'title': 'Mine'}).status_code == 404
     assert client.delete(f"/api/home/{first['id']}").status_code == 404
     assert client.post(f"/api/home/{first['id']}/done", json={'next_on': first['next_on']}).status_code == 404
+
+
+@database
+def test_days_come_back_from_today_and_weeks_keep_their_weekday(db_app):
+    _, client, _ = db_app
+    def done(thing):
+        return client.post(f"/api/home/{thing['id']}/done", json={'next_on': thing['next_on']}).json['thing']['next_on']
+    # Fifteen days count from the day it was really done. A Sunday stays a Sunday, done early or late.
+    for due, every, expected in ((-3, 15, 15), (2, 15, 15), (-3, 7, 4), (-7, 7, 7), (0, 7, 7), (1, 7, 8), (-15, 14, 13)):
+        thing = add(client, next_on=day(due), every_months=None, every_days=every).json['thing']
+        assert (thing['every_months'], thing['every_days']) == (None, every)
+        assert done(thing) == day(expected), (due, every)
+    # Choosing months takes the place of days, and a page that only knows months cannot leave both behind.
+    thing = add(client, every_months=None, every_days=15).json['thing']
+    assert client.patch(f"/api/home/{thing['id']}", json={'every_months': None, 'title': 'Tank'}).json['thing']['every_days'] == 15
+    changed = client.patch(f"/api/home/{thing['id']}", json={'every_months': 4}).json['thing']
+    assert (changed['every_months'], changed['every_days']) == (4, None)
+
+
+@database
+def test_the_same_habit_sent_twice_is_one(db_app):
+    _, client, _ = db_app
+    first = client.post('/api/habits', json={'name': 'Water the plants'}).json['habit']
+    assert client.post('/api/habits', json={'name': 'water the plants'}).json['habit']['id'] == first['id']
+    assert client.post('/api/habits', json={'name': 'Water the plants', 'frequency': 'weekly'}).json['habit']['id'] != first['id']

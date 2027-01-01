@@ -43,7 +43,7 @@ def gather(cur, uid, first, last, zone, today, marked=False):
         ("SELECT id,title,next_run_at,recurrence FROM reminders WHERE user_id=%s AND kind='general' AND active AND next_run_at<%s LIMIT %s", (uid, end, SHOWN)),
         ('SELECT id,title,due_date,due_day,repeats FROM bills WHERE user_id=%s AND active AND due_date<=%s LIMIT %s', (uid, last, SHOWN)),
         ('SELECT id,name,birthday FROM people WHERE user_id=%s AND birthday IS NOT NULL', (uid,)),
-        ('SELECT id,title,next_on,next_day,every_months FROM home_things WHERE user_id=%s AND next_on<=%s LIMIT %s', (uid, last, SHOWN)),
+        ('SELECT id,title,next_on,next_day,every_months,every_days FROM home_things WHERE user_id=%s AND next_on<=%s LIMIT %s', (uid, last, SHOWN)),
         ('SELECT id,title,exam_date FROM exam_plans WHERE user_id=%s AND exam_date BETWEEN %s AND %s LIMIT %s', (uid, first, last, SHOWN)),
         ('SELECT c.id,c.name,t.weekday,t.starts FROM class_times t JOIN classes c ON c.id=t.class_id WHERE c.user_id=%s LIMIT %s', (uid, SHOWN)),
         ("SELECT m.class_id,m.day,m.starts FROM class_marks m JOIN classes c ON c.id=m.class_id WHERE c.user_id=%s AND m.state='off' AND m.day BETWEEN %s AND %s", (uid, first, last)),
@@ -81,7 +81,7 @@ def gather(cur, uid, first, last, zone, today, marked=False):
         due = row['next_on']
         while due and due <= last:
             add('home', due, row['title'], 'home', row=row)
-            due = household.later(due, row['every_months'], row['next_day'] or due.day) if row['every_months'] else None
+            due = household.later(due, row['every_months'], row['next_day'] or due.day) if row['every_months'] else due + timedelta(days=row['every_days']) if row['every_days'] else None
     for row in ending:
         add('supply', row['day'], row['title'], 'supplies', row=row)
     for row in exams:

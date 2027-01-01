@@ -7,6 +7,7 @@ from flask import jsonify, request
 import alerts
 import body
 import food
+import household
 import money
 import month
 import people
@@ -205,9 +206,16 @@ def done(cur, uid, words, ask, now, zone):
         cur.execute(f'SELECT id,words FROM body_aches WHERE user_id=%s AND ended_on IS NULL{said} ORDER BY began_on DESC,id DESC LIMIT 6', (uid, *values))
         rows = [{'id': row['id'], 'title': row['words']} for row in cur.fetchall()]
     else:
+        # A thing to do once, something the house needs again, or a habit that has no moon yet today.
         title, values = named('title', words)
         cur.execute(f'SELECT id,title FROM tasks WHERE user_id=%s AND NOT completed{title} ORDER BY due_at NULLS LAST,id LIMIT 6', (uid, *values))
-        rows = [{'id': row['id'], 'title': row['title']} for row in cur.fetchall()]
+        rows = [{'id': row['id'], 'title': row['title'], 'of': 'task'} for row in cur.fetchall()]
+        cur.execute(f'SELECT * FROM home_things WHERE user_id=%s AND (next_on IS NOT NULL OR done_on=%s){title} ORDER BY next_on,id LIMIT 6', (uid, today, *values))
+        rows += [{**household.thing_dict(row), 'of': 'thing', 'already': row['done_on'] == today} for row in cur.fetchall()]
+        name, values = named('name', words)
+        cur.execute(f'SELECT id,name,EXISTS(SELECT 1 FROM habit_entries e WHERE e.habit_id=habits.id AND e.entry_date=%s) AS already FROM habits WHERE user_id=%s AND active{name} ORDER BY id LIMIT 6', (today, uid, *values))
+        rows += [{'id': row['id'], 'title': row['name'], 'of': 'habit', 'already': row['already']} for row in cur.fetchall()]
+        rows = rows[:6]
     return {'kind': kind, 'items': rows}
 
 

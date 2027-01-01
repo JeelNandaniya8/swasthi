@@ -136,6 +136,15 @@ def test_what_was_done_is_found_by_its_name_and_only_found(db_app):
     assert (gas['title'], gas['left'], gas['filled'], gas['every_days']) == ('Gas cylinder', '1', '1', 30) and gas['ends_on']
     assert [(one['title'], one['amount'], one['returned'], one['way']) for one in found('back', 'રમેશ')] == [('Ramesh', '500.00', '0.00', 'lent')]
     assert [one['title'] for one in found('finished', 'lab file')] == ['Physics lab file']
+    made(c, '/api/home', title='Pani ni tanki saaf karvi', place='', next_on=day(4), every_months=None, every_days=15, remind_days=0)
+    made(c, '/api/habits', name='Chhod ne pani apvu')
+    tank, = found('finished', 'pani tanki')
+    assert (tank['of'], tank['already'], tank['every_days'], tank['next_on']) == ('thing', False, 15, day(4))
+    plants, = found('finished', 'chhod')
+    assert (plants['of'], plants['already']) == ('habit', False) and [one['of'] for one in found('finished', 'lab file')] == ['task']
+    assert c.post(f"/api/home/{tank['id']}/done", json={'next_on': day(4)}).json['thing']['next_on'] == day(15)
+    assert c.post(f"/api/habits/{plants['id']}/entries", json={'completed': True, 'date': day(0)}).status_code == 200
+    assert found('finished', 'tanki')[0]['already'] and found('finished', 'chhod')[0]['already']
     made(c, '/api/supplies', name='Rice', unit='kg', amount='5', used='1', every_days=7, remind_days=3)
     assert all([one['title'] for one in found('more', words)] == ['Rice'] for words in ('चावल', 'chokha', 'ચોખા', 'રાઇસ'))
     assert [one['title'] for one in found('ate', 'ખીચડી')] == ['Khichdi']
