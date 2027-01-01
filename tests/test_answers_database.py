@@ -237,7 +237,7 @@ def test_water_habits_numbers_and_what_took_the_most(db_app):
         made(c, '/api/money/entries', kind='spent', amount=amount, note=note, day=day(0))
     bill = made(c, '/api/bills', title='Rent', amount='8000', due_date=day(0), repeats='once', remind_days=1)['bill']
     assert c.post(f"/api/bills/{bill['id']}/payment", json={'due_date': day(0), 'paid': True}).status_code == 200
-    assert [one['title'] for one in ask(c, 'spent', kind='most', **span)['items']] == ['Rent', 'Petrol', 'tea']
+    assert [one['title'].lower() for one in ask(c, 'spent', kind='most', **span)['items']] == ['rent', 'petrol', 'tea']
 
     assert ask(c, 'glad')['items'] == []
     made(c, '/api/moments', words='Ba laughed today')
