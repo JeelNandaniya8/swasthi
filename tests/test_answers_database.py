@@ -134,6 +134,11 @@ def test_what_was_done_is_found_by_its_name_and_only_found(db_app):
     assert [one['title'] for one in found('talked', 'બા')] == ['Ba'] and not found('talked', 'ba')[0]['already']
     gas, = found('more', 'ગેસ')
     assert (gas['title'], gas['left'], gas['filled'], gas['every_days']) == ('Gas cylinder', '1', '1', 30) and gas['ends_on']
+    # The cylinder ended before the count said so. It is marked empty, a second telling changes nothing, and it can be taken back.
+    assert not found('out', 'gas')[0]['already'] and c.post(f"/api/supplies/{gas['id']}/gone").json['supply']['left'] == '0'
+    assert found('out', 'gas')[0]['already'] and found('out', 'gas')[0]['days'] <= 0 and c.post('/api/supplies/999999/gone').status_code == 404
+    back = c.put(f"/api/supplies/{gas['id']}", json={'name': gas['title'], 'amount': gas['left'], **{key: gas[key] for key in ('unit', 'filled', 'bought', 'used', 'every_days', 'remind_days')}}).json['supply']
+    assert (back['left'], back['ends_on']) == (gas['left'], gas['ends_on'])
     assert [(one['title'], one['amount'], one['returned'], one['way']) for one in found('back', 'રમેશ')] == [('Ramesh', '500.00', '0.00', 'lent')]
     assert [one['title'] for one in found('finished', 'lab file')] == ['Physics lab file']
     made(c, '/api/home', title='Pani ni tanki saaf karvi', place='', next_on=day(4), every_months=None, every_days=15, remind_days=0)

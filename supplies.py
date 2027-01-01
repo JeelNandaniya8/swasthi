@@ -178,6 +178,20 @@ def register(app, b):
             conn.commit()
         return jsonify(supply=supply_dict(row, today))
 
+    @app.post('/api/supplies/<int:supply_id>/gone')
+    @private
+    def supply_gone(uid, supply_id):
+        """The jar is empty, whatever the count said."""
+        with db() as (conn, cur):
+            if not owned(cur, uid, supply_id):
+                return missing()
+            today = local_today(cur, uid)
+            cur.execute('UPDATE supplies SET amount=0,counted_on=%s,updated_at=NOW() WHERE id=%s RETURNING *', (today, supply_id))
+            row = cur.fetchone()
+            ring(cur, uid, row)
+            conn.commit()
+        return jsonify(supply=supply_dict(row, today))
+
     @app.post('/api/supplies/<int:supply_id>/more')
     @private
     def supply_more(uid, supply_id):

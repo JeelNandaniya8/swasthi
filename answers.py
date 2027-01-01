@@ -19,7 +19,7 @@ from together import read_all
 from workspace_hub import other_names, search_pattern
 
 READINGS = ('pressure', 'sugar', 'weight', 'temperature', 'oxygen')
-DEEDS = ('paid', 'talked', 'more', 'ate', 'back', 'finished', 'eased')
+DEEDS = ('out', 'paid', 'talked', 'more', 'ate', 'back', 'finished', 'eased')
 COMING = ('bill', 'birthday', 'exam', 'meeting', 'class', 'supply')
 WIDEST = timedelta(days=366)
 SHOWN = 4
@@ -193,9 +193,9 @@ def done(cur, uid, words, ask, now, zone):
         name, values = named('p.name', words)
         cur.execute(people.ROWS + name + ' ORDER BY p.id LIMIT 6', (uid, *values))
         rows = [{'id': one['id'], 'title': one['name'], 'already': one['last'] == today.isoformat()} for one in (people.person_dict(row, today) for row in cur.fetchall())]
-    elif kind == 'more':
+    elif kind in ('more', 'out'):
         known = {one['id']: one for one in supplies.load(cur, uid, today)}
-        rows = [{**{key: value for key, value in known[number].items() if key != 'name'}, 'title': known[number]['name']} for number in meant(cur, {number: one['name'] for number, one in known.items()}, words)]
+        rows = [{**{key: value for key, value in known[number].items() if key != 'name'}, 'title': known[number]['name'], 'already': kind == 'out' and known[number]['left'] == '0'} for number in meant(cur, {number: one['name'] for number, one in known.items()}, words)]
     elif kind == 'ate':
         known = {one['id']: one for one in food.dishes(cur, uid)}
         rows = [{'id': number, 'title': known[number]['name']} for number in meant(cur, {number: one['name'] for number, one in known.items()}, words)]
