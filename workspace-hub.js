@@ -296,8 +296,28 @@
       },late?'sky-secondary':'sky-primary'));
     }else if(late)box.append(window.SaathiSky.action('Good night',async()=>{await (await sleep()).begin();await state.refreshToday()},'sky-secondary'));
   }
+  /** The one thing that is waiting, with its whole answer under it: done, or tomorrow. */
+  function renderPlainDue(data){
+    const box=document.getElementById('plainDue');if(!box)return;
+    const task=unfinished()[0]||(data.tasks||[]).find(item=>item.due_at);box.hidden=!task;if(!task){box.replaceChildren();return}
+    const line=node('p',null,'plain-ask');window.SaathiSky.say(line,'Is “{title}” done?',{title:task.title});
+    const change=body=>async()=>{await state.api('/api/tasks/'+task.id,{method:'PATCH',body:JSON.stringify(body)});state.notify(t(body.completed?'Good. It is done.':'It will wait for you tomorrow.'),'success');await state.refreshToday();document.querySelector('#plainDue button')?.focus({preventScroll:true})};
+    box.replaceChildren(line,window.SaathiSky.action('It is done',change({completed:true}),'sky-secondary'));
+    if(Date.parse(task.due_at)<=Date.now())box.append(window.SaathiSky.action('Move to tomorrow',change({due_at:tomorrow(task.due_at)}),'sky-link'));
+  }
+  /** Lighting the family light without opening its page. It is offered only when someone is there to see it. */
+  function renderPlainWell(data){
+    const box=document.getElementById('plainWell');if(!box)return;const circle=data.family;box.hidden=!circle?.people;if(box.hidden){box.replaceChildren();return}
+    if(circle.mine){box.replaceChildren(node('p',t('Your family light is on today.'),'plain-lit'));return}
+    box.replaceChildren(window.SaathiSky.action('I am well',async()=>{await state.api('/api/family/light',{method:'PUT',body:JSON.stringify({words:''})});await state.refreshToday();const lit=box.firstElementChild;if(lit){lit.tabIndex=-1;lit.focus({preventScroll:true})}},'sky-secondary'));
+  }
+  /** The writing box is one and the same. In simple view it stands among the large buttons, and goes back after. */
+  function settleCapture(){
+    const form=document.getElementById('captureForm'),slot=document.getElementById('plainSay'),header=document.getElementById('daySky');if(!form||!slot||!header)return;
+    const simple=Boolean(window.SaathiSimpleView?.on());if(simple&&form.parentElement!==slot)slot.append(form);else if(!simple&&form.parentElement===slot)header.after(form);
+  }
   function renderPlain(data){
-    renderPlainNight(data);const box=document.getElementById('plainPeople');if(!box)return;
+    settleCapture();renderPlainDue(data);renderPlainWell(data);renderPlainNight(data);const box=document.getElementById('plainPeople');if(!box)return;
     const name=(template,person)=>{const words=node('span'),[before,after]=t(template).split('{name}');const who=node('span',person.name);who.setAttribute('data-user-content','');words.append(before,who,after||'');return words};
     const answer=(person,value)=>async event=>{
       const pressed=event.currentTarget;pressed.disabled=true;
@@ -310,8 +330,10 @@
       const yes=button('Yes, we talked',null,'sky-primary'),no=button('Not yet',null,'sky-secondary');yes.onclick=answer(asked,true);no.onclick=answer(asked,false);
       box.replaceChildren(line,yes,no);return;
     }
-    box.replaceChildren(...(data.people||[]).filter(person=>person.phone).slice(0,4).map((person,index)=>{
-      const call=node('a',null,index?'sky-secondary':'sky-primary');call.href='tel:'+person.phone;call.append(name('Call {name}',person));
+    const near=(data.people||[]).filter(person=>person.phone).slice(0,4);
+    if(!near.length){box.replaceChildren(window.SaathiSky.action('Add someone to call',()=>reach('people'),'sky-secondary'));return}
+    box.replaceChildren(...near.map(person=>{
+      const call=node('a',null,'plain-call'),face=node('i');face.dataset.first=[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(person.name)][0]?.segment.toLocaleUpperCase()||'';face.setAttribute('aria-hidden','true');call.href='tel:'+person.phone;call.append(face,name('Call {name}',person));
       call.onclick=()=>{calling=person.id;setTimeout(()=>renderPlain(latestToday),900)};return call;
     }));
   }
