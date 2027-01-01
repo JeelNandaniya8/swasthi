@@ -2316,5 +2316,15 @@ window.SaathiI18n.register({
   "Past tests could not load.": "પાછલી ટેસ્ટ ખૂલી શકી નહીં.",
   "Some pages could not load.": "કેટલાંક પાનાં ખૂલી શક્યાં નહીં.",
   "{title} is done for today.": "{title}: આજનું થઈ ગયું.",
-  "{title} was already done today.": "{title}: આજે પહેલેથી થઈ ગયું છે."
+  "{title} was already done today.": "{title}: આજે પહેલેથી થઈ ગયું છે.",
+  "It is good to see you. How is today?": "તમને મળીને આનંદ થયો. આજનો દિવસ કેવો છે?",
+  "Tell me anything, in your own words.": "જે મનમાં હોય તે તમારા શબ્દોમાં લખો.",
+  "Write anything here, the way you would say it.": "જેમ બોલો છો તેમ જ અહીં કંઈ પણ લખો.",
+  "Wake me at 5": "મને 5 વાગ્યે ઉઠાડજે",
+  "Vegetables 120 and milk 60": "શાકભાજી 120 અને દૂધ 60",
+  "Call Ba on Sunday": "રવિવારે બાને ફોન",
+  "How much did I spend this month?": "આ મહિને કેટલો ખર્ચ થયો?",
+  "In danger right now? Call 112.": "અત્યારે જોખમમાં છો? 112 પર ફોન કરો.",
+  "Talk with Swasthi": "Swasthi સાથે વાત કરો",
+  "Swasthi will answer.": "Swasthi જવાબ આપશે."
 });

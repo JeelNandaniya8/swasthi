@@ -20,7 +20,7 @@
     bill:/^(?:bills?|rent|fees?|emi|recharge|bhadu|kiraya|hapto|installment|premium|બિલ|ભાડું|ફી|હપ્તો|રિચાર્જ|बिल|किराया|फ़ीस|फीस|किस्त|रिचार्ज)$/u,
     meeting:/^(?:meetings?|appointments?|મીટિંગ|મિટિંગ|એપોઇન્ટમેન્ટ|मीटिंग|अपॉइंटमेंट)$/u,
     lesson:/^(?:class|lecture|lesson|ક્લાસ|લેક્ચર|क्लास|लेक्चर)$/u,
-    sleep:/^(?:sleep|slept|sleeping|u+n?gh\p{L}*|oo?n?gh\p{L}*|sut[aiou]|suyo|neend|nind|soy[ae]|soyi|ઊંઘ[\p{L}\p{M}]*|ઉંઘ[\p{L}\p{M}]*|સૂત[\p{L}\p{M}]*|नींद|सोय[\p{L}\p{M}]*|सोई)$/u,
+    sleep:/^(?:sleep|slept|sleeping|u+n?gh\p{L}*|oo?n?gh\p{L}*|sut[aiouy]\p{L}{0,2}|suyo|neend|nind|soy[ae]|soyi|ઊંઘ[\p{L}\p{M}]*|ઉંઘ[\p{L}\p{M}]*|સૂત[\p{L}\p{M}]*|नींद|सोय[\p{L}\p{M}]*|सोई)$/u,
     free:/^(?:free|navr[aiou]|khali|ફ્રી|નવર[\p{L}\p{M}]*|फ़्री|फ्री|खाली)$/u,
     work:/^(?:work|works|tasks?|todos?|pending|kaam|kam|kamo|કામ|કામો|काम)$/u,
     next:/^(?:next|upcoming|coming|aavt[iou]|agl[aei]|આવતી|આવતું|હવે|अगल[\p{L}\p{M}]*)$/u,
@@ -34,9 +34,9 @@
   const BEFORE=/^(?:last|previous|past|gaya|gai|gayi|gayu|pichh?l[aei]|પાછલ[\p{L}\p{M}]*|ગયા|ગઈ|ગયું|पिछल[\p{L}\p{M}]*|बीते)$/u;
   // What is left after these is the name that was asked about.
   const SMALL=new Set(`a an the i we me my mine our you is are am was were be been do does did done have has had will would should could can to for on in of at by with from and or it its this that these those there so far total all any ever long ago since until due date day time up any get got give gave pay paid return back next last still left much many need owe been
-    aa e te tena maru maro mari mara mare mane hu ame amaru apnu apna tu che chhe chu chhu hatu hati hato hata thayu thayo thay thai thayi thaya gayu gayo gaya gai kari karyu karyo karvo karvu karvanu karvani aapvana levana bharvanu bharvani bharvana bharva no ni nu na ne e pan par upar ma maa mate pachhal sathe saathe jode pase thi kyo kul badha badhu sudhi vise
+    aa e te tena maari maara maaru maaro maru maro mari mara mare mane hu ame amaru apnu apna tu che chhe chu chhu hatu hati hato hata thayu thayo thay thai thayi thaya gayu gayo gaya gai kari karyu karyo karvo karvu karvi karva karvanu karvani karvano karvana aapvana levana bharvanu bharvani bharvana bharva no ni nu na ne e pan par upar ma maa mate pachhal sathe saathe jode pase thi kyo kul badha badhu sudhi vise
     hai hain hoon hu tha thi the hua hui huye kiya ki ka ke ko se me mein mai main par pe liye sath saath kul sab mera meri mere mujhe humne maine hamara raha rahi gaya gayi bharna bharni karna karni kitne kitna
-    આ એ તે મારું મારો મારી મારા મારે મને હું અમે છે છું હતું હતી હતો હતા થયું થયો થયા થાય થઈ થઇ ગયું ગયો ગયા ગઈ કરી કર્યો કર્યું કરવાનું કરવાની કરવાનો આપવાના લેવાના ભરવાનું ભરવાની ભરવાના નો ની નું ના ને પણ પર ઉપર માં માટે પાછળ સાથે જોડે પાસે પાસેથી થી કુલ બધા બધું
+    આ એ તે મારું મારો મારી મારા મારે મને હું અમે છે છું હતું હતી હતો હતા થયું થયો થયા થાય થઈ થઇ ગયું ગયો ગયા ગઈ કરી કર્યો કર્યું કરવું કરવો કરવી કરવાનું કરવાની કરવાનો આપવાના લેવાના ભરવાનું ભરવાની ભરવાના નો ની નું ના ને પણ પર ઉપર માં માટે પાછળ સાથે જોડે પાસે પાસેથી થી કુલ બધા બધું
     यह ये वह वो इस उस is us मेरा मेरी मेरे मुझे मैं मैंने हम हमने है हैं हूँ हूं था थी थे हुआ हुई हुए किया की का के को से में पर लिए साथ पास कुल सब रहा रही गया गई भरना भरनी करना करनी देना लेना`.split(/\s+/));
   // Rameshbhai and Ramesh are one person, however politely the name is said.
   const plainly=names=>names.length>1&&names.some(name=>!POLITE.test(name))?names.filter(name=>!POLITE.test(name)).map(bare):names.map(bare),bare=name=>name.replace(/(?<=[\p{L}\p{M}]{3})(?:bhai|ben|ભાઈ|બેન|બહેન|भाई|बहन)$/u,'');
@@ -54,14 +54,23 @@
   }
   /** What is being asked, or null when it is not one of the things Swasthi can answer in a sentence. */
   function asked(text,now,parse){
+    // Someone who says hello is not writing down a task. They are greeted, and someone who is lost is shown how to begin.
+    const plain=say(text).replace(/[!?.।,]+/gu,' ').replace(/\s+/g,' ').trim(),self='(?:swasthi|સ્વસ્થિ|स्वस्ति|स्वस्थि)';
+    if(new RegExp('^(?:'+self+' )?(?:hi+|hello+|hey+|helo|hallo|namaste|namaskar|namaskaar|pranam|ram ram|jai shri? krishna|jai shree krishna|jay shree krishna|jai jinendra|jay jinendra|salaam|good (?:morning|afternoon|evening)|su ?prabhat|shubh savar|kem cho|kem che|kaise ho|kaisi ho|kaise hain|how are you|what.?s up|હાય|હેલો|નમસ્તે|નમસ્કાર|પ્રણામ|રામ રામ|જય શ્રી કૃષ્ણ|જય જિનેન્દ્ર|શુભ સવાર|કેમ છો|કેમ છે|हाय|हेलो|हैलो|नमस्ते|नमस्कार|प्रणाम|राम राम|जय श्री कृष्ण|जय जिनेंद्र|सुप्रभात|कैसे हो|कैसी हो|कैसे हैं)(?: (?:'+self+'|ji|bhai|ben|જી|ભાઈ|जी|भाई))?(?: (?:kem cho|kem che|kaise ho|how are you|કેમ છો|कैसे हो))?$','iu').test(plain))return {about:'hello'};
+    if(new RegExp('^(?:help|madad|મદદ|मदद)$|^(?:'+self+' )?(?:(?:tu|tame|tum|aap|તું|તમે|तुम|आप) )?(?:mane |mujhe )?(?:shu|su|shun|kya|kai rite|શું|क्या) (?:shu |kya )?(?:madad )?(?:kari shak\\p{L}*|kare che|karo cho|kar sakt\\p{L}*|કરી શક[\\p{L}\\p{M}]*|કરે છે|કરો છો|कर सकत[\\p{L}\\p{M}]*)(?: (?:che|hai|ho|છે|है|हो))?(?: '+self+')?$|^what can (?:you|swasthi|i) (?:do|write|say|ask)(?: here)?$|^how (?:do i|to|does) (?:use )?(?:this|swasthi|it)(?: work)?$|^(?:ahi|ahiya|ahi ya|yaha|yahan|અહીં|यहाँ|यहां) (?:shu|su|kya|શું|क्या) (?:lakh\\p{L}*|likh\\p{L}*|લખ[\\p{L}\\p{M}]*|लिख[\\p{L}\\p{M}]*)(?: (?:che|hai|છે|है))?$','iu').test(plain))return {about:'hello',lost:true};
     const words=say(text).match(/[\p{L}\p{M}\p{N}]+/gu)||[];if(words.length<2||words.length>14||/^how to /iu.test(text))return null;
     const has=(...names)=>names.some(name=>words.some(word=>W[name].test(word)));
     if(words.some(word=>/^(?:ask|remind|yaad|yad|puch\p{L}*|poochh?\p{L}*|plan|buy|યાદ|પૂછ[\p{L}\p{M}]*|याद|पूछ[\p{L}\p{M}]*)$/u.test(word)))return null;
     // What is left over names the one thing meant.
     const rest=(...names)=>words.filter(word=>!SMALL.has(word)&&!names.some(name=>W[name].test(word))&&!Object.values(SPAN).some(re=>re.test(word))&&!BEFORE.test(word)&&!/^\d+$/.test(word)&&!/^(?:taarikh|tarikh|તારીખ|तारीख)$/u.test(word)).map(word=>word.replace(/(?<=[\p{L}\p{M}]{2})(?:ને|નો|ની|નું|ના|માં|એ)$/u,'')).filter(Boolean).slice(0,4);
     const question=has('much','when','who','what')||/\?\s*$/.test(text);
+    if(has('money')&&has('much')&&!has('give','owe','spend')&&words.some(word=>/^(?:pase|paase|paas|પાસે|पास)$/u.test(word)))return rest('money','much','left').length?null:{about:'left'};
+    if(has('much')&&has('left')&&!has('days','give','owe','work')&&!words.some(word=>SPAN.today.test(word)&&!has('money'))&&!rest('much','left','money').length)return {about:'left'};
     if(has('money')&&has('much')&&has('left')&&!has('give','owe')||has('much')&&has('spend')&&has('may'))return {about:'left'};
     if(has('spend')&&(has('much','what')||/^(?:my|maro|mara|mera|મારો|मेरा)\s/iu.test(say(text))&&words.length<5&&question))return {about:'spent',...span(words,now),words:rest('spend','much','what','money','when','who')};
+    // "Petrol ma ketla gaya" is about money, and "Ravi ne ketla aapvana" about what is between two people.
+    if(has('much')&&!has('days','talk','sleep','exam','lesson')&&/(?:^|\s|\p{M}|\p{L})(?:ma|mein|me|par|pachhal|માં|પાછળ|में|पर) (?:ket?l[aiou]|kitn[aei]|કેટલ[\p{L}\p{M}]*|कितन[\p{L}\p{M}]*)(?: (?:paisa|rupiya|paise|rupaye|પૈસા|રૂપિયા|पैसे|रुपये))? (?:gay[aeu]|lag[iy]?[ae]|lagya|ગયા|લાગ્યા|गए|गये|लगे)/iu.test(say(text)))return {about:'spent',...span(words,now),words:rest('spend','much','what','money','when','who')};
+    if(has('much')&&has('give')&&!has('bill','days','money','owe')&&/(?: (?:ne|ko|se|pase ?thi)|ને| को| से|પાસેથી) (?:ket?l|kitn|કેટલ|कितन)/iu.test(say(text)))return {about:'owed',words:plainly(rest('owe','give','money','much','what','who','left','when'))};
     if(question&&(has('owe')&&!/\d{2}/.test(text)||has('money')&&has('give')))return {about:'owed',words:plainly(rest('owe','give','money','much','what','who','left','when'))};
     if(has('birthday')&&question)return {about:'coming',kind:'birthday',words:rest('birthday','when','who','what','next','much','days')};
     // "Kale me shu karyu hatu?" is asked of a memory that gets tired. It is answered from what was written that day.
@@ -77,6 +86,7 @@
       return {about:'hurt',words:named};
     }
     const kind=Object.keys(READINGS).find(name=>words.some(word=>READINGS[name].test(word)));
+    if(kind&&words.length<=3&&/^(?:my |maru |mera |મારું |मेरा )?(?:last|latest|chh?ell?[aeiou]|aakhri|pichhl[aei]|છેલ્લ[\p{L}\p{M}]*|आखिरी|आख़िरी|पिछल[\p{L}\p{M}]*) /iu.test(say(text)))return {about:'reading',kind};
     if(kind&&!has('days')&&(has('much','what')||question&&has('past')))return rest('much','what','past','when').filter(word=>!READINGS[kind].test(word)&&!/^(?:blood|level|reading|બ્લડ|ब्लड)$/u.test(word)).length?null:{about:'reading',kind};
     if(has('sleep')&&has('much','what')&&!rest('sleep','much','what','past').filter(word=>!/^(?:night|hours?|kalak|ghante|raat|raate|ratre|rat|રાત્રે|રાતે|કલાક|रात|घंटे)$/u.test(word)).length)return {about:'slept'};
     if(has('talk')&&has('when')&&has('past')&&!words.some(word=>/^(?:should|must|karvan\p{L}*|karna|કરવાન[\p{L}\p{M}]*|करना)$/u.test(word))){const name=rest('talk','when','past','what');return name.length?{about:'talked',words:plainly(name)}:null}
@@ -108,9 +118,10 @@
   const READING={pressure:'Blood pressure',sugar:'Blood sugar',temperature:'Temperature',weight:'Weight',oxygen:'Oxygen'},UNIT={sugar:'mg/dL',weight:'kg',oxygen:'%'};
   const NAMED={exam:'{title} is on {day}.',meeting:'{title} is on {day}.',class:'{title} is on {day}.',supply:'{title} runs out on {day}.',birthday:'{title}’s birthday is on {day}.',bill:'{title} is to be paid by {day}.'};
   const NONE={exam:'No exam is written here.',meeting:'No meeting is waiting.',class:'No class is written here.',birthday:'No birthday is written here yet.',bill:'No bill is waiting.',supply:'Nothing is being counted yet.'};
-  const PLACE={spent:['money','Money'],left:['money','Money'],owed:['debts','Lent and borrowed'],talked:['people','Your people'],reading:['body','Health'],hurt:['body','Health'],past:['week','Your week'],slept:['sleep','Sleep'],waiting:['tasks','Planner'],day:['calendar','Calendar'],exam:['exams','Exams'],meeting:['meetings','Meetings'],class:['classes','Classes'],birthday:['people','Your people'],bill:['bills','Bills'],supply:['supplies','What runs out']};
+  const PLACE={spent:['money','Money'],left:['money','Money'],owed:['debts','Lent and borrowed'],talked:['people','Your people'],reading:['body','Health'],hurt:['body','Health'],past:['week','Your week'],slept:['sleep','Sleep'],waiting:['tasks','Planner'],day:['calendar','Calendar'],exam:['exams','Exams'],meeting:['meetings','Meetings'],class:['classes','Classes'],birthday:['people','Your people'],bill:['bills','Bills'],supply:['supplies','What runs out'],hello:['chat','']};
   /** The sentence, a few smaller lines under it, and whether anything was found. */
   function told(ask,got){
+    if(ask.about==='hello')return {found:true,line:t(ask.lost?'Write anything here, the way you would say it.':'It is good to see you. How is today?'),more:[...(ask.lost?[]:[t('Tell me anything, in your own words.')]),...(ask.lost?[t('In danger right now? Call 112.')]:[])],tries:['Wake me at 5','Vegetables 120 and milk 60','Call Ba on Sunday','How much did I spend this month?'].map(line=>t(line))};
     const word=(ask.words||[]).join(' '),items=got.items||[],first=items[0];
     if(got.about==='spent'){
       const amount=Number(got.amount),bills=Number(got.bills),when=t(ask.when);if(!amount&&!bills)return {found:!word,line:fill('{when}: nothing is written as spent.',{when}),more:[]};
@@ -175,11 +186,13 @@
   async function answer(ask,question,api,aloud){
     hush();const mine=turn,box=document.getElementById('captureAnswer'),query=new URLSearchParams({about:ask.about});
     for(const name of ['kind','from','to'])if(ask[name])query.set(name,ask[name]);if(ask.words?.length)query.set('words',ask.words.join(' '));
-    const got=await api('/api/answer?'+query);if(mine!==turn)return true;
+    const got=ask.about==='hello'?ask:await api('/api/answer?'+query);if(mine!==turn)return true;
     const words=told(ask,got);if(!words.found)return false;
     const node=(tag,text,name)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(name)el.className=name;return el},link=(label,run)=>{const el=node('button',label,'sky-link');el.type='button';el.onclick=run;return el};
     const asked=node('p',question,'answer-asked'),line=node('p',words.line,'answer-line'),acts=node('div',null,'answer-acts'),more=node('ul',null,'answer-more'),[view,page]=PLACE[ask.about==='coming'?ask.kind:ask.about];
     for(const el of [asked,line,more])el.setAttribute('data-user-content','');line.tabIndex=-1;more.append(...[...words.more,...words.quiet||[]].map(item=>node('li',item)));
+    // An example is not only read: a touch puts it in the box, where it can be changed before it is kept.
+    const tries=(words.tries||[]).map(line=>{const row=node('li'),put=link('“'+line+'”',()=>{const box=document.getElementById('captureText');hush();box.value=line;box.dispatchEvent(new Event('input',{bubbles:true}));box.focus()});put.classList.add('answer-try');row.append(put);return row});ask.lost?more.prepend(...tries):more.append(...tries);
     if(words.call){const call=node('a',fill('Call {name}',{name:words.call.title}),'sky-link');call.href='tel:'+words.call.phone.replace(/[^\d+]/g,'');call.setAttribute('data-user-content','');acts.append(call)}
     const voice=window.SaathiHub?.voice?.();
     if(voice){
@@ -187,7 +200,8 @@
       const speak=()=>{const said=new SpeechSynthesisUtterance([words.line,...words.more].join(' \n'));said.voice=voice;said.lang=voice.lang;said.rate=.92;speaking=said;said.onend=said.onerror=()=>{if(speaking===said){speaking=null;el.textContent=t('Hear it')}};speechSynthesis.cancel();speechSynthesis.speak(said);el.textContent=t('Stop')};
       acts.append(el);if(aloud)speak();
     }
-    acts.append(link(fill('Open {page}',{page:t(page)}),async()=>{hush();window.openView(view);if(ask.about==='day'){await window.SaathiTools.load('calendar');await window.SaathiMonth.show(got.day)}}),link(t('Look everywhere'),()=>{hush();window.SaathiHub.search(question)}));
+    if(ask.about==='hello'){const talk=node('a',t('Talk with Swasthi'),'sky-link');talk.href='/chat';acts.append(talk)}
+    else acts.append(link(fill('Open {page}',{page:t(page)}),async()=>{hush();window.openView(view);if(ask.about==='day'){await window.SaathiTools.load('calendar');await window.SaathiMonth.show(got.day)}}),link(t('Look everywhere'),()=>{hush();window.SaathiHub.search(question)}));
     box.replaceChildren(asked,line,...(more.children.length?[more]:[]),...(words.note?[node('p',t(words.note),'answer-note')]:[]),acts);box.hidden=false;line.focus({preventScroll:true});line.scrollIntoView({block:'nearest',behavior:window.SaathiSky?.calm.matches?'auto':'smooth'});return true;
   }
   addEventListener('pagehide',hush);

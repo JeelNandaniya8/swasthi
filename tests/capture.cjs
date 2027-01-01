@@ -205,6 +205,7 @@ for(const text of ['goli divas ma 2 var','દવા દિવસમાં બે
 for(const [text,title] of [['ગાડીનો વીમો 15 ફેબ્રુઆરીએ પૂરો થાય છે','ગાડીનો વીમો'],['गाड़ी का बीमा 15 फरवरी को खत्म हो रहा है','गाड़ी का बीमा'],['gaadi no insurance 15 feb e pate che','gaadi no insurance']])check(text,{kind:'thing',title,day:'2027-02-15'});
 check('exam puri thay 15 march',{kind:'task'});check('મંગળવારથી શુક્રવાર 9 વાગ્યે ઑફિસ',{kind:'class',title:'ઑફિસ',clock:'09:00'});check('પેન્શન 12000 આવ્યું',{kind:'came',title:'પેન્શન',amount:'12000'});
 check('mock test sunday 10 to 1',{day:'2027-01-10',clock:'10:00',minutes:180});check('aaje 4 lecture bunk karya',{kind:'page'});
+for(const text of ['aa athvadiye shu che','આ અઠવાડિયે શું છે','इस हफ्ते क्या है',"what's due this week"])assert.deepEqual(toward(text,now),{view:'calendar'},text);assert.equal(toward('do I have anything on friday',now)?.day,'2027-01-08');check('mane yaad karav',{kind:'reminder',unnamed:true,clock:null});
 // A long silence is kept among the people, in any of the words for it.
 for(const [text,title] of [['ghana divas thi kaka sathe vaat nathi thai','kaka'],['ઘણા દિવસથી કાકા સાથે વાત નથી થઈ','કાકા'],["I haven't talked to Nana in weeks",'Nana'],['mama se baat nahi hui','mama']])check(text,{kind:'person',name:title});
 check('kaka sathe vaat karvi che',{kind:'task'});
