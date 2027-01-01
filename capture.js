@@ -159,7 +159,7 @@
   try{const shared=/^#share(?:=(.+)|-again)$/.exec(location.hash);if(shared){sessionStorage.setItem('swasthi-shared',shared[1]?decodeURIComponent(shared[1]):'');history.replaceState(null,'',location.pathname+location.search)}}catch(_){}
   const $=id=>document.getElementById(id),t=value=>window.SaathiI18n?.t(value)||value;
   const NAMES={task:'Task',reminder:'Reminder',meeting:'Meeting',spent:'Spent',reading:'Health',thing:'Home',bill:'Bill',debt:'Lent and borrowed',person:'Your people',note:'Note'},VIEWS={debt:'debts',task:'tasks',reminder:'reminders',meeting:'meetings',spent:'money',reading:'body',thing:'home',bill:'bills',person:'people'};
-  let chosen=null,renamed=null,ids={},busy=false,options={};
+  let chosen=null,renamed=null,ids={},busy=false,options={},sorting=null;
   const input=()=>$('captureText'),guess=()=>{const now=window.SaathiClock.input(new Date());return parse(input().value,now)};
   const when=(day,clock)=>{const lang=document.documentElement.lang||'en',at=new Date(day+'T'+(clock||'00:00')+'Z');return new Intl.DateTimeFormat(lang+'-IN',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',...(clock?{hour:'numeric',minute:'2-digit'}:{})}).format(at)};
   function detail(kind,g){
@@ -201,10 +201,17 @@
       note:()=>['/api/quick-notes',{title:g.text.slice(0,60),content:g.text}]
     }[kind]().map((part,index)=>index?{...part,client_id}:part);
   }
+  /** Words written while the internet was away. One at a time, so each finds its own place. */
+  function waiting(){
+    const box=$('captureLater'),all=window.SaathiAway?.later.all()||[],words=all.find(item=>item!==sorting);if(!box)return;box.hidden=!words||sorting!==null;if(box.hidden)return box.replaceChildren();
+    const line=document.createElement('p'),said=document.createElement('q'),act=(label,run)=>{const button=document.createElement('button');button.type='button';button.className='sky-link';button.textContent=t(label);button.onclick=run;return button};
+    line.className='care-line';said.textContent=words;said.setAttribute('data-user-content','');
+    line.append(t('Written without the internet:')+' ',said,' ',act('Find its place',()=>{sorting=words;chosen=renamed=null;input().value=words.slice(0,input().maxLength);show();waiting();input().focus()}),' ',act('Let it go',()=>{window.SaathiAway.later.drop(words);waiting();input().focus()}));box.replaceChildren(line);
+  }
   function clear(){chosen=null;renamed=null;ids={};$('captureForm').reset();show()}
   function connect(value){
     options=value;const form=$('captureForm');if(!form)return;
-    input().oninput=()=>{chosen=null;renamed=null;show()};$('captureTitle').oninput=event=>{renamed=event.target.value};
+    input().oninput=()=>{chosen=null;renamed=null;if(!input().value.trim()&&sorting!==null){sorting=null;waiting()}show()};$('captureTitle').oninput=event=>{renamed=event.target.value};
     form.onsubmit=async event=>{
       event.preventDefault();const g=guess(),kind=chosen||g.kind;if(busy||!g.text||!ready(kind,g))return;
       const title=kind==='note'||kind==='reading'?g.text:$('captureTitle').value.trim();if(!title){$('captureTitle').focus();return}
@@ -213,10 +220,15 @@
         // The same words keep one id, so a retry after a lost reply cannot save twice.
         const [url,body]=request(kind,g,title,'');const key=url+JSON.stringify(body);body.client_id=ids[key]??=crypto.randomUUID();
         await options.api(url,{method:'POST',body:JSON.stringify(body)});
-        busy=false;clear();options.notify(t('Saved in {place}.').replace('{place}',t({task:'Planner',reminder:'Reminders',meeting:'Meetings',spent:'Money',reading:'Health',thing:'Home',bill:'Bills',debt:'Lent and borrowed',person:'Your people',note:'Notes'}[kind])),'success');input().focus();await options.saved(kind,VIEWS[kind]);
-      }catch(error){options.notify(t(error.message),'error')}finally{busy=false;show()}
+        if(sorting!==null){window.SaathiAway.later.drop(sorting);sorting=null}
+        busy=false;clear();waiting();options.notify(t('Saved in {place}.').replace('{place}',t({task:'Planner',reminder:'Reminders',meeting:'Meetings',spent:'Money',reading:'Health',thing:'Home',bill:'Bills',debt:'Lent and borrowed',person:'Your people',note:'Notes'}[kind])),'success');input().focus();await options.saved(kind,VIEWS[kind]);
+      }catch(error){
+        // Without the internet the words stay on this phone, to be sorted later.
+        if(navigator.onLine===false&&window.SaathiAway?.later.add(g.text)){sorting=null;clear();waiting();options.notify(t('No internet now. Your words are kept on this phone.'),'info')}
+        else options.notify(t(error.message),'error');
+      }finally{busy=false;show()}
     };
-    receive();hear();
+    receive();hear();waiting();
   }
   /** Speaking fills the same box. The browser does the listening; nothing is saved until the person presses Save. */
   function hear(){
@@ -252,5 +264,5 @@
     doubt(words);
     if(line.length>limit)options.notify(t('That was long, so only the first part is here.'),'info');
   }
-  window.SaathiCapture={connect,show,hear};
+  window.SaathiCapture={connect,show,hear,waiting};
 })();

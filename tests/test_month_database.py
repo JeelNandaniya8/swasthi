@@ -1,7 +1,7 @@
 """The calendar only gathers what already exists, on the right local day."""
 import os
 import uuid
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 from month import bounds
@@ -44,5 +44,20 @@ def test_a_month_gathers_everything_with_a_day(db_app):
     assert {item['title'] for item in items if item['quiet']} == {'Plants'}
     assert '9000' not in found.text and items == sorted(items, key=lambda item: item['day'])
     assert client.get('/api/calendar?month=2030-99').status_code == 400
+    term = insert(db, "INSERT INTO classes(user_id,client_id,name) VALUES(1,%s,'Chemistry') RETURNING id", (new(),))['id']
+    seed('class_times', 'class_id,weekday,starts', term, 4, '11:30')
+    seed('class_marks', 'class_id,day,starts,state', term, '2030-02-08', '11:30', 'off')
+    lessons = [item for item in client.get('/api/calendar?month=2030-02').json['items'] if item['kind'] == 'class']
+    assert [(item['day'][8:], item['time'], item['quiet']) for item in lessons] == [(day, '11:30', True) for day in ('01', '15', '22')]
     switch(client, 2)
-    assert client.get('/api/calendar?month=2030-02').json['items'] == []
+    assert client.get('/api/calendar?month=2030-02').json['items'] == client.get('/api/ahead').json['items'] == []
+
+
+@database
+def test_the_week_ahead_is_seven_days_from_today_and_holds_no_amounts(db_app):
+    _, client, db = db_app
+    today = date.fromisoformat(client.get('/api/ahead').json['today'])
+    for title, days in (('Yesterday', -1), ('Now', 0), ('Sixth', 6), ('Seventh', 7)):
+        insert(db, 'INSERT INTO bills(user_id,client_id,title,due_date,due_day,repeats,amount) VALUES(1,%s,%s,%s,1,%s,777)', (str(uuid.uuid4()), title, today + timedelta(days=days), 'once'))
+    found = client.get('/api/ahead')
+    assert [item['title'] for item in found.json['items']] == ['Now', 'Sixth'] and '777' not in found.text
