@@ -18,4 +18,6 @@ for(const text of ['milk is gone','my exam went better','headache is not gone','
 const parts=text=>didAll(text)?.map(one=>one.deed.kind+':'+one.deed.words.join(' '));
 assert.deepEqual(parts('paid the light bill, talked to Ba'),['paid:light','talked:ba']);assert.deepEqual(parts('light bill bhari didhu ane ba sathe vaat thai, gas avi gayo'),['paid:light','talked:ba','more:gas']);assert.deepEqual(parts('લાઇટ બિલ ભરી દીધું અને બા સાથે વાત થઈ'),['paid:લાઇટ','talked:બા']);assert.deepEqual(parts('बिजली का बिल भर दिया और दादी से बात हो गई'),['paid:बिजली','talked:दादी']);
 for(const text of ['paid the light bill','paid light bill, doctor tomorrow at 5','bought rice and dal','milk, bread, eggs','talked to Ba and Dada'])assert.equal(didAll(text),null,text);
+// Run out, about to run out and dreamt are not done.
+for(const text of ['dudh khatam thai gayu','gas khatam thava aavyo che','aaje sapnu aavyu','mummy ki dawai khatam ho gayi'])assert.equal(did(text),null,text);assert.equal(did('homework khatam thai gayu').kind,'finished');assert.equal(did('ro filter badalyu').kind,'finished');
 console.log('PASS deeds: paid, talked, given back, bought, eaten and finished in English, Gujarati and Hindi');
