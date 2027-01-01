@@ -143,7 +143,7 @@ for(const [text,want] of [
   ['gadi ni chavi kabat ma che',{kind:'thing',title:'gadi ni chavi'}],['ઘરની ચાવી ટેબલ પર છે',{kind:'thing',title:'ઘરની ચાવી'}],['aaje exam saru gayu',{kind:'page'}],['exam went well',{kind:'page'}],['mane bik lage che exam ni',{kind:'page'}],['I am nervous about tomorrow',{kind:'page',day:null}],
   ['mane 10 minute ma yaad karavje',{kind:'reminder',unnamed:true,clock:'10:10'}]])check(text,want);
 assert.deepEqual(parse('kal rat na 11 thi 6 sutyo',now).night,{from:'2027-01-04T23:00',to:'2027-01-05T06:00'});
-for(const text of ['Ba nu bp 150/90','બાનું બીપી 150/90',"mummy's sugar 180"])assert.deepEqual([parse(text,now).kind,parse(text,now).reading],['note',null],text);for(const text of ['bp 130/85','maru bp 130/85','aaj nu bp 130/85','sugar 142'])assert.equal(parse(text,now).kind,'reading',text);
+for(const text of ['Ba nu bp 150/90','બાનું બીપી 150/90',"mummy's sugar 180"])assert.deepEqual([parse(text,now).kind,parse(text,now).reading],['kin',null],text);for(const text of ['bp 130/85','maru bp 130/85','aaj nu bp 130/85','sugar 142'])assert.equal(parse(text,now).kind,'reading',text);
 for(const text of ['jivvanu man nathi','mare marvu che','jindagi thi thaki gayo chu'])assert.equal(parse(text,now).kind,'page',text);
 // What comes round again is never a task that ends with one tick.
 for(const [text,want] of [
@@ -220,7 +220,7 @@ for(const [text,kind] of [['ba ne dava aapi','page'],['ba ne dava aapvi che','ta
 for(const text of ['maru budget 5000 che aa mahine','5000 ma mahino kadhvano che','mari pase 5000 che aa mahina sudhi','આ મહિનાનું બજેટ 5000','इस महीने का बजट 5000 है'])assert.deepEqual([parse(text,now).kind,parse(text,now).amount,parse(text,now).day.slice(0,7)],['budget','5000',now.slice(0,7)],text);
 for(const text of ['mari pase 3000 che','budget meeting 5 vage','budget phone 5000'])assert.notEqual(parse(text,now).kind,'budget',text);
 // The number after a medicine is its strength, and tiredness is not work to do.
-for(const text of ['dolo 650 lidhi','aaje thakelo chu','child ne 102 tav che','aaje gas no bottle lagavyo'])assert.equal(parse(text,now).kind,'page',text);assert.equal(parse('shirt 650 lidhu',now).kind,'spent');
+for(const text of ['dolo 650 lidhi','aaje thakelo chu','aaje gas no bottle lagavyo'])assert.equal(parse(text,now).kind,'page',text);assert.equal(parse('shirt 650 lidhu',now).kind,'spent');
 // What comes every day, with its price, and money sent to someone, which in Gujarati and Hindi differ by one small word.
 for(const [text,name,usual,rate,monthly] of [['dudh roj 2 liter 60 rupiya','Dudh','2','60',false],['milk 2 litre daily at 60','Milk','2','60',false],['દૂધ રોજ ૧ લિટર ૬૪','દૂધ','1','64',false],['दूध रोज़ 2 लीटर 60 रुपये','दूध','2','60',false],['bai ne mahine 3000','Bai','1','3000',true],['maid 4000 per month','Maid','1','4000',true]]){const got=parse(text,now);assert.equal(got.kind,'comer',text);assert.deepEqual([got.comes.name,got.comes.usual,got.comes.rate,got.comes.monthly],[name,usual,rate,monthly],text)}
 for(const [text,kind] of [['roj 2 liter pani pivu','habit'],['rent 8000 per month','bill'],['milk 2 litre 120','spent'],['pappa ne 5000 mokalya','spent'],['papa ko 5000 bheje','spent'],['papa ne 5000 bheje','came'],['mane pappa e 5000 mokalya','came'],['aaje bai nathi aavi','page']])assert.equal(parse(text,now).kind,kind,text);
@@ -250,7 +250,7 @@ check('mangal thi shukra 9 vagye office',{kind:'class',title:'office',clock:'09:
 for(const text of ['raat ni goli lidhi','ba ni dava lidhi','dava levanu bhuli gayo','light gai che','आज बिजली चली गई'])check(text,{kind:'page'});
 check('light bill bharvanu che',{kind:'task'});check('dava levani che',{kind:'task'});check('had a great day with friends',{kind:'good'});
 check('drink water every 2 hours',{kind:'habit'});check('kal ni flight 6:40 savare',{title:'flight',clock:'06:40'});check('passport expires 12 march 2028',{kind:'thing',title:'passport',day:'2028-03-12'});
-check('dada no blood test sugar fasting 128',{kind:'note',reading:null});assert.equal(parse('my sugar fasting 128',now).reading.value,'128');check('ravi 2000 aapi gayo',{kind:'came',title:'ravi',amount:'2000'});
+assert.deepEqual([parse('dada no blood test sugar fasting 128',now).near.value,parse('dada no blood test sugar fasting 128',now).near.words],['128','before food']);assert.equal(parse('my sugar fasting 128',now).reading.value,'128');check('ravi 2000 aapi gayo',{kind:'came',title:'ravi',amount:'2000'});
 // A day's small spending said in one breath, and money that came by hand.
 assert.deepEqual(parts('shakbhaji 120 ane dudh 60'),['spent|shakbhaji||120','spent|dudh||60']);
 assert.deepEqual(several('kale petrol 500, chai 20, momos 80',now).map(got=>[got.kind,got.title,got.day,got.amount]),[['spent','petrol','2027-01-04','500'],['spent','chai','2027-01-04','20'],['spent','momos','2027-01-04','80']]);
@@ -281,14 +281,14 @@ for(const [text,title,amount] of [['papa e 2000 mokalya','papa','2000'],['મમ
 check('aaje 340 no kharcho thayo',{kind:'spent',title:'kharcho'});check('electricity bill last date 18 jan amount 2340',{title:'electricity bill',amount:'2340'});
 check('group meeting wed 5pm library',{kind:'meeting',title:'group meeting library',day:'2027-01-06'});check('sat at the back',{kind:'task',day:null});check('sat 5pm movie',{day:'2027-01-09'});
 check('renew library books every 2 weeks',{kind:'thing',days:14});check('clean room this weekend',{day:'2027-01-09'});check('parents visiting next weekend',{day:'2027-01-16'});check('kaal thi vahelu uthvu che',{kind:'reminder',day:'2027-01-06',clock:'06:00'});
-for(const text of ['ba ne tav che','aaje navi book sharu kari','aaje sapnu aavyu ke hu udi rahyo hato','dawai li'])check(text,{kind:'page'});check('aabhar ba no',{kind:'good'});check('thank you card for Riya',{kind:'task'});
+for(const text of ['aaje navi book sharu kari','aaje sapnu aavyu ke hu udi rahyo hato','dawai li'])check(text,{kind:'page'});check('aabhar ba no',{kind:'good'});check('thank you card for Riya',{kind:'task'});
 for(const text of ['goli divas ma 2 var','દવા દિવસમાં બે વાર','take tablets twice a day','આંખના ટીપાં નાખવાના દિવસમાં 3 વાર'])check(text,{kind:'reminder',repeats:'daily',clock:null});
 for(const [text,title] of [['ગાડીનો વીમો 15 ફેબ્રુઆરીએ પૂરો થાય છે','ગાડીનો વીમો'],['गाड़ी का बीमा 15 फरवरी को खत्म हो रहा है','गाड़ी का बीमा'],['gaadi no insurance 15 feb e pate che','gaadi no insurance']])check(text,{kind:'thing',title,day:'2027-02-15'});
 check('exam puri thay 15 march',{kind:'task'});check('મંગળવારથી શુક્રવાર 9 વાગ્યે ઑફિસ',{kind:'class',title:'ઑફિસ',clock:'09:00'});check('પેન્શન 12000 આવ્યું',{kind:'came',title:'પેન્શન',amount:'12000'});
 check('mock test sunday 10 to 1',{day:'2027-01-10',clock:'10:00',minutes:180});check('aaje 4 lecture bunk karya',{kind:'page'});
 for(const text of ['aa athvadiye shu che','આ અઠવાડિયે શું છે','इस हफ्ते क्या है',"what's due this week"])assert.deepEqual(toward(text,now),{view:'calendar'},text);assert.equal(toward('do I have anything on friday',now)?.day,'2027-01-08');check('mane yaad karav',{kind:'reminder',unnamed:true,clock:null});
 // A weight, a grade and an hour with a point in them are not dates, and a point with a real month still is.
-for(const text of ['baby nu vajan 6.2 kg','cgpa 8.5','walk 3.5 km'])check(text,{day:null});check('exam 15.3',{day:'2027-03-15'});
+for(const text of ['cgpa 8.5','walk 3.5 km'])check(text,{day:null});check('exam 15.3',{day:'2027-03-15'});
 for(const text of ['had dinner','mari tabiyat saari nathi','bp vadhi gayu che','had a dream about the sea'])check(text,{kind:'page'});for(const text of ['had to call the bank','dream catcher buy'])check(text,{kind:'task'});
 check('bai ne 2000 aapya',{kind:'spent',title:'bai'});check('Ramabai ne 2000 aapya',{kind:'debt'});check('dmart 1450',{kind:'spent',title:'dmart'});check('movie 300 riya sathe',{kind:'spent',amount:'300'});check('lunch friends sathe 450',{kind:'spent',amount:'450'});
 assert.equal(parse('sugar vadhare aave che 280',now).reading.value,'280');check('loose motion thaya',{kind:'ache'});check('voter id drawer ma che',{kind:'thing',title:'voter id'});check('start gym from monday',{title:'start gym',day:'2027-01-11'});
@@ -297,7 +297,7 @@ for(const [text,title] of [['ગેસ 950 નો આવ્યો','ગેસ'],
 for(const [text,title] of [['ghana divas thi kaka sathe vaat nathi thai','kaka'],['ઘણા દિવસથી કાકા સાથે વાત નથી થઈ','કાકા'],["I haven't talked to Nana in weeks",'Nana'],['mama se baat nahi hui','mama']])check(text,{kind:'person',name:title});
 check('kaka sathe vaat karvi che',{kind:'task'});
 for(const text of ['aaje kai kari sakyo nahi','bahu stress che exam nu','padhvanu man nathi thatu','aaje varsad che','mara paper saru gayu physics nu'])check(text,{kind:'page'});
-check('chasma no number -2.5',{kind:'note',day:null});check('ba nu blood group O+',{kind:'note'});check('maro blood group B+',{kind:'fact'});check('vajan 5 kilo ghatadvu che',{kind:'task',reading:null});
+check('chasma no number -2.5',{kind:'note',day:null});check('ba nu blood group O+',{kind:'kin'});check('maro blood group B+',{kind:'fact'});check('vajan 5 kilo ghatadvu che',{kind:'task',reading:null});
 check('gym 1500 monthly',{kind:'bill',title:'gym',amount:'1500'});check('har mahine 2 kg chokha',{kind:'thing'});check('gas nu bill aavyu 950',{kind:'bill',title:'gas nu bill'});
 check('meeting with sir at half past three',{title:'meeting with sir',clock:'15:30'});assert.equal(toward('mare kale shu che',now)?.day,'2027-01-06');assert.equal(toward('kale kai meeting che',now)?.day,'2027-01-06');
 console.log('PASS capture box: money spent, bills, meetings, people, reminders, tasks, notes and care in English, Gujarati and Hindi');
@@ -342,3 +342,9 @@ for(const [text,subject,title,got,out] of [['maths ma 38/50 aavya','maths','','3
 for(const text of ['physics exam 5/12','submit assignment 20/01','bp 120/130','india 180/200 match','doctor 12/15 5 vage','phone 84 percent','class 5/20','attendance 15/20'])assert.notEqual(parse(text,now).kind,'result',text);
 console.log('PASS sharing from another app stays on the device');
 })().catch(error=>{console.error(error);process.exitCode=1});
+// What is seen in someone at home is theirs. What cannot wait still brings 112 first.
+for(const [text,name,kind,what] of [['dadi ne sugar 180 aavyu','Dadi','sugar','180'],['papa nu bp 150/95 che','Papa','pressure','150'],['papa ni blood group O+ che','Papa','blood','O+'],['mara dikra nu vajan 12 kilo','Dikro','weight','12'],['mara dadi ne sugar che','Dadi','conditions','Sugar'],['ba ne penicillin ni allergy che','Ba','allergies','Penicillin'],['દાદીને સુગર 180 આવ્યું','દાદી','sugar','180'],['दादी को शुगर 180','दादी','sugar','180'],['Ravi bhai nu bp 130/80','Ravi Bhai','pressure','130'],['baby ne rasi apavi','Baby','rasi',''],['baby no janam 12 march 2026','Baby','born','2026-03-12'],['mummy ne 2 divas thi tav che','Mummy','ache','Tav'],['child ne 102 tav che','Child','temperature','102']]){const {near,kind:as}=parse(text,now);assert.deepEqual([as,near.name,near.kind,near.value||near.words||near.born||''],['kin',name,kind,what],text)}
+for(const text of ['papa ne chest pain che','papa ne chhati ma dukhe che']){const got=parse(text,now);assert.ok(got.urgent&&got.kind!=='kin',text)}
+for(const text of ['mummy ne 9 vage goli aapvani che','bhai ne 2000 aapya','papa no phone aavyo','baby ne rasi apavvani che 15 tarikhe','mane tav che','bp 130/80'])assert.notEqual(parse(text,now).kind,'kin',text);
+// A price, wages given early, the weather, a quarrel and a date long gone.
+for(const [text,kind,amount=null] of [['kamvali ne 500 upad aapyo','spent',500],['ek kilo tameta 40 rupiya','spent',40],['ghare jhagdo thay che roj','page'],['aaje thandi bov che','page'],['dadi ni umar 78 che','note'],['mara lagan ni tarikh 12 feb 2015','note']]){const got=parse(text,now);assert.equal(got.kind,kind,text);if(amount)assert.equal(Number(got.amount),amount,text)}

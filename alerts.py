@@ -4,7 +4,7 @@ from zoneinfo import ZoneInfo
 
 from flask import g, has_request_context, request
 
-KINDS = ('bill', 'person', 'meeting', 'birthday', 'home', 'family', 'supply', 'trip', 'chance')
+KINDS = ('bill', 'person', 'meeting', 'birthday', 'home', 'family', 'supply', 'trip', 'chance', 'kin')
 
 
 def zone_of(cur, uid):

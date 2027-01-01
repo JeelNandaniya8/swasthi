@@ -18,6 +18,7 @@
     checkins:['Check-ins','check in|checkin|checkins|mood|man|mind|મન|મૂડ|ચેક-ઇન|मन|मूड|चेक-इन'],
     journal:['Journal','diary|dairy|rojnishi|daily page|ડાયરી|રોજનીશી|જર્નલ|डायरी|जर्नल'],
     cycle:['Cycle','period|periods|masik|menstrual cycle|menstruation|mahwari|માસિક|પિરિયડ|પીરિયડ|मासिक|माहवारी|पीरियड'],
+    kin:['Family health','family health|ghar ni tabiyat|gharni tabiyat|dadi ni tabiyat|baby|vaccine|vaccines|vaccination|rasi|rasikaran|tikakaran|ઘરની તબિયત|રસી|રસીકરણ|घर की सेहत|टीका|टीकाकरण'],
     moments:['Good moments','moments|good moment|sari kshano|yaado|memories|સારી ક્ષણો|યાદો|अच्छे पल|यादें'],
     people:['Your people','people|my people|contacts|contact|family and friends|friends|loko|mitro|dosto|birthdays|janmdivas|લોકો|તમારા લોકો|મિત્રો|જન્મદિવસ|आपके लोग|लोग|दोस्त|जन्मदिन'],
     stories:['Stories','story|vato|varta|kisse|વાતો|વાર્તા|किस्से|कहानियाँ'],

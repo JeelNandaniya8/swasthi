@@ -10,6 +10,7 @@ from flask import jsonify, request
 import alerts
 import classes
 import daysoff
+import kin
 import family
 import household
 import meetings
@@ -139,6 +140,7 @@ SOURCES = (
     ('task', 'tasks', 'id', 'title', 'details', 'details', 'NULL', 'NULL', 'TRUE'),
     ('thing', 'home_things', 'id', 'title', 'place', 'place', 'next_on::text', 'NULL', 'TRUE'),
     ('bring', '(SELECT *,created_at AS updated_at FROM bring_items) n', 'id', 'name', 'amount', "''", 'NULL', 'NULL', 'brought_at IS NULL'),
+    ('kin', 'kin', 'id', 'name', "''", "''", 'NULL', 'NULL', 'TRUE'),
     ('wish', 'someday', 'id', 'title', 'told_by', 'told_by', 'lived_on::text', 'NULL', 'TRUE'),
     ('supply', 'supplies', 'id', 'name', 'unit', "''", supplies.ENDS + '::text', 'NULL', 'TRUE'),
     ('gift', "(SELECT DISTINCT ON (user_id,LOWER(name)) * FROM gifts ORDER BY user_id,LOWER(name),day DESC,id DESC) g", 'id', 'name', 'occasion', 'occasion', 'NULL', 'amount::text', 'TRUE'),
@@ -245,7 +247,7 @@ def register(app, b):
             local_date = midnight.date()
             # Every task finished or bill paid in the last 30 local days is one star in the sky.
             month = midnight - timedelta(days=29)
-            (tasks, moments, finished, bills, counts, exam, recent), purse, circle, house, close, planned, noticed, lessons, lying, trip, chance, rest = together(cur,
+            (tasks, moments, finished, bills, counts, exam, recent), purse, circle, house, close, planned, noticed, lessons, lying, trip, chance, rest, vaccine = together(cur,
                 lambda c: read_all(c, [
                     ('''SELECT * FROM tasks WHERE user_id=%s AND completed=FALSE AND (due_at IS NULL OR due_at<%s)
                         ORDER BY CASE WHEN due_at<%s THEN 0 WHEN due_at IS NOT NULL THEN 1 ELSE 2 END,
@@ -283,7 +285,8 @@ def register(app, b):
                 lambda c: sleep.asleep(c, uid),
                 lambda c: trips.nearest(c, uid, local_date),
                 lambda c: applications.nearest(c, uid, local_date),
-                lambda c: daysoff.nearest(c, uid, local_date))
+                lambda c: daysoff.nearest(c, uid, local_date),
+                lambda c: kin.soonest(c, uid, local_date))
         tasks = [b['task_to_dict'](row) for row in tasks]
         day = [{**row, 'at': row['at'].isoformat()} for row in moments]
         stars = [{'kind': row['kind'], 'id': row['id'], 'today': row['at'] >= midnight} for row in finished]
@@ -299,7 +302,7 @@ def register(app, b):
         next_exam = dict(id=exam[0]['id'], title=exam[0]['title'], exam_date=exam[0]['exam_date'].isoformat(), days_left=(exam[0]['exam_date'] - local_date).days) if exam else None
         recent = recent[0] if recent else None
         return jsonify(tasks=tasks, revision_due=due, recent_chat=recent,next_exam=next_exam,
-                       day=day, open_tasks=open_tasks, stars=stars, bills=bills, people=close, meeting=meeting, money=purse, home=house, family=circle, noticed=noticed, asleep=lying, trip=trip, chance=chance, rest=rest)
+                       day=day, open_tasks=open_tasks, stars=stars, bills=bills, people=close, meeting=meeting, money=purse, home=house, family=circle, noticed=noticed, asleep=lying, trip=trip, chance=chance, rest=rest, kin=vaccine)
 
     def settle(cur, row, now):
         if row and row['status'] == 'running' and focus_elapsed(row, now) >= row['duration_seconds']:
