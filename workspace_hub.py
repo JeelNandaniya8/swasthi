@@ -3,15 +3,17 @@ from contextlib import contextmanager
 from datetime import datetime, time, timedelta, timezone
 from functools import wraps
 from uuid import UUID
-from zoneinfo import ZoneInfo
 
 from flask import jsonify, request
 
+import alerts
 import family
 import household
 import meetings
 import money
+import notice
 import people
+from together import read_all, together
 
 
 def focus_elapsed(row, now):
@@ -81,61 +83,61 @@ def register(app, b):
     def today(uid):
         now = datetime.now(timezone.utc)
         with db() as (_, cur):
-            cur.execute('SELECT timezone FROM workspace_preferences WHERE user_id=%s', (uid,))
-            pref = cur.fetchone()
-            zone = ZoneInfo(pref['timezone'] if pref else 'Asia/Kolkata')
-            tomorrow = datetime.combine(now.astimezone(zone).date() + timedelta(days=1), time.min, zone)
-            cur.execute('''SELECT * FROM tasks WHERE user_id=%s AND completed=FALSE AND (due_at IS NULL OR due_at<%s)
-                ORDER BY CASE WHEN due_at<%s THEN 0 WHEN due_at IS NOT NULL THEN 1 ELSE 2 END,
-                    CASE priority WHEN 'high' THEN 0 WHEN 'medium' THEN 1 ELSE 2 END,
-                    due_at NULLS LAST,id LIMIT 3''', (uid, tomorrow, now))
-            tasks = [b['task_to_dict'](row) for row in cur.fetchall()]
+            zone = alerts.zone_of(cur, uid)
             midnight = datetime.combine(now.astimezone(zone).date(), time.min, zone)
-            # Medication schedules stay in their own log and off this overview.
-            cur.execute('''SELECT * FROM (
-                SELECT 'task' AS kind,id,title,due_at AS at FROM tasks
-                    WHERE user_id=%s AND completed=FALSE AND due_at>=%s AND due_at<%s
-                UNION ALL
-                SELECT 'reminder',id,title,next_run_at FROM reminders
-                    WHERE user_id=%s AND active=TRUE AND kind='general' AND next_run_at>=%s AND next_run_at<%s
-                ) moments ORDER BY at,kind,id LIMIT 12''', (uid, midnight, tomorrow, uid, midnight, tomorrow))
-            day = [{**dict(row), 'at': row['at'].isoformat()} for row in cur.fetchall()]
+            tomorrow = datetime.combine(now.astimezone(zone).date() + timedelta(days=1), time.min, zone)
+            local_date = midnight.date()
             # Every task finished or bill paid in the last 30 local days is one star in the sky.
             month = midnight - timedelta(days=29)
-            cur.execute('''SELECT * FROM (
-                SELECT 'task' AS kind,id,completed_at AS at FROM tasks WHERE user_id=%s AND completed=TRUE AND completed_at>=%s
-                UNION ALL
-                SELECT 'bill',id,paid_at FROM bill_payments WHERE user_id=%s AND paid_at>=%s
-                UNION ALL
-                SELECT 'talk',id,created_at FROM person_talks WHERE user_id=%s AND created_at>=%s
-                ) finished ORDER BY at DESC,kind,id DESC LIMIT 90''', (uid, month, uid, month, uid, month))
-            stars = [{'kind': row['kind'], 'id': row['id'], 'today': row['at'] >= midnight} for row in cur.fetchall()]
-            cur.execute('SELECT id,title,due_date FROM bills WHERE user_id=%s AND active ORDER BY due_date,id LIMIT 3', (uid,))
-            local_date = midnight.date()
-            bills = [{'id': row['id'], 'title': row['title'], 'days': (row['due_date'] - local_date).days} for row in cur.fetchall()]
-            purse = money.state(cur, uid, local_date)
-            purse = purse and {name: purse.get(name) for name in ('today_left', 'over', 'short')}
-            circle = family.summary(cur, uid, zone)
-            house = household.soonest(cur, uid, local_date)
-            close = [{'id': p['id'], 'name': p['name'], 'days': p['days'], 'due': p['due'], 'birthday': p['birthday_in'] == 0, 'phone': p['phone']} for p in people.load(cur, uid, local_date) if not p['paused']][:6]
-            planned = meetings.upcoming(cur, uid, now, zone)
-            local = lambda item: datetime.fromisoformat(item['starts_at']).astimezone(zone).date()
-            day += [{'kind': 'meeting', 'id': m['id'], 'title': m['title'], 'at': m['starts_at'], 'minutes': m['minutes']} for m in planned if local(m) == local_date]
-            day = sorted(day, key=lambda item: datetime.fromisoformat(item['at']))[:12]
-            meeting = {'id': planned[0]['id'], 'title': planned[0]['title'], 'days': (local(planned[0]) - local_date).days} if planned else None
-            cur.execute('SELECT COUNT(*) AS n FROM tasks WHERE user_id=%s AND completed=FALSE', (uid,))
-            open_tasks = cur.fetchone()['n']
-            cur.execute('SELECT COUNT(*) AS n FROM revision_items WHERE user_id=%s AND paused=FALSE AND next_review_at<=%s', (uid, now))
-            due = cur.fetchone()['n']
-            cur.execute('SELECT id,title,exam_date FROM exam_plans WHERE user_id=%s AND exam_date BETWEEN %s AND %s ORDER BY exam_date,id LIMIT 1',(uid,local_date,local_date+timedelta(days=30)))
-            exam=cur.fetchone()
-            next_exam=dict(id=exam['id'],title=exam['title'],exam_date=exam['exam_date'].isoformat(),days_left=(exam['exam_date']-local_date).days) if exam else None
-            cur.execute('''SELECT id,title FROM conversations c WHERE user_id=%s AND is_archived=FALSE
-                AND EXISTS(SELECT 1 FROM messages m WHERE m.conversation_id=c.id AND m.user_id=%s)
-                ORDER BY updated_at DESC LIMIT 1''', (uid, uid))
-            recent = cur.fetchone()
-        return jsonify(tasks=tasks, revision_due=due, recent_chat=dict(recent) if recent else None,next_exam=next_exam,
-                       day=day, open_tasks=open_tasks, stars=stars, bills=bills, people=close, meeting=meeting, money=purse, home=house, family=circle)
+            (tasks, moments, finished, bills, counts, exam, recent), purse, circle, house, close, planned, noticed = together(cur,
+                lambda c: read_all(c, [
+                    ('''SELECT * FROM tasks WHERE user_id=%s AND completed=FALSE AND (due_at IS NULL OR due_at<%s)
+                        ORDER BY CASE WHEN due_at<%s THEN 0 WHEN due_at IS NOT NULL THEN 1 ELSE 2 END,
+                            CASE priority WHEN 'high' THEN 0 WHEN 'medium' THEN 1 ELSE 2 END,
+                            due_at NULLS LAST,id LIMIT 3''', (uid, tomorrow, now)),
+                    # Medication schedules stay in their own log and off this overview.
+                    ('''SELECT * FROM (
+                        SELECT 'task' AS kind,id,title,due_at AS at FROM tasks
+                            WHERE user_id=%s AND completed=FALSE AND due_at>=%s AND due_at<%s
+                        UNION ALL
+                        SELECT 'reminder',id,title,next_run_at FROM reminders
+                            WHERE user_id=%s AND active=TRUE AND kind='general' AND next_run_at>=%s AND next_run_at<%s
+                        ) moments ORDER BY at,kind,id LIMIT 12''', (uid, midnight, tomorrow, uid, midnight, tomorrow)),
+                    ('''SELECT * FROM (
+                        SELECT 'task' AS kind,id,completed_at AS at FROM tasks WHERE user_id=%s AND completed=TRUE AND completed_at>=%s
+                        UNION ALL
+                        SELECT 'bill',id,paid_at FROM bill_payments WHERE user_id=%s AND paid_at>=%s
+                        UNION ALL
+                        SELECT 'talk',id,created_at FROM person_talks WHERE user_id=%s AND created_at>=%s
+                        ) finished ORDER BY at DESC,kind,id DESC LIMIT 90''', (uid, month, uid, month, uid, month)),
+                    ('SELECT id,title,due_date FROM bills WHERE user_id=%s AND active ORDER BY due_date,id LIMIT 3', (uid,)),
+                    ('''SELECT (SELECT COUNT(*) FROM tasks WHERE user_id=%s AND completed=FALSE) AS open_tasks,
+                        (SELECT COUNT(*) FROM revision_items WHERE user_id=%s AND paused=FALSE AND next_review_at<=%s) AS due''', (uid, uid, now)),
+                    ('SELECT id,title,exam_date FROM exam_plans WHERE user_id=%s AND exam_date BETWEEN %s AND %s ORDER BY exam_date,id LIMIT 1', (uid, local_date, local_date + timedelta(days=30))),
+                    ('''SELECT id,title FROM conversations c WHERE user_id=%s AND is_archived=FALSE
+                        AND EXISTS(SELECT 1 FROM messages m WHERE m.conversation_id=c.id AND m.user_id=%s)
+                        ORDER BY updated_at DESC LIMIT 1''', (uid, uid))]),
+                lambda c: money.state(c, uid, local_date),
+                lambda c: family.summary(c, uid, zone),
+                lambda c: household.soonest(c, uid, local_date),
+                lambda c: people.load(c, uid, local_date),
+                lambda c: meetings.upcoming(c, uid, now, zone),
+                lambda c: notice.small_things(c, uid, now, zone))
+        tasks = [b['task_to_dict'](row) for row in tasks]
+        day = [{**row, 'at': row['at'].isoformat()} for row in moments]
+        stars = [{'kind': row['kind'], 'id': row['id'], 'today': row['at'] >= midnight} for row in finished]
+        bills = [{'id': row['id'], 'title': row['title'], 'days': (row['due_date'] - local_date).days} for row in bills]
+        purse = purse and {name: purse.get(name) for name in ('today_left', 'over', 'short')}
+        close = [{'id': p['id'], 'name': p['name'], 'days': p['days'], 'due': p['due'], 'birthday': p['birthday_in'] == 0, 'phone': p['phone']} for p in close if not p['paused']][:6]
+        local = lambda item: datetime.fromisoformat(item['starts_at']).astimezone(zone).date()
+        day += [{'kind': 'meeting', 'id': m['id'], 'title': m['title'], 'at': m['starts_at'], 'minutes': m['minutes']} for m in planned if local(m) == local_date]
+        day = sorted(day, key=lambda item: datetime.fromisoformat(item['at']))[:12]
+        meeting = {'id': planned[0]['id'], 'title': planned[0]['title'], 'days': (local(planned[0]) - local_date).days} if planned else None
+        open_tasks, due = counts[0]['open_tasks'], counts[0]['due']
+        next_exam = dict(id=exam[0]['id'], title=exam[0]['title'], exam_date=exam[0]['exam_date'].isoformat(), days_left=(exam[0]['exam_date'] - local_date).days) if exam else None
+        recent = recent[0] if recent else None
+        return jsonify(tasks=tasks, revision_due=due, recent_chat=recent,next_exam=next_exam,
+                       day=day, open_tasks=open_tasks, stars=stars, bills=bills, people=close, meeting=meeting, money=purse, home=house, family=circle, noticed=noticed)
 
     def settle(cur, row, now):
         if row and row['status'] == 'running' and focus_elapsed(row, now) >= row['duration_seconds']:

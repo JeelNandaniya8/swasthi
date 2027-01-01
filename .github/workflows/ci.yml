@@ -1,4 +1,4 @@
-name: Saathi checks
+name: Swasthi checks
 
 on:
   push:
@@ -9,9 +9,14 @@ permissions:
   contents: read
 
 jobs:
+  # Every test still runs. They are only shared out, so an answer comes in a few minutes.
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2]
     services:
       postgres:
         image: postgres:16
@@ -55,7 +60,28 @@ jobs:
         run: bash scripts/check_javascript.sh
 
       - name: Run backend and security tests
-        run: pytest -q
+        run: pytest -q $(ls tests/test_*.py | awk 'NR % 3 == ${{ matrix.part }}')
+
+      - name: Check patch whitespace
+        run: git diff --check
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        review: ['', '1']
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
 
       - name: Install isolated browser test tools
         run: |
@@ -64,11 +90,13 @@ jobs:
           sudo apt-get install -y fonts-noto-core
 
       - name: Exercise desktop and mobile browser flows
+        if: matrix.review == ''
         env:
           NODE_PATH: /tmp/saathi-browser-tests/node_modules
         run: node tests/workspace_browser.cjs
 
       - name: Check signed-in UI layout and contrast
+        if: matrix.review == '1'
         env:
           NODE_PATH: /tmp/saathi-browser-tests/node_modules
           SAATHI_UI_REVIEW: "1"
@@ -76,13 +104,10 @@ jobs:
         run: node tests/workspace_browser.cjs
 
       - name: Keep synthetic UI review images
-        if: always()
+        if: always() && matrix.review == '1'
         uses: actions/upload-artifact@v7
         with:
           name: workspace-ui-review
           path: artifacts/ui
           if-no-files-found: ignore
           retention-days: 7
-
-      - name: Check patch whitespace
-        run: git diff --check

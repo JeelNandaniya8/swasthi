@@ -9,6 +9,7 @@ import alerts
 import bills
 import household
 import people
+from together import read_all
 
 WEEK = timedelta(days=7)
 SHOWN = 400
@@ -34,11 +35,18 @@ def gather(cur, uid, first, last, zone, today):
         add(kind, local.date(), title, view, local.time(), quiet)
 
     begin, end = (datetime.combine(day, time(), zone).astimezone(timezone.utc) for day in (first, last + timedelta(days=1)))
-    cur.execute('SELECT title,due_at FROM tasks WHERE user_id=%s AND NOT completed AND due_at>=%s AND due_at<%s ORDER BY due_at LIMIT %s', (uid, begin, end, SHOWN))
-    for row in cur.fetchall():
+    tasks, timed_meetings, reminders, due_bills, birthdays, house, exams = read_all(cur, [
+        ('SELECT title,due_at FROM tasks WHERE user_id=%s AND NOT completed AND due_at>=%s AND due_at<%s ORDER BY due_at LIMIT %s', (uid, begin, end, SHOWN)),
+        ("SELECT title,starts_at,repeats FROM meetings WHERE user_id=%s AND starts_at<%s AND (repeats='weekly' OR starts_at>=%s) LIMIT %s", (uid, end, begin, SHOWN)),
+        ("SELECT title,next_run_at,recurrence FROM reminders WHERE user_id=%s AND kind='general' AND active AND next_run_at<%s LIMIT %s", (uid, end, SHOWN)),
+        ('SELECT title,due_date,due_day,repeats FROM bills WHERE user_id=%s AND active AND due_date<=%s LIMIT %s', (uid, last, SHOWN)),
+        ('SELECT name,birthday FROM people WHERE user_id=%s AND birthday IS NOT NULL', (uid,)),
+        ('SELECT title,next_on,next_day,every_months FROM home_things WHERE user_id=%s AND next_on<=%s LIMIT %s', (uid, last, SHOWN)),
+        ('SELECT title,exam_date FROM exam_plans WHERE user_id=%s AND exam_date BETWEEN %s AND %s LIMIT %s', (uid, first, last, SHOWN)),
+    ])
+    for row in tasks:
         timed('task', row['due_at'], row['title'], 'tasks')
-    cur.execute("SELECT title,starts_at,repeats FROM meetings WHERE user_id=%s AND starts_at<%s AND (repeats='weekly' OR starts_at>=%s) LIMIT %s", (uid, end, begin, SHOWN))
-    for row in cur.fetchall():
+    for row in timed_meetings:
         local = row['starts_at'].astimezone(zone)
         day = local.date()
         if row['repeats'] == 'weekly' and day < first:
@@ -48,8 +56,7 @@ def gather(cur, uid, first, last, zone, today):
             if row['repeats'] != 'weekly':
                 break
             day += WEEK
-    cur.execute("SELECT title,next_run_at,recurrence FROM reminders WHERE user_id=%s AND kind='general' AND active AND next_run_at<%s LIMIT %s", (uid, end, SHOWN))
-    for row in cur.fetchall():
+    for row in reminders:
         local = row['next_run_at'].astimezone(zone)
         day, step = local.date(), {'daily': timedelta(days=1), 'weekly': WEEK}.get(row['recurrence'])
         while day <= last:
@@ -58,23 +65,19 @@ def gather(cur, uid, first, last, zone, today):
             if not step:
                 break
             day += step
-    cur.execute('SELECT title,due_date,due_day,repeats FROM bills WHERE user_id=%s AND active AND due_date<=%s LIMIT %s', (uid, last, SHOWN))
-    for row in cur.fetchall():
+    for row in due_bills:
         due = row['due_date']
         while due and due <= last:
             add('bill', due, row['title'], 'bills')
             due = bills.next_due(due, row['due_day'], row['repeats'])
-    cur.execute('SELECT name,birthday FROM people WHERE user_id=%s AND birthday IS NOT NULL', (uid,))
-    for row in cur.fetchall():
+    for row in birthdays:
         add('birthday', people.next_birthday(row['birthday'], first), row['name'], 'people')
-    cur.execute('SELECT title,next_on,next_day,every_months FROM home_things WHERE user_id=%s AND next_on<=%s LIMIT %s', (uid, last, SHOWN))
-    for row in cur.fetchall():
+    for row in house:
         due = row['next_on']
         while due and due <= last:
             add('home', due, row['title'], 'home')
             due = household.later(due, row['every_months'], row['next_day'] or due.day) if row['every_months'] else None
-    cur.execute('SELECT title,exam_date FROM exam_plans WHERE user_id=%s AND exam_date BETWEEN %s AND %s LIMIT %s', (uid, first, last, SHOWN))
-    for row in cur.fetchall():
+    for row in exams:
         add('exam', row['exam_date'], row['title'], 'study')
     return sorted(found, key=lambda item: (item['day'], item['time'] or '', item['title'].lower()))
 

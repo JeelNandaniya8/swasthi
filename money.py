@@ -11,6 +11,7 @@ from flask import jsonify, request
 
 import alerts
 from bills import next_due
+from together import read_all, together
 
 LONGEST = 366
 ENTRY_LIMIT = 5000
@@ -64,11 +65,12 @@ def state(cur, uid, today):
     if not period:
         return None
     cur.execute('''SELECT COALESCE(SUM(amount) FILTER (WHERE kind='came'),0) AS came,COALESCE(SUM(amount) FILTER (WHERE kind='spent'),0) AS spent,
-        COALESCE(SUM(amount) FILTER (WHERE kind='spent' AND happened_on=%s),0) AS today FROM money_entries WHERE user_id=%s AND period_id=%s''', (today, uid, period['id']))
+        COALESCE(SUM(amount) FILTER (WHERE kind='spent' AND happened_on=%s),0) AS today,
+        (SELECT COALESCE(SUM(amount),0) FROM bill_payments WHERE user_id=%s AND paid_at>=%s) AS paid FROM money_entries WHERE user_id=%s AND period_id=%s''',
+        (today, uid, period['created_at'], uid, period['id']))
     sums = cur.fetchone()
     # A bill paid after the person counted their money has already left it.
-    cur.execute('SELECT COALESCE(SUM(amount),0) AS paid FROM bill_payments WHERE user_id=%s AND paid_at>=%s', (uid, period['created_at']))
-    left = period['amount'] + sums['came'] - sums['spent'] - cur.fetchone()['paid']
+    left = period['amount'] + sums['came'] - sums['spent'] - sums['paid']
     base = {'id': period['id'], 'starts_on': period['starts_on'].isoformat(), 'ends_on': period['ends_on'].isoformat(),
             'amount': str(period['amount']), 'left': str(left), 'over': period['ends_on'] < today}
     if base['over']:
@@ -122,13 +124,12 @@ def register(app, b):
     def money(uid):
         with db() as (_, cur):
             today = local_today(cur, uid)
-            now = state(cur, uid, today)
-            cur.execute('SELECT id,kind,amount,note,happened_on FROM money_entries WHERE user_id=%s ORDER BY happened_on DESC,id DESC LIMIT 60', (uid,))
-            entries = [{'id': row['id'], 'kind': row['kind'], 'amount': str(row['amount']), 'note': row['note'], 'day': row['happened_on'].isoformat()} for row in cur.fetchall()]
-            days = {}
-            if now:
-                cur.execute("SELECT happened_on,SUM(amount) AS spent FROM money_entries WHERE user_id=%s AND period_id=%s AND kind='spent' GROUP BY happened_on ORDER BY happened_on", (uid, now['id']))
-                days = {row['happened_on'].isoformat(): str(row['spent']) for row in cur.fetchall()}
+            now, (entries, spent) = together(cur, lambda c: state(c, uid, today), lambda c: read_all(c, [
+                ('SELECT id,kind,amount,note,happened_on FROM money_entries WHERE user_id=%s ORDER BY happened_on DESC,id DESC LIMIT 60', (uid,)),
+                ("""SELECT happened_on,SUM(amount) AS spent FROM money_entries WHERE user_id=%s AND kind='spent'
+                    AND period_id=(SELECT MAX(id) FROM money_periods WHERE user_id=%s) GROUP BY happened_on ORDER BY happened_on""", (uid, uid))]))
+        entries = [{'id': row['id'], 'kind': row['kind'], 'amount': str(row['amount']), 'note': row['note'], 'day': row['happened_on'].isoformat()} for row in entries]
+        days = {row['happened_on'].isoformat(): str(row['spent']) for row in spent}
         return jsonify(today=today.isoformat(), period=now, entries=entries, days=days)
 
     @app.post('/api/money/period')

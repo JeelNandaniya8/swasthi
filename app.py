@@ -336,7 +336,7 @@ def add_security_headers(response):
     if request.path.startswith("/api/attachments/") and request.path.endswith("/view"):
         response.headers["Content-Security-Policy"] = "sandbox; default-src 'none'; frame-ancestors 'none'"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    response.headers["Permissions-Policy"] = "camera=(), microphone=" + ("(self)" if request.path in ("/chat", "/dashboard") else "()") + ", geolocation=()"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=" + ("(self)" if request.path in ("/chat", "/dashboard") else "()") + ", geolocation=" + ("(self)" if request.path == "/dashboard" else "()")
     response.headers.setdefault("Content-Security-Policy", (
         "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; "
         "img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://accounts.google.com; "
@@ -478,8 +478,19 @@ def generate_otp():
 # --------------------------------------------------------------------
 # DATABASE SETUP (real PostgreSQL, permanent)
 # --------------------------------------------------------------------
+# These answer with plain SELECTs. Without BEGIN and ROLLBACK each one saves two trips to a far database.
+READ_ONLY_PATHS = frozenset("/api/" + name for name in (
+    "workspace/today workspace/search workspace/preferences tasks bills money body calendar week home meetings people family "
+    "reminders habits journal check-ins memories revision mock-tests/history mindmaps/history conversations quick-notes me "
+    "exam-plans chat-context push/config personal-context").split())
+
+
 def get_db():
-    return db_pool.connect(DATABASE_URL)
+    conn = db_pool.connect(DATABASE_URL)
+    if has_request_context() and request.method == "GET" and (
+            request.path in READ_ONLY_PATHS or re.fullmatch(r"/api/conversations/[0-9]+/messages", request.path)):
+        conn.autocommit = True
+    return conn
 
 
 def rate_limit_key(identifier):
@@ -1036,7 +1047,7 @@ def join_waitlist():
 def account_page():
     if session.get("user_id") and require_user_id():
         destination = request.args.get("next", "/dashboard")
-        if not re.fullmatch(r"/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|calendar|week|money|body|home|bills|people|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
+        if not re.fullmatch(r"/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|calendar|week|money|body|home|bills|people|urgent|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
             destination = "/dashboard"
         return redirect(destination)
     return send_from_directory(".", "account.html")
@@ -1131,6 +1142,7 @@ def public_styles():
 @app.get("/home.js")
 @app.get("/family.js")
 @app.get("/people.js")
+@app.get("/urgent.js")
 @app.get("/capture.js")
 @app.get("/sky.js")
 @app.get("/plans.js")
