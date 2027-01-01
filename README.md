@@ -103,7 +103,7 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 - **Is it real?** Paste a message that worries you and hold it to the light. The words that cheats use show up, each with one plain reason. It is read on the phone and sent nowhere, and it never promises that a message is safe.
 - **Journal.** Every page is a footprint beside the sea. The water never takes one, and a gap is only a longer step.
 - **Mind.** Habits, check-ins and a breathing pause. On a hard day, set down what can wait and a balloon rises by that much, or strike one match and do two minutes of one thing. In India, a free counsellor on Tele-MANAS (14416) is one press away.
-- **Conversation.** Talk a problem through by typing or by voice. Swasthi may suggest saving something, and nothing is saved until you say so.
+- **Conversation.** Talk a problem through by typing or by voice. Write "doctor tomorrow at 5" there and it can be kept in its place with one touch, understood on your device without AI. Ask how much you spent this month and the answer comes from what you wrote. Nothing is saved until you say so.
 
 **For a student**, the exam timetable a college sends can be pasted into Today as it is. Every paper gets its own day and time, and you can leave out any of them before you save. "Maths mon wed fri 9 am" becomes a class that comes back every week.
 

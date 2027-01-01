@@ -97,7 +97,7 @@ Your people, Calendar, Your week, Memory, Study, Mock tests, Mind maps, Family, 
 
 ### Chat, Notes and the morning
 
-- A new conversation opens under the same night sky with one question. Once words begin, the sky steps back to a band and the reading gets the page.
+- A new conversation opens under the same night sky with one question. Once words begin, the sky steps back to a band and the reading gets the page. Words that are plainly a thing to keep are offered a place above the writing box, by the same understanding as Today and without AI. It is an offer: it never interrupts, and sending the message leaves it behind.
 - Notes share the journal's lamp: the title and the writing are large, the list is quiet.
 - A morning shows where it ends: "After 5 pm, the day is yours." It is computed from timed items, never by AI, and is left out when the day runs past 9 pm.
 - "Hear my day" reads the same lines aloud with the device's own voice. It appears only when the device has a voice for the chosen language.
