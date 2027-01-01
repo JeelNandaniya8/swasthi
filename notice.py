@@ -41,7 +41,7 @@ def small_things(cur, uid, now, zone):
             WHERE user_id=%s AND taken_at>=%s GROUP BY kind HAVING COUNT(*)>=4 ORDER BY kind''', (uid, now - timedelta(days=120))),
         ('''SELECT id,title,created_at FROM tasks WHERE user_id=%s AND NOT completed AND created_at<%s AND (due_at IS NULL OR due_at<%s)
             ORDER BY created_at,id LIMIT 1''', (uid, now - WAITED, now - WAITED / 2)),
-        ('''SELECT entry_date FROM journal_entries WHERE user_id=%s AND to_char(entry_date,'MM-DD')=%s AND entry_date<%s ORDER BY entry_date DESC LIMIT 1''',
+        ('''SELECT id,entry_date FROM journal_entries WHERE user_id=%s AND to_char(entry_date,'MM-DD')=%s AND entry_date<%s ORDER BY entry_date DESC LIMIT 1''',
          (uid, today.strftime('%m-%d'), today)),
         # A single occasion that ended since yesterday and has no note yet. Weekly ones would ask too often.
         ('''SELECT m.id,m.title FROM meetings m WHERE m.user_id=%s AND m.repeats='once' AND m.starts_at+m.minutes*INTERVAL '1 minute' BETWEEN %s AND %s
@@ -60,7 +60,7 @@ def small_things(cur, uid, now, zone):
         found.append({'kind': 'ready', 'id': row['id'], 'title': row['title'], 'about': kind_of(row['title']),
                       'count': (row['starts_at'].astimezone(zone).date() - today).days})
     if before:
-        found.append({'kind': 'year', 'count': today.year - before[0]['entry_date'].year})
+        found.append({'kind': 'year', 'id': before[0]['id'], 'count': today.year - before[0]['entry_date'].year})
     if local.hour >= 17 and tomorrow[0]['n'] >= FULL:
         found.append({'kind': 'full', 'count': tomorrow[0]['n']})
     if nights[0]['n'] >= LATE:

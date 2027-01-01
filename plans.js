@@ -101,13 +101,6 @@
     $('habitDialog').close();$('habitAdd').focus();
   }});
   for(const kind of ['task','reminder']){const dialog=$(kind+'Editor');$(kind+'Close').onclick=()=>dialog.close();$(kind+'Cancel').addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{const id=state[kind+'EditingId'];if(id)window[kind==='task'?'cancelTaskEdit':'cancelReminderEdit']()})}
-  /* Journal entries read as writing, not as records. */
-  function journalItem(entry){
-    const item=el('article',null,'journal-entry'),head=el('header'),date=el('time',format(entry.entry_date+'T06:30:00Z',{day:'numeric',month:'long',year:'numeric'})),long=entry.content.length>260,text=own(el('p',long?entry.content.slice(0,260)+'…':entry.content));
-    head.append(own(el('h2',entry.title)),own(date));const acts=el('div',null,'sky-acts');if(long)acts.append(action('Read all',()=>{text.textContent=entry.content;acts.firstChild.remove()}));
-    acts.append(action('Edit',()=>editJournal(entry)),action('Delete',()=>deleteJournal(entry.id)));item.append(head,text,acts);return item;
-  }
-  function renderJournal(){openLinkedRecord('journal',state.journal);const box=$('journalList'),search=$('journalSearch'),none=!state.journal.length;search.hidden=none&&!search.value;box.replaceChildren(...(none?(search.value?[el('p',t('Nothing found for that.'),'helper')]:[]):state.journal.map(journalItem)))}
   /* A check-in is where the sun stood that day. There is no average and no verdict. */
   const moods=['Very low','Low','Okay','Good','Great'];
   function checkinItem(item){
@@ -121,6 +114,6 @@
     $('checkinList').replaceChildren(...state.checkins.slice(0,20).map(checkinItem));
   }
   taskWords();reminderWords();habitWords();
-  Object.assign(window,{taskItem,renderTasks,reminderItem,renderReminders,habitItem,renderHabits,editHabit,journalItem,renderJournal,checkinItem,renderCheckins});
-  window.SaathiPlans={relabel(){const seen=(key,items)=>items.length||state.loadedSections?.has(key);if(seen('tasks',state.tasks)||$('taskList').childElementCount)renderTasks();if(seen('reminders',state.reminders))renderReminders();if(seen('habits',state.habits))renderHabits();if(seen('journal',state.journal))renderJournal();if(seen('checkins',state.checkins))renderCheckins();taskWords();reminderWords();habitWords()}};
+  Object.assign(window,{taskItem,renderTasks,reminderItem,renderReminders,habitItem,renderHabits,editHabit,checkinItem,renderCheckins});
+  window.SaathiPlans={relabel(){const seen=(key,items)=>items.length||state.loadedSections?.has(key);if(seen('tasks',state.tasks)||$('taskList').childElementCount)renderTasks();if(seen('reminders',state.reminders))renderReminders();if(seen('habits',state.habits))renderHabits();if(seen('checkins',state.checkins))renderCheckins();taskWords();reminderWords();habitWords()}};
 })();

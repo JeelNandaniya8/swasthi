@@ -116,6 +116,19 @@ module.exports=async function reviewUI(page,width,base){
  await page.locator('#keyClose').click();await light('What is owed').click();assert.equal(await page.locator('#keyWords').inputValue(),'Ramesh has our drill.','A half-written key is still there');await page.locator('#keyForm [type=submit]').click();await page.waitForFunction(()=>!document.getElementById('keySheet').open);assert.deepEqual(sent.at(-1),['owed',{words:'Ramesh has our drill.'}]);
  await page.evaluate(()=>{window.print=()=>{window.keyPage=document.querySelector('.key-page').textContent}});await page.locator('#keysPrint').click();await page.waitForFunction(()=>window.keyPage);assert.match(await page.evaluate(()=>window.keyPage),/Keys for home[\s\S]*Who to call first[\s\S]*Then Meena[\s\S]*Bank and savings/);await page.evaluate(()=>dispatchEvent(new Event('afterprint')));await page.unroute('**/api/keys/**');
  }
+ // Journal: every step apart and in reach, a page read back whole, a half-written one still there after a reload, and a failed save that keeps the words.
+ {
+ await page.evaluate(()=>openView('journal'));await page.locator('#journalSteps .light').first().waitFor();await still();await fits('journal');
+ const steps=await page.evaluate(()=>{const spots=[...document.querySelectorAll('#journalSteps .light')].map(node=>node.getBoundingClientRect()),stage=document.querySelector('#journalStage').getBoundingClientRect();return {count:spots.length,inside:spots.every(a=>a.left>=0&&a.right<=innerWidth&&a.top>=stage.top-4&&a.bottom<=stage.bottom+4),large:spots.every(a=>a.width>=100&&a.height>=44),names:[...document.querySelectorAll('#journalSteps b')].map(node=>node.getBoundingClientRect()).every((a,n,all)=>all.slice(n+1).every(b=>a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1))}});assert.ok(steps.count>=5&&steps.inside&&steps.large&&steps.names,JSON.stringify(steps));
+ await page.locator('#journalContent').fill('Half a page.\n\nNot finished.');
+ await page.locator('#journalSteps .light').nth(1).click();assert.equal(await page.locator('#journalName').textContent(),'A deliberately long name for a day that had too much in it');assert.match(await page.locator('#journalWords').textContent(),/and more\.\n\nAnother line\./);await fits('a journal page');
+ await page.locator('#journalNew').click();assert.equal(await page.locator('#journalContent').inputValue(),'Half a page.\n\nNot finished.','Reading another page does not lose the one being written');
+ await page.reload();await page.evaluate(()=>openView('journal'));await page.waitForFunction(()=>document.getElementById('journalContent').value.startsWith('Half a page.'));
+ const kept=[];await page.route('**/api/journal',route=>{if(route.request().method()!=='POST')return route.fallback();kept.push(route.request().postDataJSON());return kept.length===1?route.fulfill({status:500,contentType:'application/json',body:'{"error":"Something went wrong. Please try again."}'}):route.fulfill({status:201,contentType:'application/json',body:JSON.stringify({entry:{id:90,title:'Half a page.',content:kept[1].content,entry_date:kept[1].entry_date}})})});
+ await page.locator('#journalSave').click();await page.waitForFunction(()=>!document.getElementById('journalSave').disabled);assert.equal(await page.locator('#journalContent').inputValue(),'Half a page.\n\nNot finished.');
+ await page.locator('#journalSave').click();await page.waitForFunction(()=>document.getElementById('journalSaid').textContent);assert.equal(kept[1].title,'');assert.equal(await page.locator('#journalContent').inputValue(),'');assert.equal(await page.evaluate(()=>SaathiRecovery.getDraft('journal','new')),null);
+ await page.locator('#journalList .sky-row',{hasText:'The old road'}).click();assert.ok(await page.evaluate(()=>{const box=document.getElementById('journalName').getBoundingClientRect();return box.top>=0&&box.bottom<=innerHeight}),'A page chosen from the list is in view');await page.locator('#journalNew').click();await page.unroute('**/api/journal');
+ }
  // Stories: a question to ask, a sheet that keeps a half-written answer, and words read back exactly as they were told.
  {
  await page.evaluate(()=>openView('stories'));await page.locator('#storiesList .light').first().waitFor();await still();await fits('stories');
@@ -438,6 +451,8 @@ module.exports=async function reviewUI(page,width,base){
   await capture(`${theme}-notes`);
   const bounds=await notes.evaluate(node=>{const r=node.getBoundingClientRect();return {left:r.left,right:r.right,bottom:r.bottom,width:innerWidth,height:innerHeight}});
   assert.ok(bounds.left>=0&&bounds.right<=bounds.width+1&&bounds.bottom<=bounds.height+1,`${theme} notes stays inside the viewport`);
+  const perched=await notes.evaluate(node=>{const rows=[...node.querySelectorAll('.qn-note')];return {rows:rows.length,on:rows.every(row=>{const bird=row.querySelector('.bird').getBoundingClientRect(),perch=row.querySelector('.qn-perch').getBoundingClientRect();return bird.left>=perch.left&&bird.right<=perch.right&&Math.abs(bird.bottom-perch.bottom)<9}),count:node.querySelector('[data-qn=counter]').hidden}});
+  assert.ok(perched.rows&&perched.on&&perched.count,'Every note is a bird on its wire '+JSON.stringify(perched));
   await page.keyboard.press('Escape');
   await page.evaluate(()=>SaathiWorkspace.openNote(3));
   assert.equal(await notes.locator('[data-qn="content"]').inputValue(),'Electric potential is energy per unit charge. V = U / q.','Notes reopen from the persisted fixture read');

@@ -72,13 +72,15 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 - **Dreams.** A laptop, a journey, a wedding. Each is a tree that grows with what you put aside, and the money for each day changes with it. Swasthi holds no money; it only remembers.
 - **Stories.** Some things only they know. Swasthi offers one question to ask someone you love ("What did you play when you were a child?"), and the answer is kept as an ember above a fire. All of them can be printed as a small book.
 - **Good moments.** Parijat is a flower that opens only in the dark. Write one good thing and one opens on the bough. On a day that is heavy, Swasthi can read you one of your own.
+- **Notes.** A thought is like a bird: write it down and it stays. Each one sits on its wire at the hour it came.
 - **Home.** Where the passport is, when the gas is due, when a warranty ends. Each thing is a window in a house at dusk that lights as its day comes near.
 - **Keys for home.** Who to call, where the papers are, which bank, what gets paid by itself. Hang a key for each thing only you know, print one page for the cupboard, and your family never has to ask. Swasthi refuses passwords and full numbers, and once a year it asks whether a key is still true.
 - **Health.** Write "BP 130/85" or "sugar 142 after lunch" and it is kept beside your blood group, allergies and medicines. Swasthi never says whether a number is good or bad. That is the doctor's work.
 - **The small things.** At most once a day, Swasthi says one thing it noticed in what you wrote: three late nights, a full tomorrow, a year since a journal page. Plain rules, no AI, and "Not now" is always there.
 - **Urgent help.** 112, 108 and your own people, one press each. Your phone can write a message with a map to where you are, and you send it. If you ask, the page also opens without internet.
 - **Is it real?** Paste a message that worries you and hold it to the light. The words that cheats use show up, each with one plain reason. It is read on the phone and sent nowhere, and it never promises that a message is safe.
-- **Mind.** A journal, habits, check-ins and a breathing pause. In India, a free counsellor on Tele-MANAS (14416) is one press away.
+- **Journal.** Every page is a footprint beside the sea. The water never takes one, and a gap is only a longer step.
+- **Mind.** Habits, check-ins and a breathing pause. In India, a free counsellor on Tele-MANAS (14416) is one press away.
 - **Conversation.** Talk a problem through by typing or by voice. Swasthi may suggest saving something, and nothing is saved until you say so.
 
 **For a parent or a grandparent**, one switch turns Today into a single sky: the next thing in large letters, a button to call each person they chose, and 112 for an emergency. After a call Swasthi asks once whether they talked, and nothing else.

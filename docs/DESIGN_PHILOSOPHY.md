@@ -36,7 +36,7 @@ A meeting has two halves: arriving on time, and remembering what was decided. Sw
 
 ## Every page is a place in one sky
 
-Your people, Calendar, Your week, Memory, Study, Mock tests, Mind maps, Family, Money, Health, Home, Bills, Meetings and Account are places, not forms. Each one has a single idea, and position always carries meaning.
+Your people, Calendar, Your week, Memory, Study, Mock tests, Mind maps, Family, Money, Health, Home, Bills, Meetings, Journal, Account and Notes are places, not forms. Each one has a single idea, and position always carries meaning.
 
 - **Your people**: lights over the horizon. A light comes closer when you have talked.
 - **Bills**: lanterns over water. The nearer the date, the nearer to the sun. A paid one is let go into the sky.
@@ -49,6 +49,8 @@ Your people, Calendar, Your week, Memory, Study, Mock tests, Mind maps, Family, 
 - **Without the internet**: one thread of small lights, a light for each day. It says plainly when the copy was made, and it never shows an old week as this one.
 - **Calendar**: a month of moons, each drawn with the shape it will really have that evening. Many elders already know the date by the moon. Gold means that something is waiting; a daily reminder never makes a day look full.
 - **Your week**: every finished thing is a star, placed by its day and hour and joined to its nearest neighbour. It is a figure and never a graph: no goal, no percentage, no comparison with another week, and no mark where nothing happened. Something written down later for an earlier day claims no hour.
+- **Journal**: a walk along the sea after sunset. Each page is a footprint, the newest nearest, and the water never takes one. A gap between two pages is only a longer step. A page needs no name, and a half-written one waits on the device for a day.
+- **Notes**: birds on wires before sunrise. A thought that was written down is one that stayed. Each bird sits at the hour it came, mornings on the left and nights on the right, and a new one flies in and lands.
 - **Memory**: fireflies over a night meadow. Each is one thing the person told Swasthi. It can glow, sleep, or be let go, and nobody is asked to invent a title: the first words become its name.
 - **Study**: a lamp-lit path up a night mountain. The more a subject holds, the higher its lamp stands. What is slipping away comes back one question at a time, and stopping is always one press away.
 - **Classes**: lamp kites over the roofs on a winter night, the way Uttarayan ends. Height is attendance and the dotted line is the college's own rule, so a student sees at once which kite needs a pull and how much room the others have. It asks "Were you there?" once for each class. A missed class is one class.
