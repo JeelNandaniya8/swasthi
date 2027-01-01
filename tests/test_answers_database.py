@@ -175,3 +175,18 @@ def test_classes_that_can_be_missed_and_money_put_aside(db_app):
     made(c, '/api/dreams', name='Goa with friends', amount='12000', hoped_by=None)
     item, = ask(c, 'saved', words='goa')['items']
     assert (float(item['saved']), float(item['left'])) == (0, 12000)
+
+
+def test_where_something_is_what_came_in_and_when_something_is(db_app):
+    _, c, _ = db_app
+    day = lambda away: (datetime.now(ZONE).date() + timedelta(days=away)).isoformat()
+    made(c, '/api/home', title='Scooter chaavi', place='Kitchen drawer', next_on=None, every_months=None, every_days=None, remind_days=0)
+    made(c, '/api/home', title='Car insurance', place='', next_on=day(40), every_months=12, every_days=None, remind_days=7)
+    made(c, '/api/money/entries', kind='came', amount='6500', note='vakro', day=day(0))
+    made(c, '/api/money/entries', kind='came', amount='32000', note='salary', day=day(0))
+    assert ask(c, 'where', words='chaavi')['items'] == [{'title': 'Scooter chaavi', 'place': 'Kitchen drawer'}]
+    assert ask(c, 'where', words='insurance')['items'] == [] and c.get('/api/answer?about=where').status_code == 400
+    span = {'from': day(0), 'to': day(0)}
+    assert float(ask(c, 'came', **span)['amount']) == 38500 and float(ask(c, 'came', words='vakro', **span)['amount']) == 6500
+    found, = ask(c, 'coming', kind='plan', words='insurance')['items']
+    assert (found['title'], found['day'], found['days']) == ('Car insurance', day(40), 40)

@@ -20,7 +20,7 @@ from workspace_hub import other_names, search_pattern
 
 READINGS = ('pressure', 'sugar', 'weight', 'temperature', 'oxygen')
 DEEDS = ('out', 'paid', 'talked', 'more', 'ate', 'back', 'finished', 'eased')
-COMING = ('bill', 'birthday', 'exam', 'meeting', 'class', 'supply')
+COMING = ('plan', 'bill', 'birthday', 'exam', 'meeting', 'class', 'supply')
 WIDEST = timedelta(days=366)
 SHOWN = 4
 
@@ -93,7 +93,7 @@ def coming(cur, uid, words, ask, now, zone):
         raise ValueError('Ask it in another way.')
     today = now.astimezone(zone).date()
     clock = now.astimezone(zone).strftime('%H:%M')
-    items = [item for item in month.gather(cur, uid, today, today + WIDEST - timedelta(days=1), zone, today, True) if item['kind'] == kind and (item['day'] > today.isoformat() or not item['time'] or item['time'] >= clock)]
+    items = [item for item in month.gather(cur, uid, today, today + WIDEST - timedelta(days=1), zone, today, True) if (item['kind'] == kind or kind == 'plan' and item['kind'] in ('meeting', 'reminder', 'task', 'home', 'bill', 'exam')) and (item['day'] > today.isoformat() or not item['time'] or item['time'] >= clock)]
     if kind == 'supply':
         # Something that has already run out is still what was asked about.
         items = [{'title': one['name'], 'day': one['ends_on'], 'time': None} for one in supplies.load(cur, uid, today)]
@@ -244,7 +244,30 @@ def saved(cur, uid, words, ask, now, zone):
     return {'items': [{'id': row['id'], 'title': row['name'], 'saved': str(row['saved']), 'left': str(row['amount'] - row['saved'])} for row in cur.fetchall()]}
 
 
-ANSWERS = {'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
+def came(cur, uid, words, ask, now, zone):
+    """Money that came in between two days: pay, a pension, what the shop took."""
+    first, last = day_of(ask.get('from')), day_of(ask.get('to'))
+    if not timedelta(0) <= last - first <= WIDEST:
+        raise ValueError('Choose a valid date.')
+    note, values = named('note', words)
+    total, most = read_all(cur, [
+        (f"SELECT COALESCE(SUM(amount),0) AS amount FROM money_entries WHERE user_id=%s AND kind='came' AND happened_on BETWEEN %s AND %s{note}", (uid, first, last, *values)),
+        (f"""SELECT MIN(note) AS note,SUM(amount) AS amount FROM money_entries WHERE user_id=%s AND kind='came' AND note<>'' AND happened_on BETWEEN %s AND %s{note}
+            GROUP BY LOWER(note) ORDER BY 2 DESC,1 LIMIT 3""", (uid, first, last, *values)),
+    ])
+    return {'amount': str(total[0]['amount']), 'items': [{'title': row['note'], 'amount': str(row['amount'])} for row in most]}
+
+
+def where(cur, uid, words, ask, now, zone):
+    """Where the keys are. Only what was given a place can answer."""
+    if not words:
+        raise ValueError('Ask it in another way.')
+    title, values = named('title', words)
+    cur.execute(f"SELECT id,title,place FROM home_things WHERE user_id=%s AND place<>''{title} ORDER BY id DESC LIMIT %s", (uid, *values, SHOWN))
+    return {'items': [{'title': row['title'], 'place': row['place']} for row in cur.fetchall()]}
+
+
+ANSWERS = {'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
 
 
 def register(app, b):
