@@ -43,6 +43,15 @@ check('Pay rent ₹8,500 on 1st',{kind:'bill',title:'Pay rent',amount:'8500',day
 check('લાઇટ બિલ ₹૧૨૪૦ ૧૦ તારીખે દર મહિને',{kind:'bill',title:'લાઇટ બિલ',amount:'1240',day:'2027-01-10',repeats:'monthly'});
 // Good things are kept as they were said. A wish, a greeting, a purchase or pain is never taken for one.
 for(const [text,glad,day] of [['good: Ba laughed today','Ba laughed today','2027-01-05'],['સારું: બા હસ્યાં','બા હસ્યાં',null],['अच्छा: माँ ने फोन किया','माँ ने फोन किया',null],['I am grateful for Ravi','I am grateful for Ravi',null],['aaje cricket ma maja aavi','aaje cricket ma maja aavi','2027-01-05'],['maja aavi kale picnic ma','maja aavi kale picnic ma','2027-01-04'],['आज बहुत अच्छा लगा','आज बहुत अच्छा लगा','2027-01-05']])check(text,{kind:'good',glad,day});
+// Money gone on anything, the way it is said at home.
+for(const [text,title,amount,day] of [['milk 60','milk','60'],['દૂધ 60','દૂધ','60'],['60 nu dudh lidhu','dudh','60'],['250 no nasto karyo','nasto','250'],['recharge 299 karavyu','recharge','299'],['bought medicine for 340','medicine','340'],['दूध 60 का लिया','दूध','60'],['૬૦નું દૂધ લીધું','દૂધ','60'],['kale 450 na chappal lidha','chappal','450','2027-01-04'],['shirt 800 no lidho','shirt','800'],['zomato 250','zomato','250'],['ate pizza for 300','pizza','300'],['papa ne 2000 moklya','papa','2000'],['sent papa 2000','papa','2000'],['પપ્પાને ૨૦૦૦ મોકલ્યા','પપ્પા','2000']])check(text,{kind:'spent',title,amount,...(day?{day}:{})});
+for(const text of ['5 nu dudh lidhu','room 20','chapter 20','class 10','2 kilo dudh lavvanu','buy milk','bought milk'])assert.notEqual(parse(text,now).kind,'spent',text);
+check('ramesh pase thi 500 lidha',{kind:'debt',amount:'500'});check('insurance 12000 on 5 march',{kind:'bill',amount:'12000',day:'2027-03-05'});check('ramesh pase thi udhar 500 lidha',{kind:'debt'});
+for(const text of ['today was a good day','aaj bahut achha din tha','bahu saras divas hato','khush chu','I am happy today','આજે સારો દિવસ હતો','आज अच्छा दिन था'])check(text,{kind:'good',glad:text});
+for(const text of ['gusse aave che','gusso aave che','radvu aave che','i am angry','missing home','ગુસ્સો આવે છે','रोना आ रहा है','kantalo aave che','ghar ni yaad aave che'])check(text,{kind:'page'});
+for(const text of ['good day for a walk','khush nathi','happy birthday card','good shoes','miss home delivery','ghar ni yaad karavje'])assert.ok(!['good','page'].includes(parse(text,now).kind),text);
+for(const [text,place] of [['keys are in the drawer','the drawer'],['my glasses are on the table','on the table'],['house keys are under the mat','under the mat'],['chashma table par che','table par']])check(text,{kind:'thing',place});
+for(const text of ['meeting is in the office','file is in progress','my watch is in repair','i am in the bus'])assert.notEqual(parse(text,now).kind,'thing',text);
 for(const [text,kind] of [['buy good shoes','task'],['happy birthday Meet','task'],['good: I want to die','task'],['kale maja aavi jaay evu kaam','task']])check(text,{kind,glad:null});
 check('movie ma maja aavi 300 kharchya',{kind:'spent'});
 check('kale maja aavi jaay evu kaam',{day:'2027-01-06'});
