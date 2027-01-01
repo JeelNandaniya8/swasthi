@@ -410,6 +410,30 @@
     }
     return all.length>1&&all.length<=12?all:null;
   }
+  // What makes a few words a thing to do: English says it first, Gujarati and Hindi say it last.
+  const DO_FIRST=/^(?:please |then |also |and )?(?:buy|get|bring|call|phone|ring|message|text|email|mail|send|pay|book|order|submit|finish|complete|clean|wash|cook|make|fix|repair|return|renew|collect|pick|drop|visit|meet|go|take|give|ask|tell|write|read|study|revise|practi[cs]e|learn|print|fill|apply|check|charge|water|feed|pack|iron|withdraw|deposit|recharge|download|upload|update|cancel|refill)(?= (?!well|better|soon|care(?: |$))\S)/iu;
+  const DO_LAST=new RegExp('(?:^|[^\\p{L}\\p{M}])(?:(?:kar|le|lav|lai|lai jav|ja|aa?p|bhar|mo+ka?l|pu+chh?|va+nch|lakh|dho|kha?ri+d|ma[dl]|bolav|ban+a+v|batav|ra+kh|mu+k|sho+dh|shikh|jo|ka+dh|pi|kha|uth|su|bhan|patav|nakh|pahonchad|chukav|sudhar|goth?v|sa+mbhal)(?:a?v(?:u|un|o|i|a|a+nu|a+nun|a+na|a+ni|a+no))(?: chh?e)?|(?:kar|le|la|ja|de|bhar|bhej|pu+chh?|padh|likh|dho|mil|bula|bana|rakh|khari+d|khare+d|kha|pi|uth|so|dekh|nika+l|chuka|si+kh|dikha|lauta)n[aie](?: (?:hai|hain|he|h))?|ne (?:phone|call|message|msg)|(?!(?:દવા|હવા|નવ[\\p{M}]|કેવ|જેવ|એવ|યુવા|તેવ)[\\p{M}]*(?: છે)?$)[\\p{L}\\p{M}]+(?:વું|વુ|વો|વી|વા|વાનું|વાનુ|વાના|વાની|વાનો)(?: છે)?|ને (?:ફોન|કૉલ|કોલ|મેસેજ)|(?:कर|ले|ला|जा|दे|भर|भेज|पूछ|पढ़|लिख|धो|मिल|बुला|बना|रख|ख़रीद|खरीद|खा|पी|उठ|सो|देख|निकाल|चुका|सीख|दिखा|लौटा)(?:ना|नी|ने)(?: (?:है|हैं))?|को (?:फ़ोन|फोन|कॉल|मैसेज))[.!]?$','iu');
+  /** "Kale bank javanu che, dudh lavvu ane Riya ne phone karvo" is three things to do. Every piece must say what is to be done, or it stays one. */
+  function chores(raw,now){
+    const text=String(raw).trim().replace(/^(?:mare|mane|mujhe|mujhko|maare|મારે|મને|मुझे|मुझको) (?=\S)/iu,'');if(text.length>500||/\?\s*$/.test(text))return null;
+    const timed=part=>{const got=parse(part,now);return !!got.clock&&['reminder','meeting'].includes(got.kind)&&!got.unnamed&&/[\p{L}\p{M}]{2}/u.test(got.title)},does=part=>DO_FIRST.test(part)||DO_LAST.test(part)||timed(part),bits=text.split(/(\s*(?:[\n;]|(?<!\d),|,(?!\d))\s*(?:(?:and|then|ane|aur|pachh?i|અને|પછી|और|फिर) )?| (?:and then|ane pachh?i|and|then|ane|aur|pachh?i|phir|અને પછી|અને|પછી|और|फिर) )/iu);
+    const parts=[];let held='';
+    for(let n=0;n<bits.length;n+=2){
+      const bit=bits[n].replace(/^[\s\-*•]+|[\s.]+$/gu,''),gap=(bits[n-1]||' ').replace(/\s*\n\s*/,', ');if(!bit)continue;
+      // "Milk ane bread lavvana che" waits for its verb. "Buy milk and bread" goes back to it.
+      if(does(bit)){parts.push(held?held+gap+bit:bit);held=''}
+      else if(!held&&parts.length&&DO_FIRST.test(parts.at(-1)))parts[parts.length-1]+=gap+bit;
+      else held=held?held+gap+bit:bit;
+    }
+    if(held||parts.length<2||parts.length>12)return null;
+    const day=/^(aaje|aaj|today|tomorrow|kale|kaale|kal|parmdivse|આજે|કાલે|પરમદિવસે|आज|कल|परसों) /iu.exec(parts[0])?.[1],all=[];
+    for(const [n,part] of parts.entries()){
+      let got=parse(part,now);if(n&&day&&!got.day&&!got.repeats||n&&day&&got.clock&&!got.dated)got=parse(day+' '+part,now);
+      if(got.danger||got.urgent||got.code||got.repeats||!['task','reminder','meeting','bill'].includes(got.kind)||got.title.split(' ').length>10)return null;
+      if(!ready(got.kind,got))got={...got,kind:'task'};all.push(got);
+    }
+    return all;
+  }
   /** "Passport kya che?" asks for something already kept. It is looked for, not saved. */
   const kept=text=>/^(?:where(?: is|'s| are| did| do| have)|when (?:is|did|was)|what did .+ say|what was .+ called)(?= |\?|$)/iu.test(text)||/(?:^|[^\p{L}\p{M}])(?:kya+n? (?:che|chhe|hatu|hati|muk\p{L}+|rakh\p{L}+|gayu|gayi)|(?:kaha+n?|kidhar) (?:hai|hain|rakh\p{L}+|gay\p{L}+|tha|thi)|ક્યાં (?:છે|હતું|હતી|મ[ૂુ]ક[\p{L}\p{M}]*|રાખ[\p{L}\p{M}]*|ગયું|ગઈ)|(?:कहाँ|कहां|किधर) (?:है|हैं|रख[\p{L}\p{M}]*|गया|गई|था|थी))(?![\p{L}\p{M}])/iu.test(text);
   /** Other questions that what is already written can answer: when, how much, which. A question to put to someone else is a thing to do. */
@@ -428,7 +452,7 @@
   /** What each choice would save, or null when a date or time is still needed. */
   function ready(kind,guess){return guess.code?false:kind==='fact'?!!guess.fact:kind==='ache'?!!guess.ache:kind==='good'?!!guess.glad:kind==='class'?!!(guess.meets&&guess.clock):kind==='dream'?!!guess.aside:kind==='sleep'?!!guess.night:kind==='supply'?!!guess.lasts:kind==='birthday'?!!guess.birthday:kind==='page'?true:kind==='came'?!!guess.amount:kind==='story'?!!guess.told:kind==='debt'?!!(guess.owed&&guess.amount):kind==='bill'||kind==='person'||kind==='note'||kind==='task'||kind==='habit'||kind==='thing'?kind!=='bill'||!!guess.day:kind==='spent'?!!guess.amount:kind==='reading'?!!guess.reading:!!guess.clock}
 
-  const api={parse,several,ready,spoken,treeFor,asks,toward};
+  const api={parse,several:(raw,now)=>several(raw,now)||chores(raw,now),ready,spoken,treeFor,asks,toward};
   if(typeof module!=='undefined'){module.exports=api;return}
   // Words shared from another app. They are taken out of the address before anything else can read it.
   try{if(location.hash==='#share-file'){sessionStorage.setItem('swasthi-file','1');history.replaceState(null,'',location.pathname+location.search)}}catch(_){}
@@ -484,8 +508,8 @@
     $('captureTreeList').replaceChildren(...dreams.map(item=>press(item.name,true,item===mine,()=>{tree=item.id;show();$('captureTreeList').querySelector('[aria-pressed=true]').focus()})),press(t(dreams.length?'Something new':'Plant it'),false,null,async()=>{await window.SaathiTools.load('dreams');window.openView('dreams');window.SaathiDreams.plant(g.aside.name);dreams=null}));
   }
   /** Several things written in one breath, unless the person wants them kept as one. */
-  const marked=words=>/\S\s*\n\s*\S/.test(words)&&several(words,window.SaathiClock.input(new Date()))?words.trim().replace(/\s*\n\s*/g,' '+LINE+' ').replace(/[^\S\n]+/g,' '):null;
-  const parted=()=>chosen===null?several(input().value.replaceAll(LINE,'\n'),window.SaathiClock.input(new Date())):null;
+  const marked=words=>/\S\s*\n\s*\S/.test(words)&&api.several(words,window.SaathiClock.input(new Date()))?words.trim().replace(/\s*\n\s*/g,' '+LINE+' ').replace(/[^\S\n]+/g,' '):null;
+  const parted=()=>chosen===null?api.several(input().value.replaceAll(LINE,'\n'),window.SaathiClock.input(new Date())):null;
   const called=g=>g.kind==='birthday'?g.birthday.name:g.title[0].toLocaleUpperCase()+g.title.slice(1);
   function each(list){
     const box=$('captureList');box.hidden=!list;$('capturePreview').classList.toggle('many',!!list);if(!list){box.replaceChildren();return}

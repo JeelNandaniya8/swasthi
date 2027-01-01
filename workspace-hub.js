@@ -186,10 +186,12 @@
     const next=new Date(clock().date()+'T00:00Z');next.setUTCDate(next.getUTCDate()+1);
     return clock().fromInput(next.toISOString().slice(0,10)+clock().input(at).slice(10));
   }
+  const narrow=window.matchMedia?.('(max-width:780px)')||{matches:false};
   function renderBrief(minute){
     const box=document.getElementById('dayBrief'),data=latestToday;if(!box||!data)return;box.setAttribute('aria-label',t('Your day'));
     if(closing&&looking===null){renderClosing(box);return}
-    const ahead=(data.day||[]).filter(item=>minutesOf(item.at)>=minute),next=ahead.slice(0,3),lines=[];
+    const ahead=(data.day||[]).filter(item=>minutesOf(item.at)>=minute),next=ahead.slice(0,narrow.matches?2:3),lines=[];
+    // On a phone the box for a new thought must be in sight, so the day is told in fewer lines.
     next.forEach((item,index)=>lines.push(briefLine(index?'Then {title} at {time}.':'{title} at {time}.',item,{time:clockLabel(minutesOf(item.at))})));
     if(ahead.length>next.length){const more=ahead.length-next.length,line=briefLine(more===1?'And one more after that.':'And {count} more after that.',null,{count:more});lines.push(line)}
     const over=looking===null&&minute>=1170&&!next.length;

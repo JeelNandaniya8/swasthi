@@ -2324,7 +2324,7 @@ window.SaathiI18n.register({
   "Write anything here, the way you would say it.": "जैसे बोलते हैं, वैसे ही यहाँ कुछ भी लिखिए।",
   "Wake me at 5": "मुझे 5 बजे उठाना",
   "Vegetables 120 and milk 60": "सब्ज़ी 120 और दूध 60",
-  "Call Ba on Sunday": "रविवार को माँ को फ़ोन",
+  "Go to the bank tomorrow, buy milk and call Ba": "कल बैंक जाना, दूध लाना और माँ को फ़ोन करना",
   "How much did I spend this month?": "इस महीने कितना खर्च हुआ?",
   "Talk with Swasthi": "Swasthi से बात कीजिए",
   "Swasthi will answer.": "Swasthi से जवाब मिलेगा।",

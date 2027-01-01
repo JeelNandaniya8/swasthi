@@ -178,7 +178,7 @@ for(const [text,want] of [
  ['Fees: tuition 5 feb 2000, bus 10 feb 500',['bill|tuition Fees|2027-02-05|2000','bill|bus Fees|2027-02-10|500']],['light bill 1,450 15 jan; gas bill 900 20 jan',['bill|light bill|2027-01-15|1450','bill|gas bill|2027-01-20|900']],
  ['maths mon wed 9 am, physics tue thu 10 am',['class|maths|2027-01-06|09:00','class|physics|2027-01-07|10:00']],['ફિઝિક્સ 12 ફેબ્રુઆરી, ગણિત 14 ફેબ્રુઆરી',['task|ફિઝિક્સ|2027-02-12','task|ગણિત|2027-02-14']],['भौतिकी 12 फरवरी, गणित 14 फरवरी',['task|भौतिकी|2027-02-12','task|गणित|2027-02-14']],
  ['Riya birthday 4 march, Karan birthday 9 may',['birthday|Riya birthday|2027-03-04','birthday|Karan birthday|2027-05-09']]])assert.deepEqual(parts(text),want,text);
-for(const text of ['Doctor tomorrow at 5, buy milk','milk, eggs, bread','maths monday, wednesday 10:30','meeting 10 jan, 5 pm','Dear parents, the meeting is on 5 jan, please come before 4 jan','On 5 jan, I met Ravi, on 6 jan I came home','Ba wants to die 5 feb, maths 6 feb'])assert.equal(parts(text),null,text);
+for(const text of ['milk, eggs, bread','maths monday, wednesday 10:30','meeting 10 jan, 5 pm','Dear parents, the meeting is on 5 jan, please come before 4 jan','On 5 jan, I met Ravi, on 6 jan I came home','Ba wants to die 5 feb, maths 6 feb'])assert.equal(parts(text),null,text);
 // Nobody asks to be woken in the evening, unless they say so.
 for(const text of ['wake me up at 5','mne 5 vagye uthadje','મને 5 વાગ્યે ઉઠાડજે','5 बजे उठाना','alarm 5 vagye','kal savare panch vagye uthvu che'])check(text,{kind:'reminder',day:'2027-01-06',clock:'05:00'});
 check('kal savare vehla uthvu che',{clock:'06:00'});check('wake me at 4 pm',{clock:'16:00'});check('5 vagye parcel uthavvanu',{clock:'17:00'});
@@ -195,6 +195,18 @@ check('dada no blood test sugar fasting 128',{kind:'note',reading:null});assert.
 // A day's small spending said in one breath, and money that came by hand.
 assert.deepEqual(parts('shakbhaji 120 ane dudh 60'),['spent|shakbhaji||120','spent|dudh||60']);
 assert.deepEqual(several('kale petrol 500, chai 20, momos 80',now).map(got=>[got.kind,got.title,got.day,got.amount]),[['spent','petrol','2027-01-04','500'],['spent','chai','2027-01-04','20'],['spent','momos','2027-01-04','80']]);
+// Several things to do, said in one breath. The day is said once. A list of names or food is not a list of work.
+for(const [text,want] of [
+  ['kale bank javanu che ane dudh lavvanu che ane mummy ne phone karvo',['task|bank javanu|2027-01-06','task|dudh lavvanu|2027-01-06','task|mummy ne phone karvo|2027-01-06']],
+  ['milk lavvu, kale 5 vage doctor, Riya ne phone karvo',['task|milk lavvu|','meeting|doctor|2027-01-06|17:00','task|Riya ne phone karvo|']],
+  ['buy milk and bread, call mom at 6 and pay rent',['task|buy milk and bread|','reminder|call mom|2027-01-05|18:00','task|pay rent|']],
+  ['kal subah 7 baje uthna hai, doctor se milna hai 5 baje, dawai leni hai',['reminder|uthna|2027-01-06|07:00','meeting|doctor se milna|2027-01-06|17:00','task|dawai leni|2027-01-06']],
+  ['dudh ane bread lavvana che, bank javanu che',['task|dudh ane bread lavvana|','task|bank javanu|']],
+  ['મારે કાલે બેંક જવાનું છે, દૂધ લાવવાનું છે અને બાને ફોન કરવાનો છે',['task|બેંક જવાનું|2027-01-06','task|દૂધ લાવવાનું|2027-01-06','task|બાને ફોન કરવાનો|2027-01-06']],
+  ['कल बैंक जाना है, दूध लाना है और माँ को फ़ोन करना है',['task|बैंक जाना|2027-01-06','task|दूध लाना|2027-01-06','task|माँ को फ़ोन करना|2027-01-06']],
+  ['aaje doctor 5 vage ane kale exam 9 vage',['meeting|doctor|2027-01-05|17:00','meeting|exam|2027-01-06|09:00']]
+])assert.deepEqual(parts(text)?.map(line=>line.replace(/\|$/,'')),want.map(line=>line.replace(/\|$/,'')),text);
+for(const text of ['milk, bread, eggs','Riya ane Ba ne phone karvo','dal ane bhaat banavva','go to bank and come back','ask Ravi and Meera','read chapter 3 and 4','roj walk karvu ane pani pivu','aaje bank gayo ane dudh lavyo','tell Ba that I love her and miss her','get well soon and take care','jivvu nathi ane marvu che','dava lo ane aaram karo','meeting 5 ane 6 vage'])assert.equal(several(text,now),null,text);
 for(const text of ['physics 45 ane maths 50','dal 2 ane roti 4'])assert.equal(several(text,now),null,text);
 for(const [text,title,amount] of [['papa e 2000 mokalya','papa','2000'],['મમ્મીએ 500 મોકલ્યા','મમ્મી','500'],['mne 500 malya','malya','500'],['salary 25000 aavi','salary','25000']])check(text,{kind:'came',title,amount});
 check('aaje 340 no kharcho thayo',{kind:'spent',title:'kharcho'});check('electricity bill last date 18 jan amount 2340',{title:'electricity bill',amount:'2340'});
