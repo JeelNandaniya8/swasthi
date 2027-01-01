@@ -83,6 +83,8 @@
     // "Friday shu che?" and "24 january e shu che?" ask for that day.
     const which=/^(?:what(?:’s|'s| is) (?:on |there on )?)(.{3,30}?)[?.!]*$/iu.exec(text.trim())||/^(.{3,30}?)(?: ?(?:e|ae|ne|ko|ma|na)|એ| એ| ને| को)? (?:shu|su|shun|kya|શું|क्या)(?: (?:shu|kya))? (?:che|chhe|hai|plan|છે|है)(?: (?:che|hai))?[?.!]*$/iu.exec(text.trim());
     if(which&&!/(?:week|month|year|athvadi|haft|mahin|varsh|અઠવાડ|મહિન|વર્ષ|हफ़|हफ्|महीन|साल)/iu.test(which[1])){const got=parse?.(which[1],now);if(got?.day&&got.day>=now.slice(0,10)&&!got.clock&&got.title.replace(/[\s.?]/g,'').toLocaleLowerCase()===which[1].replace(/[\s.?]/g,'').toLocaleLowerCase())return {about:'day',from:got.day}}
+    // Thanks are taken warmly and never put on a list.
+    if(/^(?:thanks|thank you|thank u|thx|love you|i love you|aabhar|abhar|dhanyavad|dhanyavaad|shukriya|આભાર|ધન્યવાદ|शुक्रिया|धन्यवाद)(?: (?:swasthi|so much|a lot|ji|yaar|bhai))*$/iu.test(plain))return {about:'hello',thanks:true};
     const words=say(text).match(/[\p{L}\p{M}\p{N}]+/gu)||[];if(words.length<2||words.length>14||/^how to /iu.test(text))return null;
     const has=(...names)=>names.some(name=>words.some(word=>W[name].test(word)));
     if(words.some(word=>/^(?:ask|remind|yaad|yad|puch\p{L}*|poochh?\p{L}*|plan|buy|યાદ|પૂછ[\p{L}\p{M}]*|याद|पूछ[\p{L}\p{M}]*)$/u.test(word)))return null;
@@ -167,12 +169,14 @@
   const PLACE={plan:['calendar','Calendar'],came:['money','Money'],last:['calendar','Calendar'],where:['home','Home'],now:['calendar','Calendar'],sum:['',''],attendance:['classes','Classes'],saved:['dreams','Dreams'],festival:['calendar','Calendar'],spent:['money','Money'],left:['money','Money'],owed:['debts','Lent and borrowed'],talked:['people','Your people'],reading:['body','Health'],hurt:['body','Health'],past:['week','Your week'],slept:['sleep','Sleep'],waiting:['tasks','Planner'],day:['calendar','Calendar'],exam:['exams','Exams'],meeting:['meetings','Meetings'],class:['classes','Classes'],birthday:['people','Your people'],bill:['bills','Bills'],supply:['supplies','What runs out'],hello:['chat','']};
   /** The sentence, a few smaller lines under it, and whether anything was found. */
   function told(ask,got){
+    if(ask.thanks)return {found:true,line:t('Always here for you.'),more:[]};
     if(ask.about==='hello')return {found:true,line:t(ask.lost?'Write anything here, the way you would say it.':'It is good to see you. How is today?'),more:[...(ask.lost?[]:[t('Tell me anything, in your own words.')])],tries:['Wake me at 5','Vegetables 120 and milk 60','Go to the bank tomorrow, buy milk and call Ba','How much did I spend this month?'].map(line=>t(line))};
     if(ask.about==='festival'){
       const F=window.SwasthiFestivals,today=window.SaathiClock.date(),lang=document.documentElement.lang||'en',left=day=>away(Math.round((Date.parse(day)-Date.parse(today))/864e5));
       if(!ask.id){const list=F.ahead(today,4);return {found:!!list.length,line:t('These days come next.'),more:list.map(item=>F.named(item,lang)+': '+date(item.day)+'. '+left(item.day)+'.')}}
+      if(ask.id==='tithi')return {found:true,line:F.tithiName(today,lang)+'.',more:[date(today)+'.',...['agiyaras','punam','amas'].map(id=>F.every.find(one=>one.id===id)).map(item=>({item,day:F.next(item,today)})).filter(one=>one.day).sort((a,b)=>a.day.localeCompare(b.day)).map(({item,day})=>F.named(item,lang)+': '+date(day)+'.')],note:'Calendars can differ by a day here. Ask at home when it is near.'};
       // In Gujarat "Holi" is the evening of the fire and the colours are Dhuleti. Elsewhere Holi is the day of colour. Both are said.
-      const both=ask.id==='holi'&&['holi','holika'],first=both&&lang==='gu'&&!ask.colour?'holika':ask.id,item=F.DAYS.find(one=>one.id===first),day=F.next(item,today),name=F.named(item,lang);if(!day)return {found:true,line:fill('{name} was on {date}. The next date is not here yet.',{name,date:date(item.day,true)}),more:[]};
+      const both=ask.id==='holi'&&['holi','holika'],first=both&&lang==='gu'&&!ask.colour?'holika':ask.id,item=F.every.find(one=>one.id===first),day=F.next(item,today),name=F.named(item,lang);if(!day)return {found:true,line:fill('{name} was on {date}. The next date is not here yet.',{name,date:date(item.day,true)}),more:[]};
       const eve=both&&F.DAYS.find(one=>one.id===both.find(id=>id!==first));
       return {found:true,day,line:fill('{name} is on {date}.',{name,date:date(day,day.slice(0,4)!==today.slice(0,4))}),more:[left(day)+'.',...(eve?[F.named(eve,lang)+': '+date(eve.day)+'.']:[])],note:item.near?'Calendars can differ by a day here. Ask at home when it is near.':''};
     }

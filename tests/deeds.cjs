@@ -21,4 +21,7 @@ for(const text of ['paid the light bill','paid light bill, doctor tomorrow at 5'
 // Run out, about to run out and dreamt are not done.
 all({kind:'out',words:['khand']},'khand khalas','stock ma khand khalas','khand khuti gai','khand puri thai gai');all({kind:'out',words:['dudh']},'dudh khatam thai gayu','dudh khali thai gayu','ghar ma dudh khalas');all({kind:'out',words:['દવા']},'દવા પૂરી થઈ ગઈ','દવા ખલાસ થઈ ગઈ');all({kind:'out',words:['पापा','दवा']},'पापा की दवा खत्म','पापा की दवा ख़त्म हो गई');all({kind:'out',words:['rice']},'we are out of rice','ran out of rice','rice ran out');all({kind:'out',words:['mummy','dawai']},'mummy ki dawai khatam ho gayi');
 for(const text of ['gas khatam thava aavyo che','aaje sapnu aavyu','khand khalas nathi','phone ni battery khalas','get out of bed'])assert.equal(did(text),null,text);assert.equal(did('homework khatam thai gayu').kind,'finished');assert.equal(did('ro filter badalyu').kind,'finished');
+// The last words of a day and the first of the next.
+all({kind:'night',words:[]},'good night','su jau chu','hve suva jau chu','shubh raat','સૂઈ જાઉં છું','सोने जा रहा हूँ','Good night Swasthi');all({kind:'morning',words:[]},'uthi gayo','uthi gai','I woke up','ઊઠી ગઈ','उठ गया');
+for(const text of ['good night message to Riya','kale vahela uthvu','su karu chu','uthi ne pani pivu'])assert.ok(!['night','morning'].includes(did(text)?.kind),text);
 console.log('PASS deeds: paid, talked, given back, bought, eaten and finished in English, Gujarati and Hindi');

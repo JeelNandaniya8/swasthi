@@ -10,4 +10,12 @@ assert.equal(parse('Diwali bonus check karvu',now).day,null);assert.equal(parse(
 // A date that moves with the moon is never guessed for a year that is not in the list.
 assert.equal(F.next(F.DAYS.find(item=>item.id==='diwali'),'2027-11-01'),null);assert.equal(F.next(F.DAYS.find(item=>item.id==='christmas'),'2027-12-26'),'2028-12-25');
 assert.deepEqual(F.on('2027-08-15').map(item=>item.id),['independence','milad']);assert.deepEqual(F.on('2028-10-29'),[]);
+// The moon's own days. The official list is the witness: each of these festivals is kept on a known tithi.
+{const F=require('../festivals.js'),on=(id,tithi)=>assert.equal(F.tithi(F.DAYS.find(item=>item.id===id).day),tithi,id),when=(id,from)=>F.next(F.every.find(item=>item.id===id),from);
+for(const [id,tithi] of [['vasant',5],['padwa',1],['ramnavami',9],['hanuman',15],['buddha',15],['rathyatra',2],['gurupurnima',15],['rakhi',15],['janmashtami',23],['ganesh',4],['diwali',30],['bestu',1],['bhaibeej',2],['chhath',6],['nanak',15]])on(id,tithi);
+assert.equal(when('punam','2027-05-01'),'2027-05-20');assert.equal(when('amas','2027-10-20'),'2027-10-29');assert.equal(when('punam','2027-01-01'),'2027-01-22');
+// Every month has each of them, never two days running, and never none.
+for(const [id,least,most] of [['punam',28,31],['amas',28,31],['agiyaras',13,17]]){let day='2027-01-01',last=null;for(let n=0;n<40;n++){const found=when(id,day);assert.ok(found,id+' '+day);if(last){const gap=(Date.parse(found)-Date.parse(last))/864e5;assert.ok(gap>=least&&gap<=most,id+' '+last+' '+found)}last=found;day=new Date(Date.parse(found)+864e5).toISOString().slice(0,10)}}
+for(const [text,id] of [['agiyaras kyare che','agiyaras'],['punam kyare che','punam'],['next full moon','punam'],['અમાસ ક્યારે છે','amas'],['एकादशी कब है','agiyaras'],['guru purnima kyare che','gurupurnima'],['sharad punam kyare che','sharad'],['aaje kai tithi che','tithi']])assert.equal(F.asked(text,'2027-01-05')?.id,id,text);
+assert.equal(F.tithiName('2027-05-20','gu'),'પૂનમ');assert.equal(F.tithiName('2027-10-31','gu'),'સુદ બીજ');assert.equal(F.asked('Punam ne phone karvo','2027-01-05'),null);assert.equal(F.around('agiyaras e upvas','2027-01-05').day,when('agiyaras','2027-01-05'));}
 console.log('PASS festivals: asked in EN/GU/HI, used as a day, never guessed');

@@ -20,8 +20,8 @@
   }
   const midnight=day=>{try{return Date.parse(window.SaathiClock.fromInput(day+'T00:00'))}catch{return Date.parse(day+'T00:00:00Z')}};
   function sky(day){
-    const start=midnight(day),before=moon(start),after=moon(start+864e5);
-    return {angle:moon(start+72e6),name:before<180&&after>=180?'Full moon':after<before?'New moon':''};
+    // The name follows the calendars at home: the day whose sunrise falls in that tithi.
+    const F=window.SwasthiFestivals,kept=F?.moonOn(day);return {angle:moon(midnight(day)+72e6),name:kept?F.named(kept,lang()):''};
   }
   function face(angle){
     const waning=angle>180,turn=waning?360-angle:angle,wide=(10*Math.abs(Math.cos(turn*Math.PI/180))).toFixed(2);
@@ -37,7 +37,7 @@
       if(!index)item.style.gridColumnStart=first+1;
       button.type='button';button.dataset.date=day;if(day===data.today)button.setAttribute('aria-current','date');
       button.innerHTML=face(seen.angle);button.append(own(el('b',new Intl.NumberFormat(lang()+'-IN',{numberingSystem:'latn'}).format(index+1))));
-      button.setAttribute('aria-label',[say(day,{weekday:'long',day:'numeric',month:'long'}),things.length?t(things.length===1?'One thing':'{count} things').replace('{count}',things.length):t('Nothing waiting'),...feasts(day),seen.name&&t(seen.name)].filter(Boolean).join(', '));button.setAttribute('data-user-content','');
+      button.setAttribute('aria-label',[say(day,{weekday:'long',day:'numeric',month:'long'}),things.length?t(things.length===1?'One thing':'{count} things').replace('{count}',things.length):t('Nothing waiting'),...feasts(day),seen.name].filter(Boolean).join(', '));button.setAttribute('data-user-content','');
       button.onclick=()=>{chosen=day;open=false;mark();words()};item.append(button);return item;
     }));
   }
@@ -46,7 +46,7 @@
   function words(){
     const things=of(chosen),seen=sky(chosen),title=$('monthTitle'),line=$('monthSay'),acts=$('monthActs');acts.replaceChildren();
     own(title).textContent=say(chosen,{weekday:'long',day:'numeric',month:'long'});
-    own(line).textContent=[...feasts(chosen).map(name=>name+'.'),seen.name&&t(seen.name)+'.',things.length?'':t(chosen<data.today?'Nothing is left here.':'Nothing is waiting. The day is yours.')].filter(Boolean).join(' ');line.hidden=!line.textContent;
+    own(line).textContent=[...feasts(chosen).map(name=>name+'.'),seen.name&&seen.name+'.',things.length?'':t(chosen<data.today?'Nothing is left here.':'Nothing is waiting. The day is yours.')].filter(Boolean).join(' ');line.hidden=!line.textContent;
     const rows=(open||things.length<7?things:things.slice(0,5)).map(item=>{const row=el('button',null,'month-row');row.type='button';row.append(own(el('span',item.time?clock(item.time):t(WORDS[item.kind]))),own(el('b',item.title)));row.setAttribute('aria-label',[item.time&&clock(item.time),!item.time&&t(WORDS[item.kind]),item.title,item.time&&t(WORDS[item.kind])].filter(Boolean).join(', '));row.setAttribute('data-user-content','');row.onclick=()=>openView(item.view);return row});
     if(rows.length<things.length)rows.push(action(t('And {count} more').replace('{count}',things.length-rows.length),()=>{open=true;words()}));
     $('monthList').replaceChildren(...rows);
