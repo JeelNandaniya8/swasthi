@@ -86,6 +86,19 @@ def state(cur, uid, today):
             'bills': [{'title': title, 'amount': str(amount), 'due_date': day.isoformat()} for day, title, amount in sorted(due, key=lambda item: item[0]) if amount is not None][:40]}
 
 
+def write(cur, uid, client_id, kind, amount, note, day):
+    """One line of money, in the period its day belongs to."""
+    cur.execute('SELECT COUNT(*) AS n FROM money_entries WHERE user_id=%s', (uid,))
+    if cur.fetchone()['n'] >= ENTRY_LIMIT:
+        raise ValueError('You have reached the limit for saved entries.')
+    cur.execute('SELECT id,starts_on,ends_on FROM money_periods WHERE user_id=%s ORDER BY id DESC LIMIT 1', (uid,))
+    period = cur.fetchone()
+    inside = period and period['starts_on'] <= day <= period['ends_on']
+    cur.execute('''INSERT INTO money_entries(user_id,period_id,client_id,kind,amount,note,happened_on) VALUES(%s,%s,%s,%s,%s,%s,%s)
+        ON CONFLICT(user_id,client_id) DO UPDATE SET client_id=EXCLUDED.client_id RETURNING id''', (uid, period['id'] if inside else None, client_id, kind, amount, note, day))
+    return cur.fetchone()['id']
+
+
 def register(app, b):
     @contextmanager
     def db():
@@ -180,16 +193,7 @@ def register(app, b):
             today = local_today(cur, uid)
             if not today - timedelta(days=31) <= day <= today:
                 raise ValueError('Choose a day in the last month.')
-            cur.execute('SELECT COUNT(*) AS n FROM money_entries WHERE user_id=%s', (uid,))
-            if cur.fetchone()['n'] >= ENTRY_LIMIT:
-                raise ValueError('You have reached the limit for saved entries.')
-            cur.execute('SELECT id,starts_on,ends_on FROM money_periods WHERE user_id=%s ORDER BY id DESC LIMIT 1', (uid,))
-            period = cur.fetchone()
-            inside = period and period['starts_on'] <= day <= period['ends_on']
-            cur.execute('''INSERT INTO money_entries(user_id,period_id,client_id,kind,amount,note,happened_on) VALUES(%s,%s,%s,%s,%s,%s,%s)
-                ON CONFLICT(user_id,client_id) DO UPDATE SET client_id=EXCLUDED.client_id RETURNING id''',
-                        (uid, period['id'] if inside else None, client_id, data['kind'], amount, note, day))
-            entry = cur.fetchone()['id']
+            entry = write(cur, uid, client_id, data['kind'], amount, note, day)
             conn.commit()
         return jsonify(id=entry), 201
 

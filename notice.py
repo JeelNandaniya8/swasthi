@@ -5,6 +5,7 @@ stored, and no line judges, scores or names a condition."""
 from datetime import datetime, time, timedelta
 
 from meetings import kind_of
+from daily import UNSETTLED
 from supplies import ENDS
 from together import read_all
 
@@ -36,7 +37,8 @@ def small_things(cur, uid, now, zone):
     start = datetime.combine(today + timedelta(days=1), time(), zone)
     # A night belongs to the evening it began in, from six to six.
     last_evening = datetime.combine((local - timedelta(hours=6)).date(), time(18), zone)
-    moods, nights, tomorrow, measures, waiting, before, held, ahead, kept, keys, short, ending, theirs, hurting, lived = read_all(cur, [
+    gone_month = (today.replace(day=1) - timedelta(days=1)).replace(day=1)
+    moods, nights, tomorrow, measures, waiting, before, held, ahead, kept, keys, short, ending, theirs, hurting, lived, unsettled = read_all(cur, [
         ('SELECT mood FROM check_ins WHERE user_id=%s AND created_at>=%s ORDER BY created_at DESC,id DESC LIMIT 3', (uid, now - timedelta(days=8))),
         ('''SELECT COUNT(DISTINCT (completed_at AT TIME ZONE %s)::date) AS n FROM tasks WHERE user_id=%s AND completed AND completed_at>=%s
             AND (completed_at AT TIME ZONE %s)::time<TIME '04:00' ''', (zone.key, uid, now - timedelta(days=7), zone.key)),
@@ -73,7 +75,9 @@ def small_things(cur, uid, now, zone):
         # In the first days of January, whether the past year left enough to look back at.
         ('''SELECT (SELECT COUNT(*) FROM tasks WHERE user_id=%s AND completed AND completed_at>=%s)+(SELECT COUNT(*) FROM person_talks WHERE user_id=%s AND talked_on>=%s)
             +(SELECT COUNT(*) FROM moments WHERE user_id=%s AND day>=%s) AS n''', (uid, now - timedelta(days=365), uid, today - timedelta(days=365), uid, today - timedelta(days=365)))
-        if today.month == 1 and today.day <= 10 else ('SELECT 0 AS n', ())])
+        if today.month == 1 and today.day <= 10 else ('SELECT 0 AS n', ()),
+        # A month of milk or help that is over and not yet settled, said in the first ten days.
+        (UNSETTLED, (uid, today.replace(day=1), gone_month, gone_month)) if today.day <= 10 else ('SELECT 0 AS id,NULL::text AS name WHERE FALSE', ())])
     found = []
     if len(moods) == 3 and all(row['mood'] <= 2 for row in moods):
         found.append({'kind': 'heavy', 'light': True} if kept[0]['any'] else {'kind': 'heavy'})
@@ -87,6 +91,8 @@ def small_things(cur, uid, now, zone):
         found.append({'kind': 'ache', 'id': hurting[0]['id'], 'title': hurting[0]['words'], 'count': (today - hurting[0]['began_on']).days + 1})
     if ending:
         found.append({'kind': 'ends', 'id': ending[0]['id'], 'title': ending[0]['name'], 'count': (ending[0]['day'] - today).days})
+    if unsettled:
+        found.append({'kind': 'settle', 'id': unsettled[0]['id'], 'title': unsettled[0]['name'], 'month': gone_month.isoformat()[:7]})
     if theirs:
         found.append({'kind': 'theirs', 'id': theirs[0]['id'], 'title': theirs[0]['name'], 'name': theirs[0]['who'], 'contact': theirs[0]['contact'], 'count': (theirs[0]['day'] - today).days})
     if before:
