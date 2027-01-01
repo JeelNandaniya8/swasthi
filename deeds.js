@@ -107,13 +107,13 @@
   async function tell(deed,said,tools){
     const {api,notify,changed}=tools,draw=drawer(said,tools),all=await look(deed,api),found=all.filter(item=>item.already||steps(deed,item));if(!found.length){if(all.length)notify(t('That is more than what was left.'),'info');return all.length?'more':false}
     window.SaathiAnswers.hush();
-    const door=item=>{const [view,page]=place(deed,item);return {view,open:[fill('Open {page}',{page:t(page)}),()=>{window.SaathiAnswers.hush();window.openView(view)}]}};
+    const door=item=>{const [view,page]=place(deed,item);return {view,open:[fill('Open {page}',{page:t(page)}),()=>{window.SaathiAnswers.hush();if(window.openView)window.openView(view);else location.href='/dashboard#'+view}]}};
     const go=({path,method,body})=>api(path,{method,body:JSON.stringify(body)});
     const mark=async item=>{
       const {view,open}=door(item);
       if(item.already)return draw(fill(ALREADY[deed.kind],{title:item.title}),[],[open]);
       const step=steps(deed,item),got=await go(step.now);
-      draw(step.line(),step.more(got),[[t('Undo'),async()=>{await go(step.undo(got));draw(t('It is as it was before.'),[],[open]);await changed(view)}],open]);await changed(view);
+      tools.remember?.(()=>go(step.undo(got)),[view],step.line());draw(step.line(),step.more(got),[[t('Undo'),async()=>{await go(step.undo(got));tools.forget?.();draw(t('It is as it was before.'),[],[open]);await changed(view)}],open]);await changed(view);
     };
     if(found.length===1)await mark(found[0]);
     else draw(t('Which one?'),[],found.map(item=>[item.title+(deed.kind==='paid'?', '+date(item.day):''),()=>mark(item),true]));
@@ -128,10 +128,10 @@
       const step=steps(deed,item),got=await api(step.now.path,{method:step.now.method,body:JSON.stringify(step.now.body)});done.push({line:step.line(),undo:step.undo(got),view:place(deed,item)[0]});
     }catch(error){left.push(text);failed=error}
     if(!done.length){if(failed)throw failed;return left}
-    const fresh=done.filter(one=>one.undo),count=new Intl.NumberFormat(lang()+'-IN').format(fresh.length),draw=drawer(said,tools),refresh=async()=>{for(const view of new Set(fresh.map(one=>one.view)))await changed(view)};window.SaathiAnswers.hush();
+    const fresh=done.filter(one=>one.undo),takeAll=async()=>{while(fresh.length){const {path,method,body}=fresh.at(-1).undo;await api(path,{method,body:JSON.stringify(body)});fresh.pop()}},views=[...new Set(fresh.map(one=>one.view))],count=new Intl.NumberFormat(lang()+'-IN').format(fresh.length),draw=drawer(said,tools),refresh=async()=>{for(const view of new Set(fresh.map(one=>one.view)))await changed(view)};window.SaathiAnswers.hush();if(fresh.length)tools.remember?.(takeAll,views,fresh.map(one=>one.line).join(' '));
     draw(fresh.length===1?fresh[0].line:fresh.length?fill('{count} things are marked.',{count}):done[0].line,(fresh.length===1?done.filter(one=>one!==fresh[0]):fresh.length?done:done.slice(1)).map(one=>one.line),fresh.length?[[t('Undo'),async()=>{
       // The last one first, and one that was taken back is not tried twice.
-      while(fresh.length){const {path,method,body}=fresh.at(-1).undo;await api(path,{method,body:JSON.stringify(body)});await changed(fresh.pop().view)}draw(t('It is as it was before.'),[],[]);
+      await takeAll();tools.forget?.();for(const view of views)await changed(view);draw(t('It is as it was before.'),[],[]);
     }]]:[]);
     await refresh();return left;
   }

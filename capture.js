@@ -493,7 +493,10 @@
   }
   function count(list){const n=list.length-out.size;$('captureDetail').textContent=t(n===1?'1 thing will be kept.':'{count} things will be kept.').replace('{count}',new Intl.NumberFormat(document.documentElement.lang||'en').format(n));$('captureSave').textContent=t('Save');$('captureSave').disabled=busy||!n}
   function show(){
-    const box=$('capturePreview'),g=guess();if(!g.text){box.hidden=true;$('captureCare').hidden=!held;$('captureUrgent').hidden=true;return}
+    const box=$('capturePreview'),g=guess();$('captureLast').hidden=!!g.text||!past.length;if(!g.text){box.hidden=true;$('captureCare').hidden=!held;$('captureUrgent').hidden=true;return}
+    const change=mended(g);if(change){
+      box.hidden=false;each(null);$('captureCare').hidden=!held;$('captureUrgent').hidden=$('captureTrees').hidden=$('captureTitle').closest('label').hidden=true;$('captureKinds').replaceChildren();$('captureSave').textContent=t(change.back?'Undo':'Change it');$('captureSave').disabled=busy;
+      $('captureDetail').textContent=change.back?t('The last thing will be as it was before.'):called(change.g)+', '+detail(change.g.kind,change.g);return}
     const path=chosen===null&&!g.danger?toward(g.text,window.SaathiClock.input(new Date())):null,ask=answerable(g,path),deed=ask||path?null:finished(g),finding=!!ask||!!path||!!deed||chosen===null&&!g.danger&&asks(g.text),list=finding?null:parted(),kind=finding?null:chosen||g.kind,kinds=['class','habit','task','reminder','meeting','spent','reading','thing','debt','bill','person','birthday','came','note','page','good','story','dream','sleep','supply','ache','fact'].filter(item=>(item!=='fact'||g.fact)&&(item!=='ache'||g.ache)&&(item!=='supply'||g.lasts)&&(item!=='habit'||kind==='habit'||g.repeats==='daily')&&(item!=='class'||g.meets&&g.clock)&&(item!=='birthday'||g.birthday)&&(item!=='came'||g.amount&&(kind==='came'||kind==='spent'))&&(item!=='page'||kind==='page'||kind==='note')&&(item!=='sleep'||g.night)&&(item!=='dream'||g.aside)&&(item!=='good'||g.glad)&&(item!=='story'||g.told)&&(item!=='debt'||g.owed)&&(item!=='person'||g.talk||kind==='person')&&(item!=='spent'||g.amount)&&(item!=='reading'||g.reading)&&(item!=='thing'||kind==='thing'));
     box.hidden=false;$('captureSave').textContent=t(ask?'Ask':deed?'Mark it done':finding?'Find it':'Save');$('captureCare').hidden=!g.danger&&!held;$('captureUrgent').hidden=!g.urgent||g.danger;
     each(list);if(list)return;
@@ -536,10 +539,47 @@
     line.className='care-line';said.textContent=words.replace(/ *¶ */g,', ');said.setAttribute('data-user-content','');
     line.append(t('Written without the internet:')+' ',said,' ',act('Find its place',()=>{sorting=words;chosen=renamed=null;input().value=words.slice(0,input().maxLength);show();waiting();input().focus()}),' ',act('Let it go',()=>{window.SaathiAway.later.drop(words);waiting();input().focus()}));box.replaceChildren(line);
   }
+  /* What was kept since this page opened, newest first. One line says it and one press takes it back. For ten minutes
+     "no, 6" puts the newest right. */
+  const past=[],recent=()=>past[0]||null,mended=g=>{const last=recent();return chosen!==null||g.danger||g.urgent||sorting!==null||!last?null:window.SwasthiMend?.mend(input().value,Date.now()-last.at<6e5?last.one:null,window.SaathiClock.input(new Date()),parse)||null};
+  const told=({kind,g})=>{const own=['reading','sleep','note','page','good','story','ache','fact','dream'].includes(kind),name=own?'':called({...g,kind}),line=detail(kind,g);return name+(name&&line?', ':'')+line};
+  function lately(things,undo){
+    if(!undo.length)return paper();
+    past.unshift({at:Date.now(),undo,one:things.length===1&&undo.length===1?{...things[0].g,kind:things[0].kind}:null,words:things.map(told).join('; '),views:[...new Set(things.map(item=>VIEWS[item.kind]))]});past.splice(8);paper();
+  }
+  /** Something that was marked done. It says itself in the answer above, and here it can be taken back later. */
+  const remember=(undo,views,words)=>{past.unshift({at:Date.now(),undo:[undo],one:null,words,views});past.splice(8);paper()};
+  function paper(){
+    const box=$('captureLast'),row=item=>{const line=document.createElement('p'),words=document.createElement('span'),back=document.createElement('button');words.setAttribute('data-user-content','');words.textContent=item.words;back.type='button';back.className='sky-link';back.textContent=t('Undo');back.setAttribute('aria-label',t('Undo')+': '+item.words);back.onclick=()=>void takeBack(item).catch(error=>options.notify(t(error.message),'error'));line.append(words,back);return line};
+    const wide=box.querySelector('details')?.open||false;box.replaceChildren();if(past.length){
+      const [last,...before]=past;box.append(row(last));
+      if(last.one&&['reminder','meeting','task','bill','spent','came','debt'].includes(last.one.kind)){const hint=document.createElement('small');hint.textContent=t(last.one.clock?'To change it, say “no, 6 pm”.':'To change it, say “no, 60” or “no, Friday”.');box.append(hint)}
+      if(before.length){const more=document.createElement('details'),head=document.createElement('summary');head.textContent=t('Before this');more.open=wide;more.append(head,...before.map(row));box.append(more)}
+    }
+    box.hidden=!past.length||!!input().value.trim();
+  }
+  async function takeBack(item=recent()){
+    if(!item||item.going)return;item.going=true;
+    // The newest goes first, and one that was taken back is not tried twice.
+    try{while(item.undo.length){await item.undo.at(-1)();item.undo.pop()}}finally{item.going=false}
+    const place=past.indexOf(item);if(place>=0)past.splice(place,1);window.SaathiAnswers?.hush();paper();options.notify(t('It is as it was before.'),'success');input().focus();for(const view of item.views)await options.saved(null,view);
+  }
+  async function mendLast(found){
+    if(busy)return;busy=true;show();
+    try{
+      if(found.back)await takeBack();
+      else{
+        // The new one is safe before the old one goes.
+        const g=found.g,undo=await keep(g.kind,g,g.named||called(g)),old=past.shift();lately([{kind:g.kind,g}],undo?[undo]:[]);await old.undo[0]();
+        options.notify(t('Changed.'),'success');await options.saved(g.kind,VIEWS[g.kind]);
+      }
+      busy=false;clear();input().focus();
+    }catch(error){options.notify(t(error.message),'error')}finally{busy=false;show()}
+  }
   async function all(list){
     if(busy)return;const chosenOnes=list.filter((_,index)=>!out.has(index));if(!chosenOnes.length)return;busy=true;show();
     try{
-      for(const g of chosenOnes)await keep(g.kind,g,called(g));
+      const undo=[];for(const g of chosenOnes){const back=await keep(g.kind,g,called(g));if(back)undo.push(back)}lately(chosenOnes.map(g=>({kind:g.kind,g})),undo);
       if(sorting!==null){window.SaathiAway.later.drop(sorting);sorting=null}
       busy=false;clear();waiting();options.notify(t(chosenOnes.length===1?'1 thing is in its place.':'{count} things are in their places.').replace('{count}',new Intl.NumberFormat(document.documentElement.lang||'en').format(chosenOnes.length)),'success');input().focus();
       for(const kind of new Set(chosenOnes.map(g=>g.kind)))await options.saved(kind,VIEWS[kind]);
@@ -548,7 +588,9 @@
       else options.notify(t(error.message),'error');
     }finally{busy=false;show()}
   }
+  /** Keeps one thing, and gives back what takes it away again. */
   async function keep(kind,g,title){
+    const put=(path,method,value)=>()=>options.api(path,{method,...(value?{body:JSON.stringify(value)}:{})});
     // The same words keep one id, so a retry after a lost reply cannot save twice.
     const [url,body]=request(kind,g,title,'');const key=url+JSON.stringify(body);body.client_id=ids[key]??=crypto.randomUUID();
     // A birthday of someone already on the list is written beside their name, so nobody is there twice.
@@ -557,13 +599,16 @@
       // An allergy is added to what stands there. Nothing a person wrote before is replaced by a passing line.
       const before=(await options.api('/api/body')).facts[g.fact.kind]||'',there=before.toLocaleLowerCase().split(/,\s*/).includes(g.fact.value.toLocaleLowerCase());
       if(!there)await options.api('/api/body/facts/'+g.fact.kind,{method:'PUT',body:JSON.stringify({value:g.fact.kind==='blood'||!before?g.fact.value:before+', '+g.fact.value})});
-    }else if(known)await options.api('/api/people/'+known.id,{method:'PATCH',body:JSON.stringify({birthday:g.birthday.day})});
-    else if(kind==='class'){
+      return there?null:put('/api/body/facts/'+g.fact.kind,'PUT',{value:before});
+    }
+    if(known){await options.api('/api/people/'+known.id,{method:'PATCH',body:JSON.stringify({birthday:g.birthday.day})});return put('/api/people/'+known.id,'PATCH',{birthday:known.birthday||null})}
+    if(kind==='class'){
       // A class that is already in the sky gains these times and keeps its count.
       const same=(await options.api('/api/classes')).classes.find(item=>item.name.toLocaleLowerCase()===title.toLocaleLowerCase());
-      if(same){const {name,place,need,held,there}=same;await options.api('/api/classes/'+same.id,{method:'PUT',body:JSON.stringify({name,place,need,held,there,times:[...same.times,...body.times]})})}else await options.api(url,{method:'POST',body:JSON.stringify(body)});
+      if(same){const {name,place,need,held,there,times}=same;await options.api('/api/classes/'+same.id,{method:'PUT',body:JSON.stringify({name,place,need,held,there,times:[...times,...body.times]})});return put('/api/classes/'+same.id,'PUT',{name,place,need,held,there,times})}
     }
-    else await options.api(url,{method:'POST',body:JSON.stringify(body)});
+    const got=await options.api(url,{method:'POST',body:JSON.stringify(body)}),id=got.move||got.id||Object.values(got).find(part=>part?.id)?.id;
+    return got.known||!id?null:put(url+'/'+id,'DELETE');
   }
   function clear(){chosen=renamed=dreams=tree=null;out.clear();ids={};$('captureForm').reset();show()}
   function connect(value){
@@ -576,13 +621,13 @@
       event.preventDefault();const box=input();box.setRangeText(lines.slice(0,box.maxLength),box.selectionStart,box.selectionEnd,'end');box.dispatchEvent(new Event('input',{bubbles:true}));
     });
     form.onsubmit=async event=>{
-      event.preventDefault();const g=guess(),kind=chosen||g.kind;const path=chosen===null&&!g.danger?toward(g.text,window.SaathiClock.input(new Date())):null,ask=answerable(g,path);
+      event.preventDefault();const g=guess(),kind=chosen||g.kind,change=mended(g);if(change)return mendLast(change);const path=chosen===null&&!g.danger?toward(g.text,window.SaathiClock.input(new Date())):null,ask=answerable(g,path);
       if(ask){if(busy)return;busy=true;show();const aloud=voiced;try{const found=await window.SaathiAnswers.answer(ask,g.text,options.api,aloud);busy=false;if(found){voiced=false;clear()}else window.SaathiHub.search(g.text)}catch(error){options.notify(t(error.message),'error')}finally{busy=false;show()}return}
       if(path){clear();if(path.view==='year')return window.SaathiHub.year();window.openView(path.view||'calendar');if(path.day){await window.SaathiTools.load('calendar');await window.SaathiMonth.show(path.day)}return}
       const deed=finished(g);
       if(deed){
         if(busy)return;busy=true;show();const aloud=voiced;
-        const tools={api:options.api,notify:options.notify,changed:view=>options.saved(null,view),aloud};
+        const tools={api:options.api,notify:options.notify,changed:view=>options.saved(null,view),aloud,remember,forget:()=>{past.shift();paper()}};
         try{
           if(Array.isArray(deed)){
             const left=await window.SaathiDeeds.tellAll(deed,g.text,tools);busy=false;voiced=false;if(!left.length)return clear();
@@ -596,7 +641,7 @@
       const title=['note','page','reading','good','story','dream','sleep','ache','fact'].includes(kind)?g.text:$('captureTitle').value.trim();if(!title){$('captureTitle').focus();return}
       busy=true;show();
       try{
-        await keep(kind,g,title);
+        const back=await keep(kind,g,title);lately([{kind,g:{...g,title,named:title}}],back?[back]:[]);
         if(sorting!==null){window.SaathiAway.later.drop(sorting);sorting=null}
         held||=g.danger;busy=false;clear();waiting();options.notify(t('Saved in {place}.').replace('{place}',t({fact:'Health',ache:'Health',class:'Classes',birthday:'Your people',came:'Money',page:'Journal',task:'Planner',reminder:'Reminders',meeting:'Meetings',spent:'Money',reading:'Health',thing:'Home',bill:'Bills',debt:'Lent and borrowed',person:'Your people',note:'Notes',good:'Good moments',story:'Stories',dream:'Dreams',sleep:'Sleep',supply:'What runs out'}[kind])),'success');input().focus();await options.saved(kind,VIEWS[kind]);
       }catch(error){
@@ -659,7 +704,7 @@
     const path=toward(words,now),ask=path?.day>=now.slice(0,10)?{about:'day',from:path.day}:window.SaathiAnswers?.asked(words,now,parse);
     if(ask)return ask.about==='hello'?null:{ask};if(path||asks(words)||/[?]\s*$/.test(words))return null;
     const list=several(words,now)||[g];if(!list.every(item=>SURE.includes(item.kind)&&ready(item.kind,item)&&(!['task','thing'].includes(item.kind)||item.day||item.place)&&(item.kind!=='reading'||words.length<60)))return null;
-    return {items:list.map(item=>({title:['reading','sleep'].includes(item.kind)?item.text:called(item),line:item.kind==='reading'?'':detail(item.kind,item),view:VIEWS[item.kind],place:NAMES[item.kind]})),keep:async()=>{for(const item of list)await keep(item.kind,item,called(item))}};
+    return {items:list.map(item=>({title:['reading','sleep'].includes(item.kind)?item.text:called(item),line:item.kind==='reading'?'':detail(item.kind,item),view:VIEWS[item.kind],place:NAMES[item.kind]})),keep:async()=>{const undo=[];for(const item of list){const back=await keep(item.kind,item,called(item));if(back)undo.push(back)}return undo}};
   }
   window.SaathiCapture={connect,show,hear,waiting,offer};
 })();

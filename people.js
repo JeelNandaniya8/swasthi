@@ -76,10 +76,23 @@
     if(person.due&&!person.paused)say($('peopleAsk'),'If you want a beginning, ask: {question}',{question:document.createTextNode(t(beginning(person)))});
     if(returned===person.id)acts.append(action('Keep what they told you',async()=>{openView('stories');await loadViewSections('stories');window.SaathiStories?.from(name)},'sky-primary'));
     if(person.phone&&returned!==person.id){const call=el('a',t('Call'),'sky-primary');call.href='tel:'+person.phone;call.setAttribute('aria-label',t('Call')+': '+name);call.onclick=()=>{calling=person.id;setTimeout(render,800)};acts.append(call)}
+    // A message is made ready. Nothing leaves this phone until the person sends it from their own app.
+    if(returned!==person.id)acts.append(action('Write to them',()=>letter(person),born(person)&&!person.phone?'sky-primary':'sky-secondary'));
     if(!person.talked_today)acts.append(action('We talked',()=>answer(person,'talked'),person.phone?'sky-secondary':'sky-primary'));else acts.append(action('Undo',()=>answer(person,'undo')));
     if(person.due)acts.append(action('Not today',()=>answer(person,'later')));
     acts.append(...more('peopleMore',name,open,()=>{open=!open;render()},[action('Edit',()=>write(person)),action(person.paused?'Ask again':'Stop asking',()=>change(person,{paused:!person.paused})),action('Remove',()=>remove(person))]));
   }
+  const pen=$('letterWords'),number=phone=>{const plain=phone.replace(/[^\d+]/g,'').replace(/^00/,'+');return plain.startsWith('+')?plain.slice(1):/^0?[6-9]\d{9}$/.test(plain)?'91'+plain.slice(-10):''};
+  function letter(person){
+    const own=born(person),texts=own?['Happy birthday, {name}! May this year bring you good health and much joy.','{name}, happy birthday! I am thinking of you today.','Happy birthday, {name}! When shall we meet?']:['{name}, I was thinking of you. How are you?','{name}, we have not talked for many days. Is everything all right?','{name}, shall we talk this evening? I want to hear your voice.'];
+    let turn=0;const fill=()=>{pen.value=t(texts[turn%texts.length]).replace('{name}',person.name)},ways=$('letterWays'),link=(label,href,cls)=>{const way=el('a',t(label),cls);way.onclick=()=>{way.href=href();setTimeout(()=>$('letterSheet').close(),600)};way.href=href();way.rel='noopener';return way},said=()=>encodeURIComponent(pen.value.trim()),to=person.phone&&number(person.phone);
+    fill();$('letterTitle').textContent=t('A message for {name}').replace('{name}',person.name);ways.replaceChildren();
+    if(to){const chat=link('Open WhatsApp',()=>'https://wa.me/'+to+'?text='+said(),'sky-primary');chat.target='_blank';ways.append(chat)}
+    if(person.phone)ways.append(link('Text message',()=>'sms:'+person.phone.replace(/[^\d+]/g,'')+'?&body='+said(),to?'sky-secondary':'sky-primary'));
+    ways.append(action(navigator.share?'Send another way':'Copy it',async()=>{const text=pen.value.trim();try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);toast(t('Copied. You can paste it in a message.'),'success')}$('letterSheet').close()}catch(error){if(error.name!=='AbortError')toast(t('This phone could not share it.'),'error')}},person.phone?'sky-link':'sky-primary'),action('Other words',()=>{turn++;fill();pen.focus()}));
+    $('letterSheet').showModal();pen.focus({preventScroll:true});
+  }
+  $('letterClose').onclick=()=>$('letterSheet').close();$('letterSheet').addEventListener('close',()=>$('peopleTitle').focus());
   function render(value){
     if(value?.people){data=value;state.loadedSections?.delete('stories')}if(!data)return;
     if(chosen!==null&&!find(chosen))chosen=null;
