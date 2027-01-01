@@ -602,8 +602,8 @@ button.sky-row:hover b { text-decoration: underline; text-underline-offset: 5px;
 .sky-lines .road-edge { fill: none; stroke: #ffe2b0; stroke-opacity: .28; stroke-width: 1.2; }
 .light.late i::before { background: #ff9a76; box-shadow: 0 0 26px 5px rgb(255 130 90/.55); }
 .light.lantern i::before { border-radius: 42% 42% 36% 36%; }
-.light:is(.lantern,.lamp) :is(b,small) { text-shadow: 0 1px 10px rgb(5 15 24/.65); }
-.light:is(.lantern,.lamp) small { color: #e3edf2; font-size: calc(16px*var(--text,1)); }
+.light:is(.lantern,.lamp) :is(b,small) { text-shadow: 0 0 3px rgb(5 15 24/.7),0 1px 12px rgb(5 15 24/.8); }
+.light:is(.lantern,.lamp) small { color: #fff; font-size: calc(16px*var(--text,1)); }
 #meetingsActs .sky-secondary span { margin-left: .4em; max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .light:is(.lantern,.lamp) b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; }
 .light.lamp b { font-size: calc(16px + 7px * var(--near)); }
@@ -1520,7 +1520,7 @@ html:is([lang="gu"],[lang="hi"]) .workspace-polish.study-desk :is(.balloon-room,
 .train.empty .pane { opacity: .7; }
 .workspace-polish.study-desk .train .pane-off { position: absolute; top: 0; right: 0; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #dbe3f4; font-size: 22px; text-shadow: none; } .workspace-polish.study-desk .train .pane[aria-pressed="true"]+.pane-off { color: #33200a; }
 .workspace-polish.study-desk #tripsHint { max-width: 46ch; margin: 42px 0 0; color: #f1ecf6; font-size: calc(20px*var(--text,1)); line-height: 1.5; }
-.trip-add { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; } .trip-add[hidden] { display: none; } .workspace-polish.study-desk .trip-add input { flex: 1 1 220px; min-width: 0; min-height: 54px; padding: 0 4px; border: 0; border-bottom: 2px solid #cdbfe0; border-radius: 0; background: none; color: #fff; font-size: calc(20px*var(--text,1)); } .trip-add input::placeholder { color: #cfc5e2; opacity: 1; }
+.trip-add { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; } .trip-add[hidden] { display: none; } .workspace-polish.study-desk .trip-add input::placeholder { color: #b9c2e2; opacity: 1; } .workspace-polish.study-desk .trip-add input { flex: 1 1 220px; min-width: 0; min-height: 54px; padding: 0 4px; border: 0; border-bottom: 2px solid #cdbfe0; border-radius: 0; background: none; color: #fff; font-size: calc(20px*var(--text,1)); } .trip-add input::placeholder { color: #cfc5e2; opacity: 1; }
 .trip-ideas { gap: 10px; margin-top: 20px; } .trip-ideas[hidden] { display: none; } .workspace-polish.study-desk .trip-idea { min-height: 48px; max-width: 100%; padding: 8px 20px; border: 2px dashed rgb(255 255 255/.42); border-radius: 24px; background: none; color: #fff; font-size: calc(18px*var(--text,1)); text-align: left; text-shadow: none; }
 .sky-page[data-scene="trips"] .sky-ground { display: block; padding-bottom: 50px; } .sky-page[data-scene="trips"] .sky-ground h2 { margin: 24px 0 6px; color: #fff; font-size: calc(24px*var(--text,1)); font-weight: 600; }
 .trip-list { max-width: 720px; margin: 0; padding: 0; list-style: none; } .trip-list li+li { border-top: 1px solid rgb(255 255 255/.16); } .workspace-polish.study-desk .trip-list button { width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; text-shadow: none; } .trip-list li:not(:has(button)),.workspace-polish.study-desk .trip-list button { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 20px; min-height: 48px; padding: 12px 0; }

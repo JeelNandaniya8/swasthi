@@ -243,7 +243,8 @@
       // The last one first, and one that was taken back is not tried twice.
       await takeAll();tools.forget?.();for(const view of views)await changed(view);draw(t('It is as it was before.'),[],[]);
     }]]:[]);
-    await refresh();return left;
+    // The box is emptied at once; the pages catch up by themselves.
+    refresh().catch(()=>{});return left;
   }
   window.SaathiDeeds={did,didAll,tell,tellAll};
 })();
