@@ -122,5 +122,5 @@
   }
   taskWords();reminderWords();habitWords();
   Object.assign(window,{taskItem,renderTasks,reminderItem,renderReminders,habitItem,renderHabits,editHabit,journalItem,renderJournal,checkinItem,renderCheckins});
-  window.SaathiPlans={relabel(){if(state.tasks.length||$('taskList').childElementCount)renderTasks();if(state.reminders.length)renderReminders();if(state.habits.length)renderHabits();if(state.journal.length)renderJournal();if(state.checkins.length)renderCheckins();taskWords();reminderWords();habitWords()}};
+  window.SaathiPlans={relabel(){const seen=(key,items)=>items.length||state.loadedSections?.has(key);if(seen('tasks',state.tasks)||$('taskList').childElementCount)renderTasks();if(seen('reminders',state.reminders))renderReminders();if(seen('habits',state.habits))renderHabits();if(seen('journal',state.journal))renderJournal();if(seen('checkins',state.checkins))renderCheckins();taskWords();reminderWords();habitWords()}};
 })();

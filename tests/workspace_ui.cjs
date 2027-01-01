@@ -114,6 +114,13 @@ module.exports=async function reviewUI(page,width,base){
  await page.locator('#dreamsRows .sky-row',{hasText:'Wedding'}).click();assert.match(await page.locator('#dreamsSay').textContent(),/Trees do not know dates/);
  await page.locator('#dreamsRows .sky-row',{hasText:'Shoes'}).click();assert.match(await page.locator('#dreamsSay').textContent(),/It came true in December 2026/);
  await page.locator('#dreamsAdd').click();assert.equal(await page.evaluate(()=>document.activeElement.id),'dreamName');await fits('dream sheet');await page.keyboard.press('Escape');
+ // No English is left behind in the other languages. Names people wrote and product names are not ours to translate.
+ if(width===390){for(const tongue of ['gu','hi']){
+  await page.evaluate(tongue=>{state.user.language=tongue;applyLanguage(tongue);updateGreeting()},tongue);await page.waitForFunction(tongue=>document.documentElement.lang===tongue&&SaathiI18n.t('Your day')!=='Your day',tongue);await page.waitForTimeout(200);const left=[];
+  for(const view of views){await page.evaluate(view=>openView(view),view);await page.waitForTimeout(150);left.push(...await page.evaluate(view=>{const found=[],walk=document.createTreeWalker(document.getElementById(view),NodeFilter.SHOW_TEXT);
+   while(walk.nextNode()){const text=walk.currentNode.textContent.trim(),box=walk.currentNode.parentElement;if(box.closest('[data-user-content],[data-i18n],script,style,option,pre')||!box.offsetParent)continue;if(/[A-Za-z]{3,}/.test(text.replace(/Swasthi|Google|Tele-MANAS|WhatsApp|Classroom|PDF|PIN|AI|Asia\/Kolkata|Search|PM|AM/g,'')))found.push(view+': '+text.slice(0,80))}return found},view))}
+  assert.deepEqual([...new Set(left)],[],'Words left in English: '+tongue)}
+  await page.evaluate(()=>{state.user.language='en';applyLanguage('en');updateGreeting()});await page.waitForTimeout(200)}
  // Without the internet: the kept week opens in the person's language, and words written there wait to be sorted.
  const offlineContext=await page.context().browser().newContext({viewport:page.viewportSize(),serviceWorkers:'block'}),away=await offlineContext.newPage(),disk=require('node:fs');await away.clock.setFixedTime(new Date('2027-01-05T06:30:00Z'));
  await away.route('**/*',route=>{const name=new URL(route.request().url()).pathname;return name==='/'||!/^\/(offline\.html|away\.js|vendor\/[a-z-]+\.woff2)$/.test(name)?route.abort():route.fulfill({contentType:name.endsWith('.html')?'text/html':name.endsWith('.js')?'text/javascript':'font/woff2',body:disk.readFileSync('.'+name)})});

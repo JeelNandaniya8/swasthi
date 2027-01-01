@@ -1717,5 +1717,10 @@ window.SaathiI18n.register({
   "Swasthi never holds or moves money. Keep it where you keep your savings. If you use Money, the number for each day changes with it.": "Swasthi ક્યારેય પૈસા રાખતું કે ખસેડતું નથી. બચત જ્યાં રાખો છો ત્યાં જ રાખો. તમે પૈસાનું પાનું વાપરતા હો તો રોજનો આંકડો એ પ્રમાણે બદલાશે.",
   "Write what you are saving for.": "શેના માટે બચાવો છો એ લખો.",
   "That is more than what is there.": "એટલા તો અહીં છે જ નહીં.",
-  "{amount} went to your dreams.": "{amount} તમારાં સપનાં માટે ગયા."
+  "{amount} went to your dreams.": "{amount} તમારાં સપનાં માટે ગયા.",
+  "The alert clock has not run in the last while. Your reminders still wait inside Swasthi.": "એલર્ટની ઘડિયાળ હમણાં થોડા વખતથી ચાલી નથી. તમારાં રિમાઇન્ડર Swasthi માં રાહ જુએ છે.",
+  "They never show a name or an amount on the lock screen.": "લૉક સ્ક્રીન પર નામ કે રકમ ક્યારેય દેખાતાં નથી.",
+  "They can come up to half an hour late. For something you cannot miss, set a phone alarm too.": "એ અડધો કલાક મોડાં આવી શકે. જે ચૂકાય જ નહીં એના માટે ફોનનો અલાર્મ પણ મૂકો.",
+  "The last one did not reach this device. Turn alerts off and on, then send a test.": "છેલ્લું એલર્ટ આ ફોન પર પહોંચ્યું નહીં. એલર્ટ બંધ કરીને ફરી ચાલુ કરો, પછી ટેસ્ટ મોકલો.",
+  "The last one was sent. Only you can tell whether it showed up.": "છેલ્લું મોકલાઈ ગયું. એ દેખાયું કે નહીં એ ફક્ત તમે કહી શકો."
 });

@@ -135,13 +135,20 @@
   }
   function pushSupported(){return window.isSecureContext&&'Notification'in window&&'PushManager'in window&&'serviceWorker'in navigator}
   function renderPush(){
-    let label='Enable alerts',message='Receive a private reminder alert on this device, even when this tab is closed.',disabled=false,note='Get alerts on this device, even when Swasthi is closed.';
-    if(!pushSupported()){label='Not supported';note='This browser cannot show alerts. On iPhone, add Swasthi to your Home Screen and open it there.';message='This browser cannot receive background alerts here. On iPhone, add Swasthi to your Home Screen and open it there.';disabled=true}
-    else if(state.pushConfig===null){label='Retry setup check';note='Could not check alerts. Try again when you are online.';message='Could not check background alerts. Retry when your connection is ready.'}
-    else if(!state.pushConfig.enabled){label='Not set up yet';note='Alerts are not ready yet. Your list still works here.';message='Background alerts are not set up on this server. Reminders remain available in Swasthi.';disabled=true}
-    else if(Notification.permission==='denied'){label='Permission blocked';note='Alerts are blocked. Allow notifications in your browser settings, then reload.';message='Allow notifications in your browser’s site settings, then reload this page.';disabled=true}
-    else if(state.pushId){label='Disable on this device';note='Alerts are on for this device.';message='Background reminder alerts are enabled on this device. Private reminder details stay inside Swasthi.'}
-    if(state.pushConfig?.enabled){const last=state.pushConfig.scheduler?.last_run;if(!last||Date.now()-new Date(last).getTime()>45*60000)message+=' Scheduled delivery is not recently verified; in-app reminders still work.';else message+=' Background delivery is best-effort. The scheduler runs about every 30 minutes in the day, but alerts can arrive later; use a separate alarm for time-critical reminders.';const device=state.pushConfig.subscriptions?.find(row=>row.id===state.pushId);if(device?.delivery_status==='failed')message+=({gu:' આ ઉપકરણ માટે છેલ્લો alert મોકલી શકાયો નહીં. Alerts ફરી ચાલુ કરીને test કરો.',hi:' इस उपकरण का पिछला alert नहीं भेजा गया। Alerts फिर चालू करके test करें।'}[document.documentElement.lang]||' The latest alert for this device failed. Re-enable alerts and send a test.');else if(device?.delivery_status==='sent')message+=({gu:' Push serviceએ છેલ્લો alert સ્વીકાર્યો; ફોન પર દેખાયો કે નહીં તે અહીંથી ખાતરી થતી નથી.',hi:' Push service ने पिछला alert स्वीकार किया; फोन पर दिखने की पुष्टि यहाँ नहीं होती।'}[document.documentElement.lang]||' The push service accepted the latest alert; receipt on this device is not confirmed.');}
+    const t=value=>window.SaathiI18n?.t(value)||value;
+    let label='Enable alerts',said=['Get alerts on this device, even when Swasthi is closed.'],disabled=false,note=said[0];
+    if(!pushSupported()){label='Not supported';said=[note='This browser cannot show alerts. On iPhone, add Swasthi to your Home Screen and open it there.'];disabled=true}
+    else if(state.pushConfig===null){label='Retry setup check';said=[note='Could not check alerts. Try again when you are online.']}
+    else if(!state.pushConfig.enabled){label='Not set up yet';said=[note='Alerts are not ready yet. Your list still works here.'];disabled=true}
+    else if(Notification.permission==='denied'){label='Permission blocked';said=[note='Alerts are blocked. Allow notifications in your browser settings, then reload.'];disabled=true}
+    else if(state.pushId){label='Disable on this device';said=[note='Alerts are on for this device.','They never show a name or an amount on the lock screen.']}
+    if(state.pushConfig?.enabled){
+      const last=state.pushConfig.scheduler?.last_run,device=state.pushConfig.subscriptions?.find(row=>row.id===state.pushId);
+      said.push(!last||Date.now()-new Date(last).getTime()>45*60000?'The alert clock has not run in the last while. Your reminders still wait inside Swasthi.':'They can come up to half an hour late. For something you cannot miss, set a phone alarm too.');
+      if(device?.delivery_status==='failed')said.push('The last one did not reach this device. Turn alerts off and on, then send a test.');
+      else if(device?.delivery_status==='sent')said.push('The last one was sent. Only you can tell whether it showed up.');
+    }
+    const message=said.map(t).join(' ');note=t(note);
     document.querySelectorAll('[data-push-test]').forEach(button=>{button.disabled=!state.pushId||state.pushBusy;button.onclick=async()=>{button.disabled=true;try{const result=await state.api('/api/push/test',{method:'POST',body:JSON.stringify({subscription_id:state.pushId})});state.notify(result.message)}catch(error){state.notify(error.message,'error')}finally{button.disabled=!state.pushId}}});
     document.querySelectorAll('[data-push-toggle]').forEach(button=>{button.textContent=state.pushBusy?'Please wait…':label;button.disabled=disabled||state.pushBusy;button.setAttribute('aria-pressed',String(Boolean(state.pushId)))});
     document.querySelectorAll('[data-push-status]').forEach(node=>{node.textContent=message});
@@ -196,6 +203,6 @@
     loadPush();
     const linkedNote=(window.location?.search||'').match(/[?&]note=(\d+)(?:&|$)/)?.[1];if(linkedNote&&/^\d+$/.test(linkedNote))openNote(Number(linkedNote));
   }
-  window.SaathiWorkspace={connect,renderAvatar,openNotes,openNote,togglePush,prepareLogout,pushStatus:()=>!pushSupported()?'off':state.pushConfig===null?'unknown':state.pushConfig.enabled&&state.pushId&&Notification.permission==='granted'?'on':'off',testPush:async()=>{if(!state.pushId)throw Error('Enable background alerts on this device first.');const result=await state.api('/api/push/test',{method:'POST',body:JSON.stringify({subscription_id:state.pushId})});state.notify(result.message)},pushActive:()=>Boolean(state.pushId),pushConfigured:()=>Boolean(state.pushConfig?.enabled)};
+  window.SaathiWorkspace={connect,relabel:renderPush,renderAvatar,openNotes,openNote,togglePush,prepareLogout,pushStatus:()=>!pushSupported()?'off':state.pushConfig===null?'unknown':state.pushConfig.enabled&&state.pushId&&Notification.permission==='granted'?'on':'off',testPush:async()=>{if(!state.pushId)throw Error('Enable background alerts on this device first.');const result=await state.api('/api/push/test',{method:'POST',body:JSON.stringify({subscription_id:state.pushId})});state.notify(result.message)},pushActive:()=>Boolean(state.pushId),pushConfigured:()=>Boolean(state.pushConfig?.enabled)};
 })();
 
