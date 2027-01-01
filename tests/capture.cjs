@@ -53,6 +53,8 @@ for(const text of ['ba nu blood group O+','ba ne penicillin ni allergy che','all
 for(const [text,day,clock] of [['bus savare 8 ni che kale','2027-01-06','08:00'],['train 6:45 ni che kale','2027-01-06','06:45'],['train at 18:45 tomorrow','2027-01-06','18:45'],['kale savare 8 bus','2027-01-06','08:00'],['flight on 20 jan at 6:45am','2027-01-20','06:45'],['raate 9 ni train','2027-01-05','21:00'],['savare 8 ni bus','2027-01-06','08:00']])check(text,{kind:'reminder',day,clock});
 check('raate 2 goli levani',{clock:'21:00'});check('dinner at 8',{clock:'20:00'});check('call Ba at 6:45 tomorrow',{clock:'18:45'});
 for(const text of ['raat ko neend nahi aati','ekla padi gayo chu','koi mane samajtu nathi','padhai ma man nathi lagtu','મને ઊંઘ નથી આવતી','मुझे अकेला लगता है'])check(text,{kind:'page',clock:null});
+for(const text of ['kale exam che ane kai vanchyu nathi','tomorrow is my exam and I have not studied anything','ba ne yaad aave che','aaje kai j karvanu man nathi','bus chuki gayo'])check(text,{kind:'page',clock:null});
+for(const text of ['kale paper vanchvanu che','exam form bharvanu baki che','pagar nathi aavyo haju','phone khovai gayo'])assert.notEqual(parse(text,now).kind,'page',text);
 for(const text of ['paan card kho gaya','bahu kaam che e kale karvanu','nal bagdi gayo'])assert.notEqual(parse(text,now).kind,'page',text);
 check('pension aavi 12000',{kind:'came',amount:'12000'});
 // What hurts, since when. Medicine, questions and plans are other things.

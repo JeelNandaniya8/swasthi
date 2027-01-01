@@ -7,7 +7,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/saathi-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png">
 <title>Swasthi · Your account</title>
-<script src="/theme.js?v=bc77ad2fd9"></script>
+<script src="/theme.js?v=477bdf8da7"></script>
 <style>
 @font-face{font-family:"Anek Latin";src:url(/vendor/names-signs.woff2) format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+20B9,U+0964-0965}
 @font-face{font-family:"Swasthi Names";src:url(/vendor/names-gujarati.woff2) format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+0A80-0AFF}
@@ -53,7 +53,7 @@ form{display:flex;flex-direction:column;gap:22px}
 .link-btn{align-self:flex-start}.tabs{display:flex;margin-top:18px}.tab.active{display:none}
 .otp-intro{font-size:19px}.otp-intro b{overflow-wrap:anywhere}
 .message{display:none;margin:20px 0 0;font-size:18px}.message.show{display:block}.message.error{color:var(--danger)}.message.success{color:var(--gold)}
-#googleAuthWrap{min-height:92px;margin-top:14px}.auth-divider{margin:0 0 10px;color:var(--muted);font-size:16px}
+#googleAuthWrap,#deskAuth{min-height:92px;margin-top:14px}#deskAuth,.on-desk #googleAuthWrap{display:none}.on-desk #deskAuth{display:block}.desk-login{width:100%;min-height:54px;padding:8px 24px;border:1.5px solid currentColor;border-radius:27px;background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer}.auth-divider{margin:0 0 10px;color:var(--muted);font-size:16px}
 .privacy{margin:14px 0 0;color:var(--muted);font-size:16px}
 @media(max-width:900px){.sky i{opacity:.22}.page{grid-template:auto auto 1fr/minmax(0,1fr);width:min(560px,calc(100% - 40px));padding:16px 0 200px}.words{padding:30px 0 8px}h1,html:is([lang="gu"],[lang="hi"]) h1{max-width:none;font-size:clamp(36px,10.5vw,56px)}.words p{max-width:none;font-size:20px;margin-top:14px}.account-side{align-self:start;padding:26px 0 0}.sun{left:auto;right:12%;width:104px;height:104px}}
 @media(max-width:380px){.languages button{padding:0 7px;font-size:16px}.brand{font-size:20px}}
@@ -76,17 +76,17 @@ html[data-text-size="large"] body :is(.field,.hint,.privacy,.remember-row small,
 <div class="message" id="message" role="status" aria-live="polite" tabindex="-1" data-ui-text></div>
 <div class="tabs" id="tabs"><button class="tab active" type="button" id="tabSignup" onclick="switchTab('signup')">New here? Create an account</button><button class="tab" type="button" id="tabLogin" onclick="switchTab('login')">Already have an account? Log in</button></div>
 <p class="privacy" data-ui-text>Your password is stored so that nobody can read it, not even us. Never share a code, even with someone who says they are from Swasthi.</p>
-<div id="googleAuthWrap" style="visibility:hidden" aria-hidden="true"><p class="auth-divider" data-ui-text>Or use your Google account</p><div id="googleBtn"></div></div>
+<div id="deskAuth"><p class="auth-divider" data-ui-text>Or log in the way you do in your browser</p><button class="desk-login" type="button" id="deskLogin" data-ui-text>Open my browser</button></div><div id="googleAuthWrap" style="visibility:hidden" aria-hidden="true"><p class="auth-divider" data-ui-text>Or use your Google account</p><div id="googleBtn"></div></div>
 </section>
 </main>
-<script src="/phone.js?v=bc77ad2fd9"></script>
-<script src="/i18n.js?v=bc77ad2fd9"></script>
+<script src="/phone.js?v=477bdf8da7"></script>
+<script src="/i18n.js?v=477bdf8da7"></script>
 <script>
 // Words shared from another app wait on this device until the person has logged in.
 try{const shared=/^#share(?:=(.+)|-again)$/.exec(location.hash);if(shared){sessionStorage.setItem('swasthi-shared',shared[1]?decodeURIComponent(shared[1]):'');history.replaceState(null,'',location.pathname+location.search)}}catch(_){}
 const params=new URLSearchParams(location.search),plan=['free','plus','family'].includes(params.get('plan'))?params.get('plan'):'free';
 const requested=params.get('next')||'/dashboard',fragment=/^#(?:overview|study|tasks|calendar|week|money|body|home|keys|sleep|supplies|bills|people|urgent|real|classes|exams|food|debts|dreams|moments|stories|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer)$/.test(location.hash)?location.hash:'',target=/^\/dashboard(?:\?[^#]+)?$/.test(requested)?requested+fragment:requested;
-const destination=/^\/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|calendar|week|money|body|home|keys|sleep|supplies|bills|people|urgent|real|classes|exams|food|debts|dreams|moments|stories|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?$|^\/chat(?:\?(?:note|conversation)=[1-9]\d*)?$/.test(target)?target:'/dashboard';let pendingEmail='',usernameAvailable=false,usernameTimer;
+const destination=target==='/computer'?target:/^\/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|calendar|week|money|body|home|keys|sleep|supplies|bills|people|urgent|real|classes|exams|food|debts|dreams|moments|stories|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?$|^\/chat(?:\?(?:note|conversation)=[1-9]\d*)?$/.test(target)?target:'/dashboard';let pendingEmail='',usernameAvailable=false,usernameTimer;
 const refCode=params.get('ref')||sessionStorage.getItem('saathi_ref')||'';
 if(params.get('ref'))sessionStorage.setItem('saathi_ref',params.get('ref'));
 if(plan!=='free'){const chip=document.getElementById('planChip');chip.textContent=plan.charAt(0).toUpperCase()+plan.slice(1)+' plan';chip.hidden=false}
@@ -105,6 +105,13 @@ function showOtp(){document.getElementById('signupForm').style.display='none';do
 document.getElementById('signupUsername').addEventListener('input',event=>{clearTimeout(usernameTimer);usernameAvailable=false;const value=event.target.value.trim().toLowerCase(),hint=document.getElementById('usernameHint'),check=document.getElementById('usernameCheck');check.textContent='';hint.className='hint';if(!/^[A-Za-z0-9_]{3,20}$/.test(value)){hint.textContent='3–20 letters, numbers or underscores.';return}hint.textContent='Checking…';usernameTimer=setTimeout(async()=>{try{const response=await fetch('/api/check-username?username='+encodeURIComponent(value),{cache:'no-store',signal:AbortSignal.timeout(7000)});if(!response.ok)throw new Error('Availability check offline');const data=await response.json();if(typeof data.available!=='boolean')throw new Error('Invalid availability reply');if(document.getElementById('signupUsername').value.trim().toLowerCase()!==value)return;usernameAvailable=Boolean(data.available);hint.textContent=data.available?'Username is available.':data.error||'Username is not available.';hint.className='hint '+(data.available?'success':'error');check.textContent=data.available?'✓':'×';check.className='check '+(data.available?'success':'error')}catch(error){if(document.getElementById('signupUsername').value.trim().toLowerCase()!==value)return;hint.textContent='You can continue. We will check this name when you submit.';hint.className='hint'}},400)});
 document.getElementById('signupPassword').addEventListener('input',event=>{const value=event.target.value;let score=0;if(value.length>=8)score++;if(/[A-Za-z]/.test(value))score++;if(/[0-9]/.test(value))score++;if(/[!@#$%^&*()_\-+=]/.test(value))score++;if(value.length>=12)score++;const widths=[0,20,45,65,85,100],labels=['Use at least one letter and one number.','Too weak.','Weak.','Okay.','Strong.','Very strong.'],colors=['#ddd','#a74239','#a74239','#a47b22','#567565','#567565'];document.getElementById('strengthFill').style.width=widths[score]+'%';document.getElementById('strengthFill').style.background=colors[score];document.getElementById('strengthText').textContent=labels[score]});
 async function post(url,body){const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',body:JSON.stringify(body)});const data=await response.json();if(!response.ok)throw new Error(data.error||'Something went wrong.');return data}
+/* Inside the computer app Google does not allow its button, so the person's own browser does the logging in. */
+if(window.SwasthiDesk){
+  document.documentElement.classList.add('on-desk');
+  document.getElementById('deskLogin').onclick=()=>{location.href='swasthi-desk://login';showMessage('Your browser has opened. Say yes there, and this window will open by itself.','info')};
+  const back=location.hash.match(/^#enter=([\w.-]{20,600})~([0-9a-f]{64})$/);
+  if(back){history.replaceState(null,'',location.pathname);post('/api/desk/enter',{code:back[1],proof:back[2]}).then(()=>location.replace('/dashboard')).catch(error=>showMessage(error.message,'error'))}
+}
 document.getElementById('signupForm').addEventListener('submit',async event=>{event.preventDefault();hideMessage();const button=document.getElementById('signupBtn');button.disabled=true;try{pendingEmail=document.getElementById('signupEmail').value.trim().toLowerCase();await post('/api/signup',{name:document.getElementById('signupName').value.trim(),username:document.getElementById('signupUsername').value.trim().toLowerCase(),email:pendingEmail,password:document.getElementById('signupPassword').value,plan,ref:refCode});showOtp();showMessage('Verification code sent.','success')}catch(error){showMessage(error.message,'error')}finally{button.disabled=false}});
 document.getElementById('otpForm').addEventListener('submit',async event=>{event.preventDefault();hideMessage();const button=document.getElementById('otpBtn');button.disabled=true;try{await post('/api/verify-otp',{email:pendingEmail,otp:document.getElementById('otpInput').value.trim(),remember:document.getElementById('signupRemember').checked,language:document.documentElement?.lang});showMessage('Account verified. Opening your workspace…','success');location.replace(destination)}catch(error){showMessage(error.message,'error')}finally{button.disabled=false}});
 async function resendCode(){const button=document.getElementById('resendBtn');button.disabled=true;hideMessage();try{await post('/api/resend-otp',{email:pendingEmail});showMessage('A new code was sent.','success')}catch(error){showMessage(error.message,'error')}finally{setTimeout(()=>button.disabled=false,15000)}}
@@ -195,6 +202,7 @@ function triggerGoogleSignIn() {
 }
 
 (function(){
+  if(window.SwasthiDesk)return;
   checkGoogleConfig();
   const s = document.createElement('script');
   s.src = 'https://accounts.google.com/gsi/client';
