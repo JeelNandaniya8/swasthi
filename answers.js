@@ -162,6 +162,7 @@
     const score=ofMarks(text);if(score)return score;
     const care=ofCare(text);if(care)return care;
     if((typeof module!=='undefined'?require('./market.js'):window.SwasthiMarket)?.asked(text))return {about:'bring'};
+    const moon=(typeof module!=='undefined'?require('./cycle-words.js'):window.SwasthiCycle)?.asked(text);if(moon)return {about:'cycle',...moon};
     const free=(typeof module!=='undefined'?require('./wish-words.js'):window.SwasthiWishes)?.asked(text);if(free)return {about:'someday',...free};
     const gift=ofGift(text);if(gift)return gift;
     const chance=ofChance(text);if(chance)return chance;
@@ -269,7 +270,7 @@
   const READING={pressure:'Blood pressure',sugar:'Blood sugar',temperature:'Temperature',weight:'Weight',oxygen:'Oxygen'},UNIT={sugar:'mg/dL',weight:'kg',oxygen:'%'};
   const NAMED={plan:'{title}: {day}.',exam:'{title} is on {day}.',meeting:'{title} is on {day}.',class:'{title} is on {day}.',supply:'{title} runs out on {day}.',birthday:'{title}’s birthday is on {day}.',bill:'{title} is to be paid by {day}.'};
   const NONE={plan:'No meeting is waiting.',exam:'No exam is written here.',meeting:'No meeting is waiting.',class:'No class is written here.',birthday:'No birthday is written here yet.',bill:'No bill is waiting.',supply:'Nothing is being counted yet.'};
-  const PLACE={marks:['results','Results'],trip:['trips','Journeys'],chance:['applications','Applications'],someday:['someday','Someday'],bring:['bring','To bring'],gift:['gifts','Gift book'],care:['home','Home'],daily:['daily','Comes every day'],times:['habits','Habits'],water:['habits','Habits'],number:['people','Your people'],ate:['food','Food'],glad:['moments','Good moments'],plan:['calendar','Calendar'],came:['money','Money'],last:['calendar','Calendar'],where:['home','Home'],now:['calendar','Calendar'],sum:['',''],attendance:['classes','Classes'],saved:['dreams','Dreams'],festival:['calendar','Calendar'],spent:['money','Money'],left:['money','Money'],owed:['debts','Lent and borrowed'],talked:['people','Your people'],reading:['body','Health'],hurt:['body','Health'],past:['week','Your week'],slept:['sleep','Sleep'],waiting:['tasks','Planner'],day:['calendar','Calendar'],exam:['exams','Exams'],meeting:['meetings','Meetings'],class:['classes','Classes'],birthday:['people','Your people'],bill:['bills','Bills'],supply:['supplies','What runs out'],hello:['chat','']};
+  const PLACE={marks:['results','Results'],trip:['trips','Journeys'],chance:['applications','Applications'],cycle:['cycle','Cycle'],someday:['someday','Someday'],bring:['bring','To bring'],gift:['gifts','Gift book'],care:['home','Home'],daily:['daily','Comes every day'],times:['habits','Habits'],water:['habits','Habits'],number:['people','Your people'],ate:['food','Food'],glad:['moments','Good moments'],plan:['calendar','Calendar'],came:['money','Money'],last:['calendar','Calendar'],where:['home','Home'],now:['calendar','Calendar'],sum:['',''],attendance:['classes','Classes'],saved:['dreams','Dreams'],festival:['calendar','Calendar'],spent:['money','Money'],left:['money','Money'],owed:['debts','Lent and borrowed'],talked:['people','Your people'],reading:['body','Health'],hurt:['body','Health'],past:['week','Your week'],slept:['sleep','Sleep'],waiting:['tasks','Planner'],day:['calendar','Calendar'],exam:['exams','Exams'],meeting:['meetings','Meetings'],class:['classes','Classes'],birthday:['people','Your people'],bill:['bills','Bills'],supply:['supplies','What runs out'],hello:['chat','']};
   /** The sentence, a few smaller lines under it, and whether anything was found. */
   function told(ask,got){
     if(ask.thanks)return {found:true,line:t('Always here for you.'),more:[]};
@@ -337,6 +338,12 @@
       return {found:true,line:far(first),more:[...next(first),...items.slice(1).map(far)]};
     }
     if(got.about==='bring')return {found:true,line:first?fill(items.length===1?'1 thing to bring':'{count} things to bring',{count:number(items.length)})+'.':t('Nothing is waiting to be brought.'),more:items.slice(0,20).map(item=>[item.title,item.amount].filter(Boolean).join(', '))};
+    if(got.about==='cycle'){
+      const now=got.now;if(!now)return {found:true,line:t('No period is written down yet.'),more:[t('Tell me when one begins. After two of them I can start to say when to expect the next.')],tries:['My period began today'].map(line=>t(line))};
+      const day=value=>window.SaathiClock.say(value+'T00:00Z',{day:'numeric',month:'long'},'UTC'),days=count=>fill(count===1?'1 day':'{count} days',{count:number(count)}),began=fill('Your last period began on {day}.',{day:day(first.began_on)}),since=fill('Today is day {day}.',{day:number(now.day)});
+      const next=!now.from?t('When the next one begins, I can start to say when to expect it.'):now.late?fill('It is {days} later than it has been.',{days:days(now.late)}):fill('The next one may begin between {from} and {to}.',{from:now.from.slice(0,7)===now.to.slice(0,7)?number(Number(now.from.slice(8))):day(now.from),to:day(now.to)}),why=now.late||ask.kind==='late'?[t('Stress, illness, a change in weight and pregnancy can all do this.'),t('If none comes for three months, see a doctor.')]:[];
+      return {found:true,line:ask.kind==='last'||!now.from?began:ask.kind==='late'&&!now.late?t('By your own days it is not late yet.'):next,more:[...(ask.kind==='late'&&now.from&&!now.late?[next]:[]),...(ask.kind==='last'||!now.from?[since,next]:[began]),...why]};
+    }
     if(got.about==='someday'){const told=item=>item.told_by?[fill('{name} told you about it.',{name:item.told_by})]:[];return first?{found:true,line:fill({watch:'How about watching {title}?',read:'How about reading {title}?',go:'How about going to {title}?',learn:'How about learning {title}?',do:'How about this: {title}?'}[first.kind],{title:first.title}),more:[...told(first),...(items.length>1?[fill('Or: {title}',{title:items.slice(1).map(item=>item.title).join(', ')})]:[])]}:{found:true,line:t('Nothing is kept for a free hour yet.'),more:[t('When someone praises a film, a book or a place, tell me. I will bring it back on a day like this.')],tries:['Want to watch Taare Zameen Par','Want to learn guitar'].map(line=>t(line))}}
     if(got.about==='gift'){
       if(!first)return {found:false,line:'',more:[]};
@@ -436,7 +443,7 @@
     if(voice){
       const el=link(t('Hear it'),()=>{if(speaking){speaking=null;speechSynthesis.cancel();el.textContent=t('Hear it')}else speak()});
       const speak=()=>{const said=new SpeechSynthesisUtterance([words.line,...words.more].join(' \n'));said.voice=voice;said.lang=voice.lang;said.rate=.92;speaking=said;said.onend=said.onerror=()=>{if(speaking===said){speaking=null;el.textContent=t('Hear it')}};speechSynthesis.cancel();speechSynthesis.speak(said);el.textContent=t('Stop')};
-      acts.append(el);if(aloud)speak();
+      acts.append(el);if(aloud&&ask.about!=='cycle')speak();
     }
     if(ask.about==='hello'){const talk=node('a',t('Talk with Swasthi'),'sky-link');talk.href='/chat';acts.append(talk);if(ask.lost){const now=node('a',t('Emergency: call 112'),'sky-link');now.href='tel:112';acts.append(now)}}
     else if(ask.about!=='sum')acts.append(link(fill('Open {page}',{page:t(page)}),async()=>{hush();if(!window.openView){location.href='/dashboard#'+view;return}window.openView(view);if(ask.about==='day'||words.day){await window.SaathiTools.load('calendar');await window.SaathiMonth.show(words.day||got.day)}}),link(t('Look everywhere'),()=>{hush();window.SaathiHub.search(question)}));

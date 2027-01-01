@@ -17,6 +17,7 @@
     healer:['Care','calm|breathing|breathe|rest|aaram|shanti|shwas|sukhakari|સુખાકારી|આરામ|શાંતિ|શ્વાસ|आराम|शांति|साँस|ख़याल और सुकून'],
     checkins:['Check-ins','check in|checkin|checkins|mood|man|mind|મન|મૂડ|ચેક-ઇન|मन|मूड|चेक-इन'],
     journal:['Journal','diary|dairy|rojnishi|daily page|ડાયરી|રોજનીશી|જર્નલ|डायरी|जर्नल'],
+    cycle:['Cycle','period|periods|masik|menstrual cycle|menstruation|mahwari|માસિક|પિરિયડ|પીરિયડ|मासिक|माहवारी|पीरियड'],
     moments:['Good moments','moments|good moment|sari kshano|yaado|memories|સારી ક્ષણો|યાદો|अच्छे पल|यादें'],
     people:['Your people','people|my people|contacts|contact|family and friends|friends|loko|mitro|dosto|birthdays|janmdivas|લોકો|તમારા લોકો|મિત્રો|જન્મદિવસ|आपके लोग|लोग|दोस्त|जन्मदिन'],
     stories:['Stories','story|vato|varta|kisse|વાતો|વાર્તા|किस्से|कहानियाँ'],
@@ -108,7 +109,7 @@
   const weigh=(mark,day)=>mark?mark[0]*Math.pow(.93,Math.max(0,day-mark[1])):0;
   const visit=(seen,view,day)=>({...seen,[view]:[Math.round((weigh(seen[view],day)+1)*100)/100,day]});
   function near(seen,waiting,day,room=5){
-    const often=Object.keys(seen).filter(view=>PLACES[view]&&weigh(seen[view],day)>=.5).sort((a,b)=>weigh(seen[b],day)-weigh(seen[a],day));
+    const often=Object.keys(seen).filter(view=>PLACES[view]&&view!=='cycle'&&weigh(seen[view],day)>=.5).sort((a,b)=>weigh(seen[b],day)-weigh(seen[a],day));
     return [...new Set([...waiting,...often,'bills','people','body','money','home'])].slice(0,room);
   }
 
@@ -130,7 +131,7 @@
   const KEY='swasthi-places',LIFE={tasks:'work',checkins:'mind',body:'health'},today=()=>Math.floor(Date.now()/864e5);
   const read=()=>{try{const kept=JSON.parse(localStorage.getItem(KEY)||'{}');return kept&&typeof kept==='object'&&!Array.isArray(kept)?kept:{}}catch(_){return {}}};
   const button=view=>document.querySelector('.nav [data-view="'+view+'"]'),label=view=>button(view)?.querySelector('[data-i18n]')?.textContent||t(PLACES[view][0]);
-  function visited(view){if(!PLACES[view]||['overview','tasks','account'].includes(view))return;try{localStorage.setItem(KEY,JSON.stringify(visit(read(),view,today())))}catch(_){}}
+  function visited(view){if(!PLACES[view]||['overview','tasks','account','cycle'].includes(view))return;try{localStorage.setItem(KEY,JSON.stringify(visit(read(),view,today())))}catch(_){}}
   function row(view){
     const one=document.createElement('button'),name=document.createElement('b'),from=button(view);one.type='button';one.dataset.near=view;name.textContent=label(view);one.append(name);
     if(from?.classList.contains('waiting')){const why=$('life-'+(LIFE[view]||view)),line=document.createElement('small');line.textContent=why?.textContent||t('Something is waiting here');if(why?.hasAttribute('data-user-content'))line.setAttribute('data-user-content','');one.append(line);one.classList.add('waiting')}

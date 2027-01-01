@@ -20,6 +20,7 @@ import gifts
 import trips
 import supplies
 import someday
+import cycles
 import bring
 import water
 import week
@@ -470,7 +471,13 @@ def one_day(cur, uid, words, ask, now, zone):
     return {'items': [dict(row) for row in cur.fetchall()]}
 
 
-ANSWERS = {'someday': one_day, 'bring': to_bring, 'care': cared, 'gift': given, 'chance': chances, 'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
+def cycle(cur, uid, words, ask, now, zone):
+    """Only when this person asks. It is never part of what the day holds."""
+    rows = cycles.load(cur, uid)
+    return {'items': [cycles.cycle_dict(row) for row in rows[:1]], 'now': cycles.shape(rows, now.astimezone(zone).date())}
+
+
+ANSWERS = {'cycle': cycle, 'someday': one_day, 'bring': to_bring, 'care': cared, 'gift': given, 'chance': chances, 'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
 
 
 def register(app, b):
