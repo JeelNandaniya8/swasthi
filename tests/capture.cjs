@@ -271,5 +271,6 @@ for(const [text,want] of [['aaj no vakro 6500','came | vakro | 6500'],['magfali 
  assert.deepEqual(row('chai 10 samosa 20'),['spent|chai|10|','spent|samosa|20|']);assert.deepEqual(row('chokha 5 kilo 300'),['spent|chokha 5 kilo|300|']);assert.deepEqual(row('bus ma 40 rupiya'),['spent|bus|40|']);assert.equal(row('pension aavyu 12000')[0].split('|')[0],'came');assert.match(row('room 204 floor 12')[0],/^task/);
  for(const text of ['bahu thak lage che','aaje mood saras che','yoga karyu aaje','aaje kai khadhu nathi','mummy na report aavi gaya','bhukh nathi lagti','light nathi','doctor e mithu ochhu khavanu kahyu'])assert.equal(parse(text,at).kind,'page',text);
  for(const text of ['homework haju nathi karyu','electrician ne bolavvo','dudh nathi','kale office javanu che'])assert.equal(parse(text,at).kind,'task',text)}
+{const at='2027-01-05T10:00';for(const text of ["it's my birthday today",'took my pills','woke up at 6'])assert.equal(parse(text,at).kind,'page',text);assert.equal(parse('हर महीने की 5 तारीख को किराया 8000',at).title,'किराया')}
 console.log('PASS sharing from another app stays on the device');
 })().catch(error=>{console.error(error);process.exitCode=1});

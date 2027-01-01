@@ -20,7 +20,7 @@ from together import read_all
 from workspace_hub import other_names, search_pattern
 
 READINGS = ('pressure', 'sugar', 'weight', 'temperature', 'oxygen')
-DEEDS = ('out', 'paid', 'talked', 'more', 'ate', 'back', 'finished', 'eased')
+DEEDS = ('off', 'move', 'out', 'paid', 'talked', 'more', 'ate', 'back', 'finished', 'eased')
 COMING = ('plan', 'bill', 'birthday', 'exam', 'meeting', 'class', 'supply')
 WIDEST = timedelta(days=366)
 SHOWN = 4
@@ -200,9 +200,11 @@ def done(cur, uid, words, ask, now, zone):
     """Which bill, person or task was meant by "I paid the light bill". It only finds them: marking is the work of their own addresses."""
     today = now.astimezone(zone).date()
     kind = ask.get('kind')
-    if kind not in DEEDS or not words and kind not in ('paid', 'eased'):
+    if kind not in DEEDS or not words and kind not in ('paid', 'eased') and not (kind in ('off', 'move') and ask.get('of') == 'meeting'):
         raise ValueError('Ask it in another way.')
-    if kind == 'paid':
+    if kind in ('off', 'move'):
+        rows = planned(cur, uid, words, ask.get('of'), today, zone, kind == 'move')
+    elif kind == 'paid':
         title, values = named('b.title', words)
         # Said twice on one day, it is still one payment.
         cur.execute(f"""SELECT id,title,amount,due_date,(SELECT MAX(p.paid_at) FROM bill_payments p WHERE p.bill_id=b.id) AS paid FROM bills b
@@ -239,6 +241,24 @@ def done(cur, uid, words, ask, now, zone):
         rows += [{'id': row['id'], 'title': row['name'], 'of': 'habit', 'already': row['already']} for row in cur.fetchall()]
         rows = rows[:6]
     return {'kind': kind, 'items': rows}
+
+
+def planned(cur, uid, words, of, today, zone, moving):
+    """What is still to come and can be called off or put on another day: each thing once, on the day it comes next."""
+    wanted = ('meeting',) if of == 'meeting' else ('meeting', 'reminder', 'home') if moving else ('meeting', 'reminder')
+    found = {}
+    for item in month.gather(cur, uid, today, today + WIDEST - timedelta(days=1), zone, today, True):
+        if item['kind'] in wanted:
+            found.setdefault((item['kind'], item['id']), {'id': item['id'], 'title': item['title'], 'of': 'thing' if item['kind'] == 'home' else item['kind'], 'day': item['day'], 'time': item['time'], 'every': item['every']})
+    if of != 'meeting':
+        cur.execute('SELECT id,title,due_at FROM tasks WHERE user_id=%s AND NOT completed ORDER BY due_at NULLS LAST,id LIMIT 300', (uid,))
+        for row in cur.fetchall():
+            local = row['due_at'] and row['due_at'].astimezone(zone)
+            found['task', row['id']] = {'id': row['id'], 'title': row['title'], 'of': 'task', 'day': local and local.date().isoformat(), 'time': local and local.strftime('%H:%M'), 'every': None}
+    items = list(found.values())
+    if words:
+        items = [items[place] for place in meant(cur, {place: item['title'] for place, item in enumerate(items)}, words)]
+    return items[:6]
 
 
 def meant(cur, names, words):

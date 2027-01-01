@@ -85,6 +85,7 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 - **Words from a shop, a farm and a sickbed.** "Dialysis mangal guru shani savare 7" becomes three weekly reminders, "insulin 8 vage savare ane 8 vage sanje" two. "Aaj no vakro 6500" is money that came in, "khand khalas" empties the jar, and "chaavi drawer ma muki che" is there when the keys are looked for.
 - **"Chaavi kya che?"** What was put somewhere is found again and said in one large line: "Spare keys: under the lamp." It also answers when the doctor is, when the insurance ends, what Sunday holds, and how much came in this month.
 - **"Agiyaras kyare che?"** Ekadashi, Purnima and Amavasya are worked out on the device for any year, from the moon and the sunrise, and the Calendar names them. Checked against fifteen festivals of the official 2027 list.
+- **"Dentist friday par rakho."** What is already written moves to the new day and keeps its hour. "Cancel my 5 pm meeting" finds it, and asks once before it goes.
 - **"BP ni goli savare ane raate."** Two reminders, each of them every day. "Dawa lavvi sanje" stays one thing to fetch.
 - **"2 glass pani pidhu."** Each glass is counted, and "pani ketlu pidhu?" says how many so far. No goal is set: for some hearts and kidneys less is right, and only a doctor knows.
 - **"Sauthi vadhare kharch shema thayo?"**, "gym ketli vaar gayo?", "Ravi no number shu che?", "mane shu gamtu hatu?" and "gaya athvadiye shu karyu?" are answered from what you wrote.

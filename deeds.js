@@ -46,12 +46,28 @@
   const MANY={a:1,one:1,ek:1,two:2,be:2,do:2,three:3,tran:3,teen:3,four:4,char:4,chaar:4,five:5,panch:5,paanch:5,એક:1,બે:2,ત્રણ:3,ચાર:4,પાંચ:5,एक:1,दो:2,तीन:3,चार:4,पाँच:5,पांच:5},HOW='(?:(\\d{1,2}|'+Object.keys(MANY).join('|')+') )?(?:(?:more|biju|bija|aur|બીજું|બીજા|और) )?',GLASS='(?:glass(?:es)?|gilas|galas|ગ્લાસ|ગિલાસ|गिलास|ग्लास)',SIP='(?:pidh[aiou](?: (?:che|chhe))?|pi+dh[aiou]|pi+ lidh[aiou]|piy[aeou]|pi+ liy[ae]|પીધું|પીધુ|પીધા|પીધો|પી લીધું|पिया|पिये|पिए|पी लिया)',AQUA='(?:water|paa?ni|પાણી|पानी)',
     DRANK=[new RegExp('^(?:(?:me|maine|hamna|aaje|aaj|મેં|હમણાં|આજે|मैंने|आज) )*'+HOW+'(?:'+GLASS+' )?'+AQUA+' '+SIP+'$','u'),new RegExp('^(?:(?:me|maine|મેં|मैंने) )?'+AQUA+' (?:(?:na|nu|no|ke|ka|ના|નો|के|का) )?'+HOW+GLASS+' '+SIP+'$','u'),new RegExp('^(?:i |i have |i just |just )?(?:drank|had|drunk) '+HOW+'(?:'+GLASS+' (?:of )?)?'+AQUA+'(?: (?:now|just now|today))?$','u')];
   function drank(text){for(const one of DRANK){const hit=one.exec(text);if(hit){const many=hit[1]?MANY[hit[1]]||Number(hit[1]):1;return many>=1&&many<=20?{kind:'drank',words:[],amount:String(many)}:null}}return null}
+  // "Cancel my 5 pm meeting", "dentist friday par rakho". A plan changes, and what is already written changes with it.
+  const MEET=/^(?:meetings?|mulakat|appointments?|મીટિંગ|મિટિંગ|મુલાકાત|एपॉइंटमेंट|अपॉइंटमेंट|मीटिंग)$/u,
+    OFF=[/^(?:please )?(?:cancel|call off|remove|delete) (?:my |the |that )?(.{2,70})$/u,/^(.{2,70}?) (?:cancel|canceled|cancelled|radd?|રદ|કેન્સલ|रद्द|कैंसिल|कैंसल) (?:(?:kar(?:i|o|vu|vi|vo|na|ni|do)?|thai|thay|ho|થઈ|કરી|કરો|કરવું|કરવી|કર|कर|करो|करना|करनी|हो) ?)?(?:do|de|dyo|nakho|nakh|dejo|dena|diya|gay[aiou]|gai|che|hai|દો|નાખો|દેજો|ગઈ|ગયું|ગયો|છે|दो|दे|देना|गई|गया|है)?(?: (?:che|hai|છે|है))?$/u,/^(.{2,70}?) (?:is |has been |got )(?:cancell?ed|called off)$/u],
+    MOVE=[/^(?:please )?(?:move|shift|postpone|reschedule|prepone|push|change) (?:my |the |that )?(.{2,60}?) (?:to|till|until) (.{1,30})$/u,/^(.{2,60}?) (?:is |has been )?(?:moved|shifted|postponed|rescheduled|preponed|pushed) (?:to|till|until) (.{1,30})$/u,/^(.{2,80}?)(?: (?:par|pe|upar)|(?<=[\u0A80-\u0AFF]) પર| पर)? (?:(?:shift|move|postpone|reschedule|change|શિફ્ટ|પોસ્ટપોન|शिफ्ट) (?:kar(?:o|i|va[iu])?|kari|thai|ho|કરો|કરી|થઈ|कर|करो|हो)(?: (?:do|de|dyo|nakho|dejo|dena|diya|gay[aiou]|gai|che|hai|દો|નાખો|ગઈ|ગયું|ગયો|दो|देना|गई|गया))?(?: (?:che|hai|છે|है))?|lai ja[oy]?|rakh(?:o|i do|i dejo| do| dena)|khase[dr]o|khasedi (?:do|nakho)|લઈ જાઓ|રાખો|રાખી દો|ખસેડો|ખસેડી દો|रखो|रख दो|खिसकाओ|खिसका दो)$/u];
+  function plans(text,read){
+    if(!read||/(?:^| )(?:subscription|order|booking|ticket|tickets|plan|connection|card|sim|account|policy)(?= |$)/u.test(text))return null;
+    const named=title=>title.toLocaleLowerCase().split(/\s+/).filter(item=>item&&!SMALL.has(item)&&!/^(?:vali|valo|vala|wali|wala|waali|ની|નું|નો|ને|की|का|को|से)$/u.test(item)&&/[\p{L}\p{N}]/u.test(item)).map(item=>item.replace(/(?<=[\p{L}\p{M}]{2})(?:ને|નો|ની|નું|ના)$/u,''));
+    for(const one of OFF){const hit=one.exec(text);if(!hit)continue;const g=read(hit[1]),words=named(g.title||''),names=words.filter(item=>!MEET.test(item)),of=names.length<words.length&&!names.length?'meeting':'';
+      // A day or an hour that was said belongs to the thing meant.
+      return (names.length||of)&&names.length<6?{kind:'off',words:names,...(of?{of}:{}),...(g.day&&g.dated?{day:g.day}:{}),...(g.clock?{clock:g.clock}:{})}:null}
+    for(const one of MOVE){const hit=one.exec(text);if(!hit)continue;const g=read(hit[2]?hit[1]+' '+hit[2]:hit[1]);if(!g.day&&!g.clock||g.amount)return null;const words=named(g.title||''),names=words.filter(item=>!MEET.test(item)),of=names.length<words.length&&!names.length?'meeting':'';
+      return (names.length||of)&&names.length<6?{kind:'move',words:names,...(of?{of}:{}),...(g.dated?{day:g.day}:{}),...(g.clock?{clock:g.clock}:{})}:null}
+    return null;
+  }
   /** What someone says they have done: {kind, words, amount}, or null when it is not that. */
-  function did(raw){
+  function did(raw,read){
+    read??=typeof window!=='undefined'&&window.SaathiCapture?.parse?words=>window.SaathiCapture.parse(words,window.SaathiClock.input(new Date())):null;
     if(/[?\n¶]/.test(raw))return null;
     const text=digits(String(raw)).toLocaleLowerCase().replace(/(\d),(?=\d{2,3})/g,'$1').replace(/[₹"“”]/g,' ₹ ').replace(/[.,!।;:]+(?= |$)/gu,' ').replace(/[’']s(?![\p{L}])/gu,'').replace(/\s+/g,' ').trim();
     const bed=text&&(NIGHT.test(text)?'night':UP.test(text)?'morning':'');if(bed)return {kind:bed,words:[]};
     const sip=text&&drank(text);if(sip)return sip;
+    const plan=text&&text.length<=100&&plans(text,read);if(plan)return plan;
     if(!text||text.split(' ').length>10||NOT.test(text)||OTHER.test(text))return null;
     // A dream that came, a thing about to run out and milk that has run out are not work that was done.
     if(/(?:^| )(?:sapn[aou]|swapna|સપનું|सपना|thav?a+ aa?v[^ ]*|periods?|masik|maasik|hone wal[^ ]*|થવા આવ[^ ]*|होने वाल[^ ]*)(?= |$)/u.test(text))return null;
@@ -77,14 +93,14 @@
   /** "Light bill bhari didhu, ba sathe vaat thai" is two things. They are parted only when each is something that was done. */
   function didAll(raw){
     const parts=String(raw).split(/\s*(?:[\n¶;,]|\s(?:and|ane|aur|અને|और)\s)\s*/u).map(part=>part.trim()).filter(Boolean);if(parts.length<2||parts.length>6)return null;
-    const all=parts.map(text=>({text,deed:did(text)}));return all.every(one=>one.deed)?all:null;
+    const all=parts.map(text=>({text,deed:did(text)}));return all.every(one=>one.deed&&!['off','move'].includes(one.deed.kind))?all:null;
   }
   if(typeof module!=='undefined'){module.exports={did,didAll};return}
 
   const t=value=>window.SaathiI18n?.t(value)||value,fill=(text,values)=>Object.entries(values).reduce((line,[key,value])=>line.replaceAll('{'+key+'}',value),t(text));
   const lang=()=>document.documentElement.lang||'en',rupees=value=>new Intl.NumberFormat(lang()+'-IN',{style:'currency',currency:'INR',minimumFractionDigits:Number(value)%1?2:0}).format(value);
   const date=day=>window.SaathiClock.say(day+'T00:00Z',{weekday:'long',day:'numeric',month:'long'},'UTC');
-  const PAGE={paid:['bills','Bills'],talked:['people','Your people'],more:['supplies','What runs out'],out:['supplies','What runs out'],ate:['food','Food'],back:['debts','Lent and borrowed'],finished:['tasks','Planner'],eased:['body','Health'],drank:['habits','Habits']},OF={thing:['home','Home'],habit:['habits','Habits']},place=(deed,item)=>OF[item?.of]||PAGE[deed.kind];
+  const PAGE={paid:['bills','Bills'],talked:['people','Your people'],more:['supplies','What runs out'],out:['supplies','What runs out'],ate:['food','Food'],back:['debts','Lent and borrowed'],finished:['tasks','Planner'],off:['calendar','Calendar'],move:['calendar','Calendar'],eased:['body','Health'],drank:['habits','Habits']},OF={meeting:['meetings','Meetings'],reminder:['reminders','Reminders'],task:['tasks','Planner'],thing:['home','Home'],habit:['habits','Habits']},place=(deed,item)=>OF[item?.of]||PAGE[deed.kind];
   const ALREADY={out:'{title} is already marked as run out.',paid:'{title} is already marked as paid.',talked:'Your talk with {title} is already written for today.',ate:'{title} is already written for today.',finished:'{title} was already done today.'};
   const lasted=days=>t(days===1?'It was there for 1 day.':'It was there for {count} days.').replace('{count}',new Intl.NumberFormat(lang()+'-IN').format(days));
   const node=(tag,text,name)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(name)el.className=name;return el};
@@ -96,6 +112,13 @@
     if(deed.kind==='ate'){
       const clock=window.SaathiClock.input(new Date()),hour=Number(clock.slice(11,13)),meal={on:clock.slice(0,10),meal:hour<11?'morning':hour<17?'noon':'evening'};
       return {now:send('/api/food/'+item.id+'/eaten','POST',meal),undo:()=>send('/api/food/'+item.id+'/eaten','DELETE',meal),line:()=>fill('{title} is written for today.',{title:item.title}),more:()=>[]};
+    }
+    if(deed.kind==='move'){
+      // What was not said stays: a new day keeps the hour, and a new hour keeps the day.
+      const today=window.SaathiClock.date(),day=deed.day||item.day||today,clock=deed.clock||item.time||'20:00',at=(day,clock)=>window.SaathiClock.fromInput(day+'T'+clock);
+      if(item.of==='thing')return !deed.day?null:{now:send('/api/home/'+item.id,'PATCH',{next_on:deed.day}),undo:()=>send('/api/home/'+item.id,'PATCH',{next_on:item.day}),line:()=>fill('{title} is now on {day}.',{title:item.title,day:date(deed.day)}),more:()=>[]};
+      const path='/api/'+item.of+'s/'+item.id,as=(day,clock)=>item.of==='meeting'?{starts_at:at(day,clock)}:item.of==='task'?{due_at:day?at(day,clock):null}:{action:'update',next_run_at:at(day,clock)},when=window.SaathiClock.say(day+'T'+clock+'Z',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'},'UTC');
+      return {now:send(path,'PATCH',as(day,clock)),undo:()=>send(path,'PATCH',as(item.day,item.time)),line:()=>fill('{title} is now on {day}.',{title:item.title,day:when}),more:()=>item.every==='weekly'?[t('Every week from then on.')]:[]};
     }
     if(deed.kind==='drank'){const many=Number(deed.amount),glasses=(text,value)=>fill(value===1?text[0]:text[1],{count:new Intl.NumberFormat(lang()+'-IN').format(value)});return {now:send('/api/water','POST',{glasses:many,name:item.title}),undo:()=>send('/api/water','POST',{glasses:-many}),line:()=>glasses(['One glass of water is written.','{count} glasses of water are written.'],many),more:got=>got.today>many?[glasses(['1 glass so far today.','{count} glasses so far today.'],got.today)]:[]}}
     if(deed.kind==='eased')return {now:send('/api/body/aches/'+item.id,'PUT',{ended:true}),undo:()=>send('/api/body/aches/'+item.id,'PUT',{ended:false}),line:()=>fill('{title}: it stopped today.',{title:item.title}),more:got=>[lasted(got.ache.days)]};
@@ -125,7 +148,7 @@
     box.replaceChildren(asked,line,...(more.length?[list]:[]),row);box.hidden=false;line.focus({preventScroll:true});box.scrollIntoView({block:'nearest',behavior:window.SaathiSky?.calm.matches?'auto':'smooth'});
     const voice=aloud&&window.SaathiHub?.voice?.();if(voice){const words=new SpeechSynthesisUtterance([text,...more].join(' \n'));words.voice=voice;words.lang=voice.lang;words.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(words)}
   };
-  const look=async(deed,api)=>{if(['night','morning'].includes(deed.kind))return [];if(deed.kind==='drank')return [{title:t('Drink water')}];const query=new URLSearchParams({about:'done',kind:deed.kind});if(deed.words.length)query.set('words',deed.words.join(' '));return (await api('/api/answer?'+query)).items};
+  const look=async(deed,api)=>{if(['night','morning'].includes(deed.kind))return [];if(deed.kind==='drank')return [{title:t('Drink water')}];const query=new URLSearchParams({about:'done',kind:deed.kind});if(deed.words.length)query.set('words',deed.words.join(' '));if(deed.of)query.set('of',deed.of);return (await api('/api/answer?'+query)).items};
   /** "Su jau chu" begins the night and "uthi gayo" ends it. Said at noon, or with no night begun, it is only answered kindly. */
   async function bed(deed,said,tools){
     const {api,changed}=tools,draw=drawer(said,tools),now=new Date(),hour=Number(window.SaathiClock.input(now).slice(11,13)),going=(await api('/api/sleep')).nights.find(item=>!item.woke_at),hours=going?(now-Date.parse(going.slept_at))/36e5:0;
@@ -141,21 +164,26 @@
     const all=Math.round(hours*60),number=value=>new Intl.NumberFormat(lang()+'-IN').format(value);
     draw(fill('Last night you slept {time}.',{time:fill(all%60?'{hours} hours {minutes} minutes':'{hours} hours',{hours:number(Math.floor(all/60)),minutes:number(all%60)})}),[t('Good morning.')],[[t('Undo'),back('/api/sleep/'+going.id,'PUT',{slept_at:going.slept_at,woke_at:null})],open]);await changed('sleep');return true;
   }
+  const whenOf=item=>!item.day?'':item.time?window.SaathiClock.say(item.day+'T'+item.time+'Z',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'},'UTC'):date(item.day);
+  /** "Cancel my 5 pm meeting" means the one at five. To move, the day and hour said are the new ones, so they choose nothing. */
+  const fits=(deed,all)=>deed.kind==='move'?all:all.filter(item=>(!deed.day||item.day===deed.day)&&(!deed.clock||item.time===deed.clock||item.time&&Math.abs(Number(item.time.slice(0,2))-Number(deed.clock.slice(0,2)))===12&&item.time.slice(3)===deed.clock.slice(3)));
   /** Finds what was meant and marks it. Returns false when nothing by that name is kept, so the words can be saved as they are. */
   async function tell(deed,said,tools){
     if(['night','morning'].includes(deed.kind))return bed(deed,said,tools);
-    const {api,notify,changed}=tools,draw=drawer(said,tools),all=await look(deed,api),found=all.filter(item=>item.already||steps(deed,item));if(!found.length){if(all.length)notify(t('That is more than what was left.'),'info');return all.length?'more':false}
+    const {api,notify,changed}=tools,draw=drawer(said,tools),all=await look(deed,api),near=!['off','move'].includes(deed.kind)?all:fits(deed,all),found=near.filter(item=>item.already||deed.kind==='off'||steps(deed,item));if(!found.length&&all.length&&['off','move'].includes(deed.kind))return false;if(!found.length){if(all.length)notify(t('That is more than what was left.'),'info');return all.length?'more':false}
     window.SaathiAnswers.hush();
     const door=item=>{const [view,page]=place(deed,item);return {view,open:[fill('Open {page}',{page:t(page)}),()=>{window.SaathiAnswers.hush();if(window.openView)window.openView(view);else location.href='/dashboard#'+view}]}};
     const go=({path,method,body})=>api(path,{method,body:JSON.stringify(body)});
     const mark=async item=>{
       const {view,open}=door(item);
+      // Taking something off cannot be taken back, so it is asked once, by name and hour.
+      if(deed.kind==='off')return draw(fill('Take {title} off?',{title:item.title}),[whenOf(item),item.every==='weekly'?t('It comes every week. All of them will go.'):item.every==='daily'?t('It comes every day. All of them will go.'):''].filter(Boolean),[[t('Yes, take it off'),async()=>{await api('/api/'+item.of+'s/'+item.id,{method:'DELETE'});draw(fill('{title} is off.',{title:item.title}),[],[open]);await changed(view)}],[t('Let it stay'),()=>window.SaathiAnswers.hush()]]);
       if(item.already)return draw(fill(ALREADY[deed.kind],{title:item.title}),[],[open]);
       const step=steps(deed,item),got=await go(step.now);
       tools.remember?.(()=>go(step.undo(got)),[view],step.line());draw(step.line(),step.more(got),[[t('Undo'),async()=>{await go(step.undo(got));tools.forget?.();draw(t('It is as it was before.'),[],[open]);await changed(view)}],open]);await changed(view);
     };
     if(found.length===1)await mark(found[0]);
-    else draw(t('Which one?'),[],found.map(item=>[item.title+(deed.kind==='paid'?', '+date(item.day):''),()=>mark(item),true]));
+    else draw(t('Which one?'),[],found.map(item=>[item.title+(deed.kind==='paid'?', '+date(item.day):['off','move'].includes(deed.kind)&&item.day?', '+whenOf(item):''),()=>mark(item),true]));
     return true;
   }
   /** Several things at once. Each that is surely one thing is marked; the words of the others are given back. */

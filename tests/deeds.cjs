@@ -28,4 +28,9 @@ for(const text of ['good night message to Riya','kale vahela uthvu','su karu chu
 for(const [text,many] of [['pani pidhu','1'],['2 glass pani pidhu','2'],['pani na be glass pidha','2'],['drank 3 glasses of water','3'],['એક ગ્લાસ પાણી પીધું','1'],['दो गिलास पानी पिया','2']])assert.deepEqual(did(text),{kind:'drank',words:[],amount:many},text);
 for(const text of ['pani nathi pidhu','pani pivanu che','chhod ne pani aapyu','90 glass pani pidhu'])assert.notEqual(did(text)?.kind,'drank',text);
 assert.deepEqual(did('Ravi e paisa pacha aapya').words,['ravi']);
+// A plan that changes: taken off, or put on another day. What is to be done about something else stays a task.
+{const {parse}=require('../capture.js'),read=text=>parse(text,'2027-01-05T10:00');
+ for(const [text,want] of [['cancel my 5pm meeting',{kind:'off',words:[],of:'meeting',clock:'17:00'}],['Ravi sathe meeting cancel karo',{kind:'off',words:['ravi']}],['मीटिंग कैंसिल कर दो',{kind:'off',words:[],of:'meeting'}],['move dentist to friday',{kind:'move',words:['dentist'],day:'2027-01-08'}],['Dr Shah ni appointment 6 vage shift karo',{kind:'move',words:['dr','shah'],clock:'18:00'}],['ડેન્ટિસ્ટ શુક્રવારે રાખો',{kind:'move',words:['ડેન્ટિસ્ટ'],day:'2027-01-08'}]])assert.deepEqual(did(text,read),want,text);
+ for(const text of ['cancel netflix subscription','chaavi table par rakho','move sofa to balcony','change bulb to led','train ticket cancel karavvi','call bank and cancel card'])assert.ok(!['off','move'].includes(did(text,read)?.kind),text);
+ assert.equal(didAll('meeting cancel karo, light bill bhari didhu'),null)}
 console.log('PASS deeds: paid, talked, given back, bought, eaten and finished in English, Gujarati and Hindi');

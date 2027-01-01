@@ -251,3 +251,18 @@ def test_a_bill_at_the_end_of_the_month_stays_at_the_end(db_app):
     bill = made(c, '/api/bills', title='Rent', amount='8000', due_date='2027-02-28', repeats='monthly', remind_days=1, month_end=True)['bill']
     paid = c.post(f"/api/bills/{bill['id']}/payment", json={'due_date': '2027-02-28', 'paid': True})
     assert paid.status_code == 200 and [one['due_date'] for one in c.get('/api/bills').json['bills'] if one['id'] == bill['id']] == ['2027-03-31'], paid.json
+
+
+def test_a_plan_is_found_to_be_moved_or_taken_off(db_app):
+    _, c, db = db_app
+    now = datetime.now(ZONE)
+    at = lambda days, hour: (now + timedelta(days=days)).replace(hour=hour, minute=0, second=0, microsecond=0).isoformat()
+    meeting = made(c, '/api/meetings', title='Project talk', place='', starts_at=at(2, 17), minutes=30, repeats='weekly', remind_minutes=60)['meeting']
+    c.post('/api/tasks', json={'title': 'Dentist', 'details': '', 'due_at': at(1, 20), 'priority': 'medium'})
+    c.post('/api/tasks', json={'title': 'Call the dentist', 'details': '', 'due_at': None, 'priority': 'medium'})
+    c.post('/api/reminders', json={'title': 'Dentist papers', 'note': '', 'next_run_at': at(1, 9), 'recurrence': 'once', 'email_enabled': False})
+    got = ask(c, 'done', kind='off', of='meeting')['items']
+    assert [(one['id'], one['of'], one['time'], one['every']) for one in got] == [(meeting['id'], 'meeting', '17:00', 'weekly')]
+    got = ask(c, 'done', kind='move', words='dentist')['items']
+    assert {(one['title'], one['of'], one['time']) for one in got} == {('Dentist', 'task', '20:00'), ('Call the dentist', 'task', None), ('Dentist papers', 'reminder', '09:00')}
+    assert c.get('/api/answer', query_string={'about': 'done', 'kind': 'off'}).status_code == 400
