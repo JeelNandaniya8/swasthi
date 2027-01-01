@@ -108,6 +108,14 @@
     const words=line.replace(new RegExp(start+'(?:'+PASS+'|'+MARKS+'|'+HOW+'|do|did|does|i|my|me|mane|mare|mujhe|mere|have|has|need|needed|get|got|score|scored|still|more|in|is|are|the|for|to|ma|mein|aavya|avya|aavyu|aaye|mile|malya|joie|joiye|joishe|joise|chahiye|haju|hju|aur|che|chhe|hai|hain|hata|hato|the|tha|lavva|lava|lane|મારે|મને|માં|આવ્યા|મળ્યા|જોઈએ|જોઈશે|હજી|હજુ|છે|હતા|મને|मुझे|मेरे|में|आए|मिले|चाहिए|और|हैं|है|थे)'+edge,'gu'),' ').replace(/(?<=[\p{L}\p{M}]{2})માં(?= |$)/gu,'').split(/\s+/).filter(Boolean);
     return words.length<5?{about:'marks',words}:null;
   }
+  /** "Ramesh e ketlo chandlo aapyo hato?", "how much did we give at Priya's wedding". */
+  function ofGift(text){
+    const line=String(text).toLowerCase().replace(/['’]s(?= |$)/gu,'').replace(/[?!.।,]+/gu,' ').replace(/\s+/g,' ').trim(),edge='(?![\\p{L}\\p{M}])',start='(?<![\\p{L}\\p{M}])',has=words=>new RegExp(start+'(?:'+words+')'+edge,'u').test(line);if(line.length>90||/\d/.test(line))return null;
+    const GIFT='chandlo|chandla|chandlu|vyavahar|vyavhar|shagun|shagan|gift|gifts|ચાંદલો|ચાંદલા|વ્યવહાર|શગુન|ભેટ|शगुन|चांदला|व्यवहार|भेंट|गिफ्ट',OCC='lagan|lagna|wedding|marriage|shaa?di|reception|લગ્ન|લગ્નમાં|शादी',WHAT='ketlo|ketla|ketlu|su|shu|how much|what|kitna|kitne|kya|કેટલો|કેટલા|શું|कितना|कितने|क्या';
+    if(!has(WHAT)||!has(GIFT)&&!(has(OCC)&&has('aapy[aou]|apy[aou]|karyo|lakhavyo|gave|give|given|diya|diye|આપ્યો|આપ્યા|दिया|दिए'))||has('ideas?|levu|levi|buy|lau|apvu|aapvu|should|joie'))return null;
+    const words=line.replace(new RegExp(start+'(?:'+[GIFT,OCC,WHAT].join('|')+'|aapy[aou]|apy[aou]|karyo|karya|lakhavyo|aavyo|aavya|aavyu|gave|give|given|got|get|did|do|we|i|us|they|from|to|at|for|the|in|of|our|ame|me|e|ae|ne|na|no|ni|nu|ma|mein|ke|ka|ki|ko|hato|hata|che|hai|tha|the|diya|diye|taraf|thi|se|aaya|mila|aapyo|અમે|મેં|એ|ને|ના|નો|માં|આપ્યો|આપ્યા|કર્યો|આવ્યો|હતો|હતા|છે|ने|को|की|के|में|दिया|दिए|था|थे|है|हमने|मैंने)'+edge,'gu'),' ').split(/\s+/).filter(Boolean).map(word=>word.replace(/(?<=[\p{L}\p{M}]{2})(?:એ|ને|ના)$/u,''));
+    return words.length&&words.length<5?{about:'gift',words}:null;
+  }
   /** "TCS nu shu thayu?", "kya kya apply karyu che", "which applications are open". */
   function ofChance(text){
     const line=String(text).toLowerCase().replace(/[?!.।,]+/gu,' ').replace(/\s+/g,' ').trim(),edge='(?![\\p{L}\\p{M}])',start='(?<![\\p{L}\\p{M}])',has=words=>new RegExp(start+'(?:'+words+')'+edge,'u').test(line);if(line.length>90||/\d/.test(line)||has('leave|raja|sick|રજા|छुट्टी'))return null;
@@ -129,6 +137,7 @@
     const feast=(typeof module!=='undefined'?require('./festivals.js'):window.SwasthiFestivals)?.asked(text,now.slice(0,10));if(feast)return feast;
     const now_=ofNow(text);if(now_)return now_;
     const score=ofMarks(text);if(score)return score;
+    const gift=ofGift(text);if(gift)return gift;
     const chance=ofChance(text);if(chance)return chance;
     const trip=ofTrip(text);if(trip)return trip;
     // Someone who says hello is not writing down a task. They are greeted, and someone who is lost is shown how to begin.
@@ -234,7 +243,7 @@
   const READING={pressure:'Blood pressure',sugar:'Blood sugar',temperature:'Temperature',weight:'Weight',oxygen:'Oxygen'},UNIT={sugar:'mg/dL',weight:'kg',oxygen:'%'};
   const NAMED={plan:'{title}: {day}.',exam:'{title} is on {day}.',meeting:'{title} is on {day}.',class:'{title} is on {day}.',supply:'{title} runs out on {day}.',birthday:'{title}’s birthday is on {day}.',bill:'{title} is to be paid by {day}.'};
   const NONE={plan:'No meeting is waiting.',exam:'No exam is written here.',meeting:'No meeting is waiting.',class:'No class is written here.',birthday:'No birthday is written here yet.',bill:'No bill is waiting.',supply:'Nothing is being counted yet.'};
-  const PLACE={marks:['results','Results'],trip:['trips','Journeys'],chance:['applications','Applications'],daily:['daily','Comes every day'],times:['habits','Habits'],water:['habits','Habits'],number:['people','Your people'],ate:['food','Food'],glad:['moments','Good moments'],plan:['calendar','Calendar'],came:['money','Money'],last:['calendar','Calendar'],where:['home','Home'],now:['calendar','Calendar'],sum:['',''],attendance:['classes','Classes'],saved:['dreams','Dreams'],festival:['calendar','Calendar'],spent:['money','Money'],left:['money','Money'],owed:['debts','Lent and borrowed'],talked:['people','Your people'],reading:['body','Health'],hurt:['body','Health'],past:['week','Your week'],slept:['sleep','Sleep'],waiting:['tasks','Planner'],day:['calendar','Calendar'],exam:['exams','Exams'],meeting:['meetings','Meetings'],class:['classes','Classes'],birthday:['people','Your people'],bill:['bills','Bills'],supply:['supplies','What runs out'],hello:['chat','']};
+  const PLACE={marks:['results','Results'],trip:['trips','Journeys'],chance:['applications','Applications'],gift:['gifts','Gift book'],daily:['daily','Comes every day'],times:['habits','Habits'],water:['habits','Habits'],number:['people','Your people'],ate:['food','Food'],glad:['moments','Good moments'],plan:['calendar','Calendar'],came:['money','Money'],last:['calendar','Calendar'],where:['home','Home'],now:['calendar','Calendar'],sum:['',''],attendance:['classes','Classes'],saved:['dreams','Dreams'],festival:['calendar','Calendar'],spent:['money','Money'],left:['money','Money'],owed:['debts','Lent and borrowed'],talked:['people','Your people'],reading:['body','Health'],hurt:['body','Health'],past:['week','Your week'],slept:['sleep','Sleep'],waiting:['tasks','Planner'],day:['calendar','Calendar'],exam:['exams','Exams'],meeting:['meetings','Meetings'],class:['classes','Classes'],birthday:['people','Your people'],bill:['bills','Bills'],supply:['supplies','What runs out'],hello:['chat','']};
   /** The sentence, a few smaller lines under it, and whether anything was found. */
   function told(ask,got){
     if(ask.thanks)return {found:true,line:t('Always here for you.'),more:[]};
@@ -294,6 +303,11 @@
       const month=date(got.month+'-01').replace(/^.*$/,()=>window.SaathiClock.say(got.month+'-01T00:00Z',{month:'long'},'UTC')),away=item=>item.away?fill(item.away===1?'1 day missed.':'{count} days missed.',{count:number(item.away)}):t('No day was missed.');
       const line=item=>item.monthly?item.title+': '+away(item):fill('{title}, {month}: {amount}.',{title:item.title,month,amount:rupees(item.total)});
       return {found:true,line:line(first),more:[...(items.length===1?[first.monthly?fill('The pay for {month} is {amount}.',{month,amount:rupees(first.total)}):[number(first.count),first.unit].filter(Boolean).join(' ')+'. '+away(first)]:items.slice(1).map(line))]};
+    }
+    if(got.about==='gift'){
+      if(!first)return {found:false,line:'',more:[]};
+      const month=day=>window.SaathiClock.say(day+'T00:00Z',{month:'long',year:'numeric'},'UTC'),sum=item=>[item.amount&&rupees(item.amount),item.thing].filter(Boolean).join(', ')+(item.occasion?' ('+t(item.occasion)+')':''),both=item=>[item.got&&fill('They gave you {gift}, {day}.',{gift:sum(item.got),day:month(item.got.day)}),item.gave&&fill('You gave them {gift}, {day}.',{gift:sum(item.gave),day:month(item.gave.day)})].filter(Boolean);
+      return {found:true,line:first.title+': '+both(first)[0],more:[...both(first).slice(1),...items.slice(1).map(item=>item.title+': '+both(item).join(' '))]};
     }
     if(got.about==='chance'){
       if(!first)return {found:!word,line:t('No application is written yet.'),more:[]};
