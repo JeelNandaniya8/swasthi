@@ -10,15 +10,38 @@
   async function openItem(item){
     if(item.kind==='conversation'){location.href='/chat?conversation='+item.id;return}
     if(item.kind==='note'){await window.SaathiWorkspace.openNote(item.id);return}
-    if(item.kind==='story'){await state.openView('stories');await window.SaathiStories?.show(item.id);return}
-    if(item.kind==='moment'){await state.openView('moments');window.SaathiMoments?.show({id:item.id,words:item.title,day:item.excerpt});return}
-    if(state.openTask){await state.openTask(item.id);return}
-    location.href='/dashboard?task='+item.id+'#tasks';
+    const [view,tool,act]=PLACES[item.kind]||[];if(!view)return;
+    // Chat has no pages of its own, so the thing opens on the dashboard.
+    if(!state.openView){location.href='/dashboard?found='+encodeURIComponent(item.kind+'-'+(item.kind==='key'?item.title:item.id))+'#'+view;return}
+    if(item.kind==='task'&&state.openTask){await state.openTask(item.id);return}
+    state.openView(view);await window.loadViewSections(view);
+    if(item.kind==='reminder'){const found=(await state.api('/api/reminders/'+item.id)).reminder;window.editReminder(found);return}
+    if(item.kind==='moment'&&!item.title)return;
+    window[tool]?.[act](item.kind==='key'?item.title:item.kind==='moment'?{id:item.id,words:item.title,day:item.excerpt}:item.id);
   }
-  function search(){
+  // Where each kind lives, and how that page opens one of them.
+  const PLACES={task:['tasks'],story:['stories','SaathiStories','show'],moment:['moments','SaathiMoments','show'],thing:['home','SaathiHome','show'],key:['keys','SaathiKeys','show'],bill:['bills','SaathiBills','show'],reminder:['reminders'],meeting:['meetings','SaathiMeetings','show'],person:['people','SaathiPeople','show'],debt:['debts','SaathiDebts','show'],dream:['dreams','SaathiDreams','show'],journal:['journal','SaathiJournal','show']};
+  const KIND={conversation:'Conversation',note:'Note',task:'Task',moment:'Good moments',story:'Stories',thing:'Home',key:'Keys for home',bill:'Bill',reminder:'Reminder',meeting:'Meeting',person:'Your people',debt:'Lent and borrowed',dream:'Dreams',journal:'Journal'};
+  const KEY={call:'Who to call first',papers:'Where the papers are',bank:'Bank and savings',cover:'Insurance and pension',owed:'What is owed',runs:'What runs by itself',accounts:'Photos and accounts',letter:'Words for them'};
+  /** One line that often answers the question by itself: where it is kept, how much, and when. */
+  function found(item){
+    const say=(at,options,zone)=>window.SaathiClock.say(at,options,zone),date=value=>say(value,{day:'numeric',month:'long',year:'numeric'},'UTC'),parts=[];
+    if(item.kind==='moment')return date(item.excerpt);
+    if(item.kind==='thing'&&item.excerpt)parts.push(t('Kept: {place}').replace('{place}',item.excerpt));
+    if(item.amount)parts.push(new Intl.NumberFormat((document.documentElement.lang||'en')+'-IN',{style:'currency',currency:'INR',minimumFractionDigits:Number(item.amount)%1?2:0}).format(item.amount));
+    if(item.at)parts.push(item.at.length>10?say(item.at,{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}):date(item.at));
+    if(item.kind!=='thing'&&item.excerpt)parts.push(item.excerpt);
+    return parts.join(', ');
+  }
+  /** Opens what a search in Chat found. */
+  async function arrive(){
+    const [,kind,id]=/^([a-z]+)-([a-z0-9]+)$/.exec(new URLSearchParams(location.search).get('found')||'')||[];if(!PLACES[kind])return;
+    history.replaceState(history.state,'',location.pathname+location.hash);await openItem({kind,id:Number(id)||0,title:kind==='key'&&KEY[id]?id:'',excerpt:''});
+  }
+  function search(words=''){
     if(!state.user)return;
-    const d=dialog('Search your workspace'),input=node('input'),list=node('div',null,'hub-results'),message=node('p',t('Search chats, notes, tasks, stories and good moments.'),'helper');
-    input.type='search';input.maxLength=100;input.placeholder=t('Search chats, notes, tasks, stories and good moments.');input.setAttribute('aria-label',t('Search your workspace'));message.setAttribute('role','status');
+    const d=dialog('Search your workspace'),input=node('input'),list=node('div',null,'hub-results'),message=node('p',t('A word is enough. Ask where the passport is, or what Ba said.'),'helper');
+    input.type='search';input.maxLength=100;input.placeholder=t('Where is the passport?');input.setAttribute('aria-label',t('Search your workspace'));message.setAttribute('role','status');
     d.append(input,message,list);let timeout,controller,sequence=0;
     async function run(){
       const query=input.value.trim(),turn=++sequence;controller?.abort();list.replaceChildren();
@@ -26,12 +49,12 @@
       controller=new AbortController();message.textContent=t('Searching…');
       try{const data=await state.api('/api/workspace/search?q='+encodeURIComponent(query),{signal:controller.signal});if(turn!==sequence||!d.open)return;
         message.textContent=data.items.length?t('Results from your account.'):t('No matching items.');
-        for(const item of data.items){const entry=node('button',null,'hub-result');entry.type='button';entry.append(node('small',t({conversation:'Conversation',note:'Note',task:'Task',moment:'Good moments',story:'Stories'}[item.kind])),node('strong',item.title),node('span',item.kind==='moment'?new Intl.DateTimeFormat((document.documentElement.lang||'en')+'-IN',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'}).format(new Date(item.excerpt)):item.excerpt));entry.onclick=()=>{d.close();openItem(item).catch(error=>state.notify(t(error.message),'error'))};list.append(entry)}
+        for(const item of data.items){const entry=node('button',null,'hub-result');entry.type='button';entry.append(node('small',t(KIND[item.kind])),node('strong',item.kind==='key'?t(KEY[item.title]):item.title),node('span',found(item)));entry.onclick=()=>{d.close();openItem(item).catch(error=>state.notify(t(error.message),'error'))};list.append(entry)}
       }catch(error){if(error.name!=='AbortError'&&turn===sequence)showError(message,error)}
     }
     input.oninput=()=>{clearTimeout(timeout);controller?.abort();sequence++;timeout=setTimeout(run,250)};
     input.onkeydown=event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();d.close();return}if(event.key==='Enter'){event.preventDefault();clearTimeout(timeout);run()}};
-    d.addEventListener('close',()=>{sequence++;clearTimeout(timeout);controller?.abort()});d.showModal();input.focus();
+    d.addEventListener('close',()=>{sequence++;clearTimeout(timeout);controller?.abort()});d.showModal();input.focus();if(typeof words==='string'&&words){input.value=words.slice(0,100);run()}
   }
   /** One candle. It burns down with the time, and it can be put out and lit again. No running digits to watch. */
   async function focus(taskId=null){
@@ -316,6 +339,6 @@
   }
   function connect(options){Object.assign(state,options);document.querySelectorAll('[data-workspace-search]').forEach(el=>el.onclick=search);document.querySelectorAll('[data-focus-session]').forEach(el=>el.onclick=()=>focus());document.querySelectorAll('[data-life-reminder]').forEach(el=>el.onclick=()=>{state.openView('reminders');window.openWorkspaceEditor?.('reminderEditor','reminderTitle');const title=document.getElementById('reminderTitle');if(title)title.placeholder=t(el.dataset.lifeReminder)});}
   document.addEventListener('keydown',event=>{if(!document.getElementById('chatInput')&&(event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){event.preventDefault();search()}});
-  window.SaathiHub={connect,search,focus,renderToday,relabel,shortTime,viewChanged};
+  window.SaathiHub={connect,arrive,search,focus,renderToday,relabel,shortTime,viewChanged};
 })();
 

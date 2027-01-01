@@ -173,3 +173,32 @@ def test_today_prioritises_due_task_and_owned_upcoming_exam(db_app):
     assert data['next_exam']['title']=='My upcoming exam' and data['next_exam']['days_left']==2
     switch(client,2)
     assert client.get('/api/workspace/today').json['next_exam']['title']=='Other private exam'
+
+
+def test_search_answers_where_things_are_across_every_place(db_app):
+    _, client, db = db_app
+    insert(db, "INSERT INTO home_things(user_id,client_id,title,place,next_on,next_day,remind_days) VALUES(1,%s,'Passport','Blue file, steel cupboard','2030-02-01',1,7)", (str(uuid.uuid4()),))
+    insert(db, "INSERT INTO home_keys(user_id,kind,words) VALUES(1,'papers','The passport copies are with Meena')")
+    insert(db, "INSERT INTO bills(user_id,client_id,title,amount,due_date,due_day,repeats,active) VALUES(1,%s,'Passport fee',1500,'2027-01-09',9,'once',TRUE)", (str(uuid.uuid4()),))
+    insert(db, "INSERT INTO bills(user_id,client_id,title,amount,due_date,due_day,repeats,active) VALUES(1,%s,'Passport old',1500,'2026-01-09',9,'once',FALSE)", (str(uuid.uuid4()),))
+    insert(db, "INSERT INTO reminders(user_id,title,note,next_run_at,recurrence,created_at) VALUES(1,'Passport office','Carry the old one','2027-01-10T04:30:00Z','once',NOW())")
+    insert(db, "INSERT INTO meetings(user_id,client_id,title,place,starts_at,minutes,repeats) VALUES(1,%s,'Agent','Passport office','2027-01-11T04:30:00Z',30,'once')", (str(uuid.uuid4()),))
+    insert(db, "INSERT INTO people(user_id,client_id,name,phone,every_days,since) VALUES(1,%s,'Passport agent','',7,'2027-01-01')", (str(uuid.uuid4()),))
+    insert(db, "INSERT INTO debts(user_id,client_id,way,name,amount,note,since) VALUES(1,%s,'lent','Ravi',500,'passport photos','2027-01-02')", (str(uuid.uuid4()),))
+    insert(db, "INSERT INTO dreams(user_id,client_id,name,amount) VALUES(1,%s,'A stamp in my passport',90000)", (str(uuid.uuid4()),))
+    insert(db, "INSERT INTO journal_entries(user_id,title,content,entry_date,created_at,updated_at) VALUES(1,'Monday',%s,'2027-01-03',NOW(),NOW())", ('x' * 300 + ' the passport came',))
+    insert(db, "INSERT INTO home_things(user_id,client_id,title,place) VALUES(2,%s,'Passport','Not yours')", (str(uuid.uuid4()),))
+    items = client.get('/api/workspace/search', query_string={'q': 'Where did I keep the passport?'}).json['items']
+    found = {item['kind']: item for item in items}
+    assert sorted(item['kind'] for item in items) == ['bill', 'debt', 'dream', 'journal', 'key', 'meeting', 'person', 'reminder', 'thing']
+    assert found['thing']['excerpt'] == 'Blue file, steel cupboard' and found['thing']['at'] == '2030-02-01'
+    assert found['key']['title'] == 'papers' and found['bill']['amount'] == '1500.00'
+    assert found['reminder']['at'] == '2027-01-10T04:30:00Z' and 'passport came' in found['journal']['excerpt']
+    # A name comes before a passing mention, and every word must be there.
+    assert [item['kind'] for item in items][-4:].count('journal') == 1
+    assert [item['kind'] for item in client.get('/api/workspace/search?q=steel passport').json['items']] == ['thing']
+    meeting = insert(db, "INSERT INTO meetings(user_id,client_id,title,place,starts_at,minutes,repeats) VALUES(1,%s,'Doctor','','2026-12-20T04:30:00Z',30,'once') RETURNING id", (str(uuid.uuid4()),))['id']
+    insert(db, "INSERT INTO meeting_notes(meeting_id,user_id,held_at,note,next_step) VALUES(%s,1,'2026-12-20T04:30:00Z','Walk every morning, less salt','Blood test in March')", (meeting,))
+    said = client.get('/api/workspace/search?q=doctor salt').json['items']
+    assert [(item['kind'], item['id'], item['excerpt']) for item in said] == [('meeting', meeting, 'Walk every morning, less salt. Blood test in March')]
+    assert len(client.get('/api/workspace/search?q=doctor').json['items']) == 1

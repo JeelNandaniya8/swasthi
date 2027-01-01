@@ -397,6 +397,10 @@ module.exports=async function reviewUI(page,width,base){
  await page.getByLabel('What is on your mind?').fill('put 500 aside for the scooter');assert.ok(await page.locator('#captureSave').isDisabled());await page.locator('#captureTreeList button',{hasText:'Laptop'}).click();await page.locator('#captureSave').click();
  await page.waitForFunction(()=>captureText.value===''&&capturePreview.hidden);assert.equal(given.amount,'500');assert.equal(given.way,'in');assert.ok(given.client_id);await page.unroute('**/api/dreams/1/moves');
  await page.getByLabel('What is on your mind?').fill('put 500 aside for the scooter');await page.getByRole('button',{name:'Something new'}).click();await page.waitForFunction(()=>dreamName.value==='scooter'&&document.activeElement===dreamAmount);await page.keyboard.press('Escape');await page.evaluate(()=>openView('overview'));
+ // A question is looked for and nothing is saved.
+ await page.getByLabel('What is on your mind?').fill('passport kya che?');assert.equal(await page.locator('#captureSave').textContent(),'Find it');assert.equal(await page.locator('#captureKinds [aria-pressed=true]').count(),0);await fits('capture question');
+ await page.locator('#captureSave').click();await page.locator('.hub-result').first().waitFor();assert.equal(await page.locator('dialog[open] input[type=search]').inputValue(),'passport kya che?');await page.keyboard.press('Escape');
+ await page.locator('[data-kind=task]').click();assert.equal(await page.locator('#captureSave').textContent(),'Save');
  await page.getByLabel('What is on your mind?').fill('I want to die');assert.equal(await page.locator('#captureCare a').getAttribute('href'),'tel:14416');assert.ok(await page.locator('#captureCare').isVisible());
  await page.getByLabel('What is on your mind?').fill('');await page.unroute('**/api/meetings');
  // Closing the day: one unfinished item, one decision, then a clear end.

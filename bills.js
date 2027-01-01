@@ -35,8 +35,9 @@
     });
     const water=$('billWater');water.setAttribute('viewBox',`0 0 ${width} ${height}`);water.innerHTML=stems.join('');
     const sky=$('billsSky');sky.style.setProperty('--you',(stage.getBoundingClientRect().left-sky.getBoundingClientRect().left+w/2+4).toFixed(1)+'px');
-    lights($('billList'),spots,id=>{chosen=Number(id);settled=null;open=false;render();focus($('billsTotal'),$('billsSky'))});
+    lights($('billList'),spots,show);
   }
+  function show(id){chosen=Number(id);settled=null;open=false;render();focus($('billsTotal'),$('billsSky'))}
   function words(item){
     const title=$('billsTotal'),line=$('billsSay'),acts=$('billsActs'),foot=$('billsFoot');acts.replaceChildren();line.removeAttribute('data-user-content');own(foot).textContent='';
     if(settled){say(title,'{title} is off your mind.',{title:settled.title});own(line).textContent=total();acts.append(action('Undo',()=>record(settled,false)));return}
@@ -76,5 +77,5 @@
     chosen=saved.bill?.id??null;settled=null;open=false;$('billSheet').close();await reload('bills','money');$('billsTotal').focus();
   }});
   watch($('billsSky'),$('billStage'),()=>render());
-  window.SaathiBills={render};
+  window.SaathiBills={render,show};
 })();

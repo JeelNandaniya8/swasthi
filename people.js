@@ -48,13 +48,14 @@
     });
     return {you,spots:new Map(boxes.map(box=>[box.id,box]))};
   }
+  function show(id){chosen=Number(id);returned=null;calling=null;open=false;render();focus($('peopleTitle'),$('peopleSky'))}
   function draw(selected){
     const stage=$('peopleStage'),width=stage.clientWidth,height=stage.clientHeight;if(!width)return;
     const {you,spots}=places(width,height);
     lights($('peopleList'),data.people.map(person=>{
       const spot=spots.get(person.id),near=person.paused?0:born(person)?1:Math.max(0,1-(spot.far-.3)/.6);
       return {...spot,key:person.id,name:person.name,line:person.paused?t('Not asking'):born(person)?t('Birthday'):person.days<1?t('Today'):t(person.days===1?'1 day':'{count} days').replace('{count}',person.days),chosen:person.id===selected?.id,cls:(person.paused?'resting':'')+(person.due?' waiting':''),vars:{'--near':near.toFixed(2)}};
-    }),id=>{chosen=Number(id);returned=null;calling=null;open=false;render();focus($('peopleTitle'),$('peopleSky'))});
+    }),show);
     const sky=$('peopleSky'),edge=sky.getBoundingClientRect(),box=stage.getBoundingClientRect();sky.style.setProperty('--you',(box.left-edge.left+you.x).toFixed(1)+'px');
     // One thread joins you to the person in question.
     const thread=$('peopleThread'),spot=selected&&spots.get(selected.id);thread.setAttribute('viewBox',`0 0 ${width} ${height}`);
@@ -115,5 +116,5 @@
   // Choosing a contact is offered only where the phone's own picker exists, and only shares the one chosen.
   if('contacts'in navigator&&'ContactsManager'in window){const pick=$('personPick');pick.hidden=false;pick.onclick=async()=>{try{const [contact]=await navigator.contacts.select(['name','tel']);if(contact){name.value=contact.name?.[0]||'';phone.value=contact.tel?.[0]||''}}catch(error){$('personError').textContent=t('Could not open your contacts.')}}}
   watch($('peopleSky'),$('peopleStage'),()=>render());
-  window.SaathiPeople={render};
+  window.SaathiPeople={render,show};
 })();
