@@ -7,6 +7,7 @@ from uuid import UUID
 from flask import jsonify, request
 
 import alerts
+from together import read_all, together
 
 LIMIT = 200
 WEEK = timedelta(days=7)
@@ -134,19 +135,19 @@ def register(app, b):
                     schedule(cur, uid, row, now, zone)
                 conn.commit()
                 return jsonify(meeting=meeting_dict(row, now, zone)), 201
-            cur.execute('''SELECT n.*,m.title FROM meeting_notes n JOIN meetings m ON m.id=n.meeting_id
-                WHERE n.user_id=%s ORDER BY n.held_at DESC,n.id DESC LIMIT 24''', (uid,))
+            (notes, started, held_before), ahead = together(cur, lambda c: read_all(c, [('''SELECT n.*,m.title FROM meeting_notes n JOIN meetings m ON m.id=n.meeting_id
+                WHERE n.user_id=%s ORDER BY n.held_at DESC,n.id DESC LIMIT 24''', (uid,)),
+                ('SELECT * FROM meetings WHERE user_id=%s AND starts_at<%s ORDER BY starts_at DESC LIMIT %s', (uid, now, LIMIT)),
+                ('SELECT meeting_id,held_at FROM meeting_notes WHERE user_id=%s', (uid,))]), lambda c: upcoming(c, uid, now, zone))
             past = [{'meeting_id': row['meeting_id'], 'title': row['title'], 'held_at': row['held_at'].isoformat(),
-                     'note': row['note'], 'next_step': row['next_step'], 'open': False} for row in cur.fetchall()]
+                     'note': row['note'], 'next_step': row['next_step'], 'open': False} for row in notes]
             # The latest finished occurrence can still be written down. It is asked about for two days, then only listed.
-            cur.execute('SELECT * FROM meetings WHERE user_id=%s AND starts_at<%s ORDER BY starts_at DESC LIMIT %s', (uid, now, LIMIT))
-            ended = [(row, around(row, now, zone)[0]) for row in cur.fetchall()]
-            cur.execute('SELECT meeting_id,held_at FROM meeting_notes WHERE user_id=%s', (uid,))
-            written = {(row['meeting_id'], row['held_at']) for row in cur.fetchall()}
+            ended = [(row, around(row, now, zone)[0]) for row in started]
+            written = {(row['meeting_id'], row['held_at']) for row in held_before}
             past += [{'meeting_id': row['id'], 'title': row['title'], 'held_at': held.isoformat(), 'note': '', 'next_step': '',
                       'open': now - held < timedelta(days=2)} for row, held in ended if held and (row['id'], held) not in written]
             past.sort(key=lambda item: item['held_at'], reverse=True)
-            return jsonify(meetings=upcoming(cur, uid, now, zone), past=past[:24])
+            return jsonify(meetings=ahead, past=past[:24])
 
     @app.route('/api/meetings/<int:meeting_id>', methods=['PATCH', 'DELETE'])
     @private

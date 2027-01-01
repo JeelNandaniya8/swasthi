@@ -2,10 +2,15 @@
 from datetime import datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+from flask import g, has_request_context, request
+
 KINDS = ('bill', 'person', 'meeting', 'birthday', 'home', 'family')
 
 
 def zone_of(cur, uid):
+    # Signing in has just read it. A page that only reads need not ask the far database again.
+    if has_request_context() and request.method == 'GET' and g.get('authenticated_user_id') == uid:
+        return ZoneInfo(g.authenticated_user_profile['workspace_timezone'])
     cur.execute('SELECT timezone FROM workspace_preferences WHERE user_id=%s', (uid,))
     row = cur.fetchone()
     return ZoneInfo(row['timezone'] if row else 'Asia/Kolkata')

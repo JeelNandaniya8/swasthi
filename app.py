@@ -478,8 +478,17 @@ def generate_otp():
 # --------------------------------------------------------------------
 # DATABASE SETUP (real PostgreSQL, permanent)
 # --------------------------------------------------------------------
+# These answer with plain SELECTs. Without BEGIN and ROLLBACK each one saves two trips to a far database.
+READ_ONLY_PATHS = frozenset("/api/" + name for name in (
+    "workspace/today workspace/search workspace/preferences tasks bills money body calendar week home meetings people family "
+    "reminders habits journal check-ins memories revision mock-tests/history mindmaps/history conversations quick-notes me").split())
+
+
 def get_db():
-    return db_pool.connect(DATABASE_URL)
+    conn = db_pool.connect(DATABASE_URL)
+    if has_request_context() and request.method == "GET" and request.path in READ_ONLY_PATHS:
+        conn.autocommit = True
+    return conn
 
 
 def rate_limit_key(identifier):
