@@ -87,6 +87,7 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 - **Calendar.** A month of real moons. A day turns gold when something is waiting there, whether it is a task, a meeting, a bill, a birthday or an exam. One press puts the next six months into your phone’s own calendar, so it can remind you even when Swasthi is closed.
 - **Your week.** A look back without a score. Each finished thing is a star you can press, and one line about the week can go into your journal. **The whole year** is one long look: every finished thing leaves a line of light around a still star, and the picture can be kept without a single name in it.
 - **Family.** One press says "I am well" and a light comes on in the window that your family sees. Each person chooses what the other can see. A parent can let you know when the BP tablets will run out, and "I will bring it" puts it in your Planner. Invite a parent in their own language, and Swasthi opens for them in large letters. No location, no last seen, no tracking.
+- **A month from one file.** Choose the statement your bank, Google Pay, PhonePe or Paytm gives you. Swasthi shows where the money went, leaves out what you had already written, and notices the rent and the recharge that come every month. The file is read once and let go; no AI sees it.
 - **Lent and borrowed.** Money between two people is a lamp-boat on a river, and it is wherever the money is. Swasthi can word a gentle message for you, and it never reminds anyone on its own.
 - **Dreams.** A laptop, a journey, a wedding. Each is a tree that grows with what you put aside, and the money for each day changes with it. Swasthi holds no money; it only remembers.
 - **Stories.** Some things only they know. Swasthi offers one question to ask someone you love ("What did you play when you were a child?"), and the answer is kept as an ember above a fire. All of them can be printed as a small book.
@@ -141,6 +142,7 @@ There is no front-end framework and no build step, because the people it is for 
 | `app.py` and the modules beside it | Routes, validation, ownership checks, storage |
 | `dashboard.html`, `chat.html`, `sky.js`, `study-desk.css` | The signed-in places and the sky they share |
 | `migrations/` | Numbered database changes that run once, in order |
+| `statement.py` | Reads a bank or UPI statement in memory (PDF, CSV, .xlsx) and keeps nothing by itself |
 | `functions/alertsclock/` | The small clock that sends alerts on time |
 | `tests/` | Over 1,100 server tests, and real-browser checks at five widths in three languages |
 

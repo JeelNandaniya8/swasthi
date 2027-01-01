@@ -3,7 +3,7 @@
 (function(){
   'use strict';
   const {t,el,own,action,say,more,sentence,field,choices,sheet,watch,small,reload}=window.SaathiSky,$=id=>document.getElementById(id),DAY=864e5;
-  let data=null,open=false,settled=null,mode='begin',clientId=null;
+  let data=null,open=false,settled=null,brought=null,month=0,mode='begin',clientId=null;
   const lang=()=>document.documentElement.lang||'en';
   const money=value=>new Intl.NumberFormat(lang()+'-IN',{style:'currency',currency:'INR',minimumFractionDigits:Number(value)%1?2:0}).format(value);
   const day=value=>new Intl.DateTimeFormat(lang()+'-IN',{timeZone:'UTC',day:'numeric',month:'long'}).format(new Date(value));
@@ -12,18 +12,21 @@
   const gap=(from,to)=>Math.round((Date.parse(to)-Date.parse(from))/DAY);
 
   async function undo(id){await api('/api/money/entries/'+id,{method:'DELETE'});settled=null;await reload('money');$('moneyTitle').focus()}
+  // Everything that came from one file goes back together, and so do the bills that were kept with it.
+  async function unbring(){const {ids,bills}=brought;if(ids.length)await api('/api/money/statement/undo',{method:'POST',body:JSON.stringify({ids})});brought.ids=[];while(bills.length){await api('/api/bills/'+bills.at(-1),{method:'DELETE'});bills.pop()}brought=null;await reload('money','bills');$('moneyTitle').focus()}
+  const bring=()=>window.SaathiTools.load('statement').then(()=>window.SaathiStatement.open()).catch(error=>toast(t(error.message),'error'));
   function words(now){
     const title=$('moneyTitle'),line=$('moneySay'),acts=$('moneyActs'),foot=$('moneyFoot');
     for(const node of [title,line,foot]){node.removeAttribute('data-user-content');node.textContent=''}acts.replaceChildren();
-    const begin=label=>action(label,()=>write('begin'),'sky-primary');
+    const back=()=>{if(brought)acts.prepend(action('Undo',unbring,'sky-secondary'))},begin=label=>action(label,()=>write('begin'),'sky-primary');
     if(!now){
       title.textContent=t('Know what today can hold.');line.textContent=t('Say how much you have and how long it must last. Swasthi keeps your bills aside and tells you one number a day.');
-      acts.append(begin('Begin'),action('I spent something',()=>write('spent')));return;
+      acts.append(begin('Begin'),action('I spent something',()=>write('spent')),action('Bring a statement',bring));back();return;
     }
     if(now.over){
       title.textContent=t('Those days are complete.');
       if(Number(now.left)>0)own(line).textContent=t('{amount} was still with you at the end.').replace('{amount}',money(now.left));else line.textContent=t('Begin again whenever new money comes.');
-      acts.append(begin('Begin again'));return;
+      acts.append(begin('Begin again'),action('Bring a statement',bring));back();return;
     }
     const left=Number(now.today_left),spent=Number(now.spent_today),share=Number(now.share),later=Number(now.later);
     if(Number(now.short)>0){
@@ -37,9 +40,9 @@
       title.textContent=t('Today’s share is used.');
       own(line).textContent=now.days===1?t('This was the last day of this money.'):t('From tomorrow it is {amount} a day. The days ahead have already made room.').replace('{amount}',money(later));
     }
-    if(settled)acts.append(action('Undo',()=>undo(settled),'sky-secondary'));
+    back();if(settled&&!brought)acts.append(action('Undo',()=>undo(settled),'sky-secondary'));
     acts.append(...(share>0||Number(now.left)>0?[action('I spent something',()=>write('spent'),'sky-primary')]:[action('Money came in',()=>write('came'),'sky-primary')]),
-      ...more('moneyMore',t('Money'),open,()=>{open=!open;render()},[action(share>0||Number(now.left)>0?'Money came in':'I spent something',()=>write(share>0||Number(now.left)>0?'came':'spent')),action('Count again',()=>write('begin'))]));
+      ...more('moneyMore',t('Money'),open,()=>{open=!open;render()},[action(share>0||Number(now.left)>0?'Money came in':'I spent something',()=>write(share>0||Number(now.left)>0?'came':'spent')),action('Bring a statement',bring),action('Count again',()=>write('begin'))]));
     if(Number(now.short)<=0){
       const parts=[t('{amount} in all.').replace('{amount}',money(now.left))];
       if(Number(now.kept)>0)parts.push(t('{amount} of it is kept aside for bills.').replace('{amount}',money(now.kept)));
@@ -85,11 +88,21 @@
     const now=data.period;words(now);draw(now);phrase();
     const kept=now&&!now.over?now.bills:[];$('moneyKeptSection').hidden=!kept.length;
     $('moneyKept').replaceChildren(...kept.map(bill=>{const row=el('div',null,'sky-row');row.append(own(el('b',bill.title)),own(el('span',money(bill.amount)+', '+day(bill.due_date))));return row}));
+    went();
     $('moneyEntriesSection').hidden=!data.entries.length;
     $('moneyEntries').replaceChildren(...data.entries.map(item=>{
       const row=el('div',null,'sky-row'),name=item.note||t(item.kind==='came'?'Money came in':'Spent'),remove=action('Remove',()=>undo(item.id));remove.setAttribute('aria-label',t('Remove')+': '+name+', '+money(item.amount));
       row.append(own(el('b',name)),own(el('span',(item.kind==='came'?'+':'')+money(item.amount)+', '+near(item.day))),remove);return row;
     }));
+  }
+
+  /** A month of spending as streams that left the lake, each as long as it was large. */
+  function went(){
+    const months=data.where||[],now=months[month=Math.min(month,Math.max(0,months.length-1))];$('moneyWhereSection').hidden=!now;if(!now)return;
+    const name=value=>new Intl.DateTimeFormat(lang()+'-IN',{timeZone:'UTC',month:'long'}).format(new Date(value)),most=Number(now.names[0].amount),rest=Number(now.whole)-now.names.reduce((all,item)=>all+Number(item.amount),0);
+    const row=(title,sum,many)=>{const line=el('div',null,'stream spent'),words=el('span'),water=el('i');words.append(own(el('b',title)));if(many>1)words.append(el('small',t('{count} times').replace('{count}',new Intl.NumberFormat(lang()+'-IN').format(many))));water.style.setProperty('--long',Math.max(2,Math.min(100,sum/most*100)).toFixed(1)+'%');water.setAttribute('aria-hidden','true');line.append(words,own(el('span',money(sum),'stream-sum')),water);return line};
+    const tabs=el('div',null,'stream-months');if(months.length>1)tabs.append(...months.map((item,place)=>{const button=action('',()=>{month=place;went();$('moneyWhere').querySelector('[aria-pressed=true]').focus()});own(button).textContent=name(item.month);button.setAttribute('aria-pressed',String(place===month));return button}));
+    $('moneyWhere').replaceChildren(tabs,own(el('p',t('{amount} went out in {month}.').replace('{amount}',money(now.whole)).replace('{month}',name(now.month)))),...now.names.map(item=>row(item.note||t('Spent'),Number(item.amount),item.many)),...(rest>=1?[row(t('Everything else'),rest,0)]:[]));
   }
 
   const amount=field('input','moneyAmount',{type:'number',inputMode:'decimal',min:'0.01',max:'9999999999',step:'0.01',required:true}),until=field('input','moneyUntil',{type:'date',required:true}),note=field('input','moneyNote',{maxLength:80,autocomplete:'off'}),when=field('select','moneyWhen');
@@ -98,7 +111,7 @@
     note.placeholder=t(mode==='came'?'home':'chai');choices(when,['0','-1'],value=>t(value==='0'?'today':'yesterday'));
     for(const [node,label] of [[amount,'Amount in rupees'],[until,'Until when'],[note,mode==='came'?'Where it came from':'What it was for'],[when,'Which day']])node.setAttribute('aria-label',t(label));
     $('moneySheetTitle').textContent=t({begin:'Money for the days ahead',spent:'Something you spent',came:'Money that came in'}[mode]);
-    $('moneyPromise').textContent=t(mode==='begin'?'Count everything you can use, with bill money in it. Swasthi never sees your bank and never moves money.':mode==='spent'?'If it was a bill, mark it paid in Bills instead, so it is not counted twice.':'It is shared equally by today and the days ahead.');
+    $('moneyPromise').textContent=t(mode==='begin'?'Count everything you can use, with bill money in it. Swasthi cannot enter your bank and never moves money.':mode==='spent'?'If it was a bill, mark it paid in Bills instead, so it is not counted twice.':'It is shared equally by today and the days ahead.');
     sentence($('moneySentence'),{begin:'I have ₹{amount}, and it must last until {until}.',spent:'I spent ₹{amount} on {note} {when}.',came:'₹{amount} came from {note} {when}.'}[mode],{amount,until,note,when});
   }
   function write(next){
@@ -116,5 +129,8 @@
     settled=begin?null:saved.id??null;open=false;$('moneySheet').close();await reload('money');$('moneyTitle').focus();
   }});
   watch($('moneySky'),$('moneyStage'),()=>render());
-  window.SaathiMoney={render};
+  window.SaathiMoney={render,brought:async(ids,bills)=>{
+    brought={ids,bills};settled=null;open=false;month=0;await reload('money','bills');$('moneyWhereSection').open=true;$('moneyTitle').focus();
+    toast(t(ids.length===1?'1 payment is kept.':'{count} payments are kept.').replace('{count}',new Intl.NumberFormat(lang()+'-IN').format(ids.length)),'success');
+  }};
 })();

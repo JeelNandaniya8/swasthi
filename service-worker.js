@@ -1,8 +1,8 @@
-const CACHE_NAME = "saathi-shell-da35f8c4d1";
+const CACHE_NAME = "saathi-shell-d45c70bf22";
 const APP_SHELL = [
   "/", "/privacy", "/terms",
-  "/limitations", "/support", "/offline.html", "/account-clock.js?v=f5cf844db9", "/care-words.js?v=f5cf844db9", "/away.js?v=f5cf844db9", "/lock.js?v=f5cf844db9", "/manifest.webmanifest",
-  "/saathi-icon.svg", "/public.css?v=f5cf844db9", "/theme.js?v=f5cf844db9", "/site-theme.css?v=f5cf844db9"
+  "/limitations", "/support", "/offline.html", "/account-clock.js?v=8aa2726c21", "/care-words.js?v=8aa2726c21", "/away.js?v=8aa2726c21", "/lock.js?v=8aa2726c21", "/manifest.webmanifest",
+  "/saathi-icon.svg", "/public.css?v=8aa2726c21", "/theme.js?v=8aa2726c21", "/site-theme.css?v=8aa2726c21"
 ];
 
 // Pages we never want to cache (auth/account pages)
@@ -58,7 +58,10 @@ self.addEventListener("activate", event => {
 // Words shared from another app stay on the device. They travel in the part of the address that is never sent to a server.
 async function receiveShare(request){
   let words='';
-  try{const form=await request.formData();for(const name of ['title','text','url']){const part=String(form.get(name)||'').trim();if(part&&!words.includes(part))words+=(words?'\n':'')+part}}catch(_){}
+  try{const form=await request.formData(),file=form.get('file');
+    // A statement shared from a payment app waits on this phone until the page takes it, and the page takes it only once.
+    if(file instanceof File&&file.size){await (await caches.open(CACHE_NAME)).put('/shared-file',new Response(file,{headers:{'X-Name':encodeURIComponent(file.name||'file'),'X-At':String(Date.now())}}));return Response.redirect('/dashboard#share-file',303)}
+    for(const name of ['title','text','url']){const part=String(form.get(name)||'').trim();if(part&&!words.includes(part))words+=(words?'\n':'')+part}}catch(_){}
   return Response.redirect('/dashboard'+(words?'#share='+encodeURIComponent(words.slice(0,4000)):'#share-again'),303);
 }
 

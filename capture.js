@@ -428,6 +428,7 @@
   const api={parse,several,ready,spoken,treeFor,asks,toward};
   if(typeof module!=='undefined'){module.exports=api;return}
   // Words shared from another app. They are taken out of the address before anything else can read it.
+  try{if(location.hash==='#share-file'){sessionStorage.setItem('swasthi-file','1');history.replaceState(null,'',location.pathname+location.search)}}catch(_){}
   try{const shared=/^#share(?:=(.+)|-again)$/.exec(location.hash);if(shared){sessionStorage.setItem('swasthi-shared',shared[1]?decodeURIComponent(shared[1]):'');history.replaceState(null,'',location.pathname+location.search)}}catch(_){}
   const $=id=>document.getElementById(id),t=value=>window.SaathiI18n?.t(value)||value;
   const LINE='¶';
@@ -629,9 +630,20 @@
     const real=window.SaathiReal;if(!real?.show||real.level(real.look(words))!=='stop')return;
     $('captureDoubt').hidden=false;$('captureLook').onclick=()=>{$('captureDoubt').hidden=true;real.show(words);window.openView('real')};input().addEventListener('input',()=>{$('captureDoubt').hidden=true},{once:true});
   }
+  /** A statement shared from a payment app. It is taken from this phone once, and an old one is let go unread. */
+  async function brought(){
+    let asked=false;try{asked=sessionStorage.getItem('swasthi-file')==='1';sessionStorage.removeItem('swasthi-file')}catch(_){}
+    try{
+      const held=await window.caches?.match('/shared-file');if(!held)return asked?options.notify(t('Swasthi was still getting ready. Please share it once more.'),'info'):undefined;
+      const fresh=Date.now()-Number(held.headers.get('X-At'))<6e5,file=new File([await held.blob()],decodeURIComponent(held.headers.get('X-Name')||'file'));
+      for(const name of await caches.keys())await (await caches.open(name)).delete('/shared-file');
+      if(!fresh)return;window.openView('money');await window.SaathiTools.load('money');await window.SaathiTools.load('statement');window.SaathiStatement.open(file);
+    }catch(error){options.notify(t(error.message),'error')}
+  }
   /** Puts shared words in the box. Nothing is saved until the person presses Save. */
   function receive(){
     if(/Android/.test(navigator.userAgent)&&matchMedia('(display-mode: standalone)').matches)$('captureHelp').textContent='Write it the way you would say it, or share a message here from another app.';
+    void brought();
     let words=null;try{words=sessionStorage.getItem('swasthi-shared');sessionStorage.removeItem('swasthi-shared')}catch(_){}
     if(words===null)return;
     if(!words)return options.notify(t('Swasthi was still getting ready. Please share it once more.'),'info');

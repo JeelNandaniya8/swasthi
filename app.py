@@ -70,6 +70,7 @@ import home_keys
 import sleep
 import meetings
 import money
+import statement
 import month
 import week
 import response_insights
@@ -1149,6 +1150,7 @@ def public_styles():
 @app.get("/recovery.js")
 @app.get("/bills.js")
 @app.get("/money.js")
+@app.get("/statement.js")
 @app.get("/body.js")
 @app.get("/month.js")
 @app.get("/week.js")
@@ -5949,6 +5951,7 @@ bills.register(app, globals())
 people.register(app, globals())
 meetings.register(app, globals())
 money.register(app, globals())
+statement.register(app, globals())
 month.register(app, globals())
 week.register(app, globals())
 household.register(app, globals())
