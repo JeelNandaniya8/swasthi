@@ -2,7 +2,8 @@
 (function(){
   'use strict';
   const state={user:null,api:null,notify:()=>{},notes:[],loaded:false,selected:null,clientId:null,dirty:false,busy:false,pushConfig:null,pushId:null,pushBusy:false};
-  let dialog,ui={},notesRequest=null,notesRevision=0,noteOpenSequence=0;
+  const WIRE='<svg class="wire" viewBox="0 0 100 12" preserveAspectRatio="none"><path d="M0 2 Q50 9 100 2"/></svg>',BIRD='<svg class="bird" viewBox="0 0 40 32"><path d="M0 27 L12 17 C14 8 21 4 27 5 C30 1.6 36 2.6 37 8 L40.5 9.6 L36.8 11.4 C37 19 31 26 22 26 C17 26 13 24.4 11 22 L2.5 29.5Z"/><path class="wing" d="M13 18 C17 12.5 25 12.5 29.5 16 C26 22 18 23.5 13 18Z"/><path class="legs" d="M20.5 25.5 V31 M25 25 V31"/><circle cx="33" cy="7.8" r="1"/></svg>';
+  let dialog,landed=null,ui={},notesRequest=null,notesRevision=0,noteOpenSequence=0;
   function uuid(){if(crypto.randomUUID)return crypto.randomUUID();const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;return Array.from(b,(v,i)=>([4,6,8,10].includes(i)?'-':'')+v.toString(16).padStart(2,'0')).join('')}
   function status(text,error=false){ui.status.textContent=text;ui.status.classList.toggle('error',error)}
   function renderAvatar(container,user){
@@ -24,11 +25,13 @@
     ui.exportpdf.onclick=exportCurrentNotePdf;
     ui.form.addEventListener('submit',saveNote);ui.delete.onclick=deleteNote;
     ui.discard.onclick=()=>{if(state.busy)return;window.SaathiRecovery?.removeDraft('note',noteDraftKey());state.dirty=false;selectNote(state.notes.find(note=>note.id===state.selected?.id)||state.selected,true)};
-    for(const input of [ui.title,ui.content])input.addEventListener('input',()=>{state.dirty=true;ui.discard.hidden=false;ui.counter.textContent=ui.content.value.length+' / 10,000';status('Unsaved changes');state.confirmDelete=false;ui.delete.textContent='Delete note';saveNoteDraft()});
+    for(const input of [ui.title,ui.content])input.addEventListener('input',()=>{state.dirty=true;ui.discard.hidden=false;count();status('Unsaved changes');state.confirmDelete=false;ui.delete.textContent='Delete note';saveNoteDraft()});
     ui.content.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();ui.form.requestSubmit()}});
     window.addEventListener('beforeunload',event=>{if(state.dirty){event.preventDefault();event.returnValue=''}});
     selectNote(null,true);
   }
+  /** The length matters only when the page is nearly full. */
+  function count(){ui.counter.textContent=ui.content.value.length+' / 10,000';ui.counter.hidden=ui.content.value.length<9000}
   function noteDraftKey(){return state.selected?.id||'new'}
   function saveNoteDraft(){if(state.dirty)window.SaathiRecovery?.saveDraft('note',noteDraftKey(),{title:ui.title.value,content:ui.content.value,version:state.draftVersion??state.selected?.version,client_id:state.clientId})}
   function canSwitch(){if(!state.dirty)return true;status('Save or discard your edits before opening another note.',true);ui.save.focus();return false}
@@ -36,17 +39,20 @@
     if(state.busy||(!force&&!canSwitch()))return;
     noteOpenSequence++;ui.title.disabled=ui.content.disabled=ui.save.disabled=false;state.selected=note;state.clientId=note?.client_id||uuid();state.dirty=false;state.draftVersion=null;
     ui.title.value=note?.title||'';ui.content.value=note?.content||'';ui.delete.hidden=!note;ui.discard.hidden=true;state.confirmDelete=false;ui.delete.textContent='Delete note';
-    ui.counter.textContent=ui.content.value.length+' / 10,000';status(note?'Saved to your account.':'Capture a thought. Save when you’re ready.');renderList();
+    count();status(note?'Saved to your account.':'Capture a thought. Save when you’re ready.');renderList();
     const draft=window.SaathiRecovery?.getDraft('note',noteDraftKey());
-    if(draft&&typeof draft.content==='string'&&typeof draft.title==='string'){ui.title.value=draft.title.slice(0,80);ui.content.value=draft.content.slice(0,10000);state.clientId=draft.client_id||state.clientId;state.draftVersion=Number.isInteger(draft.version)?draft.version:null;state.dirty=true;ui.discard.hidden=false;ui.counter.textContent=ui.content.value.length+' / 10,000';status('Browser draft recovered. Review it before saving.')}
+    if(draft&&typeof draft.content==='string'&&typeof draft.title==='string'){ui.title.value=draft.title.slice(0,80);ui.content.value=draft.content.slice(0,10000);state.clientId=draft.client_id||state.clientId;state.draftVersion=Number.isInteger(draft.version)?draft.version:null;state.dirty=true;ui.discard.hidden=false;count();status('Browser draft recovered. Review it before saving.')}
     return true;
   }
   function renderList(){
     if(!ui.list)return;ui.list.replaceChildren();const query=ui.search.value.trim().toLocaleLowerCase();
     const notes=state.notes.filter(note=>(note.title+' '+note.content).toLocaleLowerCase().includes(query));
-    if(!notes.length){const p=document.createElement('p');p.className='qn-empty';p.textContent=query?'No matching notes.':state.loaded?'Your saved notes will appear here.':'Loading notes…';ui.list.append(p);return}
+    if(!notes.length){const p=document.createElement('p');p.className='qn-empty';p.textContent=query?'No matching notes.':state.loaded?'A thought is like a bird. Write one down and it stays.':'Loading notes…';const wire=document.createElement('i');wire.className='qn-perch';wire.setAttribute('aria-hidden','true');wire.innerHTML=WIRE;ui.list.append(wire,p);return}
     notes.forEach(note=>{const button=document.createElement('button');button.type='button';button.className='qn-note';button.classList.toggle('active',state.selected?.id===note.id);button.setAttribute('aria-pressed',String(state.selected?.id===note.id));
-      const title=document.createElement('b'),preview=document.createElement('span'),date=document.createElement('small');title.textContent=note.title;preview.textContent=note.content.slice(0,90);date.textContent=new Date(note.updated_at).toLocaleDateString();button.append(title,preview,date);button.onclick=()=>selectNote(note);ui.list.append(button)});
+      const perch=document.createElement('i'),title=document.createElement('b'),preview=document.createElement('span'),date=document.createElement('small');
+      // Each note is a bird that stayed. It sits where its hour is: the morning on the left, the night on the right.
+      perch.className='qn-perch'+(note.id===landed?' landing':'');perch.setAttribute('aria-hidden','true');perch.innerHTML=WIRE+BIRD;const hour=window.SaathiClock?.hour?.(new Date(note.created_at||note.updated_at));perch.style?.setProperty?.('--hour',String((Number.isFinite(hour)?hour:12)/24));
+      title.textContent=note.title;preview.textContent=(note.content.startsWith(note.title)?note.content.slice(note.title.length):note.content).trim().slice(0,90);date.textContent=new Intl.DateTimeFormat((document.documentElement?.lang||'en')+'-IN',{day:'numeric',month:'long',...(new Date(note.updated_at).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})}).format(new Date(note.updated_at));button.append(perch,title,preview,date);button.onclick=()=>selectNote(note);ui.list.append(button)});landed=null;
   }
   function invalidateNotesLoad(){
     notesRevision++;notesRequest=null;ui.reload.disabled=false;
@@ -89,7 +95,7 @@
     invalidateNotesLoad();state.busy=true;ui.save.disabled=true;ui.delete.disabled=true;status('Saving…');
     const draftKey=noteDraftKey(),draft={title:ui.title.value,content:ui.content.value};const path=state.selected?'/api/quick-notes/'+state.selected.id:'/api/quick-notes';
     const body={...draft,...(state.selected?{version:state.draftVersion??state.selected.version}:{client_id:state.clientId})};
-    try{const result=await state.api(path,{method:state.selected?'PATCH':'POST',body:JSON.stringify(body)});const note=result.note;
+    try{const result=await state.api(path,{method:state.selected?'PATCH':'POST',body:JSON.stringify(body)});const note=result.note;landed=state.selected?null:note.id;
       state.notes=[note,...state.notes.filter(item=>item.id!==note.id)];state.selected=note;state.loaded=true;
       const replayChanged=result.replayed&&(note.content!==draft.content.trim()||(draft.title.trim()&&note.title!==draft.title.trim()));
       state.dirty=Boolean(replayChanged)||ui.title.value!==draft.title||ui.content.value!==draft.content;

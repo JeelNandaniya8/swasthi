@@ -853,10 +853,10 @@ html:is([lang="gu"],[lang="hi"]) .chat-polish.study-desk .main:has(.message-list
 .chat-polish.study-desk .sidebar :is(a,button,input,.conversation-main,#archiveLabel,#userName) { color: var(--ink); font-size: calc(17px*var(--text,1)); } .chat-polish.study-desk .sidebar .group-title { color: var(--muted); font-size: calc(16px*var(--text,1)); font-weight: 500; letter-spacing: 0; text-transform: none; }
 .chat-polish.study-desk .sidebar #userPlan { font-size: calc(15px*var(--text,1)); } .chat-polish.study-desk .sidebar :is(.search input,.quick-notes-trigger) { border-color: var(--line); background: transparent; }
 
-/* Notes share the journal's lamp. The list is quiet, the page is large. */
-body.study-desk .quick-notes-dialog { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; inset: 0; border: 0; border-radius: 0; background: radial-gradient(1000px 680px at 62% 44%,#24495a 0%,#102b3a 52%,#081823 100%); }
+/* Notes: birds on wires before sunrise. A thought that was written down is one that stayed. */
+body.study-desk .quick-notes-dialog { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; inset: 0; border: 0; border-radius: 0; background: linear-gradient(180deg,#08131d 0%,#10293a 44%,#25404d 78%,#4b4a4b 100%); }
 body.study-desk .quick-notes-dialog :is(.qn-header,.qn-toolbar,.qn-layout,.qn-list,.qn-editor,.qn-meta,.qn-actions) { border-color: transparent; background: transparent; }
-body.study-desk .quick-notes-dialog .qn-header h2 { color: #f6cf7a; font-size: clamp(32px,4vw,50px); font-weight: 600; letter-spacing: -.02em; line-height: 1.15; }
+body.study-desk .quick-notes-dialog .qn-header h2 { color: #f4f9fb; font-size: clamp(32px,4vw,50px); font-weight: 600; letter-spacing: -.02em; line-height: 1.15; }
 body.study-desk .quick-notes-dialog :is(.qn-header p,.qn-empty,.qn-status,.qn-meta span,.qn-more summary,label) { color: var(--muted); font-size: calc(16px*var(--text,1)); }
 body.study-desk .quick-notes-dialog [data-qn="close"] { width: 52px; height: 52px; border: 0; border-radius: 50%; background: rgb(255 255 255/.1); color: var(--ink); font-size: calc(23px*var(--text,1)); }
 body.study-desk .quick-notes-dialog .qn-toolbar input { min-height: 52px; border: 0; border-bottom: 2px solid var(--line-strong); border-radius: 0; background: transparent; color: var(--ink); font-size: calc(18px*var(--text,1)); }
@@ -870,6 +870,18 @@ body.study-desk .quick-notes-dialog .qn-editor label input { color: #fff; font-s
 .chat-polish.study-desk .sidebar :is(.new-chat,.archive-toggle) { font-weight: 500; }
 .chat-polish.study-desk .message :is(summary,.message-more summary,.answer-tools summary) { min-height: 44px; align-content: center; font-size: calc(16px*var(--text,1)); }
 body.study-desk .quick-notes-dialog .qn-toolbar button[data-qn="new"] { background: rgb(255 255 255/.12); color: #fff; }
+.quick-notes-dialog .qn-perch { position: relative; display: block; height: 40px; margin: 0 calc(-1*var(--edge,28px)) 4px; } .quick-notes-dialog .qn-perch svg { position: absolute; overflow: visible; }
+.qn-perch .wire { right: 0; bottom: 0; left: 0; width: 100%; height: 12px; } .qn-perch .wire path { fill: none; stroke: #a9c3d0; stroke-opacity: .6; stroke-width: 1.3; vector-effect: non-scaling-stroke; }
+.qn-perch .bird { bottom: 4px; left: calc(14px + (100% - 64px)*var(--hour,.5)); width: 36px; height: 29px; transform-origin: 50% 100%; } .qn-perch .bird path,.qn-perch .bird circle { fill: #c3d5de; } .qn-perch .bird .wing { fill: #7d99a8; } .qn-perch .bird .legs { fill: none; stroke: #c3d5de; stroke-width: 1.4; } .qn-perch .bird circle { fill: #10293a; }
+.qn-note.active .bird :is(path) { fill: #f6cf7a; } .qn-note.active .bird .wing { fill: #c08a3a; } .qn-note.active .bird .legs { fill: none; stroke: #f6cf7a; }
+.qn-note:is(:hover,:focus-visible) .bird { animation: qn-hop .5s ease-out; } .qn-perch.landing .bird { animation: qn-land 1.5s cubic-bezier(.2,.7,.3,1) both; } .qn-perch.landing .wire path { animation: qn-wire 1.5s ease-out both; }
+@keyframes qn-hop { 40% { transform: translateY(-7px) rotate(-5deg); } } @keyframes qn-land { 0% { transform: translate(220px,-90px) rotate(-16deg); opacity: 0; } 65% { transform: none; opacity: 1; } 78% { transform: translateY(4px); } 90% { transform: translateY(-2px); } 100% { transform: none; } } @keyframes qn-wire { 0%,60% { transform: none; } 74% { transform: translateY(4px); } 88% { transform: translateY(-2px); } 100% { transform: none; } }
+@media (prefers-reduced-motion:reduce) { .quick-notes-dialog .qn-perch :is(.bird,.wire path) { animation: none; } }
+body.study-desk .quick-notes-dialog .qn-editor textarea { resize: none; } body.study-desk .quick-notes-dialog .qn-meta [hidden] { display: none; } body.study-desk .quick-notes-dialog .qn-list .qn-note { display: block; width: 100%; margin: 0; padding: 0 var(--edge,28px) 20px; overflow: hidden; text-align: left; } body.study-desk .quick-notes-dialog .qn-fields label { font-size: 0; line-height: 0; } body.study-desk .quick-notes-dialog .qn-actions button:not([type=submit]) { min-height: 48px; font-size: calc(17px*var(--text,1)); font-weight: 500; }
+body.study-desk .quick-notes-dialog .qn-note :is(b,span,small) { display: block; } body.study-desk .quick-notes-dialog .qn-note :is(b,span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width:781px) { body.study-desk .quick-notes-dialog .qn-layout { grid-template-columns: minmax(300px,34%) minmax(0,1fr); } body.study-desk .quick-notes-dialog .qn-list { padding-inline: 0; } }
+/* On a phone there is one long wire to slide along, and the page below it stays large. */
+@media (max-width:780px) { body.study-desk .quick-notes-dialog .qn-layout { grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr); } body.study-desk .quick-notes-dialog .qn-list { --edge: 16px; display: flex; gap: 0; max-height: none; padding: 0; overflow: auto hidden; scrollbar-width: none; } body.study-desk .quick-notes-dialog .qn-list .qn-note { flex: 0 0 172px; width: 172px; padding-bottom: 10px; } .quick-notes-dialog .qn-list>.qn-perch { position: absolute; right: 0; left: 0; margin: 0; } body.study-desk .quick-notes-dialog .qn-empty { padding: 48px 16px 8px; } body.study-desk .quick-notes-dialog .qn-note span { display: none; } }
 /* A loading problem and its Retry stay above the sky of the page. */
 .workspace-polish.study-desk .workspace-status:not([hidden]) { position: relative; z-index: 6; }
 

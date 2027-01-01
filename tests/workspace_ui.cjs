@@ -438,6 +438,8 @@ module.exports=async function reviewUI(page,width,base){
   await capture(`${theme}-notes`);
   const bounds=await notes.evaluate(node=>{const r=node.getBoundingClientRect();return {left:r.left,right:r.right,bottom:r.bottom,width:innerWidth,height:innerHeight}});
   assert.ok(bounds.left>=0&&bounds.right<=bounds.width+1&&bounds.bottom<=bounds.height+1,`${theme} notes stays inside the viewport`);
+  const perched=await notes.evaluate(node=>{const rows=[...node.querySelectorAll('.qn-note')];return {rows:rows.length,on:rows.every(row=>{const bird=row.querySelector('.bird').getBoundingClientRect(),perch=row.querySelector('.qn-perch').getBoundingClientRect();return bird.left>=perch.left&&bird.right<=perch.right&&Math.abs(bird.bottom-perch.bottom)<9}),count:node.querySelector('[data-qn=counter]').hidden}});
+  assert.ok(perched.rows&&perched.on&&perched.count,'Every note is a bird on its wire '+JSON.stringify(perched));
   await page.keyboard.press('Escape');
   await page.evaluate(()=>SaathiWorkspace.openNote(3));
   assert.equal(await notes.locator('[data-qn="content"]').inputValue(),'Electric potential is energy per unit charge. V = U / q.','Notes reopen from the persisted fixture read');

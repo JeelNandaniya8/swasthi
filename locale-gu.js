@@ -1866,5 +1866,6 @@ window.SaathiI18n.register({
   "Write what they would need to know.": "એમને શું જાણવું પડશે એ લખો.",
   "Keep one key under 4,000 characters.": "એક ચાવી પર 4,000 અક્ષરથી ઓછું લખો.",
   "It is a year since you looked at {title}. Is it still true?": "\"{title}\" તમે એક વર્ષ પહેલાં જોયું હતું. હજી સાચું છે?",
-  "Look at it": "જોઈ લો"
+  "Look at it": "જોઈ લો",
+  "A thought is like a bird. Write one down and it stays.": "વિચાર પંખી જેવો છે. લખી લો તો અહીં રહી જાય છે."
 });
