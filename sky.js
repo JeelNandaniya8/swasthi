@@ -7,7 +7,12 @@
   function action(label,run,cls='sky-link'){const node=el('button',t(label),cls);node.type='button';node.onclick=async()=>{node.disabled=true;try{await run()}catch(error){toast(t(error.message),'error')}finally{node.disabled=false}};return node}
   /** Put {placeholders} of a translated sentence in place: text values are kept exactly as the person wrote them, nodes are used as they are. */
   function say(node,template,values={}){
-    node.replaceChildren(...t(template).split(/(\{\w+\})/).filter(Boolean).map(part=>{const value=values[part.slice(1,-1)];if(!/^\{\w+\}$/.test(part)||value===undefined)return document.createTextNode(part);return value instanceof Node?value:own(el('span',value))}));
+    const parts=t(template).split(/(\{\w+\})/).filter(Boolean).map(part=>{const value=values[part.slice(1,-1)];if(!/^\{\w+\}$/.test(part)||value===undefined)return document.createTextNode(part);return value instanceof Node?value:own(el('span',value))});
+    // A comma or full stop stays beside the field it closes. It never begins a line of its own.
+    node.replaceChildren(...parts.map((part,index)=>{
+      const next=parts[index+1],mark=/^(INPUT|SELECT)$/.test(part.nodeName)&&next?.nodeType===3&&next.data.match(/^\s*[,.:;?।]/);if(!mark)return part;
+      next.data=next.data.slice(mark[0].length);const kept=el('span',null,'sky-kept');kept.append(part,mark[0].trim());return kept;
+    }));
   }
   /** Edit and other rare choices stay behind three dots. */
   function more(id,label,open,toggle,choices){

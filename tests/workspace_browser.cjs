@@ -614,7 +614,7 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    const inlineTest=page.getByRole('dialog',{name:'Mock Test',exact:true});
    await inlineTest.getByLabel('Topic',{exact:true}).fill('Fractions');
    assert.equal(inlineGenerations,0,'Opening a tool never spends an AI call');
-   await inlineTest.getByText('2 mock tests remaining · Resets 2026-10-15, 05:30 AM · Asia/Kolkata',{exact:true}).waitFor();
+   await inlineTest.getByText('2 mock tests left today. New ones come 2026-10-15, 05:30 AM · Asia/Kolkata.',{exact:true}).waitFor();
    await inlineTest.getByRole('button',{name:'Generate and save',exact:true}).click();
    await inlineTest.getByText('Fixture creation failed',{exact:true}).first().waitFor();
    assert.equal(await inlineTest.getByLabel('Topic',{exact:true}).inputValue(),'Fractions');
