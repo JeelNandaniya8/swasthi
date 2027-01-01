@@ -190,6 +190,11 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    await page.locator('.plain-ask').waitFor();assert.equal(await page.locator('.plain-ask').textContent(),'Did you talk to Ba?');await page.locator('#plainPeople').getByRole('button',{name:'Not yet',exact:true}).click();await callBa.waitFor();
    for(const view of ['bills','account','tasks']){await page.evaluate(id=>openView(id),view);assert.ok(await page.locator('#backToToday').isVisible(),'A way back from '+view);await page.locator('#backToToday').click()}
    await page.locator('#plainToday [data-simple-view]').click();assert.ok(await page.locator('#captureText').isVisible());
+   // A pasted exam timetable becomes one line for each paper, and any of them can be left out before saving.
+   await page.evaluate(()=>{const paste=new DataTransfer(),box=document.getElementById('captureText');paste.setData('text/plain','Mid sem exam\n1. Physics - 12/02/2099 10:00 am\n2. Maths - 14/02/2099 10:00 am');box.focus();box.dispatchEvent(new ClipboardEvent('paste',{clipboardData:paste,bubbles:true,cancelable:true}))});
+   assert.deepEqual(await page.locator('#captureList strong').allTextContents(),['Physics, Mid sem exam','Maths, Mid sem exam']);assert.equal(await page.locator('#captureDetail').textContent(),'2 things will be kept.');assert.equal(await page.locator('#captureKinds button').count(),0);
+   await page.locator('#captureList input').first().uncheck();assert.equal(await page.locator('#captureDetail').textContent(),'1 thing will be kept.');assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'The list fits');
+   await page.locator('#captureList').getByRole('button',{name:'Keep it as one',exact:true}).click();assert.equal(await page.locator('#captureKinds [aria-pressed=true]').textContent(),'Note');await page.locator('#captureText').fill('');
    await page.evaluate(()=>{SaathiTextSize.apply(false);openView('account')});await page.locator('#selfBack').click();
    await page.locator('#languageSelect').selectOption('gu');
    await page.waitForFunction(()=>document.querySelector('[data-care-routines]').textContent==='દવાની નોંધ ખોલો');

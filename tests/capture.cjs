@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),{parse,ready,spoken,treeFor,asks,toward}=require('../capture.js');
+const assert=require('node:assert/strict'),{parse,several,ready,spoken,treeFor,asks,toward}=require('../capture.js');
 const now='2027-01-05T10:00'; // Tuesday
 const check=(text,want)=>{const got=parse(text,now);for(const [key,value] of Object.entries(want))assert.deepEqual(got[key],value,`${text}: ${key} is ${JSON.stringify(got[key])}`)};
 // A night in one line. 2027-01-05 is today, 10:00.
@@ -104,6 +104,34 @@ for(const text of ['Doctor told me to walk daily','Sir told me that the test is 
 for(const [said,shown] of [['કાલે સાંજે પાંચ વાગ્યે ડૉક્ટર','કાલે સાંજે 5 વાગ્યે ડૉક્ટર'],['સાડા દસ વાગ્યે મીટિંગ','10:30 વાગ્યે મીટિંગ'],['કાલે ૫ વાગ્યે','કાલે 5 વાગ્યે'],['कल शाम साढ़े पाँच बजे डॉक्टर','कल शाम 5:30 बजे डॉक्टर'],['कल सुबह पौने नौ बजे क्लास','कल सुबह 8:45 बजे क्लास'],['ढाई बजे फ़ोन','2:30 बजे फ़ोन'],['पंद्रह जनवरी बिजली बिल','15 जनवरी बिजली बिल'],['doctor tomorrow at half past five','doctor tomorrow at 5:30'],['Class at five','Class at 5'],['call three friends','call three friends'],['meet at one place','meet at one place'],['એક મિત્રને મળવું','એક મિત્રને મળવું']])assert.equal(spoken(said),shown);
 check(spoken('પંદર જાન્યુઆરીએ લાઇટ બિલ'),{kind:'bill',title:'લાઇટ બિલ',day:'2027-01-15'});check(spoken('કાલે સાંજે સાડા પાંચ વાગ્યે ડૉક્ટર'),{kind:'meeting',title:'ડૉક્ટર',clock:'17:30'});
 assert.equal(ready('spent',parse('chai',now)),false);
+// Several weekdays and a time are a timetable, in every language. Without a time no day is chosen for the person.
+for(const [text,title,clock,meets] of [['maths mon wed fri 9 am','maths','09:00',[0,2,4]],['Physics lab tuesday and thursday 2 to 4 pm','Physics lab','14:00',[1,3]],['tuition somvar budhvar shukravar sanje 5 vage','tuition','17:00',[0,2,4]],['yoga monday to friday 6 am','yoga','06:00',[0,1,2,3,4]],['gym weekdays 7pm','gym','19:00',[0,1,2,3,4]],['ગણિત સોમવારે, બુધવારે અને શુક્રવારે 9 વાગ્યે','ગણિત','09:00',[0,2,4]],['अंग्रेज़ी सोमवार और गुरुवार 11 बजे','अंग्रेज़ी','11:00',[0,3]]]){const got=parse(text,now);assert.deepEqual([got.kind,got.title,got.clock,got.meets],['class',title,clock,meets],text);assert.ok(ready('class',got))}
+check('fri sat off',{kind:'task',title:'fri sat off',day:null,meets:null});check('class every monday 10 am',{kind:'meeting',meets:null,repeats:'weekly'});check('I sat in the sun',{day:null});
+// An ordinal beside a place or a year of study is not a date.
+check('2nd semester fees 20 jan 15000',{kind:'bill',title:'2nd semester fees',day:'2027-01-20',amount:'15000'});check('Seat on 3rd floor',{title:'Seat on 3rd floor',day:null});check('Meeting with HR on 5th at 3',{title:'Meeting with HR',clock:'15:00'});
+// A stretch of days begins on its first day and keeps its last one in the name.
+for(const [text,day] of [['Goa trip 10 may to 14 may','2027-05-10'],['exam 3 thi 10 february','2027-02-03'],['Diwali vacation 20 oct - 5 nov','2027-10-20']])check(text,{kind:'task',title:text,day});
+// A month alone is its first day, unless it is only being planned or "may" is not a month.
+check('driving licence renew karvanu che march ma',{title:'driving licence renew karvanu',day:'2027-03-01'});check('Passport expires march 2029',{kind:'thing',day:'2029-03-01'});check('પાસપોર્ટ માર્ચમાં રિન્યુ કરાવવો',{title:'પાસપોર્ટ રિન્યુ કરાવવો',day:'2027-03-01'});
+for(const text of ['plan trip to Goa in may','I may call Ba','march past practice'])check(text,{day:null});
+check('sir e 20 tarikh sudhi project submit karva kahyu',{day:'2027-01-20',title:'sir e project submit karva kahyu'});
+// Money put in a hand is lent, unless it went to someone who sells something.
+for(const [text,title,way] of [['Ravi ne 500 aapya','Ravi','lent'],['gave Ravi 500','Ravi','lent'],['रवि को 500 दिए','रवि','lent'],['Ravi pase thi 500 lidha','Ravi','took']])check(text,{kind:'debt',title,amount:'500',owed:{way,note:''}});
+check('doodhwala ne 300 aapya',{kind:'spent',title:'doodhwala',amount:'300'});check('milkman ne 300 aapya',{kind:'spent',amount:'300'});check('Ba ne 2 goli aapi',{kind:'task'});check('Ravi e 500 pacha aapya',{owed:null});
+for(const text of ["I can't sleep",'mane uundh nathi aavti','મને ઊંઘ નથી આવતી','मुझे नींद नहीं आ रही'])check(text,{kind:'page'});
+check('idea: open a small library',{kind:'note'});
+// Several things in one breath are parted only when each has a name and a day of its own.
+const parts=text=>several(text,now)?.map(got=>[got.kind,got.title,got.day,got.clock||got.amount||''].join('|').replace(/\|$/,''))||null;
+for(const [text,want] of [
+ ['Physics 12 feb, Maths 14 feb, Chemistry 16 feb',['task|Physics|2027-02-12','task|Maths|2027-02-14','task|Chemistry|2027-02-16']],
+ ['Mid sem exam: Physics 12 feb 10 am, Maths 14 feb 10 am',['meeting|Physics, Mid sem exam|2027-02-12|10:00','meeting|Maths, Mid sem exam|2027-02-14|10:00']],
+ ['EXAM SCHEDULE\n1. Physics - 12/02/2027 10:00 am\n2. Maths - 14/02/2027 2 pm',['meeting|Physics exam|2027-02-12|10:00','meeting|Maths exam|2027-02-14|14:00']],
+ ['Exam\n12 feb\nPhysics\n14 feb\nMaths',['task|Physics Exam|2027-02-12','task|Maths Exam|2027-02-14']],['Physics, 12 feb, Maths, 14 feb',['task|Physics|2027-02-12','task|Maths|2027-02-14']],
+ ['Subject | Date\nPhysics | 12 Feb\nMaths | 14 Feb',['task|Physics|2027-02-12','task|Maths|2027-02-14']],
+ ['Fees: tuition 5 feb 2000, bus 10 feb 500',['bill|tuition Fees|2027-02-05|2000','bill|bus Fees|2027-02-10|500']],['light bill 1,450 15 jan; gas bill 900 20 jan',['bill|light bill|2027-01-15|1450','bill|gas bill|2027-01-20|900']],
+ ['maths mon wed 9 am, physics tue thu 10 am',['class|maths|2027-01-06|09:00','class|physics|2027-01-07|10:00']],['ફિઝિક્સ 12 ફેબ્રુઆરી, ગણિત 14 ફેબ્રુઆરી',['task|ફિઝિક્સ|2027-02-12','task|ગણિત|2027-02-14']],['भौतिकी 12 फरवरी, गणित 14 फरवरी',['task|भौतिकी|2027-02-12','task|गणित|2027-02-14']],
+ ['Riya birthday 4 march, Karan birthday 9 may',['birthday|Riya birthday|2027-03-04','birthday|Karan birthday|2027-05-09']]])assert.deepEqual(parts(text),want,text);
+for(const text of ['Doctor tomorrow at 5, buy milk','milk, eggs, bread','maths monday, wednesday 10:30','meeting 10 jan, 5 pm','Dear parents, the meeting is on 5 jan, please come before 4 jan','On 5 jan, I met Ravi, on 6 jan I came home','Ba wants to die 5 feb, maths 6 feb'])assert.equal(parts(text),null,text);
 console.log('PASS capture box: money spent, bills, meetings, people, reminders, tasks, notes and care in English, Gujarati and Hindi');
 
 // A share from another app is read on the device and never put where a server could see it.

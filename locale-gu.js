@@ -705,7 +705,7 @@ window.SaathiI18n.register({
   "Keep the note under 4000 characters and the next step under 200.": "નોંધ 4000 અને આગળનું પગલું 200 અક્ષરથી ટૂંકું રાખો.",
   "What is on your mind?": "મનમાં શું છે?",
   "Doctor tomorrow at 5": "કાલે સાંજે 5 વાગ્યે ડૉક્ટર",
-  "Write it the way you would say it. Swasthi finds the right place for it.": "જેમ બોલો તેમ લખો. તેની સાચી જગ્યા Swasthi શોધી આપશે.",
+  "Write it the way you would say it, or paste a whole exam timetable. Swasthi finds the right place for it.": "જેમ બોલો તેમ લખો, અથવા પરીક્ષાનું આખું ટાઇમટેબલ પેસ્ટ કરો. તેની સાચી જગ્યા Swasthi શોધી આપશે.",
   "Save as": "આ રીતે સાચવો",
   "Meeting": "મુલાકાત",
   "Bill": "બિલ",
@@ -1946,5 +1946,10 @@ window.SaathiI18n.register({
   "This did not work. Please try again.": "આ થઈ શક્યું નહીં. ફરી પ્રયત્ન કરો.",
   "The picture is saved. It has no names in it, only light.": "ચિત્ર સચવાઈ ગયું. તેમાં કોઈનું નામ નથી, ફક્ત પ્રકાશ છે.",
   "A new year has begun. The last one left a lot of light.": "નવું વર્ષ શરૂ થયું છે. ગયું વર્ષ ઘણો પ્રકાશ મૂકી ગયું છે.",
-  "See the whole year": "આખું વર્ષ જુઓ"
+  "See the whole year": "આખું વર્ષ જુઓ",
+  "Keep it as one": "એક જ વાત રાખો",
+  "1 thing will be kept.": "1 વાત સચવાશે.",
+  "{count} things will be kept.": "{count} વાત સચવાશે.",
+  "1 thing is in its place.": "1 વાત એની જગ્યાએ પહોંચી.",
+  "{count} things are in their places.": "{count} વાત એની જગ્યાએ પહોંચી."
 });

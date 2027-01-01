@@ -88,7 +88,7 @@
       return match.slice(2);
     };
     const has=name=>find(W[name],false)!==null,danger=DANGER.test(text);
-    const kindWord=has('note')&&/^(?:note|nondh|નોંધ|नोट)\s*[:\-]/iu.test(text)?'note':null;
+    const kindWord=has('note')&&/^(?:note|nondh|નોંધ|नोट)\s*[:\-]/iu.test(text)||/^(?:idea|thought|vichar|વિચાર|विचार)\s*[:\-]/iu.test(text)?'note':null;
     if(kindWord){find(W.note)}
     const asked=find(W.remind)!==null;
     // Money already gone is only read when a number comes with it. Then "kale" and "kal" can only mean the day before.
@@ -100,7 +100,9 @@
     const came=!asked&&!kindWord&&/\d/.test(text)&&!went&&find('(?:salary|pagar|pocket ?money|stipend|પગાર|सैलरी|तनख्वाह|वेतन)(?= (?:.* )?(?:aa?vi|aa?vyo|aa?vya|mali|malyo|malya|credited|came|received|aayi|aaya|mili|mila|આવી|આવ્યો|મળી|મળ્યો|आई|आया|मिली|मिला))|(?:i )?(?:got|received) (?:₹ ?|rs\\.? ?)?\\d[\\d,]*(?= (?:rs |rupees )?from )|credited',false)!==null;
     // "I have to give Riya 300" and "300 to take from Riya" are money between two people, though nobody says lent.
     const due=!asked&&!kindWord&&(new RegExp('^(.{1,60}?)(?: (?:ne|ko)|ને| ને| को) '+sum+' (?:aapvana|aapvanu|apvana|apvanu|devana|dena|dene|આપવાના|देना|देने)(?: (?:baki|bakee|બાકી|बाकी))?(?: (?:che|chhe|hai|hain|છે|है|हैं))?[.!]?$','iu').exec(digits)||new RegExp('^i owe (.{1,60}?) '+sum+'[.!]?$','iu').exec(digits)),take=!asked&&!kindWord&&!due&&(new RegExp('^(.{1,60}?)(?: (?:pase ?thi|paase ?thi|se)| પાસેથી| से) '+sum+' (?:levana|levanu|lena|lene|લેવાના|लेना|लेने)(?: (?:baki|બાકી|बाकी))?(?: (?:che|chhe|hai|hain|છે|है|हैं))?[.!]?$','iu').exec(digits)||new RegExp('^(.{1,60}?) owes me '+sum+'[.!]?$','iu').exec(digits));
-    const spent=(!!brief&&Number(brief[1].replace(/,/g,''))>=10||went)||!asked&&/\d/.test(text)&&find(W.spent)!==null,before=spent&&(find(W.before)||find(W.next))!==null;
+    // "Gave Ravi 500" is lent until the person says otherwise. The same words about the milkman or a shop are money gone.
+    const gave=!asked&&!kindWord&&!due&&!take&&(new RegExp('^(?:(?:aaje|aaj|today|me|mein|maine|i|આજે|મેં|आज|मैंने) )*(.{1,40}?)(?: (?:ne|ko)|ને| ને| को) '+sum+' (?:aa?pya|aa?pyu|aa?pi didha|aa?pela|diye|diya|de diye|આપ્યા|આપ્યું|આપી દીધા|दिए|दिये|दिया|दे दिए)(?: (?:che|hai|hain|છે|है|हैं))?[.!]?$','iu').exec(digits)||new RegExp('^(?:today )?(?:i )?gave (.{1,40}?) '+sum+'(?: today)?[.!]?$','iu').exec(digits)),shop=!!gave&&/(?:wal[aei]|milkman|barber|vendor|vala|vali|driver|bhaiya|shop|store|dukan|mechanic|plumber|electrician|maid|cook|doctor|hospital|school|college|landlord|વાળા|વાળી|દુકાન|ડ્રાઇવર|ડૉક્ટર|वाले|वाला|वाली|दुकान|ड्राइवर|डॉक्टर)(?![\p{L}\p{M}])/iu.test(gave[1]),got=!asked&&!kindWord&&!due&&!take&&!gave&&new RegExp('^(?:(?:aaje|aaj|me|maine|આજે|મેં|आज|मैंने) )*(.{1,40}?)(?: (?:pase ?thi|paase ?thi|se)| પાસેથી| से) '+sum+' (?:lidha|lidhela|liye|liya|લીધા|लिए|लिये)(?: (?:che|hai|hain|છે|है|हैं))?[.!]?$','iu').exec(digits),gift=gave&&/\d/.test(gave[1])?null:gave;
+    const spent=shop||(!!brief&&Number(brief[1].replace(/,/g,''))>=10||went)||!asked&&/\d/.test(text)&&find(W.spent)!==null,before=spent&&(find(W.before)||find(W.next))!==null;
     // A number that was measured. Only a word for it with a believable number next to it counts, so "sugar 2 kg" stays shopping.
     let reading=null;const measure=(kind,word,number,low,high,after='')=>{if(reading||asked||kindWord)return;const said=new RegExp('(?:^|[^\\p{L}\\p{M}])(?:'+word+')(?: (?:is|was|level|che|chhe|hai|છે|है))*[ :]*'+number+after,'iu').exec(text);if(!said)return;const value=Number(said[1]),second=said[2]?Number(said[2]):null;if(value<low||value>high||second!==null&&(second<20||second>=value))return;reading={kind,value:said[1],second:said[2]||null}};
     measure('pressure','bp|b\\.p\\.|blood pressure|બીપી|બ્લડ પ્રેશર|बीपी|ब्लड प्रेशर','(\\d{2,3}) ?(?:/|over|by) ?(\\d{2,3})(?!\\d)',50,300);
@@ -130,21 +132,39 @@
     }
     // "Next month on the 5th" skips the 5th of this month. "Next week" alone is seven days from now.
     const ahead=find('(?:next|aavta|avta|aavti|agle|agla|આવતા|આવતી|अगले|अगला) (?:month|mahine|mahina|mahinani|મહિને|મહિના|મહિનાની|महीने|महीना)(?: (?:ma|ni|ki|na|ke|માં|की|के)(?= ))?',false),soon=find('(?:next|aavta|avta|aavti|agle|agla|આવતા|આવતી|अगले|अगला) (?:week|athvadiye|athvadiya|hafte|hafta|અઠવાડિયે|અઠવાડિયા|हफ़्ते|हफ्ते)(?: (?:ma|ni|ki|na|ke|માં|में)(?= ))?');
+    // "10 to 14 May" begins on the 10th. The whole stretch stays in the name, so the last day is not lost.
+    const through='(?: ?(?:-|–) ?| (?:to|till|until|thi|se|થી|से) )',MONTH='('+MONTHS.map(names=>'(?:'+names+')').join('|')+')',monthOf=word=>MONTHS.findIndex(names=>new RegExp('^(?:'+names+')$','iu').test(word))+1;let stretch=null;
+    if(!day&&(stretch=find('(\\d{1,2})(?:st|nd|rd|th)?(?: '+MONTH+')?'+through+'(\\d{1,2})(?:st|nd|rd|th)? '+MONTH+'(?: (?:sudhi|tak|સુધી|तक))?',false))&&+stretch[1]!==+stretch[3]){
+      const first=named(+stretch[1],monthOf(stretch[2]||stretch[4]));if(first){day=first;const from=text.indexOf(stretch[0]);text=text.slice(0,from)+' '.repeat(stretch[0].length)+text.slice(from+stretch[0].length)}
+    }
     if(!day&&(hit=find('(\\d{4})-(\\d{1,2})-(\\d{1,2})')))day=real(+hit[1],+hit[2],+hit[3]);
     if(!day&&(hit=find('(\\d{1,2})[/.](\\d{1,2})(?:[/.](\\d{4}|\\d{2}))?')))day=named(+hit[1],+hit[2],hit[3]);
-    for(let m=0;!day&&m<12;m++){
-      if(hit=find('(\\d{1,2})(?:st|nd|rd|th)?(?: of)? (?:'+MONTHS[m]+')(?:,? (\\d{4}))?'))day=named(+hit[1],m+1,hit[2]);
-      else if(hit=find('(?:'+MONTHS[m]+') (\\d{1,2})(?:st|nd|rd|th)?(?:,? (\\d{4}))?'))day=named(+hit[1],m+1,hit[2]);
+    // "Fees 5 Jan 2000" says how much, not which year.
+    const YEAR=has('bill')?'(20[2-9]\\d)':'(\\d{4})';for(let m=0;!day&&m<12;m++){
+      if(hit=find('(\\d{1,2})(?:st|nd|rd|th)?(?: of)? (?:'+MONTHS[m]+')(?:,? '+YEAR+')?'))day=named(+hit[1],m+1,hit[2]);
+      else if(hit=find('(?:'+MONTHS[m]+') (\\d{1,2})(?:st|nd|rd|th)?(?:,? '+YEAR+')?'))day=named(+hit[1],m+1,hit[2]);
     }
     function named(d,m,year){if(year)return real(year.length===2?2000+Number(year):+year,m,d);const thisYear=real(+today.slice(0,4),m,d);return thisYear&&thisYear>=today?thisYear:real(+today.slice(0,4)+1,m,d)}
-    if(!day&&(hit=find('(\\d{1,2})(?:st|nd|rd|th)')||find('(\\d{1,2}) ?(?:tarikhe?|taarikh|તારીખે?|तारीख)')||repeats==='monthly'&&find('on (\\d{1,2})(?![:.]\\d| ?(?:am|pm))'))){
+    if(!day&&(hit=find('(\\d{1,2})(?:st|nd|rd|th)(?! (?:drawer|floor|shelf|rack|cupboard|class|std|standard|semester|sem|year|grade|row|platform|gate|block|phase|dose|bench|unit|chapter|part|round|term|edition|hand|prize|rank|birthday|time)(?![\\p{L}]))')||find('(\\d{1,2}) ?(?:tarikhe?|taarikh|તારીખે?|तारीख)')||repeats==='monthly'&&find('on (\\d{1,2})(?![:.]\\d| ?(?:am|pm))'))){
       let y=+today.slice(0,4),m=+today.slice(5,7);if(ahead){find('(?:next|aavta|avta|aavti|agle|agla|આવતા|આવતી|अगले|अगला) (?:month|mahine|mahina|mahinani|મહિને|મહિના|મહિનાની|महीने|महीना)(?: (?:ma|ni|ki|na|ke|માં|की|के)(?= ))?');if(++m>12){m=1;y++}}for(let n=0;n<12&&!day;n++){const guess=real(y,m,+hit[1]);if(guess&&guess>=today)day=guess;if(++m>12){m=1;y++}}
     }
     const tonight=/\btonight\b/i.test(text);
     if(!day){if(find(W.after))day=plus(today,2);else if(find(W.next))day=plus(today,1);else if(find(W.now))day=today}
-    if(!day)for(let d=0;d<7;d++)if(hit=find('(?:(?:every|dar|har|દર|हर|next|this|on|aavta|avta|aavti|agle|આવતા|આવતી|अगले) )?(?:'+DAYS[d]+')')){
+    // "Maths mon wed fri 9 am" meets on all of them, as a timetable does.
+    let meets=null,many=false;if(!day&&!asked){
+      const timed=/\d/.test(text)||['morning','noon','evening','night'].some(has);
+      const DAYS_SHORT=DAYS.map((names,d)=>'(?:'+names+'|'+['sun','mon','tues?','wed','thu(?:rs)?','fri','sat'][d]+')'),one='('+DAYS_SHORT.join('|')+')',which=word=>DAYS_SHORT.findIndex(names=>new RegExp('^'+names+'$','iu').test(word)),lead_='(?:(?:every|on|dar|har|દર|हर) )?';
+      if(hit=find(lead_+one+through+one,timed)){const a=which(hit[1]),b=which(hit[2]),all=[];for(let n=0;n<7;n++){const d=(a+n)%7;all.push(d);if(d===b)break}meets=all}
+      else if(hit=find(lead_+one+'(?:(?: ?, ?(?:and )?| ?& ?| (?:and|ane|aur|અને|और) | )'+one+'(?![\\p{L}\\p{M}]))+',timed))meets=[...new Set(hit[0].split(/[ ,&]+/u).map(which).filter(d=>d>=0))];
+      else if(hit=find('(?:on )?(?:week ?days)',timed))meets=[1,2,3,4,5];
+      // Without a time nothing can meet, and choosing one of the days would lose the others.
+      if(meets&&!timed){many=true;meets=null}
+      if(meets){const week=new Date(today).getUTCDay();day=plus(today,Math.min(...meets.map(d=>(d-week+7)%7||7)));repeats??='weekly'}
+    }
+    if(!day&&!many)for(let d=0;d<7;d++)if(hit=find('(?:(?:every|dar|har|દર|हर|next|this|on|aavta|avta|aavti|agle|આવતા|આવતી|अगले) )?(?:'+DAYS[d]+')')){
       const week=new Date(today).getUTCDay();day=soon?plus(today,(8-week)%7+(week===1?7:0)+(d+6)%7):plus(today,(d-week+7)%7||7);if(repeats===null&&/^(?:every|dar|har|દર|हर) /iu.test(hit[0]))repeats='weekly';break}
     if(!day&&soon)day=plus(today,7);
+    if(day){find('(?<= {3})(?:sudhi ?ma|sudhi|pehla|pahela|tak|સુધીમાં|સુધી|પહેલાં|तक|से पहले)');find('(?:on|by|before)(?= {4})')}
     let part=null;for(const name of ['morning','noon','evening','night'])if(!part&&find(W[name]))part=name;
     if(tonight)part='night';
     if(!clock){
@@ -171,7 +191,7 @@
       }else if(part)clock={morning:'09:00',noon:'14:00',evening:'18:00',night:'21:00'}[part];
     }
     if(months&&!day){const [y,m,d]=today.split('-').map(Number),last=new Date(Date.UTC(y,m-1+months+1,0)).getUTCDate();day=new Date(Date.UTC(y,m-1+months,Math.min(d,last))).toISOString().slice(0,10)}
-    if(clock&&!day)day=today+'T'+clock>now?today:plus(today,1);
+    const dated=!!day;if(clock&&!day)day=today+'T'+clock>now?today:plus(today,1);
     let amount=null;
     if(hit=find('(?:₹|rs\\.?|inr) ?(\\d[\\d,]*(?:\\.\\d{1,2})?)')||find('(\\d[\\d,]*(?:\\.\\d{1,2})?) ?(?:rs|rupees|rupiya|rupaye|રૂપિયા|रुपये|रुपए)'))amount=hit[1].replace(/,/g,'');
     else if(/₹/.test(text)&&(hit=/₹ ?(\d[\d,]*(?:\.\d{1,2})?)/.exec(text))){amount=hit[1].replace(/,/g,'');const at=hit.index;text=text.slice(0,at)+' '.repeat(hit[0].length)+text.slice(at+hit[0].length);kept=kept.slice(0,at)+' '.repeat(hit[0].length)+kept.slice(at+hit[0].length)}
@@ -180,13 +200,18 @@
     if(spent&&!amount&&(hit=find('(\\d[\\d,]{0,9}(?:\\.\\d{1,2})?)')))amount=hit[1].replace(/,/g,'');
     // Money between two people needs a word for it and a number. Which way it went is in the same words.
     let owed=null;if(!asked&&(amount||/\d/.test(text))&&(hit=find(W.owed))){owed=/borrow|lidh|liye|liya|લીધ|लिए|लिये|लिया/iu.test(hit[0])||/(?:^|\s)(?:pase ?thi|paase ?thi|પાસેથી)(?=\s)/iu.test(original)?'took':'lent';if(!amount&&(hit=find('(\\d[\\d,]{0,9}(?:\\.\\d{1,2})?)')))amount=hit[1].replace(/,/g,'')}
-    if(!owed&&(due||take)&&(!day||day===today)&&!clock){const said=due||take;owed=due?'took':'lent';amount=said[2].replace(/,/g,'');kept=said[1].replace(/^(?:aaje|aaj|today|i|me|mare|મારે|मुझे) /iu,'')}
+    if(!owed&&(due||take||gift&&!shop||got)&&(!day||day===today)&&!clock){const said=due||take||gift||got;owed=due||got&&said===got?'took':'lent';amount=said[2].replace(/,/g,'');kept=said[1].replace(/^(?:aaje|aaj|today|i|me|mare|મારે|मुझे) /iu,'')}
+    if(shop){amount=gave[2].replace(/,/g,'');kept=gave[1]}
     if(came&&!amount&&(hit=find('(\\d[\\d,]{0,9}(?:\\.\\d{1,2})?)')))amount=hit[1].replace(/,/g,'');
     const exam=/(?:^|[^\p{L}\p{M}])(?:exam|paper|test|pariksha|parixa|પરીક્ષા|પેપર|परीक्षा|पेपर)(?![\p{L}\p{M}])/iu.test(original)&&!/stud|prepar|taiyari|padh|revis|vanch|વાંચ|તૈયારી|पढ़|तैयारी|blood|result/iu.test(original);
     // A birthday belongs to a person, and comes back every year by itself.
     const born=!asked&&!kindWord&&!amount&&day&&/(?:^|[^\p{L}\p{M}])(?:birth ?day|janmdivas|janamdivas|janmadivas|janamdin|janmdin|જન્મદિવસ|જન્મ દિવસ|जन्मदिन|जन्म दिन)(?![\p{L}\p{M}])/iu.exec(original),whose=born&&original.slice(0,born.index+1).replace(/^(?:my|mara|mari|maro|મારા|મારી|મારો|मेरे|मेरी|मेरा) /iu,'').replace(/(?:'s|’s| no| nu| na| ni| ka| ki| ke|નો|ના|ની|નું| का| की| के)?\s*$/iu,'').trim(),birthday=whose&&whose.length<=40&&!/\d/.test(whose)&&!/^(?:happy|wish|buy|gift|party)(?: |$)/iu.test(whose)&&!/(?:gift|party|cake|ભેટ|પાર્ટી|કેક|गिफ्ट|पार्टी|केक)/iu.test(original)?{name:whose,day:day.slice(5)}:null;
     // How a person feels is a page for themselves, never a thing to be ticked off.
-    const heavy=!asked&&!kindWord&&!has('talk')&&!clock&&!amount&&(!day||day<=today)&&!/\d/.test(text)&&/^(?:aaje |aaj |today |આજે |आज )?(?:i(?: am|.m| feel| was)|feeling|mood|mane|maru man|man|mera man|mujhe|મને|મારું મન|મન|મૂડ|मुझे|मेरा मन|मन|मूड|bahu|bahut|bov|ખૂબ|બહુ|बहुत)(?: .*)? ?(?:sad|low|lonely|alone|anxious|worried|stressed|tired|upset|exhausted|kharab|thaki gay[oiau]|thakela|udaas|udas|ekl[uo]|akela|chinta|tension|dar lag|nathi lagtu|nahi lag|ખરાબ|થાકી ગય|ઉદાસ|એકલ|ચિંતા|ટેન્શન|ગમતું નથી|લાગતું નથી|खराब|ख़राब|थक गय|उदास|अकेल|चिंता|टेंशन|नहीं लग)/iu.test(original);
+    const heavy=!asked&&!kindWord&&!has('talk')&&!clock&&!amount&&(!day||day<=today)&&!/\d/.test(text)&&/^(?:aaje |aaj |today |આજે |आज )?(?:i(?: am|.m| feel| was)|i(?= can.?t sleep| cannot sleep)|feeling|mood|mane|maru man|man|mera man|mujhe|મને|મારું મન|મન|મૂડ|मुझे|मेरा मन|मन|मूड|bahu|bahut|bov|ખૂબ|બહુ|बहुत)(?: .*)? ?(?:sad|low|lonely|alone|anxious|worried|stressed|tired|upset|exhausted|kharab|thaki gay[oiau]|thakela|udaas|udas|ekl[uo]|akela|chinta|tension|dar lag|nathi lagtu|nahi lag|(?:uu?n?gh|uundh|undh|neend|nind) (?:nathi|nahi|nahin) aa?|can.?t sleep|cannot sleep|ઊંઘ નથી|नींद नहीं|ખરાબ|થાકી ગય|ઉદાસ|એકલ|ચિંતા|ટેન્શન|ગમતું નથી|લાગતું નથી|खराब|ख़राब|थक गय|उदास|अकेल|चिंता|टेंशन|नहीं लग)/iu.test(original);
+    // A month alone means its first day, for something to be done. What is over, felt or only planned is left as it was said.
+    if(!day&&!spent&&!came&&!owed&&!clock&&!reading&&!heavy&&!danger&&!/^(?:plan|think|book|idea|[^ ]+ (?:told|said))(?: |$)/iu.test(original)&&(hit=find('(?:(?:in|by|next) )'+MONTH+'(?: (\\d{4}))?')||find(MONTH+'(?: (\\d{4}))? (?:ma|mein|sudhi|tak|માં|સુધી|में|तक)')||find('(?=[^ ]+માં)'+MONTH+'()')||find(MONTH+' (\\d{4})'))){
+      const m=monthOf(hit[1]),y=+today.slice(0,4);if(hit[2])day=real(+hit[2],m,1);else if(m!==+today.slice(5,7))day=real(m<+today.slice(5,7)?y+1:y,m,1);if(day&&day<today)day=null;
+    }
     const talk=has('talk'),meeting=has('meeting')||exam;
     const rhythm=typeof repeats==='number'?repeats:{daily:1,weekly:7,monthly:30,yearly:365}[repeats];
     // A good thing is kept only when the words say so, and never when they also ask for something or carry pain.
@@ -200,7 +225,7 @@
     const told=heard&&!danger&&!asked&&!kindWord&&(past||!clock&&!amount&&(!day||day<=today))&&!/[\d?]/.test(heard[1])?{who:heard[1].trim().slice(0,80),words:heard[2][0].toLocaleUpperCase()+heard[2].slice(1)}:null;
     const aside=!danger&&!asked&&!kindWord&&!clock&&(!day||day<=today)&&!repeats?putAside(original.replace(/[૦-૯]/g,c=>c.charCodeAt(0)-0xAE6).replace(/[०-९]/g,c=>c.charCodeAt(0)-0x966)):null;if(aside)amount=aside.amount;
     const night=!danger&&!asked&&!kindWord?asleep(original.replace(/[૦-૯]/g,c=>c.charCodeAt(0)-0xAE6).replace(/[०-९]/g,c=>c.charCodeAt(0)-0x966),now):null;
-    const kind=kindWord||(night?'sleep':aside?'dream':birthday?'birthday':past&&told?'story':glad&&(begun||!amount)?'good':owed&&amount?'debt':reading?'reading':sits||months&&!clock||stored&&!clock||expires&&day?'thing':came&&amount&&(!day||day<=today)?'came':spent&&amount&&(!day||day<=today)?'spent':heavy&&!danger?'page':bill&&(day||amount||repeats)?'bill':talk&&repeats&&!clock?'person':meeting&&clock?'meeting':clock||(asked&&day)?'reminder':original.length>140?'note':'task');
+    const kind=kindWord||(night?'sleep':aside?'dream':birthday?'birthday':past&&told?'story':glad&&(begun||!amount)?'good':owed&&amount?'debt':reading?'reading':sits||months&&!clock||stored&&!clock||expires&&day?'thing':came&&amount&&(!day||day<=today)?'came':spent&&amount&&(!day||day<=today)?'spent':heavy&&!danger?'page':bill&&(day||amount||repeats)?'bill':talk&&repeats&&!clock?'person':meets&&clock?'class':meeting&&clock?'meeting':clock||(asked&&day)?'reminder':original.length>140?'note':'task');
     if(put){kept=(put[1]||put[2]);kept=kept[0].toLocaleUpperCase()+kept.slice(1)}
     if(sits)kept=sits[1];
     if(kind==='came')find('(?:i )?(?:got|received)');
@@ -225,7 +250,28 @@
       title=trim(kept.replace(/\s+/g,' ').trim().replace(/^i /iu,'').replace(/(?:^|\s)(?:from|to|ne|ko|se|pase ?thi|paase ?thi|ને|પાસેથી|को|से)(?=\s|$)/giu,' ')).replace(/(?<=[\p{L}\p{M}]{2})ને$/u,'').slice(0,80);
       owed={way:owed,note:about.slice(0,80)};
     }else owed=null;
-    return {kind,title,owed,name:(trim(kept)||title).slice(0,80),day,clock,amount,repeats,every_days:rhythm||7,danger,talk,long,reading,place,glad,told,aside,night,birthday,months,minutes:length,text:whole};
+    return {kind,title,owed,name:(trim(kept)||title).slice(0,80),day,clock,amount,repeats,every_days:rhythm||7,danger,talk,long,reading,place,glad,told,aside,night,birthday,months,meets:meets&&meets.map(d=>(d+6)%7).sort(),minutes:length,dated,text:whole};
+  }
+  /** "Physics 12 Feb, Maths 14 Feb" is two things. They are parted only when every one has a name and a date of its own. */
+  function several(raw,now){
+    const PLACES=['task','reminder','meeting','bill','birthday','class'],parts=String(raw).slice(0,1000).split(/\s*(?:[\n;|]|(?<!\d),|,(?!\d))\s*/u).map(part=>part.replace(/^[\s\-*•]+|\s+$/gu,'').replace(/^\d{1,2}[.)]\s+(?=\S)/u,'')).filter(part=>part&&!/^(?:subjects?|dates?|days?|times?|papers?|sr\.? ?no\.?|વિષય|તારીખ|સમય|विषय|तारीख|दिनांक|समय)$/iu.test(part));if(parts.length<2||parts.length>40)return null;
+    const look=part=>{const got=parse(part,now);return {part,got,dated:got.dated,named:got.dated&&/[\p{L}\p{M}]{2}/u.test(got.title)&&got.title.replace(/\s/g,'')!==part.replace(/\s/g,'')||!got.dated&&/[\p{L}\p{M}]{2}/u.test(part)}};
+    const seen=parts.map(look);let head='';
+    const first=/^([^:\d]{3,50}):\s*(\S.*)$/u.exec(parts[0]),after=first&&look(first[2]);
+    if(after?.dated&&after.named){head=first[1];seen[0]=after}
+    else if(!seen[0].dated&&(seen.length%2&&seen.slice(1).every((item,index)=>index%2?!item.dated:item.dated&&!item.named)||seen[1].dated&&seen[1].named||!seen[1].dated&&seen[2]?.dated)){head=seen[0].part.replace(/[\s:\-–]+$/u,'');seen.shift()}
+    head=head.replace(/ ?(?:schedule|time ?table|dates?|list)$/iu,'');if(head===head.toLocaleUpperCase())head=head.toLocaleLowerCase();
+    if(/^(?:dear|hello|hi|hey|namaste|please|kindly|sir|madam|નમસ્તે|नमस्ते|प्रिय)(?![\p{L}])/iu.test(head)||head.split(' ').length>8)return null;
+    const all=[];
+    for(let n=0;n<seen.length;n++){
+      let item=seen[n];const next=seen[n+1];
+      if(!item.dated&&next?.dated&&!next.named||item.dated&&!item.named&&next&&!next.dated){item=look(item.part.replace(/:$/,'')+' '+next.part);n++}
+      if(!item.dated||!item.named||item.got.title.split(' ').length>6||/^i /iu.test(item.got.title))return null;
+      const near=item.part.replace(/ ?[-–:] (?=\d)/gu,' '),whole=head&&(near+' '+head).length<=60?parse(near+' '+head,now):null,got=whole?.dated&&whole.clock===item.got.clock?whole:item.got;
+      if(head.includes(' ')&&got.title.endsWith(' '+head))got.title=got.title.slice(0,-head.length-1)+', '+head;
+      if(got.danger||!PLACES.includes(got.kind)||!ready(got.kind,got))return null;all.push(got);
+    }
+    return all.length>1&&all.length<=12?all:null;
   }
   /** "Passport kya che?" asks for something already kept. It is looked for, not saved. */
   const kept=text=>/^(?:where(?: is|'s| are| did| do| have)|when (?:is|did|was)|what did .+ say|what was .+ called)(?= |\?|$)/iu.test(text)||/(?:^|[^\p{L}\p{M}])(?:kya+n? (?:che|chhe|hatu|hati|muk\p{L}+|rakh\p{L}+|gayu|gayi)|(?:kaha+n?|kidhar) (?:hai|hain|rakh\p{L}+|gay\p{L}+|tha|thi)|ક્યાં (?:છે|હતું|હતી|મ[ૂુ]ક[\p{L}\p{M}]*|રાખ[\p{L}\p{M}]*|ગયું|ગઈ)|(?:कहाँ|कहां|किधर) (?:है|हैं|रख[\p{L}\p{M}]*|गया|गई|था|थी))(?![\p{L}\p{M}])/iu.test(text);
@@ -241,16 +287,17 @@
     return g.day&&rest.split(' ').length<=2&&g.title.replace(/[\s.?]/g,'').toLocaleLowerCase()===rest.replace(/[\s.?]/g,'').toLocaleLowerCase()?{day:g.day}:null;
   }
   /** What each choice would save, or null when a date or time is still needed. */
-  function ready(kind,guess){return kind==='good'?!!guess.glad:kind==='dream'?!!guess.aside:kind==='sleep'?!!guess.night:kind==='birthday'?!!guess.birthday:kind==='page'?true:kind==='came'?!!guess.amount:kind==='story'?!!guess.told:kind==='debt'?!!(guess.owed&&guess.amount):kind==='bill'||kind==='person'||kind==='note'||kind==='task'||kind==='thing'?kind!=='bill'||!!guess.day:kind==='spent'?!!guess.amount:kind==='reading'?!!guess.reading:!!guess.clock}
+  function ready(kind,guess){return kind==='good'?!!guess.glad:kind==='class'?!!(guess.meets&&guess.clock):kind==='dream'?!!guess.aside:kind==='sleep'?!!guess.night:kind==='birthday'?!!guess.birthday:kind==='page'?true:kind==='came'?!!guess.amount:kind==='story'?!!guess.told:kind==='debt'?!!(guess.owed&&guess.amount):kind==='bill'||kind==='person'||kind==='note'||kind==='task'||kind==='thing'?kind!=='bill'||!!guess.day:kind==='spent'?!!guess.amount:kind==='reading'?!!guess.reading:!!guess.clock}
 
-  const api={parse,ready,spoken,treeFor,asks,toward};
+  const api={parse,several,ready,spoken,treeFor,asks,toward};
   if(typeof module!=='undefined'){module.exports=api;return}
   // Words shared from another app. They are taken out of the address before anything else can read it.
   try{const shared=/^#share(?:=(.+)|-again)$/.exec(location.hash);if(shared){sessionStorage.setItem('swasthi-shared',shared[1]?decodeURIComponent(shared[1]):'');history.replaceState(null,'',location.pathname+location.search)}}catch(_){}
   const $=id=>document.getElementById(id),t=value=>window.SaathiI18n?.t(value)||value;
-  const NAMES={task:'Task',reminder:'Reminder',meeting:'Meeting',spent:'Spent',reading:'Health',thing:'Home',birthday:'Birthday',came:'Money came in',page:'Journal',bill:'Bill',debt:'Lent and borrowed',person:'Your people',note:'Note',good:'Good moments',story:'Story',dream:'Dreams',sleep:'Sleep'},VIEWS={birthday:'people',came:'money',page:'journal',sleep:'sleep',dream:'dreams',story:'stories',debt:'debts',task:'tasks',reminder:'reminders',meeting:'meetings',spent:'money',reading:'body',thing:'home',bill:'bills',person:'people',good:'moments'};
-  let chosen=null,renamed=null,ids={},busy=false,options={},sorting=null,dreams=null,tree=null,asking=false;
-  const input=()=>$('captureText'),guess=()=>{const now=window.SaathiClock.input(new Date());return parse(input().value,now)};
+  const LINE='¶';
+  const NAMES={class:'Classes',task:'Task',reminder:'Reminder',meeting:'Meeting',spent:'Spent',reading:'Health',thing:'Home',birthday:'Birthday',came:'Money came in',page:'Journal',bill:'Bill',debt:'Lent and borrowed',person:'Your people',note:'Note',good:'Good moments',story:'Story',dream:'Dreams',sleep:'Sleep'},VIEWS={class:'classes',birthday:'people',came:'money',page:'journal',sleep:'sleep',dream:'dreams',story:'stories',debt:'debts',task:'tasks',reminder:'reminders',meeting:'meetings',spent:'money',reading:'body',thing:'home',bill:'bills',person:'people',good:'moments'};
+  let chosen=null,renamed=null,ids={},busy=false,options={},sorting=null,dreams=null,tree=null,asking=false,out=new Set();
+  const input=()=>$('captureText'),guess=()=>{const now=window.SaathiClock.input(new Date());return parse(input().value.replaceAll(LINE,' '),now)};
   const when=(day,clock)=>window.SaathiClock.say(day+'T'+(clock||'00:00')+'Z',{weekday:'long',day:'numeric',month:'long',...(clock?{hour:'numeric',minute:'2-digit'}:{})},'UTC');
   function detail(kind,g){
     if(!ready(kind,g))return t(kind==='spent'?'Add how much, for example 40.':kind==='bill'?'Add a date, for example 5 January.':'Add a time, for example tomorrow at 9 am.');
@@ -259,6 +306,7 @@
     if(kind==='debt'){parts.unshift(t(g.owed.way==='lent'?'I lent to':'I borrowed from'));if(g.owed.note)parts.push(g.owed.note)}
     else if(kind==='person')parts.push(t({3:'every 3 days',7:'every week',14:'every 2 weeks',30:'every month',90:'every 3 months'}[g.every_days]||'every {count} days').replace('{count}',g.every_days));
     else if(kind==='birthday')parts.push(new Intl.DateTimeFormat((document.documentElement.lang||'en')+'-IN',{day:'numeric',month:'long',timeZone:'UTC'}).format(new Date('2024-'+g.birthday.day)),t('Every year').toLocaleLowerCase());
+    else if(kind==='class')parts.push(g.meets.map(d=>window.SaathiClock.say('2027-01-0'+(4+d)+'T00:00Z',{weekday:g.meets.length>3?'short':'long'},'UTC')).join(', '),window.SaathiClock.say('2027-01-04T'+g.clock+'Z',{hour:'numeric',minute:'2-digit'},'UTC'),t('Every week').toLocaleLowerCase());
     else if(kind==='page')parts.push(t('A page only you can read.'));
     else if(kind==='spent'||kind==='came'){const now=window.SaathiClock.date();parts.push(!g.day||g.day>=now?t('Today').toLocaleLowerCase():g.day===plus(now,-1)?t('Yesterday').toLocaleLowerCase():when(g.day))}
     else if(kind==='reading')parts.push(t({pressure:'Blood pressure',sugar:'Blood sugar',temperature:'Temperature',weight:'Weight',oxygen:'Oxygen'}[g.reading.kind])+' '+g.reading.value+(g.reading.second?'/'+g.reading.second:''),t('Today').toLocaleLowerCase());
@@ -283,13 +331,29 @@
     box.querySelector('p').hidden=!dreams.length;
     $('captureTreeList').replaceChildren(...dreams.map(item=>press(item.name,true,item===mine,()=>{tree=item.id;show();$('captureTreeList').querySelector('[aria-pressed=true]').focus()})),press(t(dreams.length?'Something new':'Plant it'),false,null,async()=>{await window.SaathiTools.load('dreams');window.openView('dreams');window.SaathiDreams.plant(g.aside.name);dreams=null}));
   }
+  /** Several things written in one breath, unless the person wants them kept as one. */
+  const marked=words=>/\S\s*\n\s*\S/.test(words)&&several(words,window.SaathiClock.input(new Date()))?words.trim().replace(/\s*\n\s*/g,' '+LINE+' ').replace(/[^\S\n]+/g,' '):null;
+  const parted=()=>chosen===null?several(input().value.replaceAll(LINE,'\n'),window.SaathiClock.input(new Date())):null;
+  const called=g=>g.kind==='birthday'?g.birthday.name:g.title[0].toLocaleUpperCase()+g.title.slice(1);
+  function each(list){
+    const box=$('captureList');box.hidden=!list;$('capturePreview').classList.toggle('many',!!list);if(!list){box.replaceChildren();return}
+    $('captureTrees').hidden=$('captureTitle').closest('label').hidden=true;$('captureKinds').replaceChildren();
+    const rows=document.createElement('ul'),one=document.createElement('button');one.type='button';one.className='sky-link';one.textContent=t('Keep it as one');one.onclick=()=>{chosen='note';renamed=input().value.replaceAll(LINE,' ').replace(/\s+/g,' ').trim().slice(0,120);$('captureTitle').value=renamed;show();$('captureKinds').querySelector('[aria-pressed=true]').focus()};
+    rows.append(...list.map((g,index)=>{
+      const row=document.createElement('li'),label=document.createElement('label'),tick=document.createElement('input'),name=document.createElement('strong'),line=document.createElement('span');
+      tick.type='checkbox';tick.checked=!out.has(index);tick.disabled=busy;tick.onchange=()=>{tick.checked?out.delete(index):out.add(index);count(list)};
+      name.textContent=called(g);name.setAttribute('data-user-content','');line.textContent=detail(g.kind,g);line.setAttribute('data-user-content','');label.append(tick,name,line);row.append(label);return row}));
+    box.replaceChildren(rows,one);count(list);
+  }
+  function count(list){const n=list.length-out.size;$('captureDetail').textContent=t(n===1?'1 thing will be kept.':'{count} things will be kept.').replace('{count}',new Intl.NumberFormat(document.documentElement.lang||'en').format(n));$('captureSave').textContent=t('Save');$('captureSave').disabled=busy||!n}
   function show(){
     const box=$('capturePreview'),g=guess();if(!g.text){box.hidden=true;$('captureCare').hidden=true;return}
-    const path=chosen===null&&!g.danger?toward(g.text,window.SaathiClock.input(new Date())):null,finding=!!path||chosen===null&&!g.danger&&asks(g.text),kind=finding?null:chosen||g.kind,kinds=['task','reminder','meeting','spent','reading','thing','debt','bill','person','birthday','came','note','page','good','story','dream','sleep'].filter(item=>(item!=='birthday'||g.birthday)&&(item!=='came'||g.amount&&(kind==='came'||kind==='spent'))&&(item!=='page'||kind==='page'||kind==='note')&&(item!=='sleep'||g.night)&&(item!=='dream'||g.aside)&&(item!=='good'||g.glad)&&(item!=='story'||g.told)&&(item!=='debt'||g.owed)&&(item!=='person'||g.talk||kind==='person')&&(item!=='spent'||g.amount)&&(item!=='reading'||g.reading)&&(item!=='thing'||kind==='thing'));
+    const path=chosen===null&&!g.danger?toward(g.text,window.SaathiClock.input(new Date())):null,finding=!!path||chosen===null&&!g.danger&&asks(g.text),list=finding?null:parted(),kind=finding?null:chosen||g.kind,kinds=['class','task','reminder','meeting','spent','reading','thing','debt','bill','person','birthday','came','note','page','good','story','dream','sleep'].filter(item=>(item!=='class'||g.meets&&g.clock)&&(item!=='birthday'||g.birthday)&&(item!=='came'||g.amount&&(kind==='came'||kind==='spent'))&&(item!=='page'||kind==='page'||kind==='note')&&(item!=='sleep'||g.night)&&(item!=='dream'||g.aside)&&(item!=='good'||g.glad)&&(item!=='story'||g.told)&&(item!=='debt'||g.owed)&&(item!=='person'||g.talk||kind==='person')&&(item!=='spent'||g.amount)&&(item!=='reading'||g.reading)&&(item!=='thing'||kind==='thing'));
     box.hidden=false;$('captureSave').textContent=t(finding?'Find it':'Save');$('captureCare').hidden=!g.danger;
+    each(list);if(list)return;
     $('captureKinds').replaceChildren(...kinds.map(item=>{const button=document.createElement('button');button.type='button';button.dataset.kind=item;button.textContent=t(NAMES[item]);button.setAttribute('aria-pressed',String(item===kind));button.onclick=()=>{chosen=item;show();$('captureKinds').querySelector('[aria-pressed=true]').focus()};return button}));
     if(finding){$('captureTrees').hidden=$('captureTitle').closest('label').hidden=true;$('captureDetail').textContent=path?.day?when(path.day):path?t('Swasthi will open {page}.').replace('{page}',t({money:'Money',classes:'Classes',year:'The whole year'}[path.view])):t('Swasthi will look in everything you have kept.');$('captureSave').disabled=false;return}
-    const title=$('captureTitle');trees(kind,g);title.closest('label').hidden=['note','page','reading','good','story','dream','sleep'].includes(kind);title.maxLength=['person','birthday','came','spent','debt'].includes(kind)?80:120;if(renamed===null)title.value=kind==='birthday'?g.birthday.name:kind==='person'?g.name:g.title;
+    const title=$('captureTitle');trees(kind,g);title.closest('label').hidden=['note','page','reading','good','story','dream','sleep'].includes(kind);title.maxLength=['person','birthday','came','spent','debt','class'].includes(kind)?80:120;if(renamed===null)title.value=kind==='birthday'?g.birthday.name:kind==='person'?g.name:g.title;
     $('captureDetail').textContent=detail(kind,g);$('captureSave').disabled=busy||!ready(kind,g)||kind==='dream'&&!(dreams&&meant(g));
   }
   function request(kind,g,title,client_id){
@@ -299,6 +363,7 @@
       reminder:()=>['/api/reminders',{title,note:g.long?g.text.slice(0,500):'',next_run_at:at(),recurrence:['daily','weekly'].includes(g.repeats)?g.repeats:'once',email_enabled:false}],
       meeting:()=>['/api/meetings',{title,place:'',starts_at:at(),minutes:g.minutes||60,repeats:g.repeats==='weekly'?'weekly':'once',remind_minutes:60}],
       bill:()=>['/api/bills',{title,amount:g.amount,due_date:g.day,repeats:['monthly','yearly'].includes(g.repeats)?g.repeats:'once',remind_days:1}],
+      class:()=>['/api/classes',{name:title.slice(0,80),place:'',need:0,held:0,there:0,times:g.meets.map(weekday=>({weekday,starts:g.clock}))}],
       spent:()=>['/api/money/entries',{kind:'spent',amount:g.amount,note:title.slice(0,80),day:g.day&&g.day<window.SaathiClock.date()?g.day:window.SaathiClock.date()}],
       came:()=>['/api/money/entries',{kind:'came',amount:g.amount,note:title.slice(0,80),day:g.day&&g.day<window.SaathiClock.date()?g.day:window.SaathiClock.date()}],
       birthday:()=>['/api/people',{name:title,phone:'',every_days:30,since:window.SaathiClock.date(),birthday:g.birthday.day}],
@@ -318,28 +383,53 @@
   function waiting(){
     const box=$('captureLater'),all=window.SaathiAway?.later.all()||[],words=all.find(item=>item!==sorting);if(!box)return;box.hidden=!words||sorting!==null;if(box.hidden)return box.replaceChildren();
     const line=document.createElement('p'),said=document.createElement('q'),act=(label,run)=>{const button=document.createElement('button');button.type='button';button.className='sky-link';button.textContent=t(label);button.onclick=run;return button};
-    line.className='care-line';said.textContent=words;said.setAttribute('data-user-content','');
+    line.className='care-line';said.textContent=words.replace(/ *¶ */g,', ');said.setAttribute('data-user-content','');
     line.append(t('Written without the internet:')+' ',said,' ',act('Find its place',()=>{sorting=words;chosen=renamed=null;input().value=words.slice(0,input().maxLength);show();waiting();input().focus()}),' ',act('Let it go',()=>{window.SaathiAway.later.drop(words);waiting();input().focus()}));box.replaceChildren(line);
   }
-  function clear(){chosen=renamed=dreams=tree=null;ids={};$('captureForm').reset();show()}
+  async function all(list){
+    if(busy)return;const chosenOnes=list.filter((_,index)=>!out.has(index));if(!chosenOnes.length)return;busy=true;show();
+    try{
+      for(const g of chosenOnes)await keep(g.kind,g,called(g));
+      if(sorting!==null){window.SaathiAway.later.drop(sorting);sorting=null}
+      busy=false;clear();waiting();options.notify(t(chosenOnes.length===1?'1 thing is in its place.':'{count} things are in their places.').replace('{count}',new Intl.NumberFormat(document.documentElement.lang||'en').format(chosenOnes.length)),'success');input().focus();
+      for(const kind of new Set(chosenOnes.map(g=>g.kind)))await options.saved(kind,VIEWS[kind]);
+    }catch(error){
+      if(navigator.onLine===false&&window.SaathiAway?.later.add(input().value)){sorting=null;busy=false;clear();waiting();options.notify(t('No internet now. Your words are kept on this phone.'),'info')}
+      else options.notify(t(error.message),'error');
+    }finally{busy=false;show()}
+  }
+  async function keep(kind,g,title){
+    // The same words keep one id, so a retry after a lost reply cannot save twice.
+    const [url,body]=request(kind,g,title,'');const key=url+JSON.stringify(body);body.client_id=ids[key]??=crypto.randomUUID();
+    // A birthday of someone already on the list is written beside their name, so nobody is there twice.
+    const known=kind==='birthday'&&(await options.api('/api/people')).people.find(person=>person.name.toLocaleLowerCase()===title.toLocaleLowerCase());
+    if(known)await options.api('/api/people/'+known.id,{method:'PATCH',body:JSON.stringify({birthday:g.birthday.day})});
+    else if(kind==='class'){
+      // A class that is already in the sky gains these times and keeps its count.
+      const same=(await options.api('/api/classes')).classes.find(item=>item.name.toLocaleLowerCase()===title.toLocaleLowerCase());
+      if(same){const {name,place,need,held,there}=same;await options.api('/api/classes/'+same.id,{method:'PUT',body:JSON.stringify({name,place,need,held,there,times:[...same.times,...body.times]})})}else await options.api(url,{method:'POST',body:JSON.stringify(body)});
+    }
+    else await options.api(url,{method:'POST',body:JSON.stringify(body)});
+  }
+  function clear(){chosen=renamed=dreams=tree=null;out.clear();ids={};$('captureForm').reset();show()}
   function connect(value){
     options=value;const form=$('captureForm');if(!form)return;
-    input().oninput=()=>{chosen=renamed=tree=null;if(!input().value.trim()&&sorting!==null){sorting=null;waiting()}show()};$('captureTitle').oninput=event=>{renamed=event.target.value};
+    input().oninput=()=>{chosen=renamed=tree=null;out.clear();if(!input().value.trim()&&sorting!==null){sorting=null;waiting()}show()};$('captureTitle').oninput=event=>{renamed=event.target.value};
+    // A one-line box drops line breaks, and with them where one thing ends. They are kept as a small mark.
+    input().addEventListener('paste',event=>{
+      const words=event.clipboardData?.getData('text/plain')||'';const lines=marked(words);if(!lines)return;
+      event.preventDefault();const box=input();box.setRangeText(lines.slice(0,box.maxLength),box.selectionStart,box.selectionEnd,'end');box.dispatchEvent(new Event('input',{bubbles:true}));
+    });
     form.onsubmit=async event=>{
       event.preventDefault();const g=guess(),kind=chosen||g.kind;const path=chosen===null&&!g.danger?toward(g.text,window.SaathiClock.input(new Date())):null;
       if(path){clear();if(path.view==='year')return window.SaathiHub.year();window.openView(path.view||'calendar');if(path.day){await window.SaathiTools.load('calendar');await window.SaathiMonth.show(path.day)}return}
-      if(chosen===null&&!g.danger&&asks(g.text)){window.SaathiHub.search(g.text);return}if(busy||!g.text||!ready(kind,g)||kind==='dream'&&!(dreams&&meant(g)))return;
+      if(chosen===null&&!g.danger&&asks(g.text)){window.SaathiHub.search(g.text);return}const list=parted();if(list)return all(list);if(busy||!g.text||!ready(kind,g)||kind==='dream'&&!(dreams&&meant(g)))return;
       const title=['note','page','reading','good','story','dream','sleep'].includes(kind)?g.text:$('captureTitle').value.trim();if(!title){$('captureTitle').focus();return}
       busy=true;show();
       try{
-        // The same words keep one id, so a retry after a lost reply cannot save twice.
-        const [url,body]=request(kind,g,title,'');const key=url+JSON.stringify(body);body.client_id=ids[key]??=crypto.randomUUID();
-        // A birthday of someone already on the list is written beside their name, so nobody is there twice.
-        const known=kind==='birthday'&&(await options.api('/api/people')).people.find(person=>person.name.toLocaleLowerCase()===title.toLocaleLowerCase());
-        if(known)await options.api('/api/people/'+known.id,{method:'PATCH',body:JSON.stringify({birthday:g.birthday.day})});
-        else await options.api(url,{method:'POST',body:JSON.stringify(body)});
+        await keep(kind,g,title);
         if(sorting!==null){window.SaathiAway.later.drop(sorting);sorting=null}
-        busy=false;clear();waiting();options.notify(t('Saved in {place}.').replace('{place}',t({birthday:'Your people',came:'Money',page:'Journal',task:'Planner',reminder:'Reminders',meeting:'Meetings',spent:'Money',reading:'Health',thing:'Home',bill:'Bills',debt:'Lent and borrowed',person:'Your people',note:'Notes',good:'Good moments',story:'Stories',dream:'Dreams',sleep:'Sleep'}[kind])),'success');input().focus();await options.saved(kind,VIEWS[kind]);
+        busy=false;clear();waiting();options.notify(t('Saved in {place}.').replace('{place}',t({class:'Classes',birthday:'Your people',came:'Money',page:'Journal',task:'Planner',reminder:'Reminders',meeting:'Meetings',spent:'Money',reading:'Health',thing:'Home',bill:'Bills',debt:'Lent and borrowed',person:'Your people',note:'Notes',good:'Good moments',story:'Stories',dream:'Dreams',sleep:'Sleep'}[kind])),'success');input().focus();await options.saved(kind,VIEWS[kind]);
       }catch(error){
         // Without the internet the words stay on this phone, to be sorted later.
         if(navigator.onLine===false&&window.SaathiAway?.later.add(g.text)){sorting=null;clear();waiting();options.notify(t('No internet now. Your words are kept on this phone.'),'info')}
@@ -377,7 +467,7 @@
     let words=null;try{words=sessionStorage.getItem('swasthi-shared');sessionStorage.removeItem('swasthi-shared')}catch(_){}
     if(words===null)return;
     if(!words)return options.notify(t('Swasthi was still getting ready. Please share it once more.'),'info');
-    const line=words.replace(/\s+/g,' ').trim(),limit=input().maxLength;
+    const line=marked(words)||words.replace(/\s+/g,' ').trim(),limit=input().maxLength;
     input().value=line.slice(0,limit);chosen=null;renamed=null;show();input().focus();input().setSelectionRange(0,0);input().scrollIntoView({block:'center'});
     doubt(words);
     if(line.length>limit)options.notify(t('That was long, so only the first part is here.'),'info');
