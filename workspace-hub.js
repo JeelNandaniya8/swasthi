@@ -269,6 +269,7 @@
   }
   // One small thing a day, said once. "Not now" keeps that kind quiet for two weeks, on this device.
   const HUSHED='swasthi-hushed';
+  const meetingsAt=async id=>{await state.openView('meetings');await window.SaathiMeetings?.show(id)};
   function renderNoticed(data){
     const box=document.getElementById('todayNoticed');if(!box)return;
     let hushed={};try{hushed=JSON.parse(localStorage.getItem(HUSHED)||'{}')||{}}catch(_){}
@@ -276,6 +277,8 @@
     const item=hushed.last===today?null:(data.noticed||[]).find(item=>!quiet(item));box.hidden=!item;if(!item){box.replaceChildren();return}
     const names=window.SaathiSky.health.names,ways={
       heavy:['These days have been heavy. You do not have to carry them alone.','Call someone',()=>state.openView('people')],
+      went:['How did {title} go?','Write a line',()=>meetingsAt(item.id)],
+      ready:[item.about==='exam'?(item.count?'{title} is tomorrow. Is everything to carry in one place?':'{title} is today. Is everything to carry with you?'):(item.count?'{title} is tomorrow. What do you want to ask?':'{title} is today. What do you want to ask?'),item.about==='exam'?'Make a small list':'Write it down',()=>meetingsAt(item.id)],
       year:[item.count===1?'A year ago today, you wrote something in your journal.':'{count} years ago today, you wrote something in your journal.','Read it',()=>state.openView('journal')],
       full:['Tomorrow already holds {count} things. One of them may be able to wait.','Look at tomorrow',()=>state.openView('tasks')],
       late:['{count} nights this week ran past midnight. Tonight can end a little earlier.','Rest for a minute',()=>state.openView('healer')],

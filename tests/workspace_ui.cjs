@@ -97,7 +97,7 @@ module.exports=async function reviewUI(page,width,base){
  await page.evaluate(()=>openView('overview'));
  // One small thing is noticed in a day. Waving it away keeps that kind quiet, and nothing else takes its place today.
  const noticed=await page.evaluate(()=>{localStorage.removeItem('swasthi-hushed');const base={tasks:[],day:[],stars:[]},say=items=>{SaathiHub.renderToday({...base,noticed:items});const box=document.getElementById('todayNoticed');return box.hidden?null:box.firstChild.textContent};
-  const all=['heavy','year','full','late'].map(kind=>say([{kind,count:3}])),first=say([{kind:'measure',what:'pressure',count:12},{kind:'late',count:4}]);document.querySelector('#todayNoticed button:last-child').click();
+  const all=[...['heavy','year','full','late'].map(kind=>say([{kind,count:3}])),say([{kind:'went',id:1,title:'Viva'}]),...['exam','doctor'].flatMap(about=>[0,1].map(count=>say([{kind:'ready',id:2,title:'It',about,count}])))],first=say([{kind:'measure',what:'pressure',count:12},{kind:'late',count:4}]);document.querySelector('#todayNoticed button:last-child').click();
   const after=say([{kind:'measure',what:'pressure',count:12},{kind:'late',count:4}]),saved=JSON.parse(localStorage.getItem('swasthi-hushed'));saved.last='2020-01-01';localStorage.setItem('swasthi-hushed',JSON.stringify(saved));
   const next=say([{kind:'measure',what:'pressure',count:12},{kind:'late',count:4}]),title=say([{kind:'waiting',id:5,title:'<b>Old</b>',count:40}]);localStorage.removeItem('swasthi-hushed');return {all,first,after,next,title,none:say([])}});
  assert.ok(noticed.all.every(line=>line&&!line.includes('{')));assert.equal(noticed.first,'You usually write down your blood pressure. The last time was 12 days ago.');assert.equal(noticed.after,null);assert.match(noticed.next,/^4 nights/);assert.equal(noticed.title,'<b>Old</b> has waited 40 days. It is all right to let it go.');assert.equal(noticed.none,null);
@@ -273,6 +273,16 @@ module.exports=async function reviewUI(page,width,base){
  assert.deepEqual(decided,{held_at:'2026-12-30T10:00:00Z',note:'Topic is water.',next_step:'Send the outline'});await page.unroute('**/api/meetings/3/note');
  await page.locator('#meetingList .light').first().click();assert.equal(await page.getByRole('link',{name:/^Join/}).getAttribute('href'),'https://meet.example.com/abc');
  assert.match(await page.locator('#meetingsClash').textContent(),/At the same time as Doctor/);await fits('one meeting');
+ const onRoad=await page.evaluate(()=>{const spots=[...document.querySelectorAll('#meetingList .light')].map(node=>({name:node.children[1].textContent,...node.getBoundingClientRect().toJSON()}));return spots.flatMap((a,i)=>spots.slice(i+1).filter(b=>a.left<b.right-10&&b.left<a.right-10&&a.top<b.bottom-10&&b.top<a.bottom-10).map(b=>a.name+' covers '+b.name))});assert.deepEqual(onRoad,[]);
+ // Questions wait for the doctor. One is ticked, one is added, and a half-written one survives a new drawing.
+ await page.locator('#meetingList .light',{hasText:'Doctor'}).click();await page.locator('.meeting-asks').waitFor();await fits('questions for the doctor');
+ const sent=[];await page.route('**/api/meetings/2/asks**',route=>{const request=route.request(),body=request.postDataJSON();sent.push([request.method(),new URL(request.url()).pathname.split('/').pop(),body]);return route.fulfill({contentType:'application/json',body:JSON.stringify({ask:request.method()==='POST'?{id:7,words:body.words,done:false}:{id:5,words:'Both tablets?',done:!!body?.done}})})});
+ const long=page.locator('.meeting-ask').first();assert.equal(await long.getAttribute('aria-checked'),'false');await long.click();await page.waitForFunction(()=>document.activeElement?.dataset.ask==='5'&&document.activeElement.getAttribute('aria-checked')==='true');
+ const more=page.getByRole('textbox',{name:'To ask or say'});await more.fill('Is the cough');await page.evaluate(()=>window.SaathiHub.relabel());assert.equal(await more.inputValue(),'Is the cough');
+ await more.fill('Is the cough normal?');await more.press('Enter');await page.locator('[data-ask="7"]').waitFor();assert.equal(await more.inputValue(),'');assert.ok(await more.evaluate(node=>node===document.activeElement));
+ await page.getByRole('button',{name:'Remove: Is the cough normal?'}).click();await page.locator('[data-ask="7"]').waitFor({state:'detached'});
+ assert.deepEqual(sent,[['PUT','5',{done:true}],['POST','asks',{words:'Is the cough normal?'}],['DELETE','7',null]]);await page.unroute('**/api/meetings/2/asks**');
+ await page.evaluate(()=>SaathiMeetings.show(3));assert.match(await page.locator('#meetingsTitle').textContent(),/How did Teacher go/);assert.equal(await page.locator('.meeting-left').textContent(),'You also meant to ask: The deadline');
  await page.locator('#meetingAdd').click();assert.equal(await page.evaluate(()=>document.activeElement.id),'meetingTitle');await fits('meeting sentence');await page.keyboard.press('Escape');
  // One box: the guess is shown, can be changed, and nothing is saved before Save.
  await page.evaluate(()=>openView('overview'));let kept=null;

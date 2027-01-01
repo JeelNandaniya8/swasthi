@@ -91,3 +91,39 @@ def test_meetings_validate_stay_private_and_reach_today(db_app):
     switch(client,2)
     assert client.get('/api/meetings').json == {'meetings':[],'past':[]}
     assert client.delete(f"/api/meetings/{meeting['id']}").status_code == 404
+
+
+@database
+def test_what_to_ask_is_kept_ticked_and_cleared_only_when_it_was_asked(db_app):
+    _, client, db = db_app
+    doctor = add(client, soon(days=1), title='Dr Mehta').json['meeting']
+    url = f"/api/meetings/{doctor['id']}/asks"
+    first = client.post(url, json={'words':'  Is the   cough normal? '}).json['ask']
+    assert client.post(url, json={'words':'Is the cough normal?'}).json['ask'] == first == {'id':first['id'],'words':'Is the cough normal?','done':False}
+    assert client.put(f"{url}/{first['id']}", json={'done':True}).json['ask']['done'] is True
+    (seen,) = client.get('/api/meetings').json['meetings']
+    assert seen['kind'] == 'doctor' and [ask['done'] for ask in seen['asks']] == [True]
+    for bad in ('', ' ', 'x' * 201, 4, None):
+        assert client.post(url, json={'words':bad}).status_code == 400
+    assert client.put(f"{url}/{first['id']}", json={'done':'yes'}).status_code == 400
+    for n in range(19):
+        assert client.post(url, json={'words':f'Question {n}'}).status_code == 201
+    assert client.post(url, json={'words':'One too many'}).status_code == 400
+    assert client.post(url, json={'words':'Question 3'}).status_code == 201
+    assert client.delete(f"{url}/{first['id']}").status_code == 200 and client.delete(f"{url}/{first['id']}").status_code == 404
+    assert len(client.get('/api/export-data').json['meeting_asks']) == 19
+
+    # Every week: what was asked is finished, what was not waits for next time.
+    weekly = add(client, soon(hours=-2), title='Guide', repeats='weekly').json['meeting']
+    url = f"/api/meetings/{weekly['id']}"
+    asked, unasked = [client.post(url + '/asks', json={'words':words}).json['ask'] for words in ('Topic', 'Deadline')]
+    client.put(f"{url}/asks/{asked['id']}", json={'done':True})
+    held = next(item for item in client.get('/api/meetings').json['past'] if item['meeting_id'] == weekly['id'])
+    assert [ask['words'] for ask in held['asks']] == ['Topic', 'Deadline']
+    assert client.put(url + '/note', json={'held_at':held['held_at'],'note':'','next_step':''}).status_code == 200
+    assert [ask['words'] for item in client.get('/api/meetings').json['meetings'] if item['id'] == weekly['id'] for ask in item['asks']] == ['Deadline']
+
+    switch(client, 2)
+    assert client.post(url + '/asks', json={'words':'Mine now'}).status_code == 404
+    assert client.put(f"{url}/asks/{unasked['id']}", json={'done':True}).status_code == 404
+    assert client.delete(f"{url}/asks/{unasked['id']}").status_code == 404

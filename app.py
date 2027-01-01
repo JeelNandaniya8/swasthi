@@ -5060,6 +5060,8 @@ def export_data():
     meeting_rows = cur.fetchall()
     cur.execute("SELECT * FROM meeting_notes WHERE user_id = %s ORDER BY id", (user_id,))
     meeting_note_rows = cur.fetchall()
+    cur.execute("SELECT * FROM meeting_asks WHERE user_id = %s ORDER BY id", (user_id,))
+    meeting_ask_rows = cur.fetchall()
     cur.execute("SELECT * FROM check_ins WHERE user_id = %s ORDER BY created_at", (user_id,))
     check_in_rows = cur.fetchall()
     cur.execute("SELECT * FROM memories WHERE user_id = %s ORDER BY created_at", (user_id,))
@@ -5161,6 +5163,7 @@ def export_data():
         "person_talks": [clean(row) for row in person_talk_rows],
         "meetings": [clean(row) for row in meeting_rows],
         "meeting_notes": [clean(row) for row in meeting_note_rows],
+        "meeting_asks": [clean(row) for row in meeting_ask_rows],
         "check_ins": [clean(row) for row in check_in_rows],
         "memories": [clean(row) for row in memory_rows],
         "habits": [clean(row) for row in habit_rows],

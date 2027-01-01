@@ -50,6 +50,25 @@ def test_an_ordinary_life_is_left_alone(life):
     assert life.seen() == []
 
 
+def test_before_and_after_the_days_that_matter(life):
+    def meeting(title, start, repeats='once'):
+        life.write('INSERT INTO meetings(user_id,client_id,title,starts_at,minutes,repeats) VALUES(%s,gen_random_uuid(),%s,%s,30,%s)', title, start, repeats)
+    meeting('Tea with Ravi', at(6))
+    meeting('Yoga', at(5, 7), 'weekly')
+    assert life.seen() == []
+    meeting('Dr Mehta', at(6, 10))
+    (ready,) = life.seen()
+    assert (ready['kind'], ready['about'], ready['count'], ready['title']) == ('ready', 'doctor', 1, 'Dr Mehta')
+    life.write("INSERT INTO meeting_asks(meeting_id,user_id,words) SELECT id,%s,'Is the cough normal?' FROM meetings WHERE title='Dr Mehta'")
+    assert life.seen() == []
+    meeting('Lunch', at(5, 13))
+    meeting('Physics exam', at(5, 10))
+    assert [(item['kind'], item['title']) for item in life.seen()] == [('went', 'Physics exam')]
+    life.write("INSERT INTO meeting_notes(meeting_id,user_id,held_at) SELECT id,%s,starts_at FROM meetings WHERE title='Physics exam'")
+    assert [item['title'] for item in life.seen()] == ['Lunch']
+    assert [item['kind'] for item in life.seen(NOW + timedelta(days=3)) if item['kind'] == 'went'] == []
+
+
 def test_heavy_days_need_three_low_answers_in_a_row_and_end_with_a_better_one(life):
     for day in (3, 4, 5):
         life.write("INSERT INTO check_ins(user_id,mood,energy,created_at) VALUES(%s,2,2,%s)", at(day, 9))
