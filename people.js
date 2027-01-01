@@ -82,11 +82,11 @@
     if(person.due)acts.append(action('Not today',()=>answer(person,'later')));
     acts.append(...more('peopleMore',name,open,()=>{open=!open;render()},[action('Edit',()=>write(person)),action(person.paused?'Ask again':'Stop asking',()=>change(person,{paused:!person.paused})),action('Remove',()=>remove(person))]));
   }
-  const pen=$('letterWords'),number=phone=>{const plain=phone.replace(/[^\d+]/g,'').replace(/^00/,'+');return plain.startsWith('+')?plain.slice(1):/^0?[6-9]\d{9}$/.test(plain)?'91'+plain.slice(-10):''};
+  const pen=$('toldWords'),number=phone=>{const plain=phone.replace(/[^\d+]/g,'').replace(/^00/,'+');return plain.startsWith('+')?plain.slice(1):/^0?[6-9]\d{9}$/.test(plain)?'91'+plain.slice(-10):''};
   function letter(person){
     const own=born(person),texts=own?['Happy birthday, {name}! May this year bring you good health and much joy.','{name}, happy birthday! I am thinking of you today.','Happy birthday, {name}! When shall we meet?']:['{name}, I was thinking of you. How are you?','{name}, we have not talked for many days. Is everything all right?','{name}, shall we talk this evening? I want to hear your voice.'];
     let turn=0;const fill=()=>{pen.value=t(texts[turn%texts.length]).replace('{name}',person.name)},ways=$('letterWays'),link=(label,href,cls)=>{const way=el('a',t(label),cls);way.onclick=()=>{way.href=href();setTimeout(()=>$('letterSheet').close(),600)};way.href=href();way.rel='noopener';return way},said=()=>encodeURIComponent(pen.value.trim()),to=person.phone&&number(person.phone);
-    fill();$('letterTitle').textContent=t('A message for {name}').replace('{name}',person.name);ways.replaceChildren();
+    fill();$('toldTitle').textContent=t('A message for {name}').replace('{name}',person.name);ways.replaceChildren();
     if(to){const chat=link('Open WhatsApp',()=>'https://wa.me/'+to+'?text='+said(),'sky-primary');chat.target='_blank';ways.append(chat)}
     if(person.phone)ways.append(link('Text message',()=>'sms:'+person.phone.replace(/[^\d+]/g,'')+'?&body='+said(),to?'sky-secondary':'sky-primary'));
     ways.append(action(navigator.share?'Send another way':'Copy it',async()=>{const text=pen.value.trim();try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);toast(t('Copied. You can paste it in a message.'),'success')}$('letterSheet').close()}catch(error){if(error.name!=='AbortError')toast(t('This phone could not share it.'),'error')}},person.phone?'sky-link':'sky-primary'),action('Other words',()=>{turn++;fill();pen.focus()}));

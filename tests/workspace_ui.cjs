@@ -414,7 +414,7 @@ module.exports=async function reviewUI(page,width,base){
  // People are lights: far ones waited longer, names never overlap, and Swasthi never records a talk by itself.
  await page.evaluate(()=>openView('people'));await page.locator('#peopleList .light').first().waitFor();await fits('people');
  // A message is made ready, and only the person's own app can send it.
- await page.getByRole('button',{name:'Write to them'}).click();await fits('letter');const worded=await page.locator('#letterWords').inputValue();assert.match(worded,/Ba/);await page.getByRole('button',{name:'Other words'}).click();assert.notEqual(await page.locator('#letterWords').inputValue(),worded);await page.locator('#letterWords').fill('Kem cho, Ba?');
+ await page.getByRole('button',{name:'Write to them'}).click();await fits('letter');const worded=await page.locator('#toldWords').inputValue();assert.match(worded,/Ba/);await page.getByRole('button',{name:'Other words'}).click();assert.notEqual(await page.locator('#toldWords').inputValue(),worded);await page.locator('#toldWords').fill('Kem cho, Ba?');
  assert.equal(await page.getByRole('link',{name:'Open WhatsApp'}).evaluate(link=>{link.addEventListener('click',event=>event.preventDefault());link.click();return link.href}),'https://wa.me/919800000000?text=Kem%20cho%2C%20Ba%3F');await page.locator('#letterSheet').waitFor({state:'hidden'});
  assert.equal(await page.locator('#peopleTitle').textContent(),'Hear Ba’s voice today?');assert.match(await page.locator('#peopleAsk').textContent(),/^If you want a beginning, ask: .+\?$/);
  assert.equal(await page.locator('#peopleActs a').getAttribute('href'),'tel:+919800000000');
