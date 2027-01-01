@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),{parse,ready,spoken,treeFor,asks}=require('../capture.js');
+const assert=require('node:assert/strict'),{parse,ready,spoken,treeFor,asks,toward}=require('../capture.js');
 const now='2027-01-05T10:00'; // Tuesday
 const check=(text,want)=>{const got=parse(text,now);for(const [key,value] of Object.entries(want))assert.deepEqual(got[key],value,`${text}: ${key} is ${JSON.stringify(got[key])}`)};
 // A night in one line. 2027-01-05 is today, 10:00.
@@ -7,6 +7,11 @@ for(const text of ['wake me up at 6','meeting 11 to 6','sleep early','suit 11 to
 // A question about something kept is looked for. A plan or a place to go is not.
 for(const text of ['Where did I keep the passport?','where is the gas card','passport kya che','passport kyaa mukyo','passport kahan hai','પાસપોર્ટ ક્યાં છે?','પાસપોર્ટ ક્યાં મૂક્યો','पासपोर्ट कहाँ है','चाबी कहां रखी','what did the doctor say'])assert.ok(asks(text),text);
 for(const text of ['Doctor tomorrow at 5','ask where to pay fees','passport blue file ma mukyo','kya baat hai','aaj kya karna hai','buy milk','when Ba comes, make tea'])assert.ok(!asks(text),text);
+for(const text of ['light bill kyare bharvanu che?','Ba no birthday kyare che?','Riya ne ketla aapvana che','how much do I owe Riya','what is my blood group','doctor e shu kahyu hatu?','exam kab hai','बिल कब भरना है','ડૉક્ટર ક્યારે છે?','मेरा ब्लड ग्रुप क्या है'])assert.ok(asks(text),text);
+for(const text of ['Ravi ne puchvu kyare avse','ask when the fees are due','ડૉક્ટરને પૂછવું કેટલા દિવસ દવા'])assert.ok(!asks(text),text);
+// A question about a whole day opens that day, and one about spending opens Money.
+for(const [text,day] of [['aaje shu che?','2027-01-05'],['what do I have tomorrow','2027-01-06'],["what's on friday",'2027-01-08'],['somvare shu che','2027-01-11'],['कल क्या है','2027-01-06'],['aaj kya karna hai','2027-01-05']])assert.deepEqual(toward(text,now),{day},text);
+assert.deepEqual(toward('aa mahine ketla kharchya',now),{view:'money'});for(const text of ['what is the plan','aaje shu banavu dinner ma','kal kya lana hai bazaar se','what is my blood group'])assert.equal(toward(text,now),null,text);
 // Money put aside grows a tree. Shopping, rent to pay and a promise for tomorrow stay what they were.
 for(const [text,name,amount] of [['put 500 aside for the laptop','laptop','500'],['I saved ₹1,200 for my laptop today.','laptop','1200'],['laptop mate 500 bachavya','laptop','500'],['aaje laptop mate 500 rupiya baju par mukya','laptop','500'],['500 bachavya laptop mate','laptop','500'],['laptop ke liye 500 bachaye','laptop','500'],['લેપટોપ માટે ૫૦૦ રૂપિયા બચાવ્યા','લેપટોપ','500'],['मेरे लैपटॉप के लिए 500 अलग रखे','लैपटॉप','500'],['Goa trip mate ₹750.50 alag rakhya','Goa trip','750.50']])check(text,{kind:'dream',aside:{name,amount},amount});
 for(const text of ['keep 500 for the milkman','buy a bag for the laptop 500','save 500 for the laptop tomorrow','remind me to put 500 aside for the laptop','Ravi ne 500 udhar aapya','pay rent 500 on 10 January'])check(text,{aside:null});

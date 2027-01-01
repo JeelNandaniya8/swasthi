@@ -22,13 +22,14 @@
     window[tool]?.[act](item.kind==='key'?item.title:item.kind==='moment'?{id:item.id,words:item.title,day:item.excerpt}:item.id);
   }
   // Where each kind lives, and how that page opens one of them.
-  const PLACES={task:['tasks'],story:['stories','SaathiStories','show'],moment:['moments','SaathiMoments','show'],thing:['home','SaathiHome','show'],key:['keys','SaathiKeys','show'],bill:['bills','SaathiBills','show'],reminder:['reminders'],meeting:['meetings','SaathiMeetings','show'],person:['people','SaathiPeople','show'],debt:['debts','SaathiDebts','show'],dream:['dreams','SaathiDreams','show'],journal:['journal','SaathiJournal','show']};
-  const KIND={conversation:'Conversation',note:'Note',task:'Task',moment:'Good moments',story:'Stories',thing:'Home',key:'Keys for home',bill:'Bill',reminder:'Reminder',meeting:'Meeting',person:'Your people',debt:'Lent and borrowed',dream:'Dreams',journal:'Journal'};
+  const PLACES={task:['tasks'],story:['stories','SaathiStories','show'],moment:['moments','SaathiMoments','show'],thing:['home','SaathiHome','show'],key:['keys','SaathiKeys','show'],bill:['bills','SaathiBills','show'],reminder:['reminders'],meeting:['meetings','SaathiMeetings','show'],person:['people','SaathiPeople','show'],health:['body'],exam:['study'],debt:['debts','SaathiDebts','show'],dream:['dreams','SaathiDreams','show'],journal:['journal','SaathiJournal','show']};
+  const KIND={conversation:'Conversation',note:'Note',task:'Task',moment:'Good moments',story:'Stories',thing:'Home',key:'Keys for home',bill:'Bill',reminder:'Reminder',meeting:'Meeting',person:'Your people',health:'Health',exam:'Exam',debt:'Lent and borrowed',dream:'Dreams',journal:'Journal'};
   const KEY={call:'Who to call first',papers:'Where the papers are',bank:'Bank and savings',cover:'Insurance and pension',owed:'What is owed',runs:'What runs by itself',accounts:'Photos and accounts',letter:'Words for them'};
   /** One line that often answers the question by itself: where it is kept, how much, and when. */
   function found(item){
     const say=(at,options,zone)=>window.SaathiClock.say(at,options,zone),date=value=>say(value,{day:'numeric',month:'long',year:'numeric'},'UTC'),parts=[];
     if(item.kind==='moment')return date(item.excerpt);
+    if(item.kind==='person')return item.excerpt?t('Birthday')+': '+say('2024-'+item.excerpt,{day:'numeric',month:'long'},'UTC'):'';
     if(item.kind==='thing'&&item.excerpt)parts.push(t('Kept: {place}').replace('{place}',item.excerpt));
     if(item.amount)parts.push(new Intl.NumberFormat((document.documentElement.lang||'en')+'-IN',{style:'currency',currency:'INR',minimumFractionDigits:Number(item.amount)%1?2:0}).format(item.amount));
     if(item.at)parts.push(item.at.length>10?say(item.at,{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}):date(item.at));
@@ -51,7 +52,7 @@
       controller=new AbortController();message.textContent=t('Searching…');
       try{const data=await state.api('/api/workspace/search?q='+encodeURIComponent(query),{signal:controller.signal});if(turn!==sequence||!d.open)return;
         message.textContent=data.items.length?t('Results from your account.'):t('No matching items.');
-        for(const item of data.items){const entry=node('button',null,'hub-result');entry.type='button';entry.append(node('small',t(KIND[item.kind])),node('strong',item.kind==='key'?t(KEY[item.title]):item.title),node('span',found(item)));entry.onclick=()=>{d.close();openItem(item).catch(error=>state.notify(t(error.message),'error'))};list.append(entry)}
+        for(const item of data.items){const entry=node('button',null,'hub-result');entry.type='button';entry.append(node('small',t(KIND[item.kind])),node('strong',item.kind==='key'?t(KEY[item.title]):item.kind==='health'?t(window.SaathiSky?.health.names[item.title]||item.title):item.title),node('span',found(item)));entry.onclick=()=>{d.close();openItem(item).catch(error=>state.notify(t(error.message),'error'))};list.append(entry)}
       }catch(error){if(error.name!=='AbortError'&&turn===sequence)showError(message,error)}
     }
     input.oninput=()=>{clearTimeout(timeout);controller?.abort();sequence++;timeout=setTimeout(run,250)};

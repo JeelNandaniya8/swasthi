@@ -30,10 +30,55 @@ def focus_elapsed(row, now):
 ASKING = frozenset("""where what when which who how is are was the my our did do does i kept keep put find me mine say said called
     kahyu kidhu kya kyaa kyan che chhe hatu hati rakhyu rakhyo rakhya rakhi mukyu mukyo mukya muki maro mari maru mara kyare ketla
     kaha kahan kidhar kab hai hain rakha rakhe mera meri mere ne ko no ni nu na
+    next last much many owe owes have has on of to for it do due there latest long ago shu su kevu ketlu ketlo ketli kitna kitne kitni baki pase thi
+    bharvanu bharvani bharvana bharna aapvana aapvanu apvana levana levanu dena dene lena lene thay thashe aavse avse avyo aavyo karvanu java janu
+    કેટલા કેટલું કેટલો કેટલી બાકી પાસે પાસેથી થી ભરવાનું ભરવાની ભરવાના આપવાના આપવાનું લેવાના થાય થશે આવશે આવ્યો છેલ્લું છેલ્લી
+    कितना कितने कितनी बाकी पास भरना भरनी देने देना लेने लेना होगा आएगा आया आख़िरी आखिरी
     ક્યાં ક્યારે શું છે રાખ્યું રાખ્યો રાખી રાખ્યા મૂક્યું મૂક્યો મૂકી મૂક્યા મુક્યું મારો મારી મારું મારા કહ્યું કીધું
     कहाँ कहां कहा कब क्या है हैं रखा रखी रखे मेरा मेरी मेरे ने को का के की से""".split())
-ENDING = re.compile('(?<=..)(?:ને|નો|ની|નું|નાં|ના|એ)$')
+# What people call the things that are kept without a title: a birthday, a blood group, a reading.
+BIRTHDAY = "CASE WHEN birthday IS NULL THEN '' ELSE 'birthday birth day janmdivas janamdivas janmadivas janmdin janamdin જન્મદિવસ जन्मदिन' END"
+HEALTH = """CASE kind WHEN 'blood' THEN 'blood group બ્લડ ગ્રુપ લોહી ब्लड ग्रुप खून' WHEN 'allergies' THEN 'allergy allergies allergic એલર્જી एलर्जी'
+    WHEN 'conditions' THEN 'illness condition conditions bimari disease બીમારી बीमारी' WHEN 'medicines' THEN 'medicine medicines dava dawa davai tablet દવા દવાઓ दवा दवाई'
+    WHEN 'pressure' THEN 'bp b.p blood pressure reading બીપી બ્લડ પ્રેશર बीपी ब्लड प्रेशर' WHEN 'sugar' THEN 'sugar diabetes glucose reading સુગર શુગર शुगर'
+    WHEN 'weight' THEN 'weight vajan reading વજન वज़न वजन' WHEN 'temperature' THEN 'fever temperature tav bukhar reading તાવ बुखार' WHEN 'oxygen' THEN 'oxygen spo2 reading ઓક્સિજન ऑक्सीजन' END"""
+# A weekly meeting is shown on the day it comes next, not on the day it first began.
+COMES = "CASE WHEN repeats='weekly' AND starts_at<NOW() THEN starts_at+INTERVAL '7 days'*CEIL(EXTRACT(EPOCH FROM NOW()-starts_at)/604800) ELSE starts_at END"
+WHEN = re.compile(r"(?:^|\s)(?:when|next|kyare|kyaare|kab|ક્યારે|कब)(?=\W|$)", re.I)
+ENDING = re.compile('(?:(?<=.)[\'’]s|(?<=..)(?:ને|નો|ની|નું|નાં|ના|એ))$')
 SEARCH_LIMIT = 24
+
+
+# One thing has many names at home. Whoever asks for the light bill finds the one saved as Electricity, in any of the three languages.
+NAMES = [group.split(',') for group in '''electricity,electric,light,lite,vijli,vijali,bijli,વીજળી,લાઇટ,લાઈટ,इलेक्ट्रिसिटी,बिजली,लाइट
+bill,bills,બિલ,बिल
+rent,bhadu,kiraya,ભાડું,ભાડુ,किराया
+water,pani,paani,પાણી,पानी
+fee,fees,ફી,फीस
+mobile,phone,recharge,મોબાઇલ,મોબાઈલ,ફોન,રિચાર્જ,मोबाइल,फ़ोन,फोन,रिचार्ज
+internet,wifi,wi-fi,broadband,ઇન્ટરનેટ,વાઇફાઇ,इंटरनेट,वाईफाई
+insurance,vimo,bima,policy,વીમો,બીમા,बीमा
+loan,emi,hapto,લોન,હપ્તો,लोन,किस्त
+doctor,dr,daktar,ડૉક્ટર,ડોક્ટર,ડોકટર,डॉक्टर,डाक्टर
+medicine,medicines,dava,dawa,davai,દવા,દવાઓ,दवा,दवाई
+exam,exams,test,pariksha,પરીક્ષા,परीक्षा
+birthday,janmdivas,janamdivas,janmadivas,janmdin,janamdin,જન્મદિવસ,जन्मदिन
+key,keys,chavi,chaavi,chabi,ચાવી,चाबी
+mom,mother,mummy,mammi,maa,મમ્મી,मम्मी,माँ
+dad,father,papa,pappa,પપ્પા,पापा
+ba,બા,बा
+dadi,દાદી,दादी
+nani,નાની,नानी
+dada,દાદા,दादा
+school,nishal,શાળા,સ્કૂલ,સ્કુલ,स्कूल'''.splitlines()]
+
+
+def other_names(word):
+    """A pattern for whatever else people call the same thing, as whole words, so that "fee" is not found in "coffee"."""
+    same = next((group for group in NAMES if word.lower() in group), [])
+    # Gujarati and Hindi join endings to a name, so only its beginning is held to.
+    names = [name + r'(?![[:alnum:]])' if name.isascii() else name for name in same if name != word.lower() and (name.isascii() or len(name) > 2)]
+    return '(^|[^[:alnum:]])(' + '|'.join(names) + ')' if names else '^$.'
 
 
 def search_pattern(value):
@@ -57,12 +102,14 @@ SOURCES = (
     ('task', 'tasks', 'id', 'title', 'details', 'details', 'NULL', 'NULL', 'TRUE'),
     ('thing', 'home_things', 'id', 'title', 'place', 'place', 'next_on::text', 'NULL', 'TRUE'),
     ('key', 'home_keys', '0', 'kind', "''", 'words', 'NULL', 'NULL', 'TRUE'),
-    ('bill', 'bills', 'id', 'title', "''", "''", 'due_date::text', 'amount::text', 'active'),
+    ('bill', 'bills', 'id', 'title', "'bill'", "''", 'due_date::text', 'amount::text', 'active'),
     ('reminder', 'reminders', 'id', 'title', 'note', 'note', 'next_run_at', 'NULL', "active AND kind='general'"),
-    ('meeting', 'meetings', 'id', 'title', 'place', 'place', 'starts_at', 'NULL', 'TRUE'),
-    ('person', 'people', 'id', 'name', "''", "''", 'NULL', 'NULL', 'TRUE'),
+    ('meeting', 'meetings', 'id', 'title', 'place', 'place', COMES, 'NULL', 'TRUE'),
+    ('person', 'people', 'id', 'name', BIRTHDAY, "COALESCE(birthday,'')::text", 'NULL', 'NULL', 'TRUE'),
     ('debt', 'debts', 'id', 'name', 'note', 'note', 'since::text', '(amount-returned)::text', 'closed IS NULL'),
     ('dream', 'dreams', 'id', 'name', "''", "''", 'NULL', 'amount::text', 'TRUE'),
+    ('health', 'body_facts', '0', 'kind', "CONCAT_WS(' ',value," + HEALTH + ')', 'value::text', 'NULL', 'NULL', 'TRUE'),
+    ('exam', 'exam_plans', 'id', 'title', "'exam'", "''", 'exam_date::text', 'NULL', 'exam_date>=CURRENT_DATE'),
     ('journal', 'journal_entries', 'id', 'title', 'content', 'content', 'entry_date::text', 'NULL', 'TRUE'),
     ('moment', 'moments', 'id', 'words', "''", 'day::text', 'NULL', 'NULL', 'TRUE'),
 )
@@ -70,8 +117,8 @@ SOURCES = (
 
 def search_query(uid, words):
     """One question to the database, whatever the number of places. Table and column names come only from SOURCES."""
-    patterns, parts, values = [search_pattern(word) for word in words], [], []
-    every = lambda text: ' AND '.join(f'{text} ILIKE %s' for _ in patterns)
+    patterns, parts, values = [pattern for word in words for pattern in (search_pattern(word), other_names(word))], [], []
+    every = lambda text: ' AND '.join([f'({text} ILIKE %s OR {text} ~* %s)'] * len(words))
     # The line starts a little before the word that was asked for.
     near = lambda text: f"CASE WHEN POSITION(LOWER(%s) IN LOWER({text}))>41 THEN '…'||REGEXP_REPLACE(SUBSTRING({text} FROM POSITION(LOWER(%s) IN LOWER({text}))-40 FOR 160),'^\\S*\\s+','') ELSE LEFT({text},160) END"
     parts.append(f"""(SELECT 'conversation' AS kind,c.id,c.title,COALESCE((SELECT {near('m.content')} FROM messages m WHERE m.conversation_id=c.id
@@ -82,17 +129,21 @@ def search_query(uid, words):
     for kind, table, number, title, more, line, at, amount, still in SOURCES:
         text = f"CONCAT_WS(' ',{title},{more})" if kind != 'key' else 'words'
         shown = line if line.endswith('::text') or line == "''" else near(line)
-        when = f"TO_CHAR({at} AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')" if at.endswith('_at') else at + '::text'
-        changed = {'reminders': 'created_at'}.get(table, 'updated_at')
+        when = f"TO_CHAR({at} AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')" if '_at' in at else at + '::text'
+        changed = {'reminders': 'created_at', 'exam_plans': 'created_at'}.get(table, 'updated_at')
         parts.append(f"(SELECT '{kind}',{number},{title},{shown},{when},{amount}::text,{changed},{every(title)} AS named FROM {table} WHERE user_id=%s AND {still} AND {every(text)} ORDER BY named DESC,{changed} DESC LIMIT 6)")
         values += [*([words[0]] * 2 if shown != line else []), *patterns, uid, *patterns]
     told = "CONCAT_WS(' ',p.name,s.who,s.question,s.words)"
     parts.append(f"(SELECT 'story',s.id,COALESCE(p.name,s.who),{near('s.words')},NULL,NULL,s.updated_at,FALSE FROM stories s LEFT JOIN people p ON p.id=s.person_id WHERE s.user_id=%s AND {every(told)} ORDER BY s.id DESC LIMIT 6)")
     values += [words[0], words[0], uid, *patterns]
+    # Only the newest reading of each kind: the older ones stand on Health.
+    parts.append(f"""(SELECT 'health',0,kind,TRIM_SCALE(value)::text||COALESCE('/'||TRIM_SCALE(second)::text,''),TO_CHAR(taken_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"'),NULL,taken_at,FALSE
+        FROM (SELECT DISTINCT ON (kind) * FROM body_readings WHERE user_id=%s ORDER BY kind,taken_at DESC,id DESC) newest WHERE {every(HEALTH)})""")
+    values += [uid, *patterns]
     # What was decided in a meeting that is over.
     said = "CONCAT_WS('. ',n.note,n.next_step)"
-    parts.append(f"(SELECT 'meeting',n.meeting_id,m.title,{near(said)},TO_CHAR(n.held_at AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"'),NULL,n.held_at,FALSE FROM meeting_notes n JOIN meetings m ON m.id=n.meeting_id WHERE m.user_id=%s AND {every("CONCAT_WS(' ',m.title," + said + ')')} AND {said} ILIKE ANY(%s) ORDER BY n.held_at DESC LIMIT 6)")
-    values += [words[0], words[0], uid, *patterns, patterns]
+    parts.append(f"(SELECT 'meeting',n.meeting_id,m.title,{near(said)},TO_CHAR(n.held_at AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"'),NULL,n.held_at,FALSE FROM meeting_notes n JOIN meetings m ON m.id=n.meeting_id WHERE m.user_id=%s AND {every("CONCAT_WS(' ',m.title," + said + ')')} AND ({every(said).replace(' AND ', ' OR ')}) ORDER BY n.held_at DESC LIMIT 6)")
+    values += [words[0], words[0], uid, *patterns, *patterns]
     return f"SELECT * FROM ({' UNION ALL '.join(parts)}) found ORDER BY named DESC,updated_at DESC LIMIT {SEARCH_LIMIT}", values
 
 
@@ -128,6 +179,10 @@ def register(app, b):
         with db() as (_, cur):
             cur.execute(query, values)
             items = [{key: value.isoformat() if key == 'updated_at' else value for key, value in row.items() if key != 'named'} for row in cur.fetchall()]
+        # Asked when, so what is still to come stands first, the nearest at the top.
+        if WHEN.search(request.args['q']):
+            today = datetime.now(timezone.utc).date().isoformat()
+            items.sort(key=lambda item: item['at'] if (item['at'] or '') >= today else '~')
         return jsonify(items=items)
 
     @app.get('/api/workspace/today')
