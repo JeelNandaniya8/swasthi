@@ -72,7 +72,7 @@
     lights($('dreamsList'),spots,key=>pick(Number(key)));
   }
   function list(){
-    const rows=(items,label,line)=>{if(!items.length)return [];const box=el('section'),all=el('ul');box.append(el('h3',t(label)),all);for(const item of items){const entry=el('li'),row=el('button',null,'sky-row');row.type='button';row.append(own(el('b',item.name)),own(el('span',line(item))));row.onclick=()=>pick(item.id);entry.append(row);all.append(entry)}return [box]};
+    const rows=(items,label,line)=>{if(!items.length)return [];const box=el('section'),all=el('ul');box.append(el('h2',t(label)),all);for(const item of items){const entry=el('li'),row=el('button',null,'sky-row');row.type='button';row.append(own(el('b',item.name)),own(el('span',line(item))));row.onclick=()=>pick(item.id);entry.append(row);all.append(entry)}return [box]};
     const parts=[...rows(growing(),'Growing',item=>fill('{saved} of {amount}',{saved:money(item.saved),amount:money(item.amount)})),...rows(data.dreams.filter(item=>item.came_true).reverse(),'Came true',item=>money(item.amount)+', '+day(item.came_true))];
     $('dreamsRows').replaceChildren(...parts);$('dreamsBelow').hidden=!parts.length;
   }

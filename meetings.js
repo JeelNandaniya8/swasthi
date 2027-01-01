@@ -79,7 +79,7 @@
     own(line).textContent=[day(item.starts_at),length(item.minutes),item.repeats==='weekly'&&repeat('weekly'),url?url.hostname:item.place].filter(Boolean).join(', ');
     const clash=data.meetings.find(other=>other!==item&&Date.parse(other.starts_at)<ends(item)&&Date.parse(item.starts_at)<ends(other));if(clash)say(clashLine,'At the same time as {title}',{title:clash.title});
     if(url){const join=el('a',t('Join'),'sky-primary');join.href=url.href;join.target='_blank';join.rel='noopener noreferrer';join.setAttribute('aria-label',t('Join')+': '+item.title);acts.append(join)}
-    const waiting=data.past.find(past=>past.open);if(waiting){const ask=action('Note down',()=>{writing=key(waiting);render();$('meetingsNote').querySelector('textarea').focus()},'sky-secondary');ask.append(own(el('span',waiting.title)));acts.append(ask)}
+    const waiting=data.past.find(past=>past.open);if(waiting){const ask=action('Note down',()=>{writing=key(waiting);render();$('meetingsNote').querySelector('textarea').focus()},'sky-secondary');window.SaathiSky.say(ask,'Note down {title}',{title:waiting.title});acts.append(ask)}
     slot.append(askList(item));
     acts.append(...more('meetingsMore',item.title,open,()=>{open=!open;render()},[action('Edit',()=>write(item)),action('Delete',()=>remove(item))]));
   }

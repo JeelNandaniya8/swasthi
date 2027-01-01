@@ -46,7 +46,7 @@
     const things=of(chosen),seen=sky(chosen),title=$('monthTitle'),line=$('monthSay'),acts=$('monthActs');acts.replaceChildren();
     own(title).textContent=say(chosen,{weekday:'long',day:'numeric',month:'long'});
     own(line).textContent=[seen.name&&t(seen.name)+'.',things.length?'':t(chosen<data.today?'Nothing is left here.':'Nothing is waiting. The day is yours.')].filter(Boolean).join(' ');line.hidden=!line.textContent;
-    const rows=(open||things.length<7?things:things.slice(0,5)).map(item=>{const row=el('button',null,'month-row');row.type='button';row.append(own(el('span',item.time?clock(item.time):t(WORDS[item.kind]))),own(el('b',item.title)));row.setAttribute('aria-label',[item.time&&clock(item.time),item.title,t(WORDS[item.kind])].filter(Boolean).join(', '));row.setAttribute('data-user-content','');row.onclick=()=>openView(item.view);return row});
+    const rows=(open||things.length<7?things:things.slice(0,5)).map(item=>{const row=el('button',null,'month-row');row.type='button';row.append(own(el('span',item.time?clock(item.time):t(WORDS[item.kind]))),own(el('b',item.title)));row.setAttribute('aria-label',[item.time&&clock(item.time),!item.time&&t(WORDS[item.kind]),item.title,item.time&&t(WORDS[item.kind])].filter(Boolean).join(', '));row.setAttribute('data-user-content','');row.onclick=()=>openView(item.view);return row});
     if(rows.length<things.length)rows.push(action(t('And {count} more').replace('{count}',things.length-rows.length),()=>{open=true;words()}));
     $('monthList').replaceChildren(...rows);
     if(chosen>=data.today)acts.append(action('Add to this day',()=>write(),things.length?'sky-secondary':'sky-primary'));

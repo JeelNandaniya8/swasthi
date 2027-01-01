@@ -81,7 +81,7 @@
     river.innerHTML=`<path class="far-bank" d="M-1600 ${far+12}${edge(far-26,9,.4)} L${width+1600} ${far+12} Z"/><path class="water" d="M-1600 ${height+200}${edge(far+2,1.5,0)} L${width+1600} ${height+200} Z"/>${ripples}${homes}<path class="near-bank" d="M-1600 ${height+300}${edge(near+18,8,2)} L${width+1600} ${height+300} Z"/>${data.debts.length?'':`<g class="hint-of" transform="translate(${width/2} ${(far+near)/2})"><path d="M-34 0 H34 L22 18 H-22 Z"/><path d="M0 0 V-12 M-5 -18 a5 6 0 1 0 10 0 a5 6 0 1 0 -10 0"/></g>`}`;
   }
   function list(){
-    const rows=(items,label)=>{if(!items.length)return [];const part=el('section'),all=el('ul');part.append(el('h3',t(label)),all);for(const item of items){const line=el('li'),row=el('button',null,'sky-row');row.type='button';row.append(own(el('b',item.name)),own(el('span',[money(item.closed?item.amount:left(item)),item.note].filter(Boolean).join(', '))));row.onclick=()=>pick(item.id);line.append(row);all.append(line)}return [part]};
+    const rows=(items,label)=>{if(!items.length)return [];const part=el('section'),all=el('ul');part.append(el('h2',t(label)),all);for(const item of items){const line=el('li'),row=el('button',null,'sky-row');row.type='button';row.append(own(el('b',item.name)),own(el('span',[money(item.closed?item.amount:left(item)),item.note].filter(Boolean).join(', '))));row.onclick=()=>pick(item.id);line.append(row);all.append(line)}return [part]};
     const parts=[...rows(live().filter(item=>item.way==='lent'),'With others'),...rows(live().filter(item=>item.way==='took'),'With you, for others'),...rows(data.debts.filter(item=>item.closed).reverse(),'Settled')];
     $('debtsRows').replaceChildren(...parts);$('debtsBelow').hidden=!parts.length;
   }
