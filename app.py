@@ -1656,6 +1656,8 @@ def me():
         "payment_enabled": billing.configuration()["enabled"],
         "payment_test_mode": billing.configuration()["test"],
         "plan_prices": PLAN_PRICES,
+        # A door that leads nowhere on this server is not shown.
+        "tools": {"medication": care_routines.enabled(), "classroom": bool(classroom_integration.configuration())},
         "chat_modes": [
             {
                 "id": mode_id,
