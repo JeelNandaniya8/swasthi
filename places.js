@@ -76,14 +76,26 @@
   const plain=rule=>new RegExp(rule.source.normalize('NFD').replace(/\u093c/g,'').normalize('NFC'),'u');
   for(const list of [SET,ACCOUNT])for(const one of list)one[0]=plain(one[0]);const WAYS=[FIRST,LAST,WHERE].map(plain),GEAR=plain(SETTINGS);
 
+  // A lamp for work: "25 minute padhvu che", "timer 10 minute", "focus karvu che".
+  const WORK='(?:padhvu|padhva besvu|bhanvu|bhanva besvu|vanchvu|study|focus|dhyan|revision karvu|kaam karvu|kam karvu|padhna|padhai karni|padhai|kaam karna|ભણવું|વાંચવું|કામ કરવું|ધ્યાન|पढ़ना|पढ़ाई|काम करना|ध्यान)',LONG='(\\d{1,3}|ek|adho|aadha|aadho|dodh|be|do|one|half an?|two|એક|અડધો|બે|एक|आधा|दो) ?(minutes?|mins?|min|minit|minat|kalak|kallak|ghant[ae]|hours?|hr|મિનિટ|કલાક|मिनट|घंटा|घंटे)',NUM={ek:1,one:1,'એક':1,'एक':1,be:2,do:2,two:2,'બે':2,'दो':2,adho:.5,aadha:.5,aadho:.5,'half a':.5,'half an':.5,'અડધો':.5,'आधा':.5,dodh:1.5};
+  const LAMP=[new RegExp('^(?:(?:mare|mane|hu|i want to|let me|mujhe|મારે|मुझे|have|now|abhi|હવે|अब) )*(?:'+LONG+' (?:mate |sudhi |tak |ke liye |for |માટે |तक )?'+WORK+'|'+WORK+' (?:for )?'+LONG+')(?: (?:karvu|karna|karvi|karni|che|chhe|hai|karo|કરવું|છે|करना|है))*$','u'),new RegExp('^(?:start |set |put )?(?:a |an |ek )?'+LONG+' (?:no |nu |ka |નું |નો |का )?(?:timer|focus timer|ટાઇમર|टाइमर)(?: (?:muko|mukjo|karo|chalu karo|lagao|lagavo|set karo|મૂકો|ચાલુ કરો|लगाओ))?$|^(?:start |set )?(?:a )?(?:timer|focus timer|ટાઇમર|टाइमर) (?:for |of )?'+LONG+'(?: (?:no|nu|ka|muko|karo|chalu karo|lagao|lagavo|મૂકો|लगाओ))*$','u')].map(plain),
+    JUST=plain(/^(?:(?:mare|mane|mujhe|i want to|have|મારે|मुझे) )*(?:focus(?: (?:karvu|karna|mode|session|time))?|dhyan thi (?:padhvu|bhanvu|kaam karvu))(?: (?:che|hai|start|chalu karo|karo|shuru karo|છે|है))*$|^(?:start|begin) (?:a )?(?:focus|study|timer)(?: session| mode)?$|^timer (?:chalu karo|muko|lagao|start)?$/u);
+  function lamp(text){
+    for(const rule of LAMP){const hit=rule.exec(text);if(!hit)continue;const [count,unit]=hit.slice(1).filter(Boolean),minutes=Math.round((NUM[count]??Number(count))*(/^(?:k|g|h|ક|घ)/u.test(unit)?60:1));return minutes>=1&&minutes<=120?{do:'focus',minutes}:null}
+    return JUST.test(text)?{do:'focus',minutes:25}:null;
+  }
+  // Something to be explained belongs in the conversation. Writing and solving are left alone: they may be homework to do.
+  const TEACH=[/^(?:please |swasthi )*(?:mane|mujhe|muje|mne|મને|मुझे) (?:samja+v(?:o|jo|i de|i do)?|samjha(?:o|iye|do| do)?|સમજાવ(?:ો|જો)?|समझाओ|समझा दो) .{2,120}$/u,/^(?:please |swasthi )*(?:(?:explain|teach me(?: about)?|tell me about|what is the (?:meaning|formula|definition|theory|law|difference)(?: of| for| between)?|meaning of|difference between|define|how does|how do|who (?:invented|discovered|wrote|founded|was)) .{2,120})$/u,/^(?:please |swasthi |mane |mujhe |મને |मुझे )*.{2,120} (?:samja+v(?:o|jo|sho|i de|i do)?|samjha(?:o|iye|do| do| de|na)?|સમજાવ(?:ો|જો|શો)?|समझाओ|समझा दो|समझाइए)(?: (?:ne|na|please|ને))?$/u,/^(?:mane |mujhe |મને |मुझे )?.{2,120} (?:vishe|vise|ke bare me|ke baare me|ke baare mein|વિશે|के बारे में) (?:kaho|kahe|kahejo|janavo|batavo|batao|bataiye|કહો|જણાવો|બતાવો|बताओ|बताइए)$/u,/^.{2,120} (?:arth|matlab|niyam|formula|sutra|meaning|vyakhya|definition|paribhasha|difference|tafavat|antar|fark|અર્થ|મતલબ|નિયમ|સૂત્ર|વ્યાખ્યા|તફાવત|अर्थ|मतलब|नियम|सूत्र|परिभाषा|अंतर) (?:shu|su|shun|kya|શું|क्या)(?: (?:che|chhe|hai|thay|hota hai|છે|થાય|है|होता है))?$/u,/^.{2,80} etle shu(?: (?:che|thay))?$|^.{2,80} એટલે શું(?: (?:છે|થાય))?$/u,/^.{2,120} (?:kevi rite|kai rite|kaise|કેવી રીતે|કઈ રીતે|कैसे) (?:kam kare|kaam kare|kaam karta|kaam karti|thay|bane|chale|banta|banti|hota|hoti|chalta|chalti|કામ કરે|થાય|બને|ચાલે|काम करता|काम करती|होता|होती|बनता|बनती|चलता|चलती)(?: (?:che|hai|છે|है))?$/u].map(plain),
+    OWN=plain(/(?:^| )(?:my|mine|maru|maro|mari|mara|mera|meri|mere|swasthi|મારું|મારો|મારી|મારા|मेरा|मेरी|मेरे|ravi|kaka|(?:ne|ko) samj\p{L}*|ને સમજ[\p{L}\p{M}]*|को समझ[\p{L}\p{M}]*)(?= |$)|^(?:mane|mujhe) (?:koi|kon)/u);
+
   /** "Bills kholo" is {view:'bills'}, "akshar mota karo" is {set:'large',to:true}. Null for anything else. */
   function said(raw){
-    const text=clean(raw);if(!text||text.length>70)return null;
+    const text=clean(raw);if(!text||text.length>160)return null;
     for(const [rule,set,to] of SET)if(rule.test(text))return {set,to};
     for(const [rule,part] of ACCOUNT)if(rule.test(text))return {view:'account',name:'Account',...(part?{part}:{})};
     if(GEAR.test(text))return {view:'account',name:'Account'};
     for(const rule of WAYS){const found=rule.exec(text);if(!found)continue;const word=found[1].replace(/^(?:the|my) /,''),view=BY.get(word)||BY.get(word.replace(/ (?:nu|no|ni|na|ka|ki|ke|નું|નો|ની|ના|का|की|के)$/u,''));if(view)return {view,name:PLACES[view][0],...(PART[word]?{part:PART[word]}:{})}}
-    return null;
+    return lamp(text)||(TEACH.some(rule=>rule.test(text))&&!OWN.test(text.replace(/^(?:mane|mujhe|muje|mne|મને|मुझे) /u,''))?{do:'talk',words:String(raw).trim()}:null);
   }
   /** What is typed in the menu. Names come first, then the other words for a place. */
   function find(raw,label=view=>PLACES[view][0]){
@@ -106,6 +118,8 @@
   const DONE={large:{true:'The letters are larger now.',false:'The letters are their usual size.'},theme:{dark:'It is dark now.',light:'It is light now.'},simple:{true:'One thing at a time now.',false:'Everything is in sight again.'}};
   /** Does what was asked: a place is opened, a choice is changed. options: {api, notify}. */
   async function go(way,options){
+    if(way.do==='talk'){try{sessionStorage.setItem('swasthi-ask',way.words)}catch(_){}location.href='/chat';return}
+    if(way.do==='focus')return window.SaathiHub.focus(null,way.minutes);
     if(way.set==='language'){const picker=$('languageSelect');if(picker){if(picker.value!==way.to){picker.value=way.to;picker.dispatchEvent(new Event('change',{bubbles:true}))}return}await options.api('/api/preferences',{method:'PATCH',body:JSON.stringify({language:way.to})});location.reload();return}
     if(way.set){({large:window.SaathiTextSize,theme:window.SaathiTheme,simple:window.SaathiSimpleView})[way.set]?.apply(way.to);options.notify(t(DONE[way.set][way.to]),'success');if(way.set==='simple')scrollTo(0,0);return}
     if(!window.openView){location.href='/dashboard#'+way.view;return}

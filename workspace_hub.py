@@ -327,7 +327,7 @@ def register(app, b):
             if request.method == 'POST':
                 client_id = str(UUID(str(data.get('client_id', ''))))
                 minutes, task = data.get('minutes'), data.get('task_id')
-                if type(minutes) is not int or minutes not in (25, 50) or (task is not None and type(task) is not int):
+                if type(minutes) is not int or not 1 <= minutes <= 120 or (task is not None and type(task) is not int):
                     raise ValueError()
                 cur.execute('SELECT * FROM focus_sessions WHERE user_id=%s AND client_id=%s', (uid, client_id))
                 existing = cur.fetchone()

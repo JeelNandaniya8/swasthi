@@ -104,6 +104,8 @@ def test_focus_retries_versions_expiry_exports_and_task_ownership(db_app):
     payload = {'minutes':25,'client_id':str(uuid.uuid4()),'task_id':task['id']}
     switch(client,2)
     assert client.post('/api/focus',json=payload).status_code == 404
+    for wrong in (0, 121, 12.5, '25'):
+        assert client.post('/api/focus', json={**payload, 'task_id': None, 'minutes': wrong}).status_code == 400, wrong
     switch(client,1)
     result = client.post('/api/focus',json=payload);assert result.status_code == 200,result.json
     current = result.json['session'];sid=current['id'];path='/api/focus/'+str(sid)
