@@ -52,6 +52,7 @@
       controller=new AbortController();message.textContent=t('Searching…');
       try{const data=await state.api('/api/workspace/search?q='+encodeURIComponent(query),{signal:controller.signal});if(turn!==sequence||!d.open)return;
         message.textContent=data.items.length?t('Results from your account.'):t('No matching items.');
+        if(!data.items.length)list.append(button('Ask in the conversation',()=>{d.close();window.SwasthiPlaces.go({do:'talk',words:query},state)},'sky-link'));
         for(const item of data.items){const entry=node('button',null,'hub-result');entry.type='button';entry.append(node('small',t(KIND[item.kind])),node('strong',item.kind==='key'?t(KEY[item.title]):item.kind==='health'?t(window.SaathiSky?.health.names[item.title]||item.title):item.title),node('span',found(item)));entry.onclick=()=>{d.close();openItem(item).catch(error=>state.notify(t(error.message),'error'))};list.append(entry)}
       }catch(error){if(error.name!=='AbortError'&&turn===sequence)showError(message,error)}
     }
@@ -60,12 +61,20 @@
     d.addEventListener('close',()=>{sequence++;clearTimeout(timeout);controller?.abort()});d.showModal();input.focus();if(typeof words==='string'&&words){input.value=words.slice(0,100);run()}
   }
   /** One candle. It burns down with the time, and it can be put out and lit again. No running digits to watch. */
-  async function focus(taskId=null){
+  async function focus(taskId=null,asked=0){
     const sky=window.SaathiSky,d=node('dialog',null,'candle-room'),form=node('form'),title=node('h1'),sentence=node('p',null,'sky-sentence'),status=node('p'),actions=node('div',null,'sky-acts'),tasks=node('select'),length=node('select'),candle=node('div',null,'candle'),wax=node('i'),flame=node('b');
     title.id='candleTitle';title.tabIndex=-1;d.setAttribute('aria-labelledby',title.id);status.setAttribute('role','status');candle.setAttribute('aria-hidden','true');candle.append(flame,wax);tasks.setAttribute('aria-label',t('Choose a task'));length.setAttribute('aria-label',t('Session length'));
     for(const minutes of [25,50]){const option=node('option',minutes+' '+t('minutes'));option.value=String(minutes);length.append(option)}
+    if(asked){if(![25,50].includes(asked)){const option=node('option',t(asked===1?'1 minute':'{count} minutes').replace('{count}',asked));option.value=String(asked);length.append(option)}length.value=String(asked)}
     form.append(title,sentence,status,actions);d.append(form,candle);document.body.append(d);d.addEventListener('close',()=>d.remove());
     let current=null,remaining=0,total=1500,measured=Date.now(),interval,busy=false,settling=false,clientId=crypto.randomUUID();
+    // Three soft strokes of a bell when the candle has burned down. The sound is made here, so there is no file to fetch.
+    let sound=null;const wake=()=>{try{sound??=new (window.AudioContext||window.webkitAudioContext)();sound.resume()}catch(_){}};
+    function ring(){
+      navigator.vibrate?.([200,120,200]);if(!sound)return;
+      for(let stroke=0;stroke<3;stroke++)for(const [pitch,loud] of [[528,.22],[1056,.08],[1584,.03]]){const tone=sound.createOscillator(),level=sound.createGain(),at=sound.currentTime+stroke*1.5;tone.frequency.value=pitch;level.gain.setValueAtTime(loud,at);level.gain.exponentialRampToValueAtTime(.0001,at+1.4);tone.connect(level).connect(sound.destination);tone.start(at);tone.stop(at+1.45)}
+    }
+    d.addEventListener('close',()=>setTimeout(()=>sound?.close(),5000));if(asked)wake();
     const active=()=>['running','paused'].includes(current?.status),close=()=>button('Close',()=>d.close(),'sky-link');
     function tick(){
       const seconds=Math.max(0,remaining-(current?.status==='running'?Math.floor((Date.now()-measured)/1000):0)),minutes=Math.ceil(seconds/60);candle.style.setProperty('--left',(active()?seconds/total:current?.status==='completed'?0:1).toFixed(4));
@@ -73,20 +82,20 @@
       if(!seconds&&current?.status==='running'&&!settling){settling=true;refresh().catch(error=>showError(status,error))}
     }
     function render(session){
-      const before=current?.status;current=session;settling=false;measured=Date.now();remaining=session?.remaining_seconds??Number(length.value||25)*60;total=session?.duration_seconds||remaining||1500;status.removeAttribute('data-user-content');
+      const before=current?.status;current=session;if(session?.status==='completed'&&before==='running')ring();settling=false;measured=Date.now();remaining=session?.remaining_seconds??Number(length.value||25)*60;total=session?.duration_seconds||remaining||1500;status.removeAttribute('data-user-content');
       const chosen=active()&&[...tasks.options].find(option=>option.value===String(session.task_id||''));sentence.hidden=active();title.removeAttribute('data-user-content');
       title.textContent=active()?(chosen?.value?chosen.textContent:t('One thing at a time.')):t(session?.status==='completed'&&before==='running'?'That is enough. Rest your eyes.':'One candle, one thing.');if(chosen?.value)title.setAttribute('data-user-content','');
-      candle.className='candle '+(session?.status==='running'?'lit':'');sky.sentence(sentence,'Stay with {task} for {length}.',{task:tasks,length});if(!active())status.textContent=t('You can put it out at any time. It keeps burning if you close this.');
+      candle.className='candle '+(session?.status==='running'?'lit':'');sky.sentence(sentence,'Stay with {task} for {length}.',{task:tasks,length});if(!active())status.textContent=t('You can put it out at any time. It keeps burning if you close this. A soft bell rings at the end while this is open.');
       actions.replaceChildren(...(active()?[button(session.status==='running'?'Pause':'Resume',()=>change(session.status==='running'?'pause':'resume'),'sky-primary'),button('End session',()=>change('end'),'sky-link'),close()]:[button('Start focus',start,'sky-primary'),close()]));tick();clearInterval(interval);interval=setInterval(tick,1000);
     }
     async function refresh(){const data=await state.api('/api/focus');if(d.open)render(data.session)}
     async function operate(action){if(busy)return;busy=true;actions.querySelectorAll('button').forEach(el=>el.disabled=true);try{await action();title.focus({preventScroll:true})}catch(error){showError(status,error)}finally{busy=false;actions.querySelectorAll('button').forEach(el=>el.disabled=false)}}
-    function start(){return operate(async()=>{const data=await state.api('/api/focus',{method:'POST',body:JSON.stringify({minutes:Number(length.value),task_id:tasks.value?Number(tasks.value):null,client_id:clientId})});clientId=crypto.randomUUID();if(d.open)render(data.session)})}
-    function change(action){return operate(async()=>{const data=await state.api('/api/focus/'+current.id,{method:'PATCH',body:JSON.stringify({action,version:current.version})});if(d.open)render(data.session)})}
+    function start(){wake();return operate(async()=>{const data=await state.api('/api/focus',{method:'POST',body:JSON.stringify({minutes:Number(length.value),task_id:tasks.value?Number(tasks.value):null,client_id:clientId})});clientId=crypto.randomUUID();if(d.open)render(data.session)})}
+    function change(action){wake();return operate(async()=>{const data=await state.api('/api/focus/'+current.id,{method:'PATCH',body:JSON.stringify({action,version:current.version})});if(d.open)render(data.session)})}
     form.onsubmit=event=>{event.preventDefault();if(!active())start()};
     const visible=()=>{if(!document.hidden&&d.open)refresh().catch(error=>showError(status,error))};document.addEventListener('visibilitychange',visible);d.addEventListener('close',()=>{clearInterval(interval);document.removeEventListener('visibilitychange',visible)});
     status.textContent=t('Loading…');actions.append(close());d.showModal();
-    try{const [saved,planner]=await Promise.all([state.api('/api/focus'),state.api('/api/tasks')]);if(!d.open)return;const none=node('option',t('one thing'));none.value='';tasks.append(none);for(const task of planner.tasks.filter(task=>!task.completed)){const option=node('option',task.title);option.value=task.id;option.setAttribute('data-user-content','');tasks.append(option)}tasks.value=String(saved.session?.task_id||taskId||'');if(!tasks.value)tasks.value='';if(taskId&&!['running','paused'].includes(saved.session?.status))tasks.value=String(taskId);render(saved.session);title.focus({preventScroll:true})}catch(error){showError(status,error);actions.replaceChildren(button('Retry',()=>{d.close();focus(taskId)},'sky-primary'),close())}
+    try{const [saved,planner]=await Promise.all([state.api('/api/focus'),state.api('/api/tasks')]);if(!d.open)return;const none=node('option',t('one thing'));none.value='';tasks.append(none);for(const task of planner.tasks.filter(task=>!task.completed)){const option=node('option',task.title);option.value=task.id;option.setAttribute('data-user-content','');tasks.append(option)}tasks.value=String(saved.session?.task_id||taskId||'');if(!tasks.value)tasks.value='';if(taskId&&!['running','paused'].includes(saved.session?.status))tasks.value=String(taskId);render(saved.session);if(asked&&!active())await start();title.focus({preventScroll:true})}catch(error){showError(status,error);actions.replaceChildren(button('Retry',()=>{d.close();focus(taskId,asked)},'sky-primary'),close())}
   }
   // Today needs only the time; other days add the date. The account timezone applies to both.
   function shortTime(at){
