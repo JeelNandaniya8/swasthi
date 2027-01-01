@@ -261,7 +261,7 @@ def test_landing_questions_screens_and_languages_are_accessible():
     assert text.count("<details>") == text.count("<summary>") == 3
     assert all(f'data-lang="{lang}"' in text for lang in ("en", "gu", "hi"))
     shots = re.findall(r'<img src="/landing-(\w+)-en\.webp" data-shot="(\w+)" alt="[^"]+"', text)
-    assert len(shots) == 5
+    assert len(shots) == 6
     for name, key in shots:
         assert name == key
         assert all((ROOT / f"landing-{name}-{lang}.webp").is_file() for lang in ("en", "gu", "hi"))

@@ -54,6 +54,17 @@ for(const text of ['Buy sugar 2 kg','sugar 100 g','sugar 50 rs','Pay weight mach
 check('Passport is kept in the blue cupboard',{kind:'thing',title:'Passport',place:'the blue cupboard'});check('I kept the spare keys under the lamp',{kind:'thing',title:'Spare keys',place:'under the lamp'});
 check('પાસપોર્ટ કબાટમાં મૂક્યો છે',{kind:'thing',title:'પાસપોર્ટ કબાટમાં મૂક્યો'});check('Fridge warranty 12 March 2028',{kind:'thing',title:'Fridge warranty',day:'2028-03-12'});check('Passport expires on 5 June 2027',{kind:'thing',day:'2027-06-05'});
 check('Ravi is in the hospital',{kind:'task'});
+// What someone told them is a story when it speaks of a time gone by. Otherwise it is only offered, and a thing to do stays a thing to do.
+for(const [text,who,words] of [
+ ['Ba told me that when she was small they slept on the roof at night','Ba','When she was small they slept on the roof at night'],
+ ['My grandfather used to say that bus tickets were 5 rs in those days','grandfather','Bus tickets were 5 rs in those days'],
+ ['Ba e kahyu ke nanpan ma kuva par ramta hata','Ba','Nanpan ma kuva par ramta hata'],
+ ['બાએ કહ્યું કે નાના હતાં ત્યારે ગિલ્લીદંડા રમતાં','બા','નાના હતાં ત્યારે ગિલ્લીદંડા રમતાં'],
+ ['દાદા એ મને કહ્યું હતું કે નિશાળ ચાર માઈલ દૂર હતી','દાદા','નિશાળ ચાર માઈલ દૂર હતી'],
+ ['दादी ने बताया कि बचपन में गिल्ली डंडा खेलती थीं','दादी','बचपन में गिल्ली डंडा खेलती थीं'],
+ ['dadi ne bataya ki bachpan mein kuan door tha','dadi','Bachpan mein kuan door tha']]){const got=parse(text,now);assert.equal(got.kind,'story',text);assert.deepEqual(got.told,{who,words},text);assert.ok(ready('story',got))}
+check('Mummy told me that the milk is over',{kind:'task'});assert.equal(parse('Mummy told me that the milk is over',now).told.who,'Mummy');
+for(const text of ['Doctor told me to walk daily','Sir told me that the test is tomorrow at 10 am','Call Ba tomorrow at 6 pm','Ba told me that she wants to die'])assert.equal(parse(text,now).told,null,text);
 // Spoken numbers become digits only where a time or a date needs them.
 for(const [said,shown] of [['કાલે સાંજે પાંચ વાગ્યે ડૉક્ટર','કાલે સાંજે 5 વાગ્યે ડૉક્ટર'],['સાડા દસ વાગ્યે મીટિંગ','10:30 વાગ્યે મીટિંગ'],['કાલે ૫ વાગ્યે','કાલે 5 વાગ્યે'],['कल शाम साढ़े पाँच बजे डॉक्टर','कल शाम 5:30 बजे डॉक्टर'],['कल सुबह पौने नौ बजे क्लास','कल सुबह 8:45 बजे क्लास'],['ढाई बजे फ़ोन','2:30 बजे फ़ोन'],['पंद्रह जनवरी बिजली बिल','15 जनवरी बिजली बिल'],['doctor tomorrow at half past five','doctor tomorrow at 5:30'],['Class at five','Class at 5'],['call three friends','call three friends'],['meet at one place','meet at one place'],['એક મિત્રને મળવું','એક મિત્રને મળવું']])assert.equal(spoken(said),shown);
 check(spoken('પંદર જાન્યુઆરીએ લાઇટ બિલ'),{kind:'bill',title:'લાઇટ બિલ',day:'2027-01-15'});check(spoken('કાલે સાંજે સાડા પાંચ વાગ્યે ડૉક્ટર'),{kind:'meeting',title:'ડૉક્ટર',clock:'17:30'});
