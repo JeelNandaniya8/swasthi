@@ -6,7 +6,7 @@ Most apps look after one slice of a life. One keeps your tasks, another your bil
 
 Swasthi holds the whole of it in one place, and says one thing at a time. It is made first for students living away from home and for the parents they left there, in English, ગુજરાતી and हिन्दी.
 
-<img src="docs/images/today.webp" alt="The Today page in the evening. A dusk sky says Water the plants at 6:30 PM, then the next two things, two bills to pay, and Talk to Ba today. The sun sits at the present moment on an arc across the day." width="100%">
+<img src="docs/images/today.webp" alt="The Today page in the evening. A dusk sky says Water the plants at 6:30 pm, then what follows, two bills to pay, and that it is Ba’s birthday. The sun sits at the present moment on an arc across the day, above hills and a house with a lit window." width="100%">
 
 ## Every page is a place in one sky
 
@@ -19,7 +19,11 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 </tr>
 <tr>
 <td><img src="docs/images/meetings.webp" alt="Meetings. Lamps along a road at night; Project review is on now and overlaps with Doctor."><br><b>Meetings.</b> Lamps along a road. Swasthi warns when two of them collide, and keeps what was decided.</td>
-<td><img src="docs/images/planner.webp" alt="Planner. Bands of colour run from daylight to night, holding what is still open, tomorrow and this week."><br><b>Planner.</b> The day runs downward from light to dark, so near things feel near and far things can wait.</td>
+<td><img src="docs/images/planner.webp" alt="Planner. The carved landings of a stepwell, one below the other: still open, today and tomorrow, with a small unlit lamp in a niche beside each task."><br><b>Planner.</b> A stepwell. Each landing down is a day further on, and water waits at the bottom. Finish something and its lamp is lit, then its light goes down to the water.</td>
+</tr>
+<tr>
+<td><img src="docs/images/reminders.webp" alt="Reminders. Brass bells on one string; the two that are waiting are bright, and the later ones are dim."><br><b>Reminders.</b> A string of brass bells, like the one beside a door. The one whose time has come is bright and sways. Touch it, and it rings and is done.</td>
+<td><img src="docs/images/habits.webp" alt="Habits. Four small things, each with a row of circles for the last days and a larger circle for today; Walk after dinner is lit."><br><b>Habits.</b> Every circle is a day. A missed one is only an empty ring, and nothing is counted against you.</td>
 </tr>
 <tr>
 <td><img src="docs/images/money.webp" alt="Money. A lake at dusk; dark hills behind the sun are what past days took, and the level water ahead reads 313 rupees a day until 19 January."><br><b>Money.</b> Say what you have and how long it must last. Swasthi keeps your bills aside and gives you one number for today. It never sees your bank and never judges what you bought.</td>
@@ -74,6 +78,7 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 ## What it looks after
 
 - **The day.** Write or say "doctor tomorrow at 5" in English, Gujarati or Hindi, and it finds the right place. "Petrol 250" is money spent, "Riya ne 300 aapvana che" is money you owe her, "Papa no birthday 14 March" goes beside his name, and "aaj mood kharab hai" becomes a page only you can read. Plain rules on your device, no AI. In the morning Swasthi tells you when the day becomes yours again, and can read it aloud.
+- **Everything in one breath.** "Kale bank javanu che, dudh lavvanu che ane 5 vage Riya ne phone karvo." Three things, each with its own day and time, shown to you before they are kept.
 - **Ready, and waiting for your yes.** A birthday or a long silence comes with a message already worded. You change it, and you send it from your own WhatsApp or SMS. Swasthi never sends anything by itself.
 - **Say it again, better.** "Doctor tomorrow at 5." "No, 6." The line after a line may belong to it, so a time, a day or a sum is put right the way people talk, and "pachu lo" takes the last thing back. Everything kept since you opened the page has its own undo.
 - **Ask your own life.** "How much did I spend this month?" "Mummy sathe chhelle kyare vaat thai?" "क्या मैं कल फ्री हूँ?" One sentence comes back, in large letters, from what you wrote yourself. It can be heard as well as read, and a question you speak is answered aloud. The words are understood on your device, with no AI. Write "Gas cylinder" and ask for "ગેસ" or "गैस": a name is found in any of the three scripts.
