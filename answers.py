@@ -6,6 +6,8 @@ from flask import jsonify, request
 
 import alerts
 import body
+import classes
+import dreams
 import food
 import household
 import money
@@ -228,7 +230,21 @@ def meant(cur, names, words):
     return [row['id'] for row in cur.fetchall()]
 
 
-ANSWERS = {'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
+def attendance(cur, uid, words, ask, now, zone):
+    """How often they were there, the class that needs them most first."""
+    known = {one['id']: one for one in classes.load(cur, uid, now, zone)['classes'] if one['held']}
+    rows = [known[number] for number in (meant(cur, {number: one['name'] for number, one in known.items()}, words) if words else known)]
+    rows.sort(key=lambda one: one['there'] / one['held'])
+    return {'items': [{'id': one['id'], 'title': one['name'], **{key: one[key] for key in ('held', 'there', 'need', 'spare', 'climb')}} for one in rows[:SHOWN]]}
+
+
+def saved(cur, uid, words, ask, now, zone):
+    name, values = named('d.name', words)
+    cur.execute(f'{dreams.SEEN} WHERE d.user_id=%s{name} ORDER BY d.id DESC LIMIT %s', (uid, *values, SHOWN))
+    return {'items': [{'id': row['id'], 'title': row['name'], 'saved': str(row['saved']), 'left': str(row['amount'] - row['saved'])} for row in cur.fetchall()]}
+
+
+ANSWERS = {'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
 
 
 def register(app, b):

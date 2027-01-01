@@ -208,3 +208,19 @@ def test_every_screen_on_the_landing_page_is_served(backend):
     for shot in re.findall(r'data-shot="(\w+)"', page):
         for language in ('en', 'gu', 'hi'):
             assert client.get(f'/landing-{shot}-{language}.webp').status_code == 200, (shot, language)
+
+
+def test_a_page_never_loads_the_letters_of_another_script():
+    """A language's own name, the rupee sign and the danda come from files of a few KB, so a cheap phone is spared 150 to 400 KB."""
+    from pathlib import Path
+
+    import app as backend
+    client, root = backend.app.test_client(), Path(backend.__file__).parent
+    for name in ('gujarati', 'devanagari', 'signs'):
+        got = client.get(f'/vendor/names-{name}.woff2')
+        assert got.status_code == 200 and len(got.data) < 8000
+    for page in ('landing.css', 'get.css', 'public.css', 'study-desk.css', 'account.html', '404.html', '500.html', 'offline.html'):
+        text = (root / page).read_text()
+        for line in text.replace('}', '}\n').splitlines():
+            if 'anek-gujarati.woff2' in line:
+                assert 'U+20B9' not in line and 'U+0964' not in line, page

@@ -39,6 +39,11 @@
     }
     return drawn;
   }
+  // A star is small and a thumb is not. A touch near a star is meant for the nearest one, and a touch on open sky lets go.
+  $('weekStage').addEventListener('click',event=>{
+    if(event.target.closest('button'))return;const near=[...$('weekStars').querySelectorAll('button')].map(button=>{const box=button.getBoundingClientRect();return {button,far:Math.hypot(box.left+box.width/2-event.clientX,box.top+box.height/2-event.clientY)}}).sort((a,b)=>a.far-b.far)[0];
+    if(near?.far<=44){if(Number(near.button.dataset.star)!==chosen)near.button.click()}else if(chosen!==null){chosen=null;mark();words()}
+  });
   function mark(){for(const button of $('weekStars').querySelectorAll('button')){const on=Number(button.dataset.star)===chosen;button.classList.toggle('chosen',on);button.setAttribute('aria-pressed',String(on))}}
   function words(){
     const title=$('weekTitle'),line=$('weekSay'),acts=$('weekActs'),star=chosen===null?null:data.stars[chosen];acts.replaceChildren();for(const node of [title,line]){node.removeAttribute('data-user-content');node.textContent=''}

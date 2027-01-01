@@ -1,4 +1,7 @@
 /* A phone held up to the sky of this very hour. */
+@font-face{font-family:"Anek Latin";src:url(/vendor/names-signs.woff2) format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+20B9,U+0964-0965}
+@font-face{font-family:"Swasthi Names";src:url(/vendor/names-gujarati.woff2) format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+0A80-0AFF}
+@font-face{font-family:"Swasthi Names";src:url(/vendor/names-devanagari.woff2) format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+0900-097F}
 @font-face{font-family:"Anek Latin";src:url(/vendor/anek-latin.woff2) format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+2000-206F,U+20AC,U+2122}
 @font-face{font-family:"Anek Gujarati";src:url(/vendor/anek-gujarati.woff2) format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+0A80-0AFF,U+200C-200D,U+25CC}
 @font-face{font-family:"Anek Devanagari";src:url(/vendor/anek-devanagari.woff2) format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+0900-097F,U+200C-200D,U+25CC}
@@ -10,7 +13,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit;te
 .top,main,footer{width:min(1180px,calc(100% - 48px));margin:auto}
 .top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 24px;padding:22px 0}
 .brand{min-height:48px;display:inline-flex;align-items:center;font-size:25px;font-weight:650;letter-spacing:-.02em;text-decoration:none}
-.languages button{min-height:48px;padding:0 10px;border:0;background:none;font-size:18px}.languages button[aria-pressed="true"]{font-weight:600;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:8px}
+.languages button[lang]{font-family:"Anek Latin","Swasthi Names",sans-serif}.languages button{min-height:48px;padding:0 10px;border:0;background:none;font-size:18px}.languages button[aria-pressed="true"]{font-weight:600;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:8px}
 .hold{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:clamp(40px,8vw,120px);align-items:center;padding:clamp(24px,6vh,72px) 0 90px}
 h1,h2{margin:0;font-weight:620;text-wrap:balance}h1{max-width:12ch;font-size:clamp(44px,6.4vw,88px);line-height:1.02;letter-spacing:-.03em}h2{font-size:clamp(28px,3vw,40px);line-height:1.15;letter-spacing:-.02em}
 html:is([lang="gu"],[lang="hi"]) :is(h1,h2){letter-spacing:0;line-height:1.22}html:is([lang="gu"],[lang="hi"]) h1{max-width:14ch;font-size:clamp(38px,5.200vw,70px)}
