@@ -55,6 +55,7 @@ node --check bank-words.js
 node --check festivals.js
 node tests/festivals.cjs
 node --check get.js
+node --check computer.js
 node tests/bank_words.cjs
 node --check chat-keep.js
 node tests/care_words.cjs

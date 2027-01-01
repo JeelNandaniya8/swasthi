@@ -798,6 +798,11 @@
     }catch(error){options.notify(t(error.message),'error')}
   }
   /** Puts shared words in the box. Nothing is saved until the person presses Save. */
+  /** The page above still grows for a moment after it opens, and would push the words out of sight. */
+  function keepInSight(){
+    const box=input(),look=()=>box.scrollIntoView({block:'center'}),page=new ResizeObserver(look),stop=()=>{page.disconnect();for(const name of ['wheel','touchstart','keydown','pointerdown'])removeEventListener(name,stop)};
+    look();page.observe(document.body);for(const name of ['wheel','touchstart','keydown','pointerdown'])addEventListener(name,stop,{passive:true});setTimeout(stop,6000);
+  }
   function receive(){
     if(/Android/.test(navigator.userAgent)&&matchMedia('(display-mode: standalone)').matches)$('captureHelp').textContent='Write it the way you would say it, or share a message here from another app.';
     void brought();
@@ -806,7 +811,7 @@
     if(words===null)return;
     if(!words)return options.notify(t('Swasthi was still getting ready. Please share it once more.'),'info');
     const line=marked(words)||words.replace(/\s+/g,' ').trim(),limit=input().maxLength;
-    input().value=line.slice(0,limit);chosen=null;renamed=null;show();input().focus();input().setSelectionRange(0,0);input().scrollIntoView({block:'center'});
+    input().value=line.slice(0,limit);chosen=null;renamed=null;show();input().focus();input().setSelectionRange(0,0);keepInSight();
     doubt(words);
     if(line.length>limit)options.notify(t('That was long, so only the first part is here.'),'info');
   }

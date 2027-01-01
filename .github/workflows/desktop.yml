@@ -1,0 +1,63 @@
+name: Swasthi on a computer
+
+on:
+  pull_request:
+    paths: ['desktop/**', '.github/workflows/desktop.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {on: windows-latest, target: x86_64-pc-windows-msvc, bundles: nsis}
+          - {on: macos-latest, target: aarch64-apple-darwin, bundles: dmg}
+          - {on: macos-latest, target: x86_64-apple-darwin, bundles: dmg}
+          - {on: ubuntu-22.04, target: x86_64-unknown-linux-gnu, bundles: 'deb,rpm'}
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Keep what was compiled before
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            desktop/target
+          key: desktop-${{ matrix.target }}-${{ hashFiles('desktop/Cargo.lock') }}
+
+      - name: What a window needs on Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev xvfb dbus-x11 imagemagick > /dev/null
+
+      - name: Build and test
+        run: |
+          rustup target add ${{ matrix.target }}
+          cargo test --locked
+          npx --yes @tauri-apps/cli@2 build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+          mkdir -p ready && find target/${{ matrix.target }}/release/bundle -type f \( -name '*.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.rpm' \) -exec cp {} ready/ \;
+          ls -l ready
+
+      # Installed the way a person would, opened, and still open half a minute later.
+      - name: Open it
+        run: bash smoke.sh ${{ matrix.target }}
+
+      - name: Keep the files and what was seen
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: desktop-${{ matrix.target }}
+          path: |
+            desktop/ready
+            desktop/seen
+          if-no-files-found: ignore
+          retention-days: 14

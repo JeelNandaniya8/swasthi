@@ -1,8 +1,8 @@
-const CACHE_NAME = "saathi-shell-278e0059ea";
+const CACHE_NAME = "saathi-shell-5e8b8876f1";
 const APP_SHELL = [
   "/", "/privacy", "/terms",
-  "/limitations", "/support", "/offline.html", "/account-clock.js?v=bc77ad2fd9", "/care-words.js?v=bc77ad2fd9", "/away.js?v=bc77ad2fd9", "/lock.js?v=bc77ad2fd9", "/manifest.webmanifest",
-  "/saathi-icon.svg", "/public.css?v=bc77ad2fd9", "/theme.js?v=bc77ad2fd9", "/site-theme.css?v=bc77ad2fd9"
+  "/limitations", "/support", "/offline.html", "/account-clock.js?v=61c746b376", "/care-words.js?v=61c746b376", "/away.js?v=61c746b376", "/lock.js?v=61c746b376", "/manifest.webmanifest",
+  "/saathi-icon.svg", "/public.css?v=61c746b376", "/theme.js?v=61c746b376", "/site-theme.css?v=61c746b376"
 ];
 
 // Pages we never want to cache (auth/account pages)

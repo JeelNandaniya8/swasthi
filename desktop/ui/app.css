@@ -1,0 +1,7 @@
+/* The two small pages inside the app: the same sky, before the site answers. */
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;overflow:hidden;background:#10293a;color:#fff;font:400 19px/1.5 "Anek Latin",system-ui,"Nirmala UI","Kohinoor Gujarati","Noto Sans Gujarati","Noto Sans Devanagari",sans-serif;cursor:default}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+main{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;max-width:640px;padding:0 48px 56px}
+h1{margin:0;font-size:46px;font-weight:620;letter-spacing:-.03em;line-height:1.1}main p{margin:10px 0 0;text-shadow:0 1px 8px rgb(5 15 24/.5)}
+ol{margin:26px 0 0;padding:0;list-style:none}ol:empty{display:none}li{display:flex;gap:18px;padding:6px 0;text-shadow:0 1px 8px rgb(5 15 24/.5)}li time{flex:none;min-width:112px}li b{font-weight:620;overflow-wrap:anywhere}
+form{position:relative;height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 30px}input{width:100%;padding:0;border:0;outline:0;background:none;color:#fff;font:inherit;font-size:28px;font-weight:600}input::placeholder{color:#fff;opacity:.72}form p{margin:8px 0 0;font-size:15px}
