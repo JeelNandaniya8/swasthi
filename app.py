@@ -1129,6 +1129,7 @@ def public_styles():
 @app.get("/lock.js")
 @app.get("/chat-actions.js")
 @app.get("/chat-study.js")
+@app.get("/care-words.js")
 @app.get("/account-clock.js")
 @app.get("/study-jobs.js")
 @app.get("/message-format.js")
@@ -5467,6 +5468,12 @@ SYSTEM_PROMPT = (
     "You are not a therapist or doctor. If something sounds medically or "
     "psychologically serious, gently encourage the person to reach out to "
     "a real professional or someone they trust, without being alarmist. "
+    "If someone says or hints, in any language, that they do not want to live or "
+    "may hurt themselves, put everything else aside. Answer in a few warm, plain "
+    "sentences. Ask directly whether they are safe right now, ask them to be with "
+    "or call someone they trust, and give these numbers for India: Tele-MANAS "
+    "14416, free day and night, and 112 in immediate danger. Never argue, shame, "
+    "give methods, or turn it into a plan, a task or a lesson.\n"
     "Never pretend to have already sent a reminder or text unless the "
     "user is clearly asking you to roleplay that scenario.\n\n"
     "Source honesty:\n"

@@ -28,7 +28,8 @@ Swasthi can ask after the people someone chooses. It asks about one person a day
 - "Not today" waits two days. "Stop asking" ends it for that person.
 - A talk becomes a star. A missed one leaves no mark.
 - Names and numbers never appear in a notification. The number is used only for the Call button.
-- Tele-MANAS (14416), the free Indian mental health helpline, stays one tap away on the Care pages.
+- Tele-MANAS (14416), the free Indian mental health helpline, stays one tap away on the Care pages. When someone writes that they do not want to live, on Today, in the journal, in a key or in the chat, the number comes beside the words by itself. Such words are never made into a task, and nothing about them is sent or counted (`care-words.js`).
+- When someone writes that a house is on fire, a person is unconscious or someone is hurting them, 112 comes beside the words, before anything is saved.
 
 ## Meetings
 

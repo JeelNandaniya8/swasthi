@@ -7,8 +7,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/saathi-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png">
 <title>Chat · Swasthi</title>
-<script src="/theme.js?v=e6e40fa2a4"></script>
-<script src="/lock.js?v=e6e40fa2a4"></script>
+<script src="/theme.js?v=f635365d0e"></script>
+<script src="/lock.js?v=f635365d0e"></script>
 <style>
 :root{
   color-scheme:light;
@@ -326,10 +326,10 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
 .classroom-file-review p{margin:6px 0;color:var(--muted,#666)}
 .classroom-file-review button{margin:4px 8px 0 0;min-height:44px}
 </style>
-<link rel="stylesheet" href="/experience.css?v=e6e40fa2a4">
-<link rel="stylesheet" href="/workspace.css?v=e6e40fa2a4">
-<link rel="stylesheet" href="/workspace-hub.css?v=e6e40fa2a4">
-<link rel="stylesheet" href="/study-desk.css?v=e6e40fa2a4">
+<link rel="stylesheet" href="/experience.css?v=f635365d0e">
+<link rel="stylesheet" href="/workspace.css?v=f635365d0e">
+<link rel="stylesheet" href="/workspace-hub.css?v=f635365d0e">
+<link rel="stylesheet" href="/study-desk.css?v=f635365d0e">
 
 <style>.chat-study-dialog{width:min(680px,calc(100vw - 24px));max-height:85dvh;overflow:auto}.chat-study-dialog fieldset{margin:20px 0;padding:16px;border:1px solid var(--line);border-radius:14px}.chat-study-dialog fieldset label{display:flex;align-items:flex-start;gap:10px;padding:10px;border-radius:10px;background:var(--canvas);overflow-wrap:anywhere;cursor:pointer}.chat-study-dialog fieldset input{width:20px;height:20px;flex-shrink:0;padding:0;accent-color:var(--gold)}.chat-study-dialog legend{font-weight:600;overflow-wrap:anywhere}.chat-study-dialog details{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;overflow-wrap:anywhere}.chat-study-dialog summary{cursor:pointer;min-height:44px;align-content:center;font-weight:600}.chat-study-dialog .chat-map details details{margin-left:12px;border-left:3px solid var(--sage)}.chat-study-dialog a{display:inline-flex;min-height:44px;align-items:center;color:var(--gold)}.chat-study-dialog button{min-height:44px}.chat-study-dialog p{line-height:1.6}</style></head>
 <body class="chat-polish study-desk">
@@ -379,6 +379,7 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
     <button class="scroll-bottom" id="scrollBottom" aria-label="Scroll to latest message">↓</button>
 
     <div class="composer-zone">
+      <div id="chatCare" role="status" hidden><p class="care-line"><span data-ui-text>If things feel too heavy, talk to a person now. Tele-MANAS is free, day and night.</span> <a href="tel:14416" data-ui-text>Call 14416</a></p></div>
       <form class="composer" id="composer">
 
         <div class="attachment-tray" id="attachmentTray" hidden></div>
@@ -492,16 +493,17 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
 
 
 <dialog id="editMessageDialog" class="hub-dialog" aria-labelledby="editMessageTitle"><header><h2 id="editMessageTitle">Edit and resend</h2><button class="secondary" type="button" id="cancelMessageEdit">Cancel</button></header><p class="helper">Your revised question is sent as a new message. Earlier messages stay saved.</p><label for="editMessageText">Your question</label><textarea id="editMessageText" maxlength="5000" required></textarea><p class="helper" id="editMessageNotice"></p><button class="primary" type="button" id="sendMessageEdit">Send revised question</button></dialog>
-<script src="/i18n.js?v=e6e40fa2a4"></script>
-<script src="/workspace-hub.js?v=e6e40fa2a4"></script>
-<script src="/recovery.js?v=e6e40fa2a4"></script>
-<script src="/classroom-file-draft.js?v=e6e40fa2a4"></script>
-<script src="/account-clock.js?v=e6e40fa2a4"></script>
-<script src="/message-format.js?v=e6e40fa2a4"></script>
-<script src="/study-jobs.js?v=e6e40fa2a4"></script>
-<script src="/workspace.js?v=e6e40fa2a4"></script>
-<script src="/chat-actions.js?v=e6e40fa2a4"></script>
-<script src="/chat-viewport.js?v=e6e40fa2a4"></script>
+<script src="/i18n.js?v=f635365d0e"></script>
+<script src="/workspace-hub.js?v=f635365d0e"></script>
+<script src="/recovery.js?v=f635365d0e"></script>
+<script src="/classroom-file-draft.js?v=f635365d0e"></script>
+<script src="/account-clock.js?v=f635365d0e"></script>
+<script src="/care-words.js?v=f635365d0e"></script>
+<script src="/message-format.js?v=f635365d0e"></script>
+<script src="/study-jobs.js?v=f635365d0e"></script>
+<script src="/workspace.js?v=f635365d0e"></script>
+<script src="/chat-actions.js?v=f635365d0e"></script>
+<script src="/chat-viewport.js?v=f635365d0e"></script>
 <script>
 const state={ready:false,user:null,csrf:'',conversations:[],activeId:null,messages:[],sending:false,activeRequest:null,actionMessage:null,menuId:null,searchTimer:null,showArchived:false,hasMore:false,nextBeforeId:null,selectedFiles:[],chatModes:[],speakingButton:null,revealTimer:null,attachmentLimits:{enabled:true,per_message:1,max_bytes:5242880,total_max_bytes:5242880,per_day:5,used_today:0,remaining_today:5}};
 const el={
@@ -625,9 +627,10 @@ function saveChatDraft(){
   if(el.input.value)recovery?.saveDraft('chat',state.activeId,{content:el.input.value,mode:el.mode.value,request_id:state.draftRequestId||null,file_only:Boolean(el.fileOnly?.checked),had_attachments:state.selectedFiles.length>0||Boolean(state.missingAttachmentDraft),attachment_manifest:state.selectedFiles.map(entry=>({name:entry.file.name,size:entry.file.size,type:entry.file.type,lastModified:entry.file.lastModified}))});
   else recovery?.removeDraft('chat',state.activeId);
 }
+let chatCare=null;
 function restoreChatDraft(){
   const draft=window.SaathiRecovery?.getDraft('chat',state.activeId);
-  el.input.value=typeof draft?.content==='string'?draft.content.slice(0,5000):'';
+  el.input.value=typeof draft?.content==='string'?draft.content.slice(0,5000):'';chatCare?.();
   state.draftRequestId=typeof draft?.request_id==='string'?draft.request_id:null;
   if(draft&&state.chatModes.some(mode=>mode.id===draft.mode)){el.mode.value=draft.mode;updateModeDescription()}
   if(el.fileOnly)el.fileOnly.checked=Boolean(draft?.file_only);state.missingAttachmentDraft=Boolean(draft?.had_attachments&&!state.selectedFiles.length);
@@ -1040,6 +1043,7 @@ el.composer.addEventListener('dragleave',event=>{if(!el.composer.contains(event.
 el.composer.addEventListener('drop',event=>{event.preventDefault();el.composer.classList.remove('dragging');if(!state.sending)chooseFiles(event.dataTransfer?.files)});
 el.input.addEventListener('paste',event=>{const files=Array.from(event.clipboardData?.items||[]).filter(item=>item.kind==='file').map(item=>item.getAsFile()).filter(Boolean);if(files.length){event.preventDefault();chooseFiles(files)}});
 el.fileOnly.addEventListener('change',()=>{state.draftRequestId=null;saveChatDraft()});
+chatCare=window.SwasthiCareWords.beside(el.input,document.getElementById('chatCare'));chatCare();
 el.composer.addEventListener('submit',event=>{event.preventDefault();if(state.sending){stopCurrentRequest();return}if(!state.cancelling)sendContent(el.input.value)});el.input.addEventListener('input',()=>{state.draftRequestId=null;updateComposer();saveChatDraft()});window.addEventListener('pagehide',saveChatDraft);el.input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229&&!event.shiftKey&&!state.sending){event.preventDefault();el.composer.requestSubmit()}});
 el.search.addEventListener('input',()=>{historyLoadSequence++;el.searchWrap.classList.toggle('has-value',Boolean(el.search.value));clearTimeout(state.searchTimer);state.searchTimer=setTimeout(()=>loadConversations(el.search.value.trim()),260)});
 document.getElementById('searchClear').addEventListener('click',()=>{el.search.value='';el.searchWrap.classList.remove('has-value');loadConversations();el.search.focus()});
