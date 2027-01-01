@@ -16,6 +16,7 @@ adb shell "am start -a android.intent.action.VIEW -d swasthi://day -p $app --es 
 # Android asks where to put the day. Say yes, the way a finger would.
 adb shell uiautomator dump /sdcard/seen.xml >/dev/null
 add=$(adb shell cat /sdcard/seen.xml | tr '>' '\n' | grep -iE 'text="(add|add automatically|add to home screen)"' | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | head -1 | tr -c '0-9' ' ' || true)
+adb shell cat /sdcard/seen.xml | grep -oE 'text="[^"]+"' | head -12 || true
 if [ -n "$add" ]; then read -r a b c d <<< "$add"; adb shell input tap $(((a + c) / 2)) $(((b + d) / 2)); sleep 3; fi
 adb shell input keyevent HOME; look placed
 jobs=$(adb shell dumpsys jobscheduler)

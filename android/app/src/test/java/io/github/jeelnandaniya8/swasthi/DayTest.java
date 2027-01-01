@@ -5,8 +5,10 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
 import android.app.job.JobScheduler;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.net.Uri;
@@ -105,6 +107,14 @@ public class DayTest {
         assertTrue(open.isTrustedIntentUrl(Uri.parse(Doors.HOME + "/open#share=milk")));
         for (String other : new String[]{"https://example.com/open", "http://saathi-md5w.onrender.com/open", Doors.HOME + "/api/export-data", "https://saathi-md5w.onrender.com.example.com/open"})
             assertFalse(other, open.isTrustedIntentUrl(Uri.parse(other)));
+    }
+
+    /** The library switches one of its own screens on while it opens. If the app does not list that screen, a real phone closes the app. */
+    @Test
+    public void everyScreenTheLibraryNeedsIsListed() throws Exception {
+        Robolectric.buildActivity(OpenActivity.class, Doors.open(phone, "share=milk")).create();
+        for (String name : new String[]{"ManageDataLauncherActivity", "FocusActivity", "NotificationPermissionRequestActivity"})
+            assertNotNull(phone.getPackageManager().getActivityInfo(new ComponentName(phone, "com.google.androidbrowserhelper.trusted." + name), PackageManager.MATCH_DISABLED_COMPONENTS));
     }
 
     @Test
