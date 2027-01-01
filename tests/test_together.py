@@ -1,5 +1,6 @@
 """Several reads in one trip must answer exactly as the plain queries do."""
 import os
+from datetime import datetime, timedelta, timezone
 
 import psycopg2
 import pytest
@@ -96,7 +97,9 @@ def test_pages_that_skip_transactions_only_read(db_app):
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(RealDictCursor, 'execute', watch)
         talk = client.post('/api/conversations', json={}).json['conversation']['id']
-        for path in [*sorted(module.READ_ONLY_PATHS), f'/api/conversations/{talk}/messages']:
+        span = 'from=2026-12-01&to=2026-12-31&words=tea'
+        questions = ['spent&' + span, 'owed&words=ravi', 'left', 'talked', 'coming&kind=bill&words=light', 'day&from=' + (datetime.now(timezone.utc).date() + timedelta(days=1)).isoformat(), 'reading&kind=sugar', 'slept', 'waiting']
+        for path in [*sorted(module.READ_ONLY_PATHS - {'/api/answer'}), *('/api/answer?about=' + one for one in questions), f'/api/conversations/{talk}/messages']:
             seen.clear()
             answer = client.get(path + ('?q=abc' if path.endswith('search') else ''))
             assert answer.status_code == 200, (path, answer.json)

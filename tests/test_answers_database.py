@@ -1,0 +1,94 @@
+import os
+from datetime import datetime, timedelta, timezone
+from uuid import uuid4
+
+import pytest
+
+from test_database_flows import db_app  # noqa: F401
+
+pytestmark = pytest.mark.skipif(not os.environ.get('TEST_DATABASE_URL'), reason='Requires isolated PostgreSQL')
+ZONE = timezone(timedelta(hours=5, minutes=30))
+
+
+def made(c, path, **body):
+    r = c.post(path, json={**body, 'client_id': str(uuid4())})
+    assert r.status_code in (200, 201), (path, r.json)
+    return r.json
+
+
+def ask(c, about, **more):
+    r = c.get('/api/answer', query_string={'about': about, **more})
+    assert r.status_code == 200, r.json
+    return r.json
+
+
+def test_questions_are_answered_from_what_was_written(db_app):
+    _, c, db = db_app
+    now = datetime.now(ZONE)
+    today = now.date()
+    day = lambda n: (today + timedelta(days=n)).isoformat()
+    span = {'from': day(-6), 'to': day(0)}
+
+    assert ask(c, 'spent', **span) == {'about': 'spent', 'amount': '0', 'many': 0, 'bills': '0', 'items': []}
+    for amount, note, on in (('120', 'Petrol', 0), ('80.50', 'petrol', -1), ('40', 'tea', 0), ('999', 'petrol', -9)):
+        made(c, '/api/money/entries', kind='spent', amount=amount, note=note, day=day(on))
+    got = ask(c, 'spent', **span)
+    assert (got['amount'], got['many']) == ('240.50', 3)
+    assert [(one['title'].lower(), one['amount']) for one in got['items']] == [('petrol', '200.50'), ('tea', '40.00')]
+    assert ask(c, 'spent', words='petrol', **span)['amount'] == '200.50'
+    assert ask(c, 'spent', words='cinema', **span)['amount'] == '0'
+
+    assert ask(c, 'owed')['items'] == []
+    made(c, '/api/debts', way='lent', name='Ravi', amount='500', note='', since=day(0))
+    made(c, '/api/debts', way='took', name='Meena', amount='200', note='', since=day(0))
+    got = ask(c, 'owed')
+    assert (got['lent'], got['took']) == ('500.00', '200.00') and [one['title'] for one in got['items']] == ['Ravi', 'Meena']
+    assert [one['title'] for one in ask(c, 'owed', words='ravi')['items']] == ['Ravi'] and ask(c, 'owed', words='karan')['items'] == []
+
+    assert ask(c, 'left')['money'] is None
+
+    made(c, '/api/people', name='Mummy', phone='+919800000000', every_days=7, since=day(-12))
+    made(c, '/api/people', name='Ravi', phone='', every_days=90, since=day(-2))
+    for asked in ('mummy', 'mom', 'મમ્મી'):
+        got = ask(c, 'talked', words=asked)['items']
+        assert [(one['title'], one['day'], one['days'], one['phone']) for one in got] == [('Mummy', day(-12), 12, '+919800000000')], asked
+    assert [(one['title'], one['due']) for one in ask(c, 'talked')['items']] == [('Mummy', True), ('Ravi', False)]
+
+    made(c, '/api/bills', title='Electricity', amount='1450', due_date=day(3), repeats='monthly', remind_days=1)
+    made(c, '/api/bills', title='Gym', amount=None, due_date=day(-2), repeats='once', remind_days=1)
+    got = ask(c, 'coming', kind='bill')['items']
+    assert [(one['title'], one['day'], one['days'], one['amount']) for one in got] == [('Gym', day(-2), -2, None), ('Electricity', day(3), 3, '1450.00')]
+    assert [one['title'] for one in ask(c, 'coming', kind='bill', words='light')['items']] == ['Electricity']
+    assert ask(c, 'coming', kind='bill', words='water')['items'] == []
+
+    evening = datetime.combine(today + timedelta(days=2), datetime.min.time(), ZONE) + timedelta(hours=17)
+    made(c, '/api/meetings', title='Dr Shah', place='', starts_at=evening.isoformat(), minutes=60, repeats='weekly', remind_minutes=60)
+    got = ask(c, 'coming', kind='meeting')['items']
+    assert [(one['title'], one['day'], one['time']) for one in got] == [('Dr Shah', day(2), '17:00')], 'A weekly meeting is told once'
+    assert [(one['title'], one['time']) for one in ask(c, 'day', **{'from': day(2)})['items']] == [('Dr Shah', '17:00')]
+    assert ask(c, 'day', **{'from': day(1)})['items'] == []
+
+    assert ask(c, 'reading', kind='pressure')['items'] == []
+    made(c, '/api/body/readings', kind='pressure', value='128', second='82')
+    assert [one['value'] for one in ask(c, 'reading', kind='pressure')['items']] == ['128/82']
+
+    assert ask(c, 'slept') == {'about': 'slept', 'nights': 0, 'day': None, 'last': None, 'usual': None}
+    woke = datetime.now(timezone.utc) - timedelta(minutes=10)
+    made(c, '/api/sleep', slept_at=(woke - timedelta(hours=7, minutes=30)).isoformat(), woke_at=woke.isoformat())
+    assert ask(c, 'slept')['last'] == 450
+
+    assert ask(c, 'waiting')['many'] == 0
+    made(c, '/api/tasks', title='Fill the form', details='', due_at=None, priority='medium')
+    assert ask(c, 'waiting') == {'about': 'waiting', 'many': 1, 'items': [{'title': 'Fill the form', 'at': None}]}
+
+
+def test_answers_are_private_and_refuse_what_they_do_not_know(db_app):
+    app, c, db = db_app
+    for wrong in ({}, {'about': 'secrets'}, {'about': 'coming'}, {'about': 'coming', 'kind': 'users'}, {'about': 'reading', 'kind': 'x'}, {'about': 'spent'}, {'about': 'spent', 'from': '2026-01-01', 'to': '2028-01-01'}, {'about': 'spent', 'from': '2026-02-01', 'to': '2026-01-01'}, {'about': 'day', 'from': 'soon'}, {'about': 'day', 'from': '2001-01-01'}, {'about': 'owed', 'words': 'a b c d e f g'}, {'about': 'owed', 'words': 'x' * 101}):
+        assert c.get('/api/answer', query_string=wrong).status_code == 400, wrong
+    assert ask(c, 'owed', words="%' OR 1=1")['items'] == []
+    made(c, '/api/debts', way='lent', name='Ravi', amount='500', note='', since='2026-01-01')
+    assert ask(c, 'owed', words='%')['items'] == [], 'A sign is not a wildcard'
+    with c.session_transaction() as held:
+        held.clear()
+    assert c.get('/api/answer?about=owed').status_code == 401
