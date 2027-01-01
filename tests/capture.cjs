@@ -5,6 +5,8 @@ check('Electricity bill 1240 on 10 January every month',{kind:'bill',title:'Elec
 check('Pay rent ₹8,500 on 1st',{kind:'bill',title:'Pay rent',amount:'8500',day:'2027-02-01'});
 check('લાઇટ બિલ ₹૧૨૪૦ ૧૦ તારીખે દર મહિને',{kind:'bill',title:'લાઇટ બિલ',amount:'1240',day:'2027-01-10',repeats:'monthly'});
 check('light bill 850 rupiya 8 tarikh',{kind:'bill',title:'light bill',amount:'850',day:'2027-01-08'});
+for(const [text,title,amount,way,note] of [['I lent 500 to Ravi for cinema tickets','Ravi','500','lent','cinema tickets'],['Ravi ne 500 udhar aapya','Ravi','500','lent',''],['Kaka pase thi 2000 udhar lidha','Kaka','2000','took',''],['રવિને ₹૫૦૦ ઉધાર આપ્યા','રવિ','500','lent',''],['કાકા પાસેથી ₹2,000 ઉધાર લીધા','કાકા','2000','took',''],['रवि को 500 रुपये उधार दिए','रवि','500','lent',''],['मीरा से ₹300 उधार लिए','मीरा','300','took','']])check(text,{kind:'debt',title,amount,owed:{way,note}});
+check('lent Ravi my book',{kind:'task',owed:null});
 check('Doctor tomorrow at 5',{kind:'meeting',title:'Doctor',day:'2027-01-06',clock:'17:00'});
 check('Physics class every week friday 9:30 am',{kind:'meeting',title:'Physics class',day:'2027-01-08',clock:'09:30',repeats:'weekly'});
 check('કાલે સાંજે 6 વાગ્યે ડૉક્ટર',{kind:'meeting',title:'ડૉક્ટર',day:'2027-01-06',clock:'18:00'});

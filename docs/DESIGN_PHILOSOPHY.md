@@ -41,6 +41,7 @@ Your people, Calendar, Your week, Memory, Study, Mock tests, Mind maps, Family, 
 - **Your people**: lights over the horizon. A light comes closer when you have talked.
 - **Bills**: lanterns over water. The nearer the date, the nearer to the sun. A paid one is let go into the sky.
 - **Money**: a lake. The land behind is what each day took, the level water ahead is what every coming day gets, and the sun sinks as today's share is spent. One number, never a verdict on what was bought.
+- **Lent and borrowed**: a river between two banks. The near one is yours, and the boat is wherever the money is: a loan comes towards you as it returns, a debt goes back across. There is no due date, no interest and no red. "Ask gently" writes a kind message that the person sends, and "Let it go" calls the money a gift.
 - **Calendar**: a month of moons, each drawn with the shape it will really have that evening. Many elders already know the date by the moon. Gold means that something is waiting; a daily reminder never makes a day look full.
 - **Your week**: every finished thing is a star, placed by its day and hour and joined to its nearest neighbour. It is a figure and never a graph: no goal, no percentage, no comparison with another week, and no mark where nothing happened. Something written down later for an earlier day claims no hour.
 - **Memory**: fireflies over a night meadow. Each is one thing the person told Swasthi. It can glow, sleep, or be let go, and nobody is asked to invent a title: the first words become its name.
