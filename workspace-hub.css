@@ -61,11 +61,6 @@ body:is(.workspace-polish,.chat-polish) {
 .workspace-polish .nav .chat-link{background:transparent;border-color:transparent;margin:0;color:var(--ink)}
 .workspace-polish .nav .chat-link:hover,.workspace-polish .nav :is(a,button):hover{background:var(--accent-soft)}
 .workspace-polish .nav-icon{font-size:16px;color:var(--gold);width:20px}
-.workspace-polish .nav .nav-more{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
-.workspace-polish .nav .nav-group{border:0;padding:0;margin:8px 0}
-.workspace-polish .nav .nav-group>summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;font-size:12px;font-weight:500;list-style:none;color:var(--muted)}
-.workspace-polish .nav .nav-group>summary::after{content:'+'}.workspace-polish .nav .nav-group[open]>summary::after{content:'−'}
-.workspace-polish .nav .nav-group button{padding-left:22px;font-size:12px}
 .workspace-polish .account-chip{padding:14px 8px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;gap:10px}
 .workspace-polish .account-chip .avatar{display:grid;place-items:center;width:42px;height:42px;font-size:14px;margin:0;color:var(--gold)}
 .workspace-polish .account-chip b{font-size:12px;font-weight:600}.workspace-polish .account-chip > div > span{font-size:11px;margin-top:3px}
