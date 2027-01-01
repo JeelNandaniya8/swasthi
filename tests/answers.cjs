@@ -21,6 +21,7 @@ all({about:'coming',kind:'bill',words:[]},'which bills are left','kya bill baki 
 check('when is the rent due?',{about:'coming',kind:'bill',words:['rent']});
 all({about:'coming',kind:'meeting',words:[]},'when is my next meeting?','meeting kyare che');check('next class kyare che?',{about:'coming',kind:'class',words:[]});
 all({about:'reading',kind:'pressure'},'what was my last BP?','maru bp ketlu hatu?','મારું બીપી કેટલું હતું?','मेरा बीपी कितना था?');all({about:'reading',kind:'weight'},'how much do I weigh','maru vajan ketlu che?');
+all({about:'hurt',words:['mathu']},'kyar thi mathu dukhe che','mathu kyare dukhyu hatu?');all({about:'hurt',words:['knee']},'since when is my knee hurting','how long has my knee been hurting?');all({about:'hurt',words:['માથું']},'ક્યારથી માથું દુખે છે?');all({about:'hurt',words:['सिर']},'कब से सिर में दर्द है');all({about:'hurt',words:['tav']},'tav kyar thi che');all({about:'hurt',words:[]},'kyar thi dukhe che?');
 all({about:'slept'},'how much did I sleep?','ketlu sutu?','રાત્રે કેટલું સૂતો?','kitna soya','how did I sleep last night');
 all({about:'day',from:'2027-01-02'},'am I free tomorrow?','hu kale free chu?','હું કાલે ફ્રી છું?','क्या मैं कल फ्री हूँ?');check('am I free on sunday',{about:'day',from:'2027-01-03'});
 all({about:'waiting'},'what is left?','shu baki che?','શું બાકી છે?','ketla kaam baki che?','क्या बाकी है?','how many tasks are left');

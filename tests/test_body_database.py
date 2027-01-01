@@ -103,6 +103,9 @@ def test_what_hurts_since_when_and_until_when(db_app):
     assert change(False).status_code == 409
     assert [(one['words'], bool(one['ended_on'])) for one in client.get('/api/body').json['aches']] == [('Mathu dukhe che', False), ('My knee hurts', False), ('Mathu dukhe che', True)]
     assert len(client.get('/api/export-data').json['body_aches']) == 3
+    told = client.get('/api/answer?about=hurt&words=headache').json['items']
+    assert [(one['title'], one['days'], bool(one['ended_on'])) for one in told] == [('Mathu dukhe che', 1, False), ('Mathu dukhe che', 5, True)]
+    assert client.get('/api/answer?about=hurt&words=tooth').json['items'] == [] and len(client.get('/api/answer?about=hurt').json['items']) == 3
     switch(client, 2)
     assert client.get('/api/body').json['aches'] == [] and asked() == [] and change(True).status_code == 409
     client.delete(f"/api/body/aches/{head['id']}")

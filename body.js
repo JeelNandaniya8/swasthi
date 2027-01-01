@@ -121,5 +121,5 @@
     chosen=kind;settled=saved.id??null;$('bodySheet').close();await reload('body');$('bodyTitle').focus();
   }});
   watch($('bodySky'),$('bodyStage'),()=>render());
-  window.SaathiBody={render,hurting(id){chosen='aches';which=id;settled=null;render();$('bodyTitle').focus()}};
+  window.SaathiBody={render,ready:()=>{if(data&&Object.keys(PLACES).some(known))present()},hurting(id){chosen='aches';which=id;settled=null;render();$('bodyTitle').focus()}};
 })();

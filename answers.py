@@ -4,6 +4,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from flask import jsonify, request
 
 import alerts
+import body
 import food
 import money
 import month
@@ -130,6 +131,14 @@ def reading(cur, uid, words, ask, now, zone):
     return {'kind': ask.get('kind'), 'items': [{'value': str(row['value']) + (f"/{row['second']}" if row['second'] is not None else ''), 'meal': row['meal'], 'at': row['taken_at'].isoformat()} for row in cur.fetchall()]}
 
 
+def hurt(cur, uid, words, ask, now, zone):
+    """Since when something hurts, or when it last did. What still hurts comes first."""
+    said, values = named('words', words)
+    cur.execute(f'SELECT id,words,began_on,ended_on FROM body_aches WHERE user_id=%s{said} ORDER BY ended_on IS NOT NULL,COALESCE(ended_on,began_on) DESC,id DESC LIMIT 4', (uid, *values))
+    today = now.astimezone(zone).date()
+    return {'items': [{'title': one['words'], **{key: one[key] for key in ('began_on', 'ended_on', 'days')}} for one in (body.ache_dict(row, today) for row in cur.fetchall())]}
+
+
 def slept(cur, uid, words, ask, now, zone):
     cur.execute('SELECT slept_at,woke_at FROM sleeps WHERE user_id=%s AND woke_at>%s ORDER BY woke_at DESC LIMIT 14', (uid, now - timedelta(days=7)))
     nights = [(row['woke_at'].astimezone(zone).date(), round((row['woke_at'] - row['slept_at']).total_seconds() / 60)) for row in cur.fetchall()]
@@ -195,7 +204,7 @@ def meant(cur, names, words):
     return [row['id'] for row in cur.fetchall()]
 
 
-ANSWERS = {'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'slept': slept, 'waiting': waiting}
+ANSWERS = {'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'slept': slept, 'waiting': waiting}
 
 
 def register(app, b):

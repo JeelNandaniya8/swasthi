@@ -2303,5 +2303,8 @@ window.SaathiI18n.register({
   "Say in a few words what hurts.": "थोड़े शब्दों में बताएँ कि क्या दुखता है।",
   "It has to have begun today or before.": "शुरुआत आज या पहले की होनी चाहिए।",
   "This changed in another window. Look at it again.": "यह दूसरी विंडो में बदल गया है। फिर से देखें।",
-  "Write another one": "और लिखें"
+  "Write another one": "और लिखें",
+  "Nothing is written as hurting.": "कुछ दुखता है, ऐसा नहीं लिखा है।",
+  "{title}: since {day}.": "{title}: {day} से।",
+  "{title}: {from} to {to}.": "{title}: {from} से {to}।"
 },'hi');

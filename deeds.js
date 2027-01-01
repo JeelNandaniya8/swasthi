@@ -33,7 +33,7 @@
     const text=digits(String(raw)).toLocaleLowerCase().replace(/(\d),(?=\d{2,3})/g,'$1').replace(/[₹"“”]/g,' ₹ ').replace(/[.,!।;:]+(?= |$)/gu,' ').replace(/[’']s(?![\p{L}])/gu,'').replace(/\s+/g,' ').trim();
     if(!text||text.split(' ').length>10||NOT.test(text)||OTHER.test(text))return null;
     for(const [kind,said] of DID){
-      if(!said.test(text)||kind==='eased'&&!PAINED.test(text))continue;
+      if(!said.test(text)||kind==='eased'&&!PAINED.test(text)||kind==='more'&&/%|(?:^| )(?:marks?|results?|percent|late|ma (?:a+vy|a+vi)[^ ]*|માર્ક્સ|પરિણામ|नंबर|रिज़ल्ट)(?= |$)/u.test(text))continue;
       const left=text.replace(said,' ').replace(/(\d)(?=[\p{L}])/gu,'$1 ').split(/\s+/).filter(Boolean),number=left.find(item=>/^\d{1,8}(?:\.\d{1,2})?$/.test(item)),rupees=/₹|\b(?:rs|rupees?|rupiya|rupaye)\b|રૂપિયા|रुपये|रुपए/u.test(text);
       const named=left.filter(item=>!SMALL.has(item)&&item!=='₹'&&!/^\d/.test(item)).map(item=>item.replace(/(?<=[\p{L}\p{M}]{2})(?:ને|નો|ની|નું|ના|એ)$/u,'')),bill=named.some(item=>BILL.test(item));
       if(kind==='paid'){
