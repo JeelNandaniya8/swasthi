@@ -1,7 +1,7 @@
 /* Bills are lanterns standing on the water. The nearer the date, the nearer they float to today. A paid one is let go into the sky. */
 (function(){
   'use strict';
-  const {t,el,own,action,say,more,lights,sentence,field,choices,sheet,watch,small,focus,reload,calm}=window.SaathiSky,$=id=>document.getElementById(id);
+  const {t,el,own,action,say,more,lights,sentence,field,choices,sheet,watch,small,text,focus,reload,calm}=window.SaathiSky,$=id=>document.getElementById(id);
   let data=null,chosen=null,settled=null,editing=null,clientId=null,open=false;
   const lang=()=>document.documentElement.lang||'en';
   const money=value=>new Intl.NumberFormat(lang()+'-IN',{style:'currency',currency:'INR',minimumFractionDigits:Number(value)%1?2:0}).format(value);
@@ -29,7 +29,7 @@
     const phone=width<500,w=phone?108:138,lanes=phone?3:4,floor=height-26,top=phone?26:40,ends=Array(lanes).fill(-1e9);
     const stems=[],spots=shown.map((item,index)=>{
       const days=Math.max(0,Math.min(31,away(item.due_date))),lane=index%lanes,want=w/2+4+(width-w-8)*Math.max(Math.sqrt(days/31),lane*.12),x=Math.min(width-w/2-4,Math.max(want,ends[lane]+w+6));ends[lane]=x;
-      const y=top+(floor-top-(phone?112:150))*((lane*2+1)%lanes)/(lanes-1||1),size=item.amount?Math.max(.15,Math.min(1,Math.log10(Number(item.amount))/4.6)):.35;
+      const y=top+(floor-top-(phone?112:150)*text())*((lane*2+1)%lanes)/(lanes-1||1),size=item.amount?Math.max(.15,Math.min(1,Math.log10(Number(item.amount))/4.6)):.35;
       stems.push(`<path class="stem" d="M${x.toFixed(1)} ${(y+(item.title.length*10>w?88:66)).toFixed(1)} V${floor}"/><path class="glint" d="M${x.toFixed(1)} ${floor+5} v${(18+26*size).toFixed(0)}"/>`);
       return {key:item.id,x,y,w,name:item.title,line:item.amount?money(item.amount):when(item.due_date),chosen:item.id===selected?.id,cls:'lantern'+(away(item.due_date)<0?' late':away(item.due_date)<1?' waiting':''),vars:{'--near':size.toFixed(2)}};
     });

@@ -2311,5 +2311,8 @@ window.SaathiI18n.register({
   "A story from {title}.": "{title} પાસેથી એક વાત.",
   "{amount} was spent.": "{amount} ખર્ચ થયો.",
   "{day}: nothing is written.": "{day}: કંઈ લખ્યું નથી.",
-  "{day}: this is what you wrote.": "{day}: તમે આ લખ્યું છે."
+  "{day}: this is what you wrote.": "{day}: તમે આ લખ્યું છે.",
+  "What you saved is safe.": "તમે સાચવેલું બધું સલામત છે.",
+  "Past tests could not load.": "પાછલી ટેસ્ટ ખૂલી શકી નહીં.",
+  "Some pages could not load.": "કેટલાંક પાનાં ખૂલી શક્યાં નહીં."
 });

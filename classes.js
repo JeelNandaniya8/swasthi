@@ -2,7 +2,7 @@
    a kite above it has room to miss, a kite below it is pulled up by going. */
 (function(){
   'use strict';
-  const {t,el,own,action,say,more,lights,sentence,field,choices,sheet,watch,small,focus,reload}=window.SaathiSky,$=id=>document.getElementById(id);
+  const {t,el,own,action,say,more,lights,sentence,field,choices,sheet,watch,small,text,focus,reload}=window.SaathiSky,$=id=>document.getElementById(id);
   const MOST=14;let data=null,chosen=null,editing=null,clientId=null,open=false,last=null,slots=[];
   const lang=()=>document.documentElement.lang||'en',find=id=>data.classes.find(item=>item.id===id);
   const clock=value=>window.SaathiClock.say('2027-01-04T'+value+':00Z',{hour:'numeric',minute:'2-digit'},'UTC');
@@ -51,14 +51,14 @@
   }
   function draw(grown=false){
     const stage=$('classesStage');if(!grown)stage.style.minHeight='';const width=stage.clientWidth,height=stage.clientHeight;if(!width)return;
-    const phone=width<560,w=phone?112:150,tall=phone?104:122,roof=height-(phone?50:70),rule=Math.round(height*(phone?.5:.52)),top=phone?34:40,low=roof-tall+8;
+    const phone=width<560,w=phone?(text()>1?128:112):150,tall=Math.round((phone?122:138)*text()),roof=height-(phone?50:70),rule=Math.round(height*(phone?.5:.52)),top=phone?34:40,low=roof-tall+8,below=rule+34+Math.round(30*text());
     // Those that need someone come first when the sky is too small for all of them.
     const size=item=>{const has=share(item);return has===null||!item.need?0:has-item.need};
     let shown=[...data.classes].sort((a,b)=>size(a)-size(b)).slice(0,phone?6:10);const mine=find(chosen);if(mine&&!shown.includes(mine))shown[shown.length-1]=mine;
     shown.sort((a,b)=>a.id-b.id);
     const spots=shown.map((item,index)=>{
       const has=share(item),by=size(item),above=has!==null&&by>=0,x=Math.max(w/2,Math.min(width-w/2,(index+.5)/shown.length*width));
-      const y=has===null?low:above?rule-tall+6-Math.min(1,by/Math.max(1,100-item.need))*(rule-tall-top):rule+30+Math.min(1,-by/40)*(low-rule-30);
+      const y=has===null?low:above?rule-tall+6-Math.min(1,by/Math.max(1,100-item.need))*(rule-tall-top):below+Math.min(1,-by/40)*Math.max(0,low-below);
       return {item,x,y,above,key:item.id,w,name:item.name,line:has===null?t('Not counted yet'):number(has)+'%',chosen:item.id===chosen,cls:'kite'+(has===null?' resting':above?'':' low'),vars:{'--paper':'var(--paper-'+index%5+')','--near':has===null?'.25':'1','--lean':(index%2?9:-8)+'deg'}};
     });
     // Two kites never cover each other. Each one moves away from the line, so it stays on its own side.

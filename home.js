@@ -1,7 +1,7 @@
 /* The house at dusk. Every thing is a window: it lights as its day comes near, and stays dim while nothing is needed. */
 (function(){
   'use strict';
-  const {t,el,own,action,say,more,lights,sentence,field,choices,sheet,watch,small,focus,reload}=window.SaathiSky,$=id=>document.getElementById(id);
+  const {t,el,own,action,say,more,lights,sentence,field,choices,sheet,watch,small,text,focus,reload}=window.SaathiSky,$=id=>document.getElementById(id);
   let data=null,chosen=null,settled=null,editing=null,clientId=null,open=false;
   const lang=()=>document.documentElement.lang||'en';
   const away=item=>item.next_on?Math.round((Date.parse(item.next_on)-Date.parse(data.today))/864e5):null;
@@ -22,7 +22,7 @@
 
   function draw(shown,item){
     const stage=$('homeStage'),width=stage.clientWidth,height=stage.clientHeight;if(!width)return;
-    const phone=width<560,across=shown.length>4?3:shown.length>1?2:1,rows=Math.max(1,Math.ceil(shown.length/across)),wide=Math.min(width-(phone?8:60),phone?430:600),cell=wide/3,house=phone?wide:Math.max(cell*across+40,360),ground=height-8,tall=Math.min(ground-(phone?96:130),rows*(phone?122:132)+40),left=(width-house)/2,roof=ground-tall;
+    const phone=width<560,across=shown.length>4?3:shown.length>1?2:1,rows=Math.max(1,Math.ceil(shown.length/across)),wide=Math.min(width-(phone?8:60),phone?430:600),cell=wide/3,house=phone?wide:Math.max(cell*across+40,360),ground=height-8,tall=Math.min(ground-(phone?96:130),rows*(phone?146:150)*text()+40),left=(width-house)/2,roof=ground-tall;
     const step=(house-(phone?0:24))/across;
     lights($('homeList'),shown.map((thing,index)=>{const days=away(thing),near=days===null?.12:days<=0?1:Math.max(.2,1-Math.sqrt(Math.min(days,90)/90)*.85);
       return {key:thing.id,x:left+(phone?0:12)+step*(index%across+.5),y:roof+46+Math.floor(index/across)*(tall-24)/rows,w:Math.min(step-6,phone?132:180),name:thing.title,line:when(thing)||thing.place,chosen:thing.id===item?.id,cls:'window'+(days!==null&&days<=0?' waiting':''),vars:{'--near':near.toFixed(2)}}}),key=>pick(Number(key)));

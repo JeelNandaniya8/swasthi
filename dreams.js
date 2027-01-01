@@ -1,7 +1,7 @@
 /* Dreams are trees on a hill. Each one grows with what was put aside for it, and lights up when it is ready. Nothing wilts. */
 (function(){
   'use strict';
-  const {t,el,own,action,say,more,lights,sentence,field,sheet,watch,small,focus,reload}=window.SaathiSky,$=id=>document.getElementById(id);
+  const {t,el,own,action,say,more,lights,sentence,field,sheet,watch,small,text,focus,reload}=window.SaathiSky,$=id=>document.getElementById(id);
   let data=null,chosen=null,editing=null,clientId=null,moving=null,way='in',open=false,last=null;
   const lang=()=>document.documentElement.lang||'en';
   const money=value=>new Intl.NumberFormat(lang()+'-IN',{style:'currency',currency:'INR',minimumFractionDigits:Number(value)%1?2:0}).format(value);
@@ -63,8 +63,8 @@
   function draw(){
     if(!data)return;const stage=$('dreamsStage'),width=stage.clientWidth,height=stage.clientHeight;if(!width)return;
     const phone=width<560,room=phone?3:5,live=growing();let shown=live.slice(-room);const mine=find(chosen);if(mine&&!mine.came_true&&!shown.includes(mine))shown=[mine,...shown.slice(1)];
-    const count=Math.max(1,shown.length),slot=width/count,w=Math.min(slot-6,phone?122:190),size=Math.min(height-(phone?130:150),slot*(width<900?.94:1.1),phone?240:330);
-    const hill=x=>height-(phone?92:112)-Math.sin(Math.PI*Math.min(1,Math.max(0,x/width)))*(phone?16:34);
+    const count=Math.max(1,shown.length),slot=width/count,w=Math.min(slot-6,phone?122:190),size=Math.min(height-(phone?142:150)*text(),slot*(width<900?.94:1.1),phone?240:330);
+    const hill=x=>height-(phone?104:112)*text()-Math.sin(Math.PI*Math.min(1,Math.max(0,x/width)))*(phone?16:34);
     let art='';const spots=shown.map((item,index)=>{const x=slot*(index+.5),ground=hill(x);art+=`<g class="dream-tree${item.id===chosen?' chosen':''}">${tree(x,ground,part(item),size,item.id,ready(item))}</g>`;return {key:item.id,w,x,y:ground+30,name:item.name,line:money(item.saved),chosen:item.id===chosen,cls:'dream'}});
     if(!data.dreams.length)art=tree(width/2,hill(width/2),0,size,1,false);
     let ridge='';for(let x=-1600;x<=width+1600;x+=24)ridge+=` L${x} ${(hill(x)+2).toFixed(1)}`;

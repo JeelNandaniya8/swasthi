@@ -46,6 +46,8 @@
   }
   function watch(sky,stage,render){if('ResizeObserver'in window)new ResizeObserver(()=>{const canvas=sky.querySelector('canvas');if(canvas)dust(canvas);render()}).observe(stage)}
   const small=()=>matchMedia('(max-width:780px)').matches;
+  /** How much taller words are when someone has asked for larger text, so the places they stand in grow too. */
+  const text=()=>document.documentElement.dataset.textSize==='large'?1.2:1;
   function focus(title,sky){if(small())sky.scrollIntoView({behavior:calm.matches?'auto':'smooth'});title.focus({preventScroll:true})}
   async function reload(key,...stale){for(const name of ['today',...stale])state.loadedSections?.delete(name);await loadWorkspaceSections(workspaceSections.filter(item=>item.key===key))}
   // How a measurement reads, wherever it is shown. It is never called good or bad.
@@ -60,5 +62,5 @@
     // The first talks stay with the light ones. The deeper ones come closer as those are asked.
     return pool[((Number(person.id)+Math.floor(Date.now()/6048e5))%Math.min(8,pool.length)+shift)%pool.length];
   }
-  window.SaathiSky={questions,beginning,health:{names,count,shown,meal},t,el,own,action,say,more,lights,sentence,field,choices,sheet,watch,small,focus,reload,calm};
+  window.SaathiSky={questions,beginning,health:{names,count,shown,meal},t,el,own,action,say,more,lights,sentence,field,choices,sheet,watch,small,text,focus,reload,calm};
 })();

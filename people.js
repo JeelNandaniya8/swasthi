@@ -2,7 +2,7 @@
    Swasthi says only what the person has noted. It never claims to know whether they talked. */
 (function(){
   'use strict';
-  const {t,el,own,action,say,more,lights,sentence,field,choices,sheet,watch,focus,reload,beginning}=window.SaathiSky,$=id=>document.getElementById(id);
+  const {t,el,own,action,say,more,lights,sentence,field,choices,sheet,watch,text,focus,reload,beginning}=window.SaathiSky,$=id=>document.getElementById(id);
   let data=null,chosen=null,calling=null,returned=null,editing=null,clientId=null,open=false;
   const rhythm=days=>t({3:'every 3 days',7:'every week',14:'every 2 weeks',30:'every month',90:'every 3 months'}[days]||'every {count} days').replace('{count}',days);
   const lastTalk=person=>person.days<1?t('You talked today'):person.days===1?t('Last talk yesterday'):t('Last talk {count} days ago').replace('{count}',person.days);
@@ -24,7 +24,7 @@
   function places(width,height){
     const people=[...data.people].sort((a,b)=>a.id-b.id),you={x:width/2,y:height-14},reachX=width/2-48,reachY=height-52,low=height-(width<500?142:176);
     const boxes=people.map((person,index)=>{
-      const angle=people.length===1?1.25:Math.PI*(.93-.86*index/(people.length-1)),far=distance(person),w=Math.max(74,Math.min(width<340?92:width<500?112:150,person.name.length*11));
+      const angle=people.length===1?1.25:Math.PI*(.93-.86*index/(people.length-1)),far=distance(person),w=Math.max(74,Math.min((width<340?92:width<500?112:150)*text(),person.name.length*(text()>1?16:11)));
       return {id:person.id,x:you.x+Math.cos(angle)*reachX*Math.min(1,.42+.62*far),y:you.y-Math.max(.34,Math.sin(angle))*reachY*far,w,far};
     });
     // Names must never cover each other or the person at the centre, so close lights step aside.
@@ -33,14 +33,14 @@
     for(let round=0;round<200;round++){
       let moved=false;
       for(let a=0;a<boxes.length;a++)for(let b=a+1;b<boxes.length;b++){
-        const one=boxes[a],two=boxes[b],dx=two.x-one.x,dy=two.y-one.y,overX=(one.w+two.w)/2+8-Math.abs(dx),overY=78-Math.abs(dy);if(overX<=0||overY<=0)continue;moved=true;
+        const one=boxes[a],two=boxes[b],dx=two.x-one.x,dy=two.y-one.y,overX=(one.w+two.w)/2+8-Math.abs(dx),overY=78*text()-Math.abs(dy);if(overX<=0||overY<=0)continue;moved=true;
         if(overX<overY||round%3===2){const step=(overX/2+.5)*(dx<0?-1:1);one.x-=step;two.x+=step}else{const step=(overY/2+.5)*(dy<0?-1:1);one.y-=step;two.y+=step}
         hold(one);hold(two);
       }
       if(!moved)break;
     }
     // On a small screen a light that still touches another takes the nearest free place.
-    const free=(box,x,y,others)=>others.every(other=>Math.abs(other.x-x)>=(other.w+box.w)/2+2||Math.abs(other.y-y)>=72);
+    const free=(box,x,y,others)=>others.every(other=>Math.abs(other.x-x)>=(other.w+box.w)/2+2||Math.abs(other.y-y)>=76*text());
     boxes.forEach((box,index)=>{
       const others=boxes.filter((_,place)=>place!==index);if(free(box,box.x,box.y,others))return;let best=null;
       for(let y=22;y<=low;y+=8)for(let x=box.w/2+4;x<=width-box.w/2-4;x+=8){const away=(x-box.x)**2+(y-box.y)**2;if((!best||away<best.away)&&free(box,x,y,others))best={x,y,away}}
