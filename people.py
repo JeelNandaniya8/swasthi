@@ -157,11 +157,12 @@ def register(app, b):
                 raise ValueError('Check these details.') from None
             lock(cur, uid)
             cur.execute('SELECT id FROM people WHERE user_id=%s AND client_id=%s', (uid, client_id))
-            row = cur.fetchone()
+            row, known = cur.fetchone(), False
             if not row and data.get('same') is True:
                 # A name said in passing is the person already here, not a second one. The list itself may hold two Rameshs.
                 cur.execute('SELECT id FROM people WHERE user_id=%s AND LOWER(name)=LOWER(%s) ORDER BY id LIMIT 1', (uid, name))
                 row = cur.fetchone()
+                known = bool(row)
             if not row:
                 cur.execute('SELECT COUNT(*) AS n FROM people WHERE user_id=%s', (uid,))
                 if cur.fetchone()['n'] >= LIMIT:
@@ -172,7 +173,7 @@ def register(app, b):
                 schedule(cur, uid, owned(cur, uid, row['id'], today), zone, today)
             person = owned(cur, uid, row['id'], today)
             conn.commit()
-        return jsonify(person=person), 201
+        return jsonify(person=person, known=known), 201
 
     @app.route('/api/people/<int:person_id>', methods=['PATCH', 'DELETE'])
     @private
