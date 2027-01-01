@@ -79,7 +79,8 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 - **The small things.** At most once a day, Swasthi says one thing it noticed in what you wrote: three late nights, a full tomorrow, a year since a journal page. Plain rules, no AI, and "Not now" is always there.
 - **Urgent help.** 112, 108 and your own people, one press each. Your phone can write a message with a map to where you are, and you send it. If you ask, the page also opens without internet.
 - **Is it real?** Paste a message that worries you and hold it to the light. The words that cheats use show up, each with one plain reason. It is read on the phone and sent nowhere, and it never promises that a message is safe.
-- **Mind.** A journal, habits, check-ins and a breathing pause. In India, a free counsellor on Tele-MANAS (14416) is one press away.
+- **Journal.** Every page is a footprint beside the sea. The water never takes one, and a gap is only a longer step.
+- **Mind.** Habits, check-ins and a breathing pause. In India, a free counsellor on Tele-MANAS (14416) is one press away.
 - **Conversation.** Talk a problem through by typing or by voice. Swasthi may suggest saving something, and nothing is saved until you say so.
 
 **For a parent or a grandparent**, one switch turns Today into a single sky: the next thing in large letters, a button to call each person they chose, and 112 for an emergency. After a call Swasthi asks once whether they talked, and nothing else.

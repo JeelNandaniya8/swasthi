@@ -1867,5 +1867,13 @@ window.SaathiI18n.register({
   "Keep one key under 4,000 characters.": "એક ચાવી પર 4,000 અક્ષરથી ઓછું લખો.",
   "It is a year since you looked at {title}. Is it still true?": "\"{title}\" તમે એક વર્ષ પહેલાં જોયું હતું. હજી સાચું છે?",
   "Look at it": "જોઈ લો",
-  "A thought is like a bird. Write one down and it stays.": "વિચાર પંખી જેવો છે. લખી લો તો અહીં રહી જાય છે."
+  "A thought is like a bird. Write one down and it stays.": "વિચાર પંખી જેવો છે. લખી લો તો અહીં રહી જાય છે.",
+  "The same page, in better words": "એ જ પાનું, થોડા સારા શબ્દોમાં",
+  "Keep this page": "આ પાનું સાચવો",
+  "It is kept. One more step along the shore.": "સચવાઈ ગયું. કિનારે એક પગલું આગળ.",
+  "A name, if you like": "ગમે તો એક નામ",
+  "Write a new page": "નવું પાનું લખો",
+  "Pages you wrote": "તમે લખેલાં પાનાં",
+  "The whole walk": "આખી સફર",
+  "Write something first. One page can hold up to 20,000 characters.": "પહેલાં કંઈક લખો. એક પાનામાં 20,000 અક્ષર સમાય છે."
 });

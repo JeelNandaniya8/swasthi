@@ -1148,6 +1148,7 @@ def public_styles():
 @app.get("/study.js")
 @app.get("/home.js")
 @app.get("/keys.js")
+@app.get("/journal.js")
 @app.get("/classes.js")
 @app.get("/debts.js")
 @app.get("/dreams.js")
@@ -4774,6 +4775,12 @@ def journal_to_dict(row):
     }
 
 
+def journal_name(content):
+    """A page without a name is called by its first words."""
+    line = " ".join(content.splitlines()[0].split())
+    return line if len(line) <= 60 else line[:61].rsplit(" ", 1)[0] + "…"
+
+
 @app.route("/api/journal", methods=["GET", "POST"])
 def journal_entries():
     user_id = require_user_id()
@@ -4805,11 +4812,22 @@ def journal_entries():
         entry_date = parse_entry_date(data.get("entry_date"))
     except ValueError:
         return jsonify({"error": "Use a valid journal date."}), 400
-    if not title or len(title) > 120 or not content or len(content) > 20000:
-        return jsonify({"error": "Journal title and content are required. Content can be up to 20,000 characters."}), 400
+    if len(title) > 120 or not content or len(content) > 20000:
+        return jsonify({"error": "Write something first. One page can hold up to 20,000 characters."}), 400
+    title = title or journal_name(content)
     now = datetime.now(timezone.utc)
     conn = get_db()
     cur = conn.cursor()
+    # When a reply was lost on the way, pressing Save again must not write the same page twice.
+    cur.execute("SELECT id FROM users WHERE id = %s FOR UPDATE", (user_id,))
+    cur.execute("SELECT * FROM journal_entries WHERE user_id = %s AND entry_date = %s AND title = %s AND content = %s AND created_at > %s ORDER BY id DESC LIMIT 1",
+                (user_id, entry_date, title, content, now - timedelta(minutes=10)))
+    row = cur.fetchone()
+    if row:
+        conn.rollback()
+        cur.close()
+        conn.close()
+        return jsonify({"entry": journal_to_dict(row)}), 200
     cur.execute(
         """
         INSERT INTO journal_entries (user_id, title, content, entry_date, created_at, updated_at)
@@ -4852,10 +4870,11 @@ def journal_entry_detail(entry_id):
         cur.close()
         conn.close()
         return jsonify({"error": "Use a valid journal date."}), 400
-    if not title or len(title) > 120 or not content or len(content) > 20000:
+    if len(title) > 120 or not content or len(content) > 20000:
         cur.close()
         conn.close()
-        return jsonify({"error": "Check the journal title and content length."}), 400
+        return jsonify({"error": "Write something first. One page can hold up to 20,000 characters."}), 400
+    title = title or journal_name(content)
     cur.execute(
         """
         UPDATE journal_entries SET title = %s, content = %s, entry_date = %s, updated_at = %s

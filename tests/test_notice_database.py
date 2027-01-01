@@ -108,5 +108,5 @@ def test_a_task_that_waited_a_month_and_a_page_from_last_year(life):
     life.task('Renew passport', due=at(20), made=NOW - timedelta(days=60))
     life.write("INSERT INTO journal_entries(user_id,title,content,entry_date,created_at,updated_at) VALUES(%s,'A day','Words','2025-01-05',NOW(),NOW())")
     year, waiting = life.seen()
-    assert year == {'kind': 'year', 'count': 2}
+    assert (year.pop('id') > 0, year) == (True, {'kind': 'year', 'count': 2})
     assert (waiting['title'], waiting['count']) == ('Learn the guitar', 45)
