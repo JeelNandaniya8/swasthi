@@ -1136,6 +1136,7 @@ def public_styles():
 @app.get("/chat-actions.js")
 @app.get("/chat-study.js")
 @app.get("/care-words.js")
+@app.get("/trouble.js")
 @app.get("/bank-words.js")
 @app.get("/festivals.js")
 @app.get("/chat-keep.js")

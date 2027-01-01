@@ -1245,6 +1245,23 @@ html[data-view="simple"] .workspace-polish.study-desk .back-to-today:not([hidden
 .urgent-where .sky-acts { margin-top: 14px; } .workspace-polish.study-desk .urgent-below h2 { padding-top: 40px; }
 .workspace-polish.study-desk .urgent-below h2 { margin: 0; font-size: calc(26px*var(--text,1)); font-weight: 600; } #urgentFacts { margin: 0; } #urgentFacts dt { margin-top: 18px; color: #b9ced9; font-size: calc(18px*var(--text,1)); } #urgentFacts dd { margin: 0; font-size: calc(28px*var(--text,1)); line-height: 1.35; overflow-wrap: anywhere; }
 .workspace-polish.study-desk .urgent-below p { max-width: 44ch; color: #cfdfe7; font-size: calc(18px*var(--text,1)); }
+/* A way through trouble. The lit step is the one to do now. */
+.capture-way { margin-top: 26px; padding: 4px 0 4px 22px; border-left: 4px solid #f0c35c; } .capture-way[hidden] { display: none; }
+.workspace-polish.study-desk .capture-way p { margin: 0; color: var(--ink); } .workspace-polish.study-desk .capture-way .way-name { color: var(--muted); font-size: calc(18px*var(--text,1)); }
+.workspace-polish.study-desk .capture-way .way-first { max-width: 34ch; margin-top: 4px; font-size: calc(clamp(22px,2.4vw,28px)*var(--text,1)); font-weight: 600; line-height: 1.36; text-wrap: pretty; }
+.way-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-top: 14px; } .study-desk .way-acts a { display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; border-radius: 26px; background: #f0c35c; color: #1b1503; font-size: calc(19px*var(--text,1)); font-weight: 700; text-decoration: none; }
+.workspace-polish.study-desk .way-acts .sky-link { min-height: 48px; padding: 0; color: var(--ink); font-size: calc(18px*var(--text,1)); font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
+.workspace-polish.study-desk #urgentSky.on-way { min-height: 0; } #urgentSky.on-way .urgent-where { margin-top: 60px; }
+#waySteps { display: grid; gap: 6px; max-width: 640px; margin: 30px 0 0; padding: 0; list-style: none; counter-reset: way; } #waySteps li { position: relative; padding: 12px 0 12px 62px; counter-increment: way; outline: 0; } #waySteps li:focus-visible { border-radius: 12px; outline: 3px solid #f0c35c; outline-offset: 2px; }
+#waySteps li::before { content: counter(way); position: absolute; top: 10px; left: 0; display: grid; place-items: center; width: 40px; height: 40px; border: 2px solid #7f9aa8; border-radius: 50%; color: #cfdfe7; font-size: 19px; font-weight: 700; }
+#waySteps li:not(:last-child)::after { content: ""; position: absolute; top: 56px; bottom: -8px; left: 21px; width: 2px; background: #3b5665; }
+.workspace-polish.study-desk #waySteps li p { max-width: 42ch; margin: 0; padding-top: 5px; color: #cfdfe7; font-size: calc(19px*var(--text,1)); line-height: 1.5; text-wrap: pretty; }
+#waySteps li.now::before { border-color: #ffe3a0; background: #ffe3a0; color: #1b1503; box-shadow: 0 0 0 9px rgba(255,227,160,.18),0 0 46px rgba(255,227,160,.55); } .workspace-polish.study-desk #waySteps li.now p { color: #fff; font-size: calc(clamp(23px,2.6vw,29px)*var(--text,1)); font-weight: 600; line-height: 1.38; }
+#waySteps li.done::before { content: "✓"; border-color: #3b5665; color: #b9ced9; } .workspace-polish.study-desk #waySteps li.done p { color: #a9c0cc; }
+#waySteps .sky-acts { gap: 10px 16px; margin: 12px 0 6px; } #waySteps.way-list li { padding-left: 0; } #waySteps.way-list li::before, #waySteps.way-list li::after { content: none; }
+.workspace-polish.study-desk #wayNote { max-width: 46ch; margin: 30px 0 0; color: #e6eff3; font-size: calc(19px*var(--text,1)); outline: 0; } #wayActs { margin-top: 14px; }
+.way-pick { gap: 12px; margin-top: 18px; } .workspace-polish.study-desk .way-pick .sky-secondary { background: #213b49; color: #fff; } .workspace-polish.study-desk .way-pick .sky-secondary:hover { background: #2d4d5e; }
+@media (max-width:780px) { #urgentSky.on-way .lighthouse { opacity: .22; } #waySteps li { padding-left: 54px; } }
 @media (max-width:780px) { .sky-page[data-scene="urgent"]:has(+.sky-below:not([hidden])) { min-height: 0; padding-bottom: 40px; } .lighthouse { right: -34%; bottom: 84px; width: 120%; height: 62%; opacity: .6; } .sky-ground.urgent-where { margin-top: 34px; } }
 @media (prefers-reduced-motion:reduce) { .lighthouse .beam { animation: none; } }
 

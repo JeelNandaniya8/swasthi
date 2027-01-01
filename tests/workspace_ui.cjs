@@ -286,6 +286,10 @@ module.exports=async function reviewUI(page,width,base){
  await page.evaluate(()=>{Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition:(ok,no)=>no({code:1})}})});await page.getByRole('button',{name:'Look again'}).click();assert.match(await page.locator('#urgentPlace').textContent(),/could not find/);
  await page.locator('#urgentKeep').click();const copy=await page.evaluate(()=>JSON.parse(localStorage.getItem('swasthi-urgent')));assert.ok(copy.people.length&&copy.facts.length);
  await page.locator('#urgentKeep').click();assert.equal(await page.evaluate(()=>localStorage.getItem('swasthi-urgent')),null);
+ await page.locator('#urgentTroubles button',{hasText:'Money taken by fraud'}).click();assert.equal(await page.locator('#wayTitle').textContent(),'Money taken by fraud');assert.equal(await page.locator('#waySteps li.now a').getAttribute('href'),'tel:1930');await fits('a way through trouble');
+ await page.getByRole('button',{name:'Done, next'}).click();assert.equal(await page.locator('#waySteps li.done').count(),1);assert.equal(await page.evaluate(()=>document.activeElement.getAttribute('aria-current')),'step');
+ await page.getByRole('button',{name:'Back to Urgent help'}).click();assert.ok(await page.locator('#urgentMain').isVisible());
+ await page.evaluate(()=>openView('overview'));await page.getByLabel('What is on your mind?').fill('dada padi gaya');assert.match(await page.locator('#captureWay').textContent(),/Do not pull them up/);await fits('first step under the words');await page.getByLabel('What is on your mind?').fill('');assert.ok(await page.locator('#captureWay').isHidden());await page.evaluate(()=>openView('urgent'));
  await page.evaluate(()=>openView('overview'));
  // Care: a breath with no score, then one sense at a time. Leaving the page ends the breath.
  await page.evaluate(()=>openView('healer'));await page.locator('#careActs .sky-primary').waitFor();await fits('care');
