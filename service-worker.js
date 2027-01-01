@@ -1,4 +1,4 @@
-const CACHE_NAME = "saathi-shell-v22";
+const CACHE_NAME = "saathi-shell-v23";
 const APP_SHELL = [
   "/", "/privacy", "/terms",
   "/limitations", "/support", "/offline.html", "/manifest.webmanifest",

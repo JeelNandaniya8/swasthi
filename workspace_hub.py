@@ -7,6 +7,7 @@ from uuid import UUID
 from flask import jsonify, request
 
 import alerts
+import classes
 import family
 import household
 import meetings
@@ -89,7 +90,7 @@ def register(app, b):
             local_date = midnight.date()
             # Every task finished or bill paid in the last 30 local days is one star in the sky.
             month = midnight - timedelta(days=29)
-            (tasks, moments, finished, bills, counts, exam, recent), purse, circle, house, close, planned, noticed = together(cur,
+            (tasks, moments, finished, bills, counts, exam, recent), purse, circle, house, close, planned, noticed, lessons = together(cur,
                 lambda c: read_all(c, [
                     ('''SELECT * FROM tasks WHERE user_id=%s AND completed=FALSE AND (due_at IS NULL OR due_at<%s)
                         ORDER BY CASE WHEN due_at<%s THEN 0 WHEN due_at IS NOT NULL THEN 1 ELSE 2 END,
@@ -122,7 +123,8 @@ def register(app, b):
                 lambda c: household.soonest(c, uid, local_date),
                 lambda c: people.load(c, uid, local_date),
                 lambda c: meetings.upcoming(c, uid, now, zone),
-                lambda c: notice.small_things(c, uid, now, zone))
+                lambda c: notice.small_things(c, uid, now, zone),
+                lambda c: classes.today(c, uid, local_date, zone))
         tasks = [b['task_to_dict'](row) for row in tasks]
         day = [{**row, 'at': row['at'].isoformat()} for row in moments]
         stars = [{'kind': row['kind'], 'id': row['id'], 'today': row['at'] >= midnight} for row in finished]
@@ -131,6 +133,7 @@ def register(app, b):
         close = [{'id': p['id'], 'name': p['name'], 'days': p['days'], 'due': p['due'], 'birthday': p['birthday_in'] == 0, 'phone': p['phone']} for p in close if not p['paused']][:6]
         local = lambda item: datetime.fromisoformat(item['starts_at']).astimezone(zone).date()
         day += [{'kind': 'meeting', 'id': m['id'], 'title': m['title'], 'at': m['starts_at'], 'minutes': m['minutes']} for m in planned if local(m) == local_date]
+        day += lessons
         day = sorted(day, key=lambda item: datetime.fromisoformat(item['at']))[:12]
         meeting = {'id': planned[0]['id'], 'title': planned[0]['title'], 'days': (local(planned[0]) - local_date).days} if planned else None
         open_tasks, due = counts[0]['open_tasks'], counts[0]['due']
