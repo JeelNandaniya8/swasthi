@@ -294,5 +294,12 @@ for(const [text,want] of [['aaj no vakro 6500','came | vakro | 6500'],['magfali 
  for(const text of ['bahu thak lage che','aaje mood saras che','yoga karyu aaje','aaje kai khadhu nathi','mummy na report aavi gaya','bhukh nathi lagti','light nathi','doctor e mithu ochhu khavanu kahyu'])assert.equal(parse(text,at).kind,'page',text);
  for(const text of ['homework haju nathi karyu','electrician ne bolavvo','dudh nathi','kale office javanu che'])assert.equal(parse(text,at).kind,'task',text)}
 {const at='2027-01-05T10:00';for(const text of ["it's my birthday today",'took my pills','woke up at 6'])assert.equal(parse(text,at).kind,'page',text);assert.equal(parse('हर महीने की 5 तारीख को किराया 8000',at).title,'किराया')}
+// Words as they fall: a month's own end, the reason said last, oneself among friends, a shared ride.
+for(const [text,day,title] of [['june sudhi project puro karvano che','2027-06-30','project puro karvano'],['31 march sudhi tax bharvano che','2027-03-31','tax bharvano'],['end of february rent','2027-02-28','rent'],['june 15 exam','2027-06-15','exam'],['monday is a holiday','2027-01-11','holiday'],['ફેબ્રુઆરી સુધી ચોપડી','2027-02-28','ચોપડી']]){const got=parse(text,now);assert.equal(got.day,day,text);assert.equal(got.title,title,text);assert.equal(got.text,text)}
+for(const [text,way] of [['ravi pase thi 200 lidha pizza na','took'],['ravi ne 200 aapya pizza na','lent']])assert.deepEqual([parse(text,now).kind,parse(text,now).amount,parse(text,now).owed],['debt','200',{way,note:'Pizza'}],text);
+assert.equal(parse('mummy ne 500 dedha',now).owed.way,'lent');assert.equal(parse('200 auto ma Meet sathe',now).kind,'spent');
+assert.deepEqual(several('rent 8000 ravi, meet ane hu vahechi laishu',now).map(one=>one.amount),['2666.68','2666.66','2666.66']);
+for(const [text,kind,amount] of [['notes xerox 40','spent','40'],['mandir ma 51 chadhavya','spent','51'],['pension aavi gai 12000','came','12000']])assert.deepEqual([parse(text,now).kind,parse(text,now).amount],[kind,amount],text);
+assert.equal(parse('kale 7 vagye utthadje',now).clock,'07:00');assert.equal(parse('motor bandh karvani yaad apavje 10 minute ma',now).title,'motor bandh karvani');
 console.log('PASS sharing from another app stays on the device');
 })().catch(error=>{console.error(error);process.exitCode=1});

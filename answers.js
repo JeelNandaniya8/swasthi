@@ -98,6 +98,7 @@
   }
   /** What is being asked, or null when it is not one of the things Swasthi can answer in a sentence. */
   function asked(text,now,parse){
+    text=String(text).replace(/(?<![\p{L}])aa?j ?na (?:divas|din)(?: ?ma| ?me)?(?![\p{L}])/iu,'aaje').replace(/આજના દિવસ(?:માં|ે)?/u,'આજે').replace(/आज के दिन(?: में)?/u,'आज');
     const feast=(typeof module!=='undefined'?require('./festivals.js'):window.SwasthiFestivals)?.asked(text,now.slice(0,10));if(feast)return feast;
     const now_=ofNow(text);if(now_)return now_;
     // Someone who says hello is not writing down a task. They are greeted, and someone who is lost is shown how to begin.

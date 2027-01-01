@@ -24,7 +24,7 @@
     talk:'call|phone|talk to|talk with|speak to|vaat|vat|baat|ફોન|કોલ|વાત|फ़ोन|फोन|कॉल|बात',
     owed:'lent|loaned|borrowed|udha+r(?: (?:aapya|apya|aapyu|lidha|lidhu|diye|diya|liye|liya))?|ઉધાર(?: (?:આપ્યા|આપ્યું|લીધા|લીધું))?|उधार(?: (?:दिए|दिये|दिया|लिए|लिये|लिया))?',
     note:'note|notes|nondh|નોંધ|नोट',
-    remind:'please remind me|remind me|reminder|remind|yaad karavje|yaad karavjo|yaad karav|yaad dilana|યાદ કરાવજે|યાદ કરાવજો|યાદ કરાવ|याद दिलाना|याद दिला देना',
+    remind:'please remind me|remind me|reminder|remind|yaad karavje|yaad karavjo|yaad karav|yaad (?:apav|devdav)(?:je|jo|i deje)?|yaad dilana|યાદ કરાવજે|યાદ કરાવજો|યાદ કરાવ|याद दिलाना|याद दिला देना',
     task:'task|to ?do|kaam|કામ|काम'
   };
   const MONTHS=['jan(?:uary)?|જાન્યુઆરી|जनवरी','feb(?:ruary)?|ફેબ્રુઆરી|फ़रवरी|फरवरी','mar(?:ch)?|માર્ચ|मार्च','apr(?:il)?|એપ્રિલ|अप्रैल','may|મે|मई','june?|જૂન|जून','july?|જુલાઈ|जुलाई','aug(?:ust)?|ઑગસ્ટ|ઓગસ્ટ|अगस्त','sep(?:t(?:ember)?)?|સપ્ટેમ્બર|सितंबर|सितम्बर','oct(?:ober)?|ઑક્ટોબર|ઓક્ટોબર|अक्टूबर|अक्तूबर','nov(?:ember)?|નવેમ્બર|नवंबर|नवम्बर','dec(?:ember)?|ડિસેમ્બર|दिसंबर|दिसम्बर'].map(names=>names.replace(/[\u0A80-\u0AFF]+/g,'$&(?:એ|ના|ની|નું|માં)?'));
@@ -133,7 +133,32 @@
     NOT_DOSE=/\d ?(?:vage|vagye|baje|am|pm|:|વાગ્યે|વાગે|बजे)|(?<![\p{L}\p{M}])(?:aaje|aaj|kale|kal|today|tonight|tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)days?|(?:som|mangal|budh|guru|shukra?|shani|ravi)va?a?re?|buy|get|bring|order|refill|kharid\p{L}*|lavv?\p{L}*|lai a+v\p{L}*|laan\p{L}*|lana|band|stop|check|doctor|આજે|કાલે|લાવ[\p{L}\p{M}]*|ખરીદ[\p{L}\p{M}]*|બંધ|आज|कल|लान[\p{L}\p{M}]*|खरीद[\p{L}\p{M}]*|बंद)(?![\p{L}\p{M}])/iu;
   // "Mahina na chhella divase rent" falls on the 31st, the 30th or the 28th, whichever the month has.
   const MONTH_END=/(?<![\p{L}\p{M}])(?:(?:on )?(?:the )?last day of (?:the|every|each|this) month|(?:(aa|this|आ|इस) )?(?:dar |har )?mahina ?na chhell?[ae] divas[ea]?|(?:(?:dar|har|दर|हर|દર) )?(?:મહિનાના છેલ્લા દિવસે|महीने के (?:आख़िरी|आखिरी) दिन|mahine ke aakhri din)|(?:every |at |at the )?month ?end)(?![\p{L}\p{M}])/iu;
+  /** What people say in a shape of their own, put in the shape the rest already understands. Null when nothing needed it. */
+  function eased(raw,now){
+    const line=String(raw).trim();if(!line||line.length>200||/[\n¶?]/.test(line))return null;let hit;
+    // "June sudhi" and "by June end" mean its last day, not its first.
+    const month='('+MONTHS.map(names=>'(?:'+names+')').join('|')+')',edge='(?![\\p{L}\\p{M}])',till='(?: (?:sudhi(?: ?ma| ?me)?|sudhima|tak|સુધી|સુધીમાં|तक))',close='(?: (?:na |ni |ke |no )?(?:end|ant|aakhar|akhar)| ?ના અંત| के अंत)';
+    hit=new RegExp('(?<!\\d ?|\\d(?:st|nd|rd|th) )(?<![\\p{L}\\p{M}])(?:'+month+'(?:'+close+'(?: ?ma| ?me|માં| में)?'+till+'?|'+till+')|(?:by |before |till |until )?(?:the )?end of '+month+'|(?:till|until) '+month+')'+edge+'(?! ?\\d)','iu').exec(line);
+    if(hit){const at=MONTHS.findIndex(names=>new RegExp('^(?:'+names+')$','iu').test(hit[1]||hit[2]||hit[3])),y=+now.slice(0,4)+(at+1<+now.slice(5,7)?1:0),last=new Date(Date.UTC(y,at+1,0)).getUTCDate();
+      const names=['January','February','March','April','May','June','July','August','September','October','November','December'],before=line.slice(0,hit.index).replace(/ (?:by|before|till|until)\s*$/iu,' ');return before+last+' '+names[at]+' '+y+line.slice(hit.index+hit[0].length)}
+    const sum='((?:₹ ?|rs\\.? ?)?[\\d૦-૯०-९]{2,6}(?: ?(?:rs|rupees|rupiya|rupaye|રૂપિયા|रुपये|रुपए))?)';
+    // "Ravi pase thi 200 lidha pizza na": the reason may come after.
+    if(hit=new RegExp('^(.{2,40}?(?: ?(?:pase|paase) ?thi| પાસેથી| ?પાસે થી| se| से)) '+sum+' (lidh[aiou]|liye|લીધા|लिए|लिये) ([\\p{L}\\p{M} ]{2,30}?) (?:na|no|ni|nu|ka|ke|ki|mate|maate|ke liye|ના|માટે|के|के लिए)[.!।]?$','iu').exec(line))return [hit[1]+' '+hit[2]+' '+hit[3],hit[4]];
+    if(hit=new RegExp('^(.{2,40}?(?: (?:ne|ko)|ને| को)) '+sum+' (aa?py[aou]|diye|diya|આપ્યા|दिए|दिये) ([\\p{L}\\p{M} ]{2,30}?) (?:na|no|ni|nu|ka|ke|ki|mate|maate|ke liye|ના|માટે|के|के लिए)[.!।]?$','iu').exec(line))return [hit[1]+' '+hit[2]+' '+hit[3],hit[4]];
+    // "Mummy ne 500 dedha" is how many homes say "aapya".
+    if(hit=new RegExp('^(.{2,60}?(?: (?:ne|ko)|ને)) '+sum+' (?:dedh[aou]|didh[aou]|દીધા|દીધું)[.!]?$','iu').exec(line))return hit[1]+' '+hit[2]+' aapya';
+    // "200 auto ma Meet sathe": a ride shared with someone is still a ride paid for.
+    if(hit=new RegExp('^'+sum+' ((?:auto|rickshaw|riksha|cab|taxi|ola|uber|bus|train|petrol|chai|nasto|nashta|hotel|movie|film|pizza|cafe|canteen|restaurant|mess|રિક્ષા|ટેક્સી|હોટલ|નાસ્તા|રિક્ષામાં|रिक्शा|टैक्सी|होटल))(?: ?(?:ma|me|mein)|માં| में)(?: [\\p{L}\\p{M} ]{2,30} (?:sathe|saathe|jode|ke sa+th|સાથે|જોડે|के साथ))?[.!।]?$','iu').exec(line))return hit[2]+' '+hit[1];
+    if(hit=new RegExp('^((?:[\\p{L}\\p{M}]+ ){0,3}(?:xerox|zerox|photocopy|printout|ઝેરોક્ષ|ज़ेरॉक्स|जेरॉक्स)) '+sum+'[.!]?$','iu').exec(line))return 'spent '+hit[2]+' '+hit[1];
+    if(hit=new RegExp('^((?:[\\p{L}\\p{M}]+ )?(?:pension|pagar|salary|પેન્શન|પગાર|पेंशन|वेतन)) (?:aavi gay?[iou]|aavi gai|aavy[ou]|aa gay[ai]|આવી ગયું|આવી ગયો|આવ્યું|आ गई|आ गया) '+sum+'[.!]?$','iu').exec(line))return hit[1]+' '+hit[2]+' aavyo';
+    // "Mandir ma 51 chadhavya" left the pocket, whatever it was given for.
+    if(hit=new RegExp('^((?:mandir|temple|derasar|gurudwara|masjid|dargah|church|haveli|મંદિર|દેરાસર|मंदिर)) ?(?:ma|me|mein|માં|में) '+sum+' (?:chadhavy[aou]|chadhaye?|muky[aou]|daan (?:kary[aou]|kiy[ae])|ચઢાવ્યા|મૂક્યા|चढ़ाए|चढ़ाये)[.!।]?$','iu').exec(line))return 'spent '+hit[2]+' '+hit[1];
+    // "Monday is a holiday": the day has a name, and the name is Holiday.
+    if(hit=/^(.{3,30}?) (?:is|will be) (?:a |an )?((?:public |bank |school |college )?holiday)[.!]?$/iu.exec(line))return hit[1]+' '+hit[2];
+    return null;
+  }
   function parse(raw,now){
+    const ease=eased(raw,now);if(ease){const got=parse(Array.isArray(ease)?ease[0]:ease,now);if(!Array.isArray(ease))return got.danger||got.urgent?got:{...got,text:String(raw).trim()};if(got.kind==='debt'&&got.owed)return {...got,text:String(raw).trim(),owed:{...got.owed,note:ease[1][0].toLocaleUpperCase()+ease[1].slice(1)}}}
     // "Aa mahine nu budget 5000" and "5000 ma mahino kadhvano che" say what must last, and until when.
     const purse=budgetOf(raw,now);if(purse)return {...parse('spent 10 tea',now),kind:'budget',text:String(raw).trim(),amount:purse.amount,title:'This money must last',name:'This money must last',day:purse.ends};
     // "Chavi table par muki" and "chavi table par muki che" say the same.
@@ -181,7 +206,7 @@
     // Money already gone is only read when a number comes with it. Then "kale" and "kal" can only mean the day before.
     // A short line such as "petrol 250" or "250 went on vegetables" is money gone, when the thing is one people pay for every day.
     const digits=original.replace(/[૦-૯]/g,c=>c.charCodeAt(0)-0xAE6).replace(/[०-९]/g,c=>c.charCodeAt(0)-0x966),sum='(?:₹|rs\\.? ?)?(\\d[\\d,]*(?:\\.\\d{1,2})?)(?: ?(?:rs|rupees|rupiya|rupaye|રૂપિયા|रुपये|रुपए))?';
-    const goods='dmart|d.mart|bigbasket|jio ?mart|movie|film|laundry|zomato|swiggy|blinkit|zepto|instamart|amazon|flipkart|myntra|meesho|rapido|milk|dudh|doodh|bread|pa[vu]|fruits?|vegetables?|veggies|shakbhaji|shaakbhaji|dava|davao?|dawai|haircut|ice ?cream|juice|samosa|pizza|vada ?pav|દૂધ|બ્રેડ|ફળ|દવા|પાંઉ|दूध|ब्रेड|फल|दवा|दवाई|petrol|diesel|cng|chai|cha|tea|coffee|nasto|naasto|snacks?|breakfast|lunch|dinner|sabji|sabzi|shaak|shak|auto|rickshaw|riksha|rixa|taxi|cab|uber|ola|bus|metro|parking|grocery|groceries|kirana|kariyanu|medicines?|પેટ્રોલ|ડીઝલ|ચા|કૉફી|કોફી|નાસ્તો|શાક|શાકભાજી|રિક્ષા|બસ|કરિયાણું|पेट्रोल|डीज़ल|डीजल|चाय|कॉफ़ी|कॉफी|नाश्ता|सब्ज़ी|सब्जी|ऑटो|रिक्शा|बस|किराना',lead='^(?:(?:aaje|aje|aaj|today|kale|kal|આજે|आज) )?';
+    const goods='xerox|photocopy|dakshina|prasad|ઝેરોક્ષ|દક્ષિણા|પ્રસાદ|ज़ेरॉक्स|जेरॉक्स|दक्षिणा|प्रसाद|dmart|d.mart|bigbasket|jio ?mart|movie|film|laundry|zomato|swiggy|blinkit|zepto|instamart|amazon|flipkart|myntra|meesho|rapido|milk|dudh|doodh|bread|pa[vu]|fruits?|vegetables?|veggies|shakbhaji|shaakbhaji|dava|davao?|dawai|haircut|ice ?cream|juice|samosa|pizza|vada ?pav|દૂધ|બ્રેડ|ફળ|દવા|પાંઉ|दूध|ब्रेड|फल|दवा|दवाई|petrol|diesel|cng|chai|cha|tea|coffee|nasto|naasto|snacks?|breakfast|lunch|dinner|sabji|sabzi|shaak|shak|auto|rickshaw|riksha|rixa|taxi|cab|uber|ola|bus|metro|parking|grocery|groceries|kirana|kariyanu|medicines?|પેટ્રોલ|ડીઝલ|ચા|કૉફી|કોફી|નાસ્તો|શાક|શાકભાજી|રિક્ષા|બસ|કરિયાણું|पेट्रोल|डीज़ल|डीजल|चाय|कॉफ़ी|कॉफी|नाश्ता|सब्ज़ी|सब्जी|ऑटो|रिक्शा|बस|किराना',lead='^(?:(?:aaje|aje|aaj|today|kale|kal|આજે|आज) )?';
     const mates='(?: (?:with [\\p{L}\\p{M}]{2,20}|[\\p{L}\\p{M}]{2,20}(?: (?:sathe|saathe|jode|ke saath|ke sath|સાથે|જોડે|के साथ))))?';
     const brief=!asked&&!kindWord&&(new RegExp(lead+'(?:'+goods+')'+mates+' '+sum+mates+'[.!]?$','iu').exec(digits)||new RegExp(lead+sum+' (?:(?:ka|ki|ke|nu|no|ni|na|નું|નો|ની|का|की|के) )?(?:'+goods+')[.!]?$','iu').exec(digits)),went=!asked&&!kindWord&&new RegExp('(?:^| )'+sum+'(?! ?(?:vage|vagye|baje|tarikh|વાગ્યે|વાગે|बजे|तारीख))(?: .+?)? ?(?:ma|mein|માં|में)(?: '+sum+')? (?:gaya|gayu|gayi|lagya|lagi gaya|ગયા|ગયું|લાગ્યા|गए|गये|लगे|लग गए)(?: (?:che|hai|hain|છે|है|हैं))?[.!]?$|(?:ma|mein|માં|में) '+sum+' (?:gaya|gayu|gayi|lagya|lagi gaya|ગયા|ગયું|લાગ્યા|गए|गये|लगे|लग गए)(?: (?:che|hai|hain|છે|है|हैं))?[.!]?$','iu').test(digits);
     // "60 nu dudh lidhu", "recharge 299 karavyu" and "bought medicine for 340" say what was paid, for anything at all.
@@ -281,7 +306,7 @@
     if(day){find('(?<= {3})(?:sudhi ?ma|sudhi|pehla|pahela|tak|સુધીમાં|સુધી|પહેલાં|तक|से पहले)');find('(?:on|by|before)(?= {4})')}
     const text0=text,journey=/(?<![\p{L}\p{M}])(?:train|bus|flight|gadi|ટ્રેન|બસ|ગાડી|ફ્લાઇટ|ट्रेन|बस|गाड़ी|फ़्लाइट|फ्लाइट)(?![\p{L}\p{M}])/iu.test(original);
     // Nobody asks to be woken at five in the evening.
-    const waking=/(?<![\p{L}\p{M}])(?:w[ao]ke(?: me)?(?: up)?|get up|alarm|alaram|uth(?:vu|vanu|vani|vana|ad|na|ana|ao|u )\p{L}*|jaga(?:d|na|o)\p{L}*|(?:ઉઠ|ઊઠ|જગાડ|એલાર્મ|उठ|जगा|अलार्म)[\p{L}\p{M}]*)(?![\p{L}\p{M}])/iu.test(original),early=/(?<![\p{L}\p{M}])(?:early|ve?he?l[aiou]|vahel[aiou]|jaldi|વહેલ[\p{L}\p{M}]*|जल्दी)(?![\p{L}\p{M}])/iu.test(original);
+    const waking=/(?<![\p{L}\p{M}])(?:w[ao]ke(?: me)?(?: up)?|get up|alarm|alaram|ut+h(?:vu|vanu|vani|vana|ad|na|ana|ao|u )\p{L}*|jaga(?:d|na|o)\p{L}*|(?:ઉઠ|ઊઠ|જગાડ|એલાર્મ|उठ|जगा|अलार्म)[\p{L}\p{M}]*)(?![\p{L}\p{M}])/iu.test(original),early=/(?<![\p{L}\p{M}])(?:early|ve?he?l[aiou]|vahel[aiou]|jaldi|વહેલ[\p{L}\p{M}]*|जल्दी)(?![\p{L}\p{M}])/iu.test(original);
     let part=null;for(const name of ['morning','noon','evening','night'])if(!part&&find(W[name]))part=name;
     if(tonight)part='night';
     if(!clock){
@@ -545,9 +570,11 @@
   }
   /** "Pizza 800 Ravi ane Meet sathe vahechya": one's own part is spent, and each friend's part is to come back. */
   function shared(raw,now){
-    const text=String(raw).replace(/[૦-૯]/g,c=>c.charCodeAt(0)-0xAE6).replace(/[०-९]/g,c=>c.charCodeAt(0)-0x966).replace(/(\d),(?=\d{2,3})/g,'$1').replace(/[.!।]+$/u,'').replace(/\s+/g,' ').trim();if(text.length>200)return null;
+    let text=String(raw).replace(/[૦-૯]/g,c=>c.charCodeAt(0)-0xAE6).replace(/[०-९]/g,c=>c.charCodeAt(0)-0x966).replace(/(\d),(?=\d{2,3})/g,'$1').replace(/[.!।]+$/u,'').replace(/\s+/g,' ').trim();if(text.length>200)return null;
+    // "Rent 8000 Ravi, Meet ane hu vahechi laishu" names oneself among them.
+    text=text.replace(/,? (?:ane|and|aur|અને|और) (?:hu|hun|main|mai|હું|मैं) (?=vah?ech|vehch|ba+nt|વહેંચ|बाँट|बांट)/iu,' sathe ');
     const day=/^(today|aaje|aaj|yesterday|gaikale|kale|kal|આજે|ગઈકાલે|કાલે|आज|कल) /iu.exec(text)?.[0]||'',line=turned(text.slice(day.length)),sum='(?:₹ ?|rs\\.? ?)?(\\d{2,7}(?:\\.\\d{1,2})?)(?: ?(?:₹|rs|rupees?|rupiya|rupaye|રૂપિયા|रुपये|रुपए))?',of='(?: (?:no|nu|ni|na|ka|ki|ke|નો|નું|ની|ના|का|की|के))?',
-      part='(?:vah?ech[\\p{L}]*|vehch[\\p{L}]*|bhag(?:ma| padya| karya| kary[aou])|ardh[aiou] ?ardh[aiou]|aadh[aei] ?aadh[aei]|split|share|ba+nt[\\p{L}]*|વહેંચ[\\p{L}\\p{M}]*|ભાગ(?:માં| પાડ્યા| કર્યા)|અડધ[\\p{L}\\p{M}]* ?અડધ[\\p{L}\\p{M}]*|बाँट[\\p{L}\\p{M}]*|बांट[\\p{L}\\p{M}]*|आध[\\p{L}\\p{M}]* ?आध[\\p{L}\\p{M}]*)',end='(?: (?:kary[aou]|karva|karvana|karvanu|kari|kiya|kiye|karna|karni|lidh[aiou]|liya|liye|che|chhe|hai|hain|કર્યા|કરવાના|કર્યું|છે|किया|किए|करना|लिया|है|हैं))*$',mate='(?: ?(?:sathe|saathe|jode|ke sa+th|se|સાથે|જોડે|के साथ|से)) ';
+      part='(?:vah?ech[\\p{L}]*|vehch[\\p{L}]*|bhag(?:ma| padya| karya| kary[aou])|ardh[aiou] ?ardh[aiou]|aadh[aei] ?aadh[aei]|split|share|ba+nt[\\p{L}]*|વહેંચ[\\p{L}\\p{M}]*|ભાગ(?:માં| પાડ્યા| કર્યા)|અડધ[\\p{L}\\p{M}]* ?અડધ[\\p{L}\\p{M}]*|बाँट[\\p{L}\\p{M}]*|बांट[\\p{L}\\p{M}]*|आध[\\p{L}\\p{M}]* ?आध[\\p{L}\\p{M}]*)',end='(?: (?:kary[aou]|karva|karvana|karvanu|kari|kiya|kiye|karna|karni|lidh[aiou]|liya|liye|laish[uiy]*|leshu|lenge|lishu|che|chhe|hai|hain|લઈશું|लेंगे|કર્યા|કરવાના|કર્યું|છે|किया|किए|करना|लिया|है|हैं))*$',mate='(?: ?(?:sathe|saathe|jode|ke sa+th|se|સાથે|જોડે|के साथ|से)) ';
     let hit=new RegExp('^(?:i )?(?:paid |spent )?'+sum+' (?:for |on )?([^\\d]{2,40}?),? (?:split|shared)(?: (?:equally|evenly))? with ([^\\d]{2,160})$','iu').exec(line)||new RegExp('^(?:split|shared?) '+sum+' (?:for |of |on )?([^\\d]{2,40}?) with ([^\\d]{2,160})$','iu').exec(line)||new RegExp('^'+sum+of+' ([\\p{L}\\p{M}]{2,20}),? ([^\\d]{2,160}?)'+mate+part+end,'iu').exec(line);
     if(!hit&&(hit=new RegExp('^(?:paid (?:for )?)?([^\\d]{2,40}?) '+sum+of+',? (?:(?:split|shared)(?: (?:equally|evenly))? with ([^\\d]{2,160})|([^\\d]{2,160}?)'+mate+part+end+')$','iu').exec(line)))hit=[hit[0],hit[2],hit[1],hit[3]||hit[4]];
     if(!hit)return null;
