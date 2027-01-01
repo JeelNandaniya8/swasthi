@@ -19,6 +19,9 @@
   "7 in the evening": "સાંજે 7 વાગ્યે",
   "Twelve days since you spoke to Ba.": "બા સાથે વાત કર્યાને બાર દિવસ થયા.",
   "Choose the few people who matter most. When it has been too long, Swasthi asks softly, and one press starts the call.": "જે થોડા લોકો સૌથી વહાલા છે તેમને પસંદ કરો. બહુ દિવસ થાય ત્યારે Swasthi ધીમેથી પૂછે છે, અને એક વાર દબાવો એટલે ફોન લાગે છે.",
+  "9 at night": "રાત્રે 9 વાગ્યે",
+  "What did she play as a child?": "નાનપણમાં બા શું રમતાં?",
+  "Some things only she knows. Swasthi gives you one question to begin with, and keeps her answer by the fire.": "કેટલીક વાતો ફક્ત એમને જ ખબર છે. Swasthi શરૂઆત કરવા એક સવાલ આપે છે, અને એમનો જવાબ તાપણા પાસે સાચવે છે.",
   "10 at night": "રાત્રે 10 વાગ્યે",
   "Put the day down.": "હવે દિવસ નીચે મૂકી દો.",
   "Give what is unfinished a place, write a line if you want to, and sleep. If things feel too heavy, a person is there on 14416 in India, free, day and night.": "અધૂરું છે તેને જગ્યા આપો, મન હોય તો એક લીટી લખો, અને સૂઈ જાઓ. બહુ ભારે લાગે તો ભારતમાં 14416 પર એક માણસ છે, મફત, દિવસ અને રાત.",
@@ -69,6 +72,9 @@
   "7 in the evening": "शाम 7 बजे",
   "Twelve days since you spoke to Ba.": "दादी से बात किए बारह दिन हुए।",
   "Choose the few people who matter most. When it has been too long, Swasthi asks softly, and one press starts the call.": "जो थोड़े से लोग सबसे प्यारे हैं, उन्हें चुनें। ज़्यादा दिन हो जाएँ तो Swasthi धीरे से पूछता है, और एक बार दबाते ही फ़ोन लगता है।",
+  "9 at night": "रात 9 बजे",
+  "What did she play as a child?": "दादी बचपन में क्या खेलती थीं?",
+  "Some things only she knows. Swasthi gives you one question to begin with, and keeps her answer by the fire.": "कुछ बातें सिर्फ़ उन्हें पता हैं। Swasthi शुरुआत के लिए एक सवाल देता है, और उनका जवाब अलाव के पास सहेजता है।",
   "10 at night": "रात 10 बजे",
   "Put the day down.": "अब दिन को रख दें।",
   "Give what is unfinished a place, write a line if you want to, and sleep. If things feel too heavy, a person is there on 14416 in India, free, day and night.": "जो अधूरा है उसे जगह दें, मन हो तो एक पंक्ति लिखें, और सो जाएँ। बहुत भारी लगे तो भारत में 14416 पर एक इंसान है, मुफ़्त, दिन और रात।",
@@ -111,6 +117,7 @@
   "Swasthi on a phone in the morning": "સવારે ફોનમાં Swasthi",
   "A study conversation": "ભણવાની વાતચીત",
   "Bills as lights over water": "પાણી ઉપર દીવા જેવાં બિલ",
+  "A story Ba told, kept beside a fire": "બાએ કહેલી વાત, તાપણા પાસે સાચવેલી",
   "The people who matter, as lights": "દીવા જેવાં વહાલાં લોકો",
   "The journal at night": "રાતની ડાયરી"
  },
@@ -124,6 +131,7 @@
   "Swasthi on a phone in the morning": "सुबह फ़ोन में Swasthi",
   "A study conversation": "पढ़ाई की बातचीत",
   "Bills as lights over water": "पानी के ऊपर दीयों जैसे बिल",
+  "A story Ba told, kept beside a fire": "दादी की बताई बात, अलाव के पास सहेजी हुई",
   "The people who matter, as lights": "दीयों जैसे अपने लोग",
   "The journal at night": "रात की डायरी"
  }

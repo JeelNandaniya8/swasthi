@@ -71,7 +71,7 @@ def test_landing_static_translation_coverage():
 
 
 def test_landing_screens_are_served_only_by_known_names(client):
-    for shot in ('morning','study','bills','people','night'):
+    for shot in ('morning','study','bills','people','stories','night'):
         for lang in ('en','gu','hi'):
             response=client.get(f'/landing-{shot}-{lang}.webp')
             assert response.status_code==200 and response.mimetype=='image/webp'

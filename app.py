@@ -1011,7 +1011,7 @@ def home():
     return Response(page, mimetype="text/html")
 
 
-@app.get("/landing-<any(morning,study,bills,people,night):shot>-<any(en,gu,hi):language>.webp")
+@app.get("/landing-<any(morning,study,bills,people,stories,night):shot>-<any(en,gu,hi):language>.webp")
 def landing_screen(shot, language):
     return send_from_directory(".", f"landing-{shot}-{language}.webp", mimetype="image/webp", max_age=86400)
 
