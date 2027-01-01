@@ -29,8 +29,8 @@ done
 [ -n "$add" ] || { echo 'Android never asked where to put the day'; adb logcat -d | grep -iE 'AddItem|ShortcutService|AndroidRuntime' | tail -40 || true; exit 1; }
 read -r a b c d <<< "$add"; adb shell input tap $(((a + c) / 2)) $(((b + d) / 2)); sleep 4
 adb shell input keyevent HOME; look placed
-# A slow phone may take a while to hear about its new widget. It is asked for up to half a minute.
-for try in 1 2 3 4 5 6; do
+# A slow phone may take a while to hear about its new widget. It is asked for up to a minute and a half.
+for try in $(seq 18); do
   jobs=$(adb shell dumpsys jobscheduler)
   if [[ $jobs == *"$app/.DayJob"* ]]; then break; fi
   sleep 5

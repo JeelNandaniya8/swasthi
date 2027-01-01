@@ -35,7 +35,7 @@
     OUT=[new RegExp('^(.{2,50}?) (?:khalas|khallas|khuti|khutyu|khuta|khali(?= (?:thai|ho))|ran out|has run out|is finished(?<=(?:^| )'+STOCK+' is finished)|ખલાસ|ખૂટી|ખુટી|ખાલી(?= થ)|ख़ाली(?= हो)|खाली(?= हो))'+AFTER,'u'),new RegExp('^((?:.{2,40} )?'+STOCK+') (?:khatam|khatm|puru|puri|puro|pura|pati|over|finished|ખતમ|પૂરું|પૂરી|પૂરો|પૂરા|પતી|खत्म|ख़त्म|पूरी|पूरा)'+AFTER,'u'),/^(?:i |we )?(?:(?:am |are )?(?:all )?out of|ran out of|have run out of) (.{2,50})$/u];
   function ranOut(text){
     for(const one of OUT){const hit=one.exec(text);if(!hit)continue;if(/(?:^| )(?:time|money|paisa|patience|battery|charge|balance|data|bed|order|office|town|station|પૈસા|બેટરી|पैसे|बैटरी)(?= |$)/u.test(hit[1]))return null;
-      const words=hit[1].replace(/^(?:stock|ghar|kitchen|rasoda) ?ma /u,'').split(' ').filter(item=>!SMALL.has(item)&&!UNIT.test(item)&&!/^(?:stock|ghar|gharma|kitchen|rasoda|rasoi|home|ઘરમાં|રસોડામાં|घर|रसोई|₹|\d.*)$/u.test(item)).map(item=>item.replace(/(?<=[\p{L}\p{M}]{2})(?:ની|નું|નો|ના)$/u,''));
+      const said=hit[1].replace(/^(?:stock|ghar|kitchen|rasoda) ?ma /u,''),words=said.split(' ').filter(item=>!SMALL.has(item)&&(said===item||!UNIT.test(item))&&!/^(?:stock|ghar|gharma|kitchen|rasoda|rasoi|home|ઘરમાં|રસોડામાં|घर|रसोई|₹|\d.*)$/u.test(item)).map(item=>item.replace(/(?<=[\p{L}\p{M}]{2})(?:ની|નું|નો|ના)$/u,''));
       return words.length&&words.length<5?{kind:'out',words}:null}
     return null;
   }
@@ -88,10 +88,13 @@
     // A dream that came, a thing about to run out and milk that has run out are not work that was done.
     if(/(?:^| )(?:sapn[aou]|swapna|સપનું|सपना|thav?a+ aa?v[^ ]*|periods?|masik|maasik|hone wal[^ ]*|થવા આવ[^ ]*|होने वाल[^ ]*)(?= |$)/u.test(text))return null;
     const out=ranOut(text);if(out)return out;
+    // "Dikra no phone aavyo hato" is a talk that happened, whoever began it.
+    const rang=/^(?:(?:aaje|aaj|today|આજે|आज) )?(.{2,40}?)(?: (?:no|nu|ka)|નો| નો| का) (?:phone|call|fon|ફોન|फ़ोन|फोन|कॉल) (?:aavyo|avyo|aavi gayo|aaya|aa gaya|આવ્યો|આવી ગયો|आया|आ गया)(?: (?:hato|tha|che|chhe|hai|હતો|છે|था|है))?$/u.exec(text)||/^(.{2,40}?) called(?: me)?(?: today)?$/u.exec(text);
+    if(rang){const words=rang[1].split(' ').filter(item=>!SMALL.has(item));return words.length&&words.length<4&&!/(?:^| )(?:bank|company|unknown|koi|someone|office)(?= |$)/u.test(rang[1])?{kind:'talked',words}:null}
     // "Maths nu chapter 3 puru" has no verb, and it is still done.
     const through=/^(.{3,60}?(?:chapter|unit|assignment|homework|syllabus|paper|project|ચેપ્ટર|પ્રકરણ|હોમવર્ક|चैप्टर|होमवर्क)(?: ?\d{1,3})?) (?:puru|puro|puri|pura|complete|done|over|પૂરું|પૂરો|પૂરી|पूरा|पूरी)$/u.exec(text);if(through){const words=through[1].split(' ').filter(item=>!SMALL.has(item));if(words.length&&words.length<7)return {kind:'finished',words}}
     for(const [kind,said] of DID){
-      if(!said.test(text)||kind==='eased'&&!PAINED.test(text)||kind==='more'&&/%|(?:^| )(?:bills?|બિલ|बिल|marks?|results?|percent|late|ma (?:a+vy|a+vi)[^ ]*|માર્ક્સ|પરિણામ|नंबर|रिज़ल्ट)(?= |$)/u.test(text))continue;
+      if(!said.test(text)||kind==='eased'&&!PAINED.test(text)||kind==='more'&&/%|(?:^| )(?:bills?|બિલ|बिल|marks?|results?|percent|late|ma (?:a+vy|a+vi)[^ ]*|pension|pagar|salary|stipend|scholarship|paisa|paise|rupiya|પેન્શન|પગાર|પૈસા|पेंशन|सैलरी|वेतन|पैसे|पैसा|માર્ક્સ|પરિણામ|नंबर|रिज़ल्ट)(?= |$)/u.test(text))continue;
       const left=text.replace(said,' ').replace(/(\d)(?=[\p{L}])/gu,'$1 ').split(/\s+/).filter(Boolean),number=left.find(item=>/^\d{1,8}(?:\.\d{1,2})?$/.test(item)),rupees=/₹|\b(?:rs|rupees?|rupiya|rupaye)\b|રૂપિયા|रुपये|रुपए/u.test(text);
       const named=left.filter(item=>!SMALL.has(item)&&item!=='₹'&&!/^\d/.test(item)).map(item=>item.replace(/(?<=[\p{L}\p{M}]{2})(?:ને|નો|ની|નું|ના|એ)$/u,'')),bill=named.some(item=>BILL.test(item));
       if(kind==='paid'){

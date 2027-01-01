@@ -35,4 +35,5 @@ assert.deepEqual(did('Ravi e paisa pacha aapya').words,['ravi']);
  for(const text of ['cancel netflix subscription','chaavi table par rakho','move sofa to balcony','change bulb to led','train ticket cancel karavvi','call bank and cancel card'])assert.ok(!['off','move'].includes(did(text,read)?.kind),text);
  assert.equal(didAll('meeting cancel karo, light bill bhari didhu'),null)}
 for(const text of ['bijli nu bill aavyu 1450','મેસનું બિલ આવ્યું 2500'])assert.notEqual(did(text)?.kind,'more',text);assert.deepEqual(did('maths nu chapter 3 puru'),{kind:'finished',words:['maths','chapter','3']});assert.equal(did('maths nu chapter 3 puru karvanu che'),null);
+assert.deepEqual(did('dikra no phone aavyo hato'),{kind:'talked',words:['dikra']});assert.deepEqual(did('goli khalas'),{kind:'out',words:['goli']});assert.equal(did('bank no phone aavyo'),null);assert.equal(did('pension aavi gai 12000'),null);
 console.log('PASS deeds: paid, talked, given back, bought, eaten and finished in English, Gujarati and Hindi');
