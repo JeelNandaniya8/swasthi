@@ -481,12 +481,14 @@ def generate_otp():
 # These answer with plain SELECTs. Without BEGIN and ROLLBACK each one saves two trips to a far database.
 READ_ONLY_PATHS = frozenset("/api/" + name for name in (
     "workspace/today workspace/search workspace/preferences tasks bills money body calendar week home meetings people family "
-    "reminders habits journal check-ins memories revision mock-tests/history mindmaps/history conversations quick-notes me").split())
+    "reminders habits journal check-ins memories revision mock-tests/history mindmaps/history conversations quick-notes me "
+    "exam-plans chat-context push/config personal-context").split())
 
 
 def get_db():
     conn = db_pool.connect(DATABASE_URL)
-    if has_request_context() and request.method == "GET" and request.path in READ_ONLY_PATHS:
+    if has_request_context() and request.method == "GET" and (
+            request.path in READ_ONLY_PATHS or re.fullmatch(r"/api/conversations/[0-9]+/messages", request.path)):
         conn.autocommit = True
     return conn
 

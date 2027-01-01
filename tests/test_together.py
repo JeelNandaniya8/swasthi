@@ -95,7 +95,8 @@ def test_pages_that_skip_transactions_only_read(db_app):
         return real(self, sql, args)
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(RealDictCursor, 'execute', watch)
-        for path in sorted(module.READ_ONLY_PATHS):
+        talk = client.post('/api/conversations', json={}).json['conversation']['id']
+        for path in [*sorted(module.READ_ONLY_PATHS), f'/api/conversations/{talk}/messages']:
             seen.clear()
             answer = client.get(path + ('?q=abc' if path.endswith('search') else ''))
             assert answer.status_code == 200, (path, answer.json)
