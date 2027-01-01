@@ -58,6 +58,7 @@ import body
 import people
 import family
 import household
+import classes
 import meetings
 import money
 import month
@@ -480,7 +481,7 @@ def generate_otp():
 # --------------------------------------------------------------------
 # These answer with plain SELECTs. Without BEGIN and ROLLBACK each one saves two trips to a far database.
 READ_ONLY_PATHS = frozenset("/api/" + name for name in (
-    "workspace/today workspace/search workspace/preferences tasks bills money body calendar week home meetings people family "
+    "workspace/today workspace/search workspace/preferences tasks bills money body calendar week home classes meetings people family "
     "reminders habits journal check-ins memories revision mock-tests/history mindmaps/history conversations quick-notes me "
     "exam-plans chat-context push/config personal-context").split())
 
@@ -1047,7 +1048,7 @@ def join_waitlist():
 def account_page():
     if session.get("user_id") and require_user_id():
         destination = request.args.get("next", "/dashboard")
-        if not re.fullmatch(r"/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|calendar|week|money|body|home|bills|people|urgent|real|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
+        if not re.fullmatch(r"/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|calendar|week|money|body|home|bills|people|urgent|real|classes|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
             destination = "/dashboard"
         return redirect(destination)
     return send_from_directory(".", "account.html")
@@ -1140,6 +1141,7 @@ def public_styles():
 @app.get("/self.js")
 @app.get("/study.js")
 @app.get("/home.js")
+@app.get("/classes.js")
 @app.get("/family.js")
 @app.get("/people.js")
 @app.get("/urgent.js")
@@ -5040,6 +5042,12 @@ def export_data():
     body_reading_rows = cur.fetchall()
     cur.execute("SELECT * FROM home_things WHERE user_id = %s ORDER BY id", (user_id,))
     home_rows = cur.fetchall()
+    cur.execute("SELECT * FROM classes WHERE user_id = %s ORDER BY id", (user_id,))
+    class_rows = cur.fetchall()
+    cur.execute("SELECT t.class_id, t.weekday, to_char(t.starts, 'HH24:MI') AS starts FROM class_times t JOIN classes c ON c.id = t.class_id WHERE c.user_id = %s ORDER BY t.class_id, t.weekday, t.starts", (user_id,))
+    class_time_rows = cur.fetchall()
+    cur.execute("SELECT m.class_id, m.day, to_char(m.starts, 'HH24:MI') AS starts, m.state FROM class_marks m JOIN classes c ON c.id = m.class_id WHERE c.user_id = %s ORDER BY m.day, m.starts, m.class_id", (user_id,))
+    class_mark_rows = cur.fetchall()
     cur.execute("SELECT * FROM people WHERE user_id = %s ORDER BY id", (user_id,))
     people_rows = cur.fetchall()
     cur.execute("SELECT * FROM person_talks WHERE user_id = %s ORDER BY id", (user_id,))
@@ -5141,6 +5149,9 @@ def export_data():
         "body_facts": [clean(row) for row in body_fact_rows],
         "body_readings": [clean(row) for row in body_reading_rows],
         "home_things": [clean(row) for row in home_rows],
+        "classes": [clean(row) for row in class_rows],
+        "class_times": [clean(row) for row in class_time_rows],
+        "class_marks": [clean(row) for row in class_mark_rows],
         "people": [clean(row) for row in people_rows],
         "person_talks": [clean(row) for row in person_talk_rows],
         "meetings": [clean(row) for row in meeting_rows],
@@ -5850,6 +5861,7 @@ money.register(app, globals())
 month.register(app, globals())
 week.register(app, globals())
 household.register(app, globals())
+classes.register(app, globals())
 family.register(app, globals())
 body.register(app, globals())
 
