@@ -50,7 +50,7 @@
     const box=$('tripsIdeas'),item=find(chosen),list=item?ideas(item):[];box.hidden=!list.length;
     box.replaceChildren(...list.map(name=>{const button=action(name,async()=>{await put([name]);(box.querySelector('button')||$('tripsThing')).focus({preventScroll:true})},'trip-idea');button.textContent=name;own(button);return button}),...(list.length>1?[action('Take all of these',async()=>{await put(list);$('tripsHint').scrollIntoView({block:'center'})},'sky-link')]:[]));
   }
-  const WORDS={task:'To do',meeting:'Meeting',reminder:'Reminder',bill:'Bill',birthday:'Birthday',home:'Home',exam:'Exam',supply:'Runs out'};
+  const WORDS={task:'To do',meeting:'Meeting',reminder:'Reminder',bill:'Bill',birthday:'Birthday',home:'Home',exam:'Exam',chance:'They meet you',closing:'Last day to apply',supply:'Runs out'};
   function ground(){
     const item=find(chosen),due=item?.meanwhile||[];$('tripsMeanwhile').hidden=!due.length;
     $('tripsBehind').replaceChildren(...due.map(one=>{const row=el('li'),go=el('button');go.type='button';go.onclick=()=>openView(one.view);go.append(own(el('b',one.title)),el('span',t(WORDS[one.kind]||'To do')+', '+date(one.day)));row.append(go);return row}));
