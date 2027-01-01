@@ -77,6 +77,7 @@ Your people, Calendar, Your week, Memory, Study, Mock tests, Mind maps, Family, 
 - **Habits**: every circle is a day. A missed day is an empty ring and is not counted.
 - **Check-in**: the height of the sun is the answer. There is no average and no verdict. Past days are suns over the same horizon: the height is the mood, the glow is the energy, and one day is read at a time.
 - **Care**: a night sea and one light that breathes. It keeps no record and asks nothing. Panic is met with one sense at a time, never a list.
+- **Food**: a full moon that is also a thali. What has not been cooked for the longest time sits in the middle, and one press ends the question. Nothing is counted in calories, and nothing is called healthy or unhealthy.
 - **A lighter day**: a balloon held down by small sacks. Each thing set down until tomorrow is one sack less, and the balloon rises by exactly that much. What was marked as important is never offered.
 - **One small next step**: a single match. It burns for two minutes, and beginning counts even when it is blown out early.
 - **Journal**: a lamp and a page. The writing comes first, the title later.

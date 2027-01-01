@@ -1,7 +1,7 @@
 // Visual regressions use the same isolated API fixtures as the core browser suite.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 module.exports=async function reviewUI(page,width,base){
- const views=['overview','tasks','calendar','week','money','body','home','keys','sleep','bills','people','urgent','real','classes','exams','debts','dreams','moments','stories','meetings','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
+ const views=['overview','tasks','calendar','week','money','body','home','keys','sleep','bills','people','urgent','real','classes','exams','food','debts','dreams','moments','stories','meetings','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
  const artifacts=process.env.SAATHI_UI_ARTIFACTS;
  if(artifacts)fs.mkdirSync(artifacts,{recursive:true});
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -234,6 +234,10 @@ module.exports=async function reviewUI(page,width,base){
  let lesson=null;await page.route('**/api/classes',route=>route.request().method()==='POST'?(lesson=route.request().postDataJSON(),route.fulfill({status:201,contentType:'application/json',body:'{"id":4}'})):route.fallback());
  await page.locator('#classesAdd').click();await page.locator('#className').fill('Biology');await page.locator('#classMoreTime').click();assert.equal(await page.evaluate(()=>document.activeElement.value),'2');await page.locator('#classThere').fill('3');await page.locator('#classHeld').fill('4');await fits('class sheet');
  await page.locator('#classForm [type=submit]').click();await page.waitForFunction(()=>document.activeElement?.id==='classesTitle');delete lesson.client_id;assert.deepEqual(lesson,{name:'Biology',place:'',need:75,there:3,held:4,times:[{weekday:1,starts:'09:00'},{weekday:2,starts:'09:00'}]});await page.unroute('**/api/classes');
+ // A plate with nothing on it, a full one with a long name, and its sheet.
+ await page.evaluate(()=>openView('food'));await page.locator('#foodActs .food-chip').first().waitFor();await fits('food, empty');for(const chip of await page.locator('#foodActs .food-chip').all())await chip.click();await page.locator('#foodActs .sky-primary').click();await page.locator('#foodAdd').waitFor();
+ await page.locator('#foodAdd').click();await page.locator('#foodName').fill('Undhiyu with puri, jalebi and green garlic chutney');await fits('food sheet');await page.locator('#foodForm [type=submit]').click();await page.waitForFunction(()=>document.getElementById('foodTitle').textContent.startsWith('Undhiyu'));await fits('food, long name');
+ assert.ok(await page.evaluate(()=>{const plate=document.getElementById('foodStage').getBoundingClientRect();return [...document.querySelectorAll('#foodList .bowl')].every(bowl=>{const box=bowl.getBoundingClientRect();return box.left>=plate.left-2&&box.right<=plate.right+2&&box.height>=44})}),'Every bowl stays on the plate');
  // The next exam is chosen first, the other one can be pressed, and the board and the timetable name the same stop.
  await page.evaluate(()=>openView('exams'));await page.locator('#examsList .light').first().waitFor();await fits('exams');
  assert.equal(await page.locator('#examsList .chosen b').textContent(),'Chemistry');assert.equal(await page.locator('.exam-stops input').count(),3);assert.equal(await page.locator('.exam-stops .late').count(),1);assert.ok(await page.evaluate(()=>[...document.querySelectorAll('.exam-stops label,#examsActs button')].every(node=>node.getBoundingClientRect().height>=44)));

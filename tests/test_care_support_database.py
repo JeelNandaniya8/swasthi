@@ -1,27 +1,8 @@
 import os
-from uuid import uuid4
 import pytest
 from test_database_flows import db_app,one
 from test_care_routines_database import create
-from test_care_support import food
 pytestmark=pytest.mark.skipif(not os.environ.get('TEST_DATABASE_URL'),reason='Requires isolated PostgreSQL')
-
-
-def test_food_separate_storage_consent_idempotency_ownership_export(db_app):
-    _,c,db=db_app;data=food();p=c.post('/api/care/food-plans/preview',json=data)
-    assert p.status_code==200 and one(db,'SELECT COUNT(*) n FROM food_plans')['n']==0
-    data.update(preview_token=p.json['plan']['preview_token'],client_id=str(uuid4()))
-    assert c.post('/api/care/food-plans',json=data).status_code==400
-    data['save_confirmed']=True
-    changed={**data,'days':3};assert c.post('/api/care/food-plans',json=changed).status_code==409
-    r=c.post('/api/care/food-plans',json=data);assert r.status_code==201,r.json
-    pid=r.json['id'];assert c.post('/api/care/food-plans',json=data).json['replayed']
-    assert len(c.get('/api/export-data').json['food_plans'])==1
-    with c.session_transaction() as s:s['user_id']=2
-    assert c.get('/api/care/food-plans').json['plans']==[]
-    assert c.delete('/api/care/food-plans/'+str(pid),json={'confirmed':True}).status_code==404
-    with c.session_transaction() as s:s['user_id']=1
-    assert c.delete('/api/care/food-plans/'+str(pid),json={'confirmed':True}).status_code==200
 
 
 def test_caregiver_bilateral_field_consent_stale_revoke_and_removed_contact(db_app,monkeypatch):
@@ -72,8 +53,7 @@ def test_caregiver_expired_and_foreign_schedule_denied(db_app,monkeypatch):
 
 def test_new_care_data_cascades_on_account_deletion(db_app,monkeypatch):
     _,c,db=db_app;monkeypatch.setenv('CARE_ROUTINES_ENABLED','true');rid,_=create(c)
-    data=food();preview=c.post('/api/care/food-plans/preview',json=data).json['plan']
-    assert c.post('/api/care/food-plans',json={**data,'save_confirmed':True,'preview_token':preview['preview_token'],'client_id':str(uuid4())}).status_code==201
+    assert c.post('/api/food',json={'dishes':[{'name':'Khichdi'}]}).status_code==201
     with db() as conn:
         with conn.cursor() as cur:
             cur.execute("INSERT INTO care_shares(owner_id,recipient_id,routine_ids,fields,expires_at) VALUES(1,2,%s,'[\"status\"]',NOW()+INTERVAL '1 day')",('[%s]'%rid,))

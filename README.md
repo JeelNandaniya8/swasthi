@@ -62,7 +62,8 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 <td><img src="docs/images/sleep.webp" alt="Sleep. Six nights hang like hammocks between the hour of lying down and the hour of getting up, from dusk on the left to dawn on the right."><br><b>Sleep.</b> Each night hangs between two hours. Time runs from dusk to first light, and nothing is graded.</td>
 </tr>
 <tr>
-<td colspan="2"><img src="docs/images/exams.webp" alt="Exams. A night train with lit windows climbs towards a glowing town called Physics, 12 days away; six station lamps are on behind it and a yellow board names the next stop."><br><b>Exams.</b> An exam is a town at the end of a night railway. Every stop you finish leaves a lamp on behind you.</td>
+<td><img src="docs/images/exams.webp" alt="Exams. A night train with lit windows climbs towards a glowing town called Physics, 12 days away; six station lamps are on behind it and a yellow board names the next stop."><br><b>Exams.</b> An exam is a town at the end of a night railway. Every stop you finish leaves a lamp on behind you.</td>
+<td><img src="docs/images/food.webp" alt="Food. A full moon that is also a steel plate, with seven bowls on it; dal rice, last eaten 12 days ago, is in the middle."><br><b>Food.</b> The moon is a thali. The dish that has waited longest is offered first, and one press ends the question.</td>
 </tr>
 <tr>
 <td colspan="2"><img src="docs/images/year.webp" alt="The whole year. Trails of light circle one still star: people nearest the middle, then good moments, habits, home and work, with the names of twelve months around them."><br><b>The whole year.</b> The sky with the shutter left open. Everything you finished leaves a line of light around one still star, and the people you talked with are nearest to it.</td>
@@ -87,6 +88,7 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 - **Good moments.** Parijat is a flower that opens only in the dark. Write one good thing and one opens on the bough. On a day that is heavy, Swasthi can read you one of your own.
 - **Notes.** A thought is like a bird: write it down and it stays. Each one sits on its wire at the hour it came.
 - **Home.** Where the passport is, when the gas is due, when a warranty ends. Each thing is a window in a house at dusk that lights as its day comes near.
+- **Food.** "What shall we eat?" is asked in every home, every day. The moon is a thali, each dish your home knows is a bowl on it, and the one that has waited longest is offered first. No calories and no diets.
 - **Keys for home.** Who to call, where the papers are, which bank, what gets paid by itself. Hang a key for each thing only you know, print one page for the cupboard, and your family never has to ask. Swasthi refuses passwords and full numbers, and once a year it asks whether a key is still true.
 - **Health.** Write "BP 130/85" or "sugar 142 after lunch" and it is kept beside your blood group, allergies and medicines. At the clinic the last seven readings stand as one small line, each with its number and its day. Swasthi never says whether a number is good or bad. That is the doctor's work.
 - **Sleep.** Press once when you lie down and once when you get up, or write "slept at 11 woke at 6:30". Each night hangs like a hammock between two hours. The hours are counted and never graded.
