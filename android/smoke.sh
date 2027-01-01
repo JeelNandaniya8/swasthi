@@ -24,7 +24,13 @@ jobs=$(adb shell dumpsys jobscheduler)
 [[ $jobs == *"$app/.DayJob"* ]] || { echo 'The day was never asked for'; exit 1; }
 adb shell uiautomator dump /sdcard/seen.xml >/dev/null
 home=$(adb shell cat /sdcard/seen.xml)
-[[ $home == *'Say it, and Swasthi keeps it.'* ]] || { echo 'The day is not on the home screen'; grep -oE 'text="[^"]+"' <<< "$home" | head -12; exit 1; }
+# A new thing is often put on the next page of the home screen.
+if [[ $home != *'Say it, and Swasthi keeps it.'* ]]; then
+  adb shell input swipe 900 1100 150 1100 200; look next-page
+  adb shell uiautomator dump /sdcard/seen.xml >/dev/null
+  home=$(adb shell cat /sdcard/seen.xml)
+fi
+[[ $home == *'Say it, and Swasthi keeps it.'* ]] || { echo 'The day is not on the home screen'; grep -oE 'text="[^"]+"' <<< "$home" | head -12; adb shell dumpsys appwidget | sed -n '/^Widgets/,/^Hosts/p' | head -20; exit 1; }
 adb shell "am start -a android.intent.action.PROCESS_TEXT -t text/plain -n $app/.GiveActivity --es android.intent.extra.PROCESS_TEXT milk"; look words
 adb shell "am start -a android.intent.action.ASSIST -n $app/.SpeakActivity"; look speak
 adb shell input keyevent HOME
