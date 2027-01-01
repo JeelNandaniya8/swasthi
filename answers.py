@@ -14,6 +14,7 @@ import money
 import month
 import people
 import daily
+import results
 import supplies
 import water
 import week
@@ -395,7 +396,17 @@ def every_day(cur, uid, words, ask, now, zone):
     return {'month': wanted.isoformat()[:7], 'items': [{'title': one['name'], **{key: one[key] for key in ('id', 'unit', 'monthly', 'count', 'came', 'away', 'total')}} for one in rows[:SHOWN]]}
 
 
-ANSWERS = {'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
+def marks(cur, uid, words, ask, now, zone):
+    """What a subject brought so far, and what it still needs. The one written last comes first."""
+    known = {one['id']: one for one in results.load(cur, uid) if one['tests'] or one['total']}
+    if words:
+        rows = [known[number] for number in meant(cur, {number: one['name'] for number, one in known.items()}, words)]
+    else:
+        rows = sorted(known.values(), key=lambda one: (one['tests'][-1]['day'], one['tests'][-1]['id']) if one['tests'] else ('', 0), reverse=True)
+    return {'items': [{'id': one['id'], 'title': one['name'], 'last': one['tests'][-1] if one['tests'] else None, **{key: one[key] for key in ('total', 'aim', 'got', 'out_of', 'percent', 'left', 'need', 'best')}} for one in rows[:SHOWN]]}
+
+
+ANSWERS = {'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
 
 
 def register(app, b):

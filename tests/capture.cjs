@@ -259,7 +259,7 @@ for(const [text,title] of [['ગેસ 950 નો આવ્યો','ગેસ'],
 // A long silence is kept among the people, in any of the words for it.
 for(const [text,title] of [['ghana divas thi kaka sathe vaat nathi thai','kaka'],['ઘણા દિવસથી કાકા સાથે વાત નથી થઈ','કાકા'],["I haven't talked to Nana in weeks",'Nana'],['mama se baat nahi hui','mama']])check(text,{kind:'person',name:title});
 check('kaka sathe vaat karvi che',{kind:'task'});
-for(const text of ['aaje kai kari sakyo nahi','bahu stress che exam nu','padhvanu man nathi thatu','aaje varsad che','25 marks out of 30 in physics','mara paper saru gayu physics nu'])check(text,{kind:'page'});
+for(const text of ['aaje kai kari sakyo nahi','bahu stress che exam nu','padhvanu man nathi thatu','aaje varsad che','mara paper saru gayu physics nu'])check(text,{kind:'page'});
 check('chasma no number -2.5',{kind:'note',day:null});check('ba nu blood group O+',{kind:'note'});check('maro blood group B+',{kind:'fact'});check('vajan 5 kilo ghatadvu che',{kind:'task',reading:null});
 check('gym 1500 monthly',{kind:'bill',title:'gym',amount:'1500'});check('har mahine 2 kg chokha',{kind:'thing'});check('gas nu bill aavyu 950',{kind:'bill',title:'gas nu bill'});
 check('meeting with sir at half past three',{title:'meeting with sir',clock:'15:30'});assert.equal(toward('mare kale shu che',now)?.day,'2027-01-06');assert.equal(toward('kale kai meeting che',now)?.day,'2027-01-06');
@@ -301,5 +301,7 @@ assert.equal(parse('mummy ne 500 dedha',now).owed.way,'lent');assert.equal(parse
 assert.deepEqual(several('rent 8000 ravi, meet ane hu vahechi laishu',now).map(one=>one.amount),['2666.68','2666.66','2666.66']);
 for(const [text,kind,amount] of [['notes xerox 40','spent','40'],['mandir ma 51 chadhavya','spent','51'],['pension aavi gai 12000','came','12000']])assert.deepEqual([parse(text,now).kind,parse(text,now).amount],[kind,amount],text);
 assert.equal(parse('kale 7 vagye utthadje',now).clock,'07:00');assert.equal(parse('motor bandh karvani yaad apavje 10 minute ma',now).title,'motor bandh karvani');
+for(const [text,subject,title,got,out] of [['maths ma 38/50 aavya','maths','','38','50'],['25 marks out of 30 in physics','physics','','25','30'],['physics internal 24/30','physics','Internal','24','30'],['sem 3 sgpa 8.2','SGPA','Sem 3','8.2','10'],['maths ma 50 mathi 38 aavya','maths','','38','50'],['ગણિતમાં ૩૮/૫૦ આવ્યા','ગણિત','','38','50'],['गणित में 50 में से 38 आए','गणित','','38','50'],['12th ma 84 percent aavya','12th','','84','100']]){const seen=parse(text,now);assert.equal(seen.kind,'result',text);assert.deepEqual(seen.marks,{subject,title,got,out},text)}
+for(const text of ['physics exam 5/12','submit assignment 20/01','bp 120/130','india 180/200 match','doctor 12/15 5 vage','phone 84 percent','class 5/20','attendance 15/20'])assert.notEqual(parse(text,now).kind,'result',text);
 console.log('PASS sharing from another app stays on the device');
 })().catch(error=>{console.error(error);process.exitCode=1});

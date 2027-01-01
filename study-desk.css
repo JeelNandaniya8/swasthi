@@ -1472,6 +1472,24 @@ html:is([lang="gu"],[lang="hi"]) .workspace-polish.study-desk :is(.balloon-room,
 .workspace-polish.study-desk .main:has(#overview.active) .topbar .chat-cta { border-color: transparent; background: color-mix(in srgb,currentColor 14%,transparent); color: inherit; }
 
 /* What comes every day hangs on the kitchen wall: one printed month, and a red pencil for the day that was different. */
+/* Results: a swept courtyard just before sunrise. Each subject is a rangoli, and each paper is one ring of it. */
+.sky-page[data-scene="results"] { background: radial-gradient(70% 60% at 66% 46%,rgb(255 190 120/.16),transparent 70%),linear-gradient(180deg,#2a1420,#3a1a20 52%,#45211f); } .sky-page[data-scene="results"]::after { display: none; }
+.sky-page[data-scene="results"] .sky-stage { display: grid; align-items: center; min-height: 0; padding: 20px 0; }
+.rangoli-floor { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 22px clamp(8px,2vw,30px); }
+.workspace-polish.study-desk .rangoli { display: grid; justify-items: center; gap: 2px; flex: 0 1 128px; min-width: 0; padding: 8px; border: 0; border-radius: 24px; background: none; color: #fbeee2; text-align: center; } .workspace-polish.study-desk .rangoli.chosen { flex: 1 0 100%; }
+.rangoli svg { display: block; width: 100%; max-width: 128px; aspect-ratio: 1; overflow: visible; } .rangoli.chosen svg { max-width: min(430px,62vh); } .rangoli-floor.blank .rangoli svg { max-width: 260px; opacity: .8; }
+.rangoli b { max-width: 100%; font-size: calc(19px*var(--text,1)); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; } .rangoli small { color: #ecd5c6; font-size: calc(17px*var(--text,1)); } .rangoli.chosen :is(b,small) { display: none; }
+.rangoli .chalk { fill: none; stroke: rgb(255 240 226/.16); } .rangoli .dot { fill: rgb(255 244 232/.62); } .rangoli .petal { fill: none; stroke: rgb(255 240 226/.42); stroke-width: .9; } .rangoli .petal.full { stroke: none; }
+.rangoli .c0 { fill: #ffc23d; } .rangoli .c1 { fill: #ff6f91; } .rangoli .c2 { fill: #5fd3b0; } .rangoli .c3 { fill: #ff8f4a; } .rangoli .c4 { fill: #a9a2ff; }
+.rangoli .lamp { fill: #e59a5a; } .rangoli .flame { fill: #fff0b8; } .rangoli .lamp-glow { fill: rgb(255 208 120/.24); }
+.rangoli .fresh { animation: petal-laid .5s calc(var(--n)*55ms) ease-out backwards; } @keyframes petal-laid { from { opacity: 0; transform: scale(.4); } } @media (prefers-reduced-motion:reduce) { .rangoli .fresh { animation: none; } }
+.sky-page[data-scene="results"] .sky-ground { display: block; padding: 10px 0 40px; }
+.rangoli-rings { max-width: 760px; margin: 0; padding: 0; list-style: none; } .rangoli-rings[hidden] { display: none; }
+.rangoli-rings li { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 0 20px; align-items: center; padding: 12px 0; } .rangoli-rings li+li { border-top: 1px solid rgb(255 240 226/.16); }
+.rangoli-rings b { font-size: calc(20px*var(--text,1)); font-weight: 600; overflow-wrap: anywhere; } .rangoli-rings span { grid-column: 1; color: #ecd5c6; font-size: calc(18px*var(--text,1)); } .rangoli-rings button { grid-column: 2; grid-row: 1/3; min-height: 48px; }
+.workspace-polish.study-desk .rangoli-foot { margin: 26px 0 0; color: #ecd5c6; font-size: calc(18px*var(--text,1)); line-height: 1.5; }
+#resultsGot,#resultsOut,#resultsTotal,#resultsWant { width: 3.2em; text-align: center; } #resultsSubject,#resultsName,#resultsWhole { width: 8em; }
+
 .sky-page[data-scene="daily"] { background: radial-gradient(62% 56% at 70% 30%,rgb(255 214 140/.2),transparent 72%),linear-gradient(180deg,#16443f 0 72%,#0e2f2d 72% 72.5%,#123935 72.5%); } .sky-page[data-scene="daily"]::after { display: none; }
 #dailyStage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 24px 0 40px; } .daily-names { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .workspace-polish.study-desk .daily-name { min-height: 48px; max-width: 260px; padding: 0 18px; border: 1.5px solid rgb(255 255 255/.34); border-radius: 24px; overflow: hidden; background: transparent; color: #f2f7f4; font-size: calc(18px*var(--text,1)); text-overflow: ellipsis; white-space: nowrap; } .workspace-polish.study-desk .daily-name[aria-pressed="true"] { border-color: #f6ecd6; background: #f6ecd6; color: #1c2a28; font-weight: 600; } .daily-name.due::after { content: ""; display: inline-block; width: 9px; height: 9px; margin-left: 9px; border-radius: 50%; background: #e0604a; vertical-align: 2px; }
