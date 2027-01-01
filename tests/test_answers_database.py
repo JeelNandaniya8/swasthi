@@ -157,3 +157,16 @@ def test_what_was_done_is_found_by_its_name_and_only_found(db_app):
     assert found('talked', 'ba')[0]['already'] is True
     for wrong in ({'kind': 'sold', 'words': 'car'}, {'kind': 'talked'}, {}):
         assert c.get('/api/answer', query_string={'about': 'done', **wrong}).status_code == 400
+
+
+def test_classes_that_can_be_missed_and_money_put_aside(db_app):
+    _, c, _ = db_app
+    made(c, '/api/classes', name='Physics', place='', need=75, held=20, there=18, times=[])
+    made(c, '/api/classes', name='Chemistry lab', place='', need=75, held=10, there=6, times=[])
+    got = ask(c, 'attendance')
+    assert [item['title'] for item in got['items']] == ['Chemistry lab', 'Physics'] and got['items'][0]['climb'] == 6
+    assert ask(c, 'attendance', words='physics')['items'][0]['spare'] == 4 and ask(c, 'attendance', words='maths')['items'] == []
+    assert ask(c, 'saved')['items'] == []
+    made(c, '/api/dreams', name='Goa with friends', amount='12000', hoped_by=None)
+    item, = ask(c, 'saved', words='goa')['items']
+    assert (float(item['saved']), float(item['left'])) == (0, 12000)

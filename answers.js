@@ -32,6 +32,7 @@
   const SPAN={today:/^(?:today|aaj|aaje|aje|આજે|आज)$/u,yesterday:/^(?:yesterday|gaikale|ગઈકાલે)$/u,tomorrow:/^(?:kale|kaale|kal|કાલે|कल)$/u,week:/^(?:week|athvadi\p{L}*|aathvadi\p{L}*|hafte|hafta|haft\p{L}*|અઠવાડિ[\p{L}\p{M}]*|હફ્ત[\p{L}\p{M}]*|हफ़्ते|हफ्ते|सप्ताह)$/u,month:/^(?:month|months|mahin\p{L}*|maheen\p{L}*|મહિન[\p{L}\p{M}]*|महीन[\p{L}\p{M}]*)$/u,year:/^(?:year|varsh|varsh\p{L}*|varas|saal|વર્ષ[\p{L}\p{M}]*|साल)$/u};
   const WEEKDAYS=[/^(?:sunday|raviva?a?r\p{L}*|itvar|રવિવાર[\p{L}\p{M}]*|रविवार|इतवार)$/u,/^(?:monday|somva?a?r\p{L}*|સોમવાર[\p{L}\p{M}]*|सोमवार)$/u,/^(?:tuesday|mangalva?a?r\p{L}*|મંગળવાર[\p{L}\p{M}]*|मंगलवार)$/u,/^(?:wednesday|budhva?a?r\p{L}*|બુધવાર[\p{L}\p{M}]*|बुधवार)$/u,/^(?:thursday|guruva?a?r\p{L}*|ગુરુવાર[\p{L}\p{M}]*|गुरुवार)$/u,/^(?:friday|shukra?va?a?r\p{L}*|શુક્રવાર[\p{L}\p{M}]*|शुक्रवार)$/u,/^(?:saturday|shaniva?a?r\p{L}*|શનિવાર[\p{L}\p{M}]*|शनिवार)$/u];
   const BEFORE=/^(?:last|previous|past|gaya|gai|gayi|gayu|pichh?l[aei]|પાછલ[\p{L}\p{M}]*|ગયા|ગઈ|ગયું|पिछल[\p{L}\p{M}]*|बीते)$/u;
+  const THERE=/^(?:attend\p{L}*|ha+ja+ri|bunk\p{L}*|હાજરી|બંક|हाज़िरी|हाजिरी|बंक)$/u,SAVED=/^(?:saved?|savings?|bhega|bhegu|bachav\p{L}*|bachaye|jama|ભેગ[\p{L}\p{M}]*|બચાવ[\p{L}\p{M}]*|જમા|बचाए|बचाये|जमा|इकट्ठ[\p{L}\p{M}]*)$/u,NEED=/^(?:need|joie|joiye|joiae|joishe|chahiye|જોઈએ|જોઈશે|चाहिए)$/u;
   // What is left after these is the name that was asked about.
   const SMALL=new Set(`a an the i we me my mine our you is are am was were be been do does did done have has had will would should could can to for on in of at by with from and or it its this that these those there so far total all any ever long ago since until due date day time up any get got give gave pay paid return back next last still left much many need owe been
     aa e te tena maari maara maaru maaro maru maro mari mara mare mane hu ame amaru apnu apna tu che chhe chu chhu hatu hati hato hata thayu thayo thay thai thayi thaya gayu gayo gaya gai kari karyu karyo karvo karvu karvi karva karvanu karvani karvano karvana aapvana levana bharvanu bharvani bharvana bharva no ni nu na ne e pan par upar ma maa mate pachhal sathe saathe jode pase thi kyo kul badha badhu sudhi vise
@@ -44,7 +45,9 @@
   const shift=(day,count)=>{const at=new Date(day+'T00:00:00Z');at.setUTCDate(at.getUTCDate()+count);return at.toISOString().slice(0,10)};
   const say=value=>value.toLocaleLowerCase().replace(/[’']s(?![\p{L}])/gu,'').replace(/(\p{L})\.(?=\p{L}\b)/gu,'$1');
   function span(words,now){
-    const day=now.slice(0,10),has=re=>words.some(word=>re.test(word)),before=has(BEFORE);
+    const day=now.slice(0,10),has=re=>words.some(word=>re.test(word)),
+      // "Petrol ma ketla gaya aa mahine" went this month. Only "gaya mahine" is the month before.
+      before=[SPAN.week,SPAN.month,SPAN.year].some(re=>words.some((word,n)=>re.test(word)&&(BEFORE.test(words[n-1]||'')||BEFORE.test(words[n-2]||'')&&!/^(?:aa|this|is|chalu|આ|ચાલુ|इस)$/u.test(words[n-1]))));
     if(has(SPAN.yesterday)||has(SPAN.tomorrow))return {from:shift(day,-1),to:shift(day,-1),when:'Yesterday'};
     if(has(SPAN.today))return {from:day,to:day,when:'Today'};
     if(has(SPAN.week)){const start=shift(day,-((new Date(day+'T00:00:00Z').getUTCDay()+6)%7));return before?{from:shift(start,-7),to:shift(start,-1),when:'Last week'}:{from:start,to:day,when:'This week'}}
@@ -52,9 +55,24 @@
     const first=day.slice(0,8)+'01';if(before&&has(SPAN.month)){const end=shift(first,-1);return {from:end.slice(0,8)+'01',to:end,when:'Last month'}}
     return {from:first,to:day,when:'This month'};
   }
+  /** The clock, the day and a small sum. They need nobody's server, and someone without glasses can hear them. */
+  function ofNow(text){
+    const line=say(text).trim().replace(/[?।.]+$/u,'').replace(/\s+/g,' ');
+    if(/^(?:what time is it(?: now)?|what(?:s| is|’s)? the time(?: now)?|time (?:shu|su|shun|ketlo|kya)(?: (?:thayo|hua|hai|che|chhe))*|ket?la (?:vagya|vaagya)(?: (?:che|chhe))?|kitne baje(?: hain?)?|kitna baja(?: hai)?|(?:અત્યારે )?કેટલા વાગ્યા(?: છે)?|(?:સમય|ટાઇમ) (?:શું|કેટલો)(?: (?:થયો|છે))*|कितने बजे(?: हैं| है)?|(?:समय|टाइम) क्या (?:है|हुआ)(?: है)?)$/iu.test(line))return {about:'now',kind:'time'};
+    if(/^(?:(?:what(?:s| is|’s)?|which) (?:the )?(?:date|day|todays date|today’s date)(?: is it)?(?: today)?|what day is (?:it|today)|(?:aaj|aaje|aje|aaj ki) (?:kai|kayi|kya|kaun ?si) (?:tarikh|taarikh|date)(?: (?:che|chhe|hai))?|(?:tarikh|taarikh) (?:kai|kayi|kya)(?: (?:che|chhe|hai))?(?: aaje| aaj)?|(?:aaj|aaje|aje) (?:kayo|kyo|kaun ?sa) (?:va+r|divas|din)(?: (?:che|chhe|hai))?|આજે (?:કઈ તારીખ|કયો (?:વાર|દિવસ))(?: છે)?|आज (?:क्या|कौन सी) तारीख(?: है)?|आज कौन सा दिन(?: है)?)$/iu.test(line))return {about:'now',kind:'date'};
+    let part=/^(\d+(?:\.\d+)?) ?(?:%|percent|taka|ટકા|प्रतिशत) (?:of |off )?(?:₹ ?)?([\d,]+(?:\.\d+)?)$/iu.exec(line);if(!part&&(part=/^(?:₹ ?)?([\d,]+(?:\.\d+)?) ?(?:na|nu|no|ka|ke|ના|નું|का|के) (\d+(?:\.\d+)?) ?(?:%|percent|taka|ટકા|प्रतिशत)(?: (?:ketla|kitna|kitne|કેટલા|कितना))?$/iu.exec(line)))part=[0,part[2],part[1]];
+    if(part){const value=Number(part[1])*Number(part[2].replace(/,/g,''))/100;return {about:'sum',value:Number(value.toFixed(4))}}
+    // A date, a pressure and a telephone number also hold signs, so a lone "-" needs its spaces and a lone "/" needs its "=".
+    const sum=String(text).trim().replace(/[×xX]/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/(?<=\d),(?=\d)/g,'').replace(/=?\s*\??$/,'');
+    if(sum.length>60||!/^[\d\s.+\-*\/()]+$/.test(sum)||!/\d\s*[+*]\s*[\d(]|\d\s*\)?\s+-\s+[\d(]/.test(sum)&&!/[÷]|\/.*=\s*\??$/.test(text))return null;
+    const bits=sum.match(/\d+(?:\.\d+)?|[-+*\/()]/g);if(bits.join('')!==sum.replace(/\s/g,''))return null;let n=0;
+    const one=()=>{if(bits[n]==='-'){n++;return -one()}if(bits[n]==='('){n++;const inside=plus();if(bits[n++]!==')')throw 0;return inside}const value=Number(bits[n++]);if(Number.isNaN(value))throw 0;return value},times=()=>{let value=one();while(bits[n]==='*'||bits[n]==='/')value=bits[n++]==='*'?value*one():value/one();return value},plus=()=>{let value=times();while(bits[n]==='+'||bits[n]==='-')value=bits[n++]==='+'?value+times():value-times();return value};
+    try{const value=plus();return n===bits.length&&Number.isFinite(value)?{about:'sum',value:Number(value.toFixed(4))}:null}catch{return null}
+  }
   /** What is being asked, or null when it is not one of the things Swasthi can answer in a sentence. */
   function asked(text,now,parse){
     const feast=(typeof module!=='undefined'?require('./festivals.js'):window.SwasthiFestivals)?.asked(text,now.slice(0,10));if(feast)return feast;
+    const now_=ofNow(text);if(now_)return now_;
     // Someone who says hello is not writing down a task. They are greeted, and someone who is lost is shown how to begin.
     const plain=say(text).replace(/[!?.।,]+/gu,' ').replace(/\s+/g,' ').trim(),self='(?:swasthi|સ્વસ્થિ|स्वस्ति|स्वस्थि)';
     if(new RegExp('^(?:'+self+' )?(?:hi+|hello+|hey+|helo|hallo|namaste|namaskar|namaskaar|pranam|ram ram|jai shri? krishna|jai shree krishna|jay shree krishna|jai jinendra|jay jinendra|salaam|good (?:morning|afternoon|evening)|su ?prabhat|shubh savar|kem cho|kem che|kaise ho|kaisi ho|kaise hain|how are you|what.?s up|હાય|હેલો|નમસ્તે|નમસ્કાર|પ્રણામ|રામ રામ|જય શ્રી કૃષ્ણ|જય જિનેન્દ્ર|શુભ સવાર|કેમ છો|કેમ છે|हाय|हेलो|हैलो|नमस्ते|नमस्कार|प्रणाम|राम राम|जय श्री कृष्ण|जय जिनेंद्र|सुप्रभात|कैसे हो|कैसी हो|कैसे हैं)(?: (?:'+self+'|ji|bhai|ben|જી|ભાઈ|जी|भाई))?(?: (?:kem cho|kem che|kaise ho|how are you|કેમ છો|कैसे हो))?$','iu').test(plain))return {about:'hello'};
@@ -92,6 +110,12 @@
     if(has('sleep')&&has('much','what')&&!rest('sleep','much','what','past').filter(word=>!/^(?:night|hours?|kalak|ghante|raat|raate|ratre|rat|રાત્રે|રાતે|કલાક|रात|घंटे)$/u.test(word)).length)return {about:'slept'};
     if(has('talk')&&has('when')&&has('past')&&!words.some(word=>/^(?:should|must|karvan\p{L}*|karna|કરવાન[\p{L}\p{M}]*|करना)$/u.test(word))){const name=rest('talk','when','past','what');return name.length?{about:'talked',words:plainly(name)}:null}
     if(has('talk')&&has('who')&&!has('past'))return rest('talk','who','what','next').length?null:{about:'talked',words:[]};
+    const named=list=>list.filter(word=>!/^(?:percent|percentage|taka|badha|badhi|kari|kar|sak\p{L}*|still|haju|more|aur|ટકા|હજી|હજુ|और|प्रतिशत)$/u.test(word)&&!SAVED.test(word)&&!THERE.test(word)&&!NEED.test(word));
+    if(words.some(word=>THERE.test(word))&&(has('much','what')||question))return {about:'attendance',words:named(rest('much','what','lesson','may','left','money'))};
+    if(has('much')&&!has('spend','give','owe')&&(words.some(word=>SAVED.test(word))||words.some(word=>NEED.test(word))&&/(?:^|\s)(?:still|haju|hju|more|aur|હજી|હજુ|और)(?=\s)/iu.test(say(text))))return {about:'saved',words:named(rest('much','what','money','left','past'))};
+    // "Aaje class che?" and "kale ketla vage class che" are about that day.
+    if((has('lesson')||has('meeting'))&&(question||has('when','much','what')||/(?:che|chhe|hai|છે|है)[?]?$/iu.test(text)&&/\?|(?:^|\s)(?:kai|koi|કોઈ|कोई)\s/iu.test(text))&&!has('past')&&!rest('lesson','meeting','much','what','when').filter(word=>!/^(?:vage|vagye|baje|time|koi|વાગ્યે|વાગે|बजे|કોઈ|कोई)$/u.test(word)).length){const day=words.some(word=>SPAN.today.test(word))?now.slice(0,10):words.some(word=>SPAN.tomorrow.test(word))?shift(now.slice(0,10),1):null;if(day)return {about:'day',from:day}}
+    if(/^(?:(?:have|hve|ab|હવે|अब) )?(?:pachh?i|next|aage|પછી|आगे) (?:shu|su|shun|kya|શું|क्या)(?: (?:che|chhe|hai|છે|है))?[?]?$|^what(?:s|’s|'s| is) next[?]?$/iu.test(text.trim()))return {about:'day',from:now.slice(0,10)};
     if(question)for(const name of ['exam','bill','meeting','lesson'])if(has(name)&&(has('when','next','left')||has('what')&&has('next','bill')||has('much')&&has(name==='bill'?'bill':'days'))){
       // "Light bill" is looked for as light; "rent" has no other name to go by.
       const plain=name==='bill'?words.filter(word=>W.bill.test(word)&&!/^(?:bills?|બિલ|बिल)$/u.test(word)):[];
@@ -119,7 +143,7 @@
   const READING={pressure:'Blood pressure',sugar:'Blood sugar',temperature:'Temperature',weight:'Weight',oxygen:'Oxygen'},UNIT={sugar:'mg/dL',weight:'kg',oxygen:'%'};
   const NAMED={exam:'{title} is on {day}.',meeting:'{title} is on {day}.',class:'{title} is on {day}.',supply:'{title} runs out on {day}.',birthday:'{title}’s birthday is on {day}.',bill:'{title} is to be paid by {day}.'};
   const NONE={exam:'No exam is written here.',meeting:'No meeting is waiting.',class:'No class is written here.',birthday:'No birthday is written here yet.',bill:'No bill is waiting.',supply:'Nothing is being counted yet.'};
-  const PLACE={festival:['calendar','Calendar'],spent:['money','Money'],left:['money','Money'],owed:['debts','Lent and borrowed'],talked:['people','Your people'],reading:['body','Health'],hurt:['body','Health'],past:['week','Your week'],slept:['sleep','Sleep'],waiting:['tasks','Planner'],day:['calendar','Calendar'],exam:['exams','Exams'],meeting:['meetings','Meetings'],class:['classes','Classes'],birthday:['people','Your people'],bill:['bills','Bills'],supply:['supplies','What runs out'],hello:['chat','']};
+  const PLACE={now:['calendar','Calendar'],sum:['',''],attendance:['classes','Classes'],saved:['dreams','Dreams'],festival:['calendar','Calendar'],spent:['money','Money'],left:['money','Money'],owed:['debts','Lent and borrowed'],talked:['people','Your people'],reading:['body','Health'],hurt:['body','Health'],past:['week','Your week'],slept:['sleep','Sleep'],waiting:['tasks','Planner'],day:['calendar','Calendar'],exam:['exams','Exams'],meeting:['meetings','Meetings'],class:['classes','Classes'],birthday:['people','Your people'],bill:['bills','Bills'],supply:['supplies','What runs out'],hello:['chat','']};
   /** The sentence, a few smaller lines under it, and whether anything was found. */
   function told(ask,got){
     if(ask.about==='hello')return {found:true,line:t(ask.lost?'Write anything here, the way you would say it.':'It is good to see you. How is today?'),more:[...(ask.lost?[]:[t('Tell me anything, in your own words.')])],tries:['Wake me at 5','Vegetables 120 and milk 60','Go to the bank tomorrow, buy milk and call Ba','How much did I spend this month?'].map(line=>t(line))};
@@ -131,6 +155,8 @@
       const eve=both&&F.DAYS.find(one=>one.id===both.find(id=>id!==first));
       return {found:true,day,line:fill('{name} is on {date}.',{name,date:date(day,day.slice(0,4)!==today.slice(0,4))}),more:[left(day)+'.',...(eve?[F.named(eve,lang)+': '+date(eve.day)+'.']:[])],note:item.near?'Calendars can differ by a day here. Ask at home when it is near.':''};
     }
+    if(ask.about==='now'){const at=new Date();return ask.kind==='time'?{found:true,line:window.SaathiClock.say(at,{hour:'numeric',minute:'2-digit'})+'.',more:[window.SaathiClock.say(at,{weekday:'long',day:'numeric',month:'long'})+'.']}:{found:true,line:window.SaathiClock.say(at,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.',more:(window.SwasthiFestivals?.on(window.SaathiClock.date())||[]).map(item=>window.SwasthiFestivals.named(item,document.documentElement.lang)+'.')}}
+    if(ask.about==='sum')return {found:true,line:new Intl.NumberFormat((document.documentElement.lang||'en')+'-IN',{maximumFractionDigits:4}).format(ask.value),more:[]};
     const word=(ask.words||[]).join(' '),items=got.items||[],first=items[0];
     if(got.about==='spent'){
       const amount=Number(got.amount),bills=Number(got.bills),when=t(ask.when);if(!amount&&!bills)return {found:!word,line:fill('{when}: nothing is written as spent.',{when}),more:[]};
@@ -144,6 +170,17 @@
       const today=Number(money.today_left);more.unshift(Number(money.short)?fill('Bills need {amount} more.',{amount:rupees(money.short)}):today>0?fill('{amount} more for today.',{amount:rupees(today)}):t('Today’s share is used.'));
       const own=Number(money.left);if(own<=0)return {found:true,line:own?fill('{amount} more went out than you had written down.',{amount:rupees(-own)}):t('This money is finished.'),more:Number(money.kept)?[fill('Bills of {amount} are still to come.',{amount:rupees(money.kept)})]:[]};
       return {found:true,line:fill('{amount} is with you.',{amount:rupees(money.left)}),more};
+    }
+    if(got.about==='attendance'){
+      if(!first)return {found:!word,line:t('No class is counted yet.'),more:[]};
+      const share=item=>fill('{name}: {percent}%.',{name:item.title,percent:number(Math.floor(item.there*100/item.held))}),next=item=>item.climb?fill(item.climb===1?'Going to the next one brings back {need}%.':'Going to the next {count} brings back {need}%.',{count:number(item.climb),need:number(item.need)}):item.spare===null?'':item.spare?fill(item.spare===1?'You can miss one and still have {need}%.':'You can miss {count} and still have {need}%.',{count:number(item.spare),need:number(item.need)}):fill('It is right at {need}%. The next one counts.',{need:number(item.need)});
+      if(items.length===1)return {found:true,line:share(first),more:[next(first)].filter(Boolean)};
+      return {found:true,line:share(first)+' '+next(first),more:items.slice(1).map(item=>share(item)+' '+next(item))};
+    }
+    if(got.about==='saved'){
+      if(!first)return {found:!word,line:t('Nothing is being saved for yet.'),more:[]};
+      const line=item=>fill('{amount} is put aside for {name}.',{amount:rupees(item.saved),name:item.title}),rest=item=>Number(item.left)>0?fill('{amount} more to go.',{amount:rupees(item.left)}):t('It is all there.');
+      return {found:true,line:line(first),more:[rest(first),...items.slice(1).map(item=>line(item)+' '+rest(item))]};
     }
     if(got.about==='owed'){
       const line=item=>fill(item.way==='lent'?'{amount} more will come from {name}.':'{amount} more will go to {name}.',{amount:rupees(item.amount),name:item.title});
@@ -195,7 +232,7 @@
   async function answer(ask,question,api,aloud){
     hush();const mine=turn,box=document.getElementById('captureAnswer'),query=new URLSearchParams({about:ask.about});
     for(const name of ['kind','from','to'])if(ask[name])query.set(name,ask[name]);if(ask.words?.length)query.set('words',ask.words.join(' '));
-    const got=['hello','festival'].includes(ask.about)?ask:await api('/api/answer?'+query);if(mine!==turn)return true;
+    const got=['hello','festival','now','sum'].includes(ask.about)?ask:await api('/api/answer?'+query);if(mine!==turn)return true;
     const words=told(ask,got);if(!words.found)return false;
     const node=(tag,text,name)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(name)el.className=name;return el},link=(label,run)=>{const el=node('button',label,'sky-link');el.type='button';el.onclick=run;return el};
     const asked=node('p',question,'answer-asked'),line=node('p',words.line,'answer-line'),acts=node('div',null,'answer-acts'),more=node('ul',null,'answer-more'),[view,page]=PLACE[ask.about==='coming'?ask.kind:ask.about];
@@ -210,7 +247,7 @@
       acts.append(el);if(aloud)speak();
     }
     if(ask.about==='hello'){const talk=node('a',t('Talk with Swasthi'),'sky-link');talk.href='/chat';acts.append(talk);if(ask.lost){const now=node('a',t('Emergency: call 112'),'sky-link');now.href='tel:112';acts.append(now)}}
-    else acts.append(link(fill('Open {page}',{page:t(page)}),async()=>{hush();if(!window.openView){location.href='/dashboard#'+view;return}window.openView(view);if(ask.about==='day'||words.day){await window.SaathiTools.load('calendar');await window.SaathiMonth.show(words.day||got.day)}}),link(t('Look everywhere'),()=>{hush();window.SaathiHub.search(question)}));
+    else if(ask.about!=='sum')acts.append(link(fill('Open {page}',{page:t(page)}),async()=>{hush();if(!window.openView){location.href='/dashboard#'+view;return}window.openView(view);if(ask.about==='day'||words.day){await window.SaathiTools.load('calendar');await window.SaathiMonth.show(words.day||got.day)}}),link(t('Look everywhere'),()=>{hush();window.SaathiHub.search(question)}));
     box.replaceChildren(asked,line,...(more.children.length?[more]:[]),...(words.note?[node('p',t(words.note),'answer-note')]:[]),acts);box.hidden=false;line.focus({preventScroll:true});line.scrollIntoView({block:'nearest',behavior:window.SaathiSky?.calm.matches?'auto':'smooth'});return true;
   }
   addEventListener('pagehide',hush);
