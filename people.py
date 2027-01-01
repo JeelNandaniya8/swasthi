@@ -158,6 +158,10 @@ def register(app, b):
             lock(cur, uid)
             cur.execute('SELECT id FROM people WHERE user_id=%s AND client_id=%s', (uid, client_id))
             row = cur.fetchone()
+            if not row and data.get('same') is True:
+                # A name said in passing is the person already here, not a second one. The list itself may hold two Rameshs.
+                cur.execute('SELECT id FROM people WHERE user_id=%s AND LOWER(name)=LOWER(%s) ORDER BY id LIMIT 1', (uid, name))
+                row = cur.fetchone()
             if not row:
                 cur.execute('SELECT COUNT(*) AS n FROM people WHERE user_id=%s', (uid,))
                 if cur.fetchone()['n'] >= LIMIT:

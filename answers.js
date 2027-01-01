@@ -14,7 +14,7 @@
     left:/^(?:left|remaining|bachy?[aeiou]\p{L}*|bach\p{L}*|vadhy\p{L}*|baki|baaki|બચ્[\p{L}\p{M}]*|વધ્ય[\p{L}\p{M}]*|બાકી|बच[\p{L}\p{M}]*|बाकी|बाक़ी)$/u,
     may:/^(?:can|shak\p{L}*|sak\p{L}*|શક[\p{L}\p{M}]*|सक[\p{L}\p{M}]*)$/u,
     talk:/^(?:talk|talked|talking|speak|spoke|spoken|call|called|phone|phoned|vaat|vat|vato|baat|baatein|વાત|વાતો|ફોન|बात|बातें|फ़ोन|फोन)$/u,
-    past:/^(?:last|did|was|were|ago|since|chhell?\p{L}*|chell?\p{L}*|thai|thayi|thayel\p{L}*|kari|kidhi|karyo|karyu|hui|huyi|aakhri\p{L}*|pichh\p{L}*|hat[aiou]|tha|thi|છેલ્લ[\p{L}\p{M}]*|થઈ|થઇ|કરી|કરેલી|કર્યો|હતી|હતું|हुई|की|किया|आख़िरी|आखिरी|पिछली|था|थी)$/u,
+    past:/^(?:last|did|was|were|ago|since|chhell?\p{L}*|chell?\p{L}*|thai|thayi|thayel\p{L}*|kari|kidhi|karyo|karyu|hui|huyi|aakhri\p{L}*|baar|vaar|vakhat|વાર|વખત|बार|pichh\p{L}*|hat[aiou]|tha|thi|છેલ્લ[\p{L}\p{M}]*|થઈ|થઇ|કરી|કરેલી|કર્યો|હતી|હતું|हुई|की|किया|आख़िरी|आखिरी|पिछली|था|थी)$/u,
     birthday:/^(?:birthdays?|bday|janm?a?m?divas|janamdivas|janmdin|janamdin|જન્મદિવસ|जन्मदिन)$/u,
     exam:/^(?:exams?|tests?|papers?|pariksha|parixa|પરીક્ષા|પેપર|परीक्षा|पेपर|एग्ज़ाम|एग्जाम)$/u,
     bill:/^(?:bills?|rent|fees?|emi|recharge|bhadu|kiraya|hapto|installment|premium|બિલ|ભાડું|ફી|હપ્તો|રિચાર્જ|बिल|किराया|फ़ीस|फीस|किस्त|रिचार्ज)$/u,
@@ -92,6 +92,7 @@
       const left=text.replace(/[?.!]+$/,'').split(/\s+/).filter(word=>!W.free.test(word.toLocaleLowerCase())&&!/^(?:am|i|hu|chu|chhu|shu|kya|main|mai|hoon|hu|on|હું|છું|શું|क्या|मैं|हूँ|हूं)$/iu.test(word)).join(' '),got=parse?.(left||text,now);
       return got?.day&&got.title.replace(/[\s.?]/g,'').toLocaleLowerCase()===left.replace(/[\s.?]/g,'').toLocaleLowerCase()?{about:'day',from:got.day}:null;
     }
+    if(/^(?:have|hve|now|ab|હવે|अब) (?:(?:mare|mujhe|hu|મારે|હું|मुझे|मैं) )?(?:shu|su|shun|kya|શું|क्या) (?:kar[\p{L}]*|કર[\p{L}\p{M}]*|कर[\p{L}\p{M}]*)[?.]?$|^what (?:should|do) i do (?:now|next)[?.]?$/iu.test(text.trim()))return {about:'waiting'};
     if(has('work')&&has('left','much')&&question||has('left')&&has('what')&&!has('spend','give'))return rest('work','left','much','what','who').length?null:{about:'waiting'};
     return null;
   }
