@@ -1351,3 +1351,4 @@ html:is([lang="gu"],[lang="hi"]) .workspace-polish.study-desk :is(.balloon-room,
 .food-known { display: flex; flex-wrap: wrap; gap: 9px; flex-basis: 100%; } .food-chip { min-height: 46px; padding: 8px 17px; border: 1.5px solid #6f8699; border-radius: 99px; background: none; color: inherit; font: inherit; font-size: calc(18px*var(--text,1)); } .food-chip[aria-pressed=true] { border-color: #f6cf7a; background: #f6cf7a; color: #14212b; } #foodRows { margin-top: 0; padding-top: 30px; } #foodRows .food-known { margin-top: 14px; }
 @media (max-width:780px) { #foodStage { min-height: 400px; } .bowl b { font-size: calc(15px*var(--text,1)); } .bowl.chosen b { font-size: calc(17px*var(--text,1)); } .bowl i { height: 48px; } .bowl i::before { width: 44px; height: 44px; } }
 @media (prefers-reduced-motion:reduce) { .bowl.offered i::before { animation: none; } }
+.chat-polish.study-desk .mode-select { font-family: inherit; }
