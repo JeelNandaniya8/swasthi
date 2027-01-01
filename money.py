@@ -1,6 +1,6 @@
 """What today can hold: the money a person has, less the bills on the way, divided over the days it must last.
 
-Nothing here reads a bank. The person says what they have and what they spent."""
+Nothing here can enter a bank. The person says what they have and what they spent, or brings a statement file (statement.py)."""
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone
 from decimal import ROUND_FLOOR, Decimal, InvalidOperation
@@ -125,13 +125,24 @@ def register(app, b):
     def money(uid):
         with db() as (_, cur):
             today = local_today(cur, uid)
-            now, (entries, spent) = together(cur, lambda c: state(c, uid, today), lambda c: read_all(c, [
+            # The month that is going on and the two before it, each name once.
+            since = (today.replace(day=1) - timedelta(days=45)).replace(day=1)
+            now, (entries, spent, where) = together(cur, lambda c: state(c, uid, today), lambda c: read_all(c, [
                 ('SELECT id,kind,amount,note,happened_on FROM money_entries WHERE user_id=%s ORDER BY happened_on DESC,id DESC LIMIT 60', (uid,)),
                 ("""SELECT happened_on,SUM(amount) AS spent FROM money_entries WHERE user_id=%s AND kind='spent'
-                    AND period_id=(SELECT MAX(id) FROM money_periods WHERE user_id=%s) GROUP BY happened_on ORDER BY happened_on""", (uid, uid))]))
+                    AND period_id=(SELECT MAX(id) FROM money_periods WHERE user_id=%s) GROUP BY happened_on ORDER BY happened_on""", (uid, uid)),
+                ("""SELECT * FROM (SELECT date_trunc('month',happened_on)::date AS month,MIN(note) AS note,SUM(amount) AS amount,COUNT(*) AS many,
+                    SUM(SUM(amount)) OVER (PARTITION BY date_trunc('month',happened_on)::date) AS whole,
+                    ROW_NUMBER() OVER (PARTITION BY date_trunc('month',happened_on)::date ORDER BY SUM(amount) DESC,MIN(note)) AS place
+                    FROM money_entries WHERE user_id=%s AND kind='spent' AND happened_on>=%s GROUP BY 1,lower(note)) names
+                    WHERE place<=8 ORDER BY month DESC,place""", (uid, since))]))
+        months = {}
+        for row in where:
+            month = months.setdefault(row['month'].isoformat(), {'month': row['month'].isoformat(), 'whole': str(row['whole']), 'names': []})
+            month['names'].append({'note': row['note'], 'amount': str(row['amount']), 'many': row['many']})
         entries = [{'id': row['id'], 'kind': row['kind'], 'amount': str(row['amount']), 'note': row['note'], 'day': row['happened_on'].isoformat()} for row in entries]
         days = {row['happened_on'].isoformat(): str(row['spent']) for row in spent}
-        return jsonify(today=today.isoformat(), period=now, entries=entries, days=days)
+        return jsonify(today=today.isoformat(), period=now, entries=entries, days=days, where=list(months.values()))
 
     @app.post('/api/money/period')
     @private
