@@ -65,6 +65,7 @@ import answers
 import food
 import supplies
 import daily
+import results
 import water
 import moments
 import stories
@@ -498,7 +499,7 @@ def generate_otp():
 # --------------------------------------------------------------------
 # These answer with plain SELECTs. Without BEGIN and ROLLBACK each one saves two trips to a far database.
 READ_ONLY_PATHS = frozenset("/api/" + name for name in (
-    "phone/day answer workspace/today workspace/search workspace/preferences tasks bills money body calendar calendar.ics ahead week week/year home keys sleep supplies daily classes food debts dreams moments moments/any stories meetings people family "
+    "phone/day answer workspace/today workspace/search workspace/preferences tasks bills money body calendar calendar.ics ahead week week/year home keys sleep supplies daily results classes food debts dreams moments moments/any stories meetings people family "
     "reminders habits journal check-ins memories revision mock-tests/history mindmaps/history conversations quick-notes me "
     "exam-plans chat-context push/config personal-context").split())
 
@@ -1065,7 +1066,7 @@ def join_waitlist():
 def account_page():
     if session.get("user_id") and require_user_id():
         destination = request.args.get("next", "/dashboard")
-        if not re.fullmatch(r"/computer|/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|calendar|week|money|body|home|keys|sleep|supplies|daily|bills|people|urgent|real|classes|exams|food|debts|dreams|moments|stories|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
+        if not re.fullmatch(r"/computer|/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|calendar|week|money|body|home|keys|sleep|supplies|daily|bills|people|urgent|real|classes|exams|results|food|debts|dreams|moments|stories|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
             destination = "/dashboard"
         return redirect(destination)
     return send_from_directory(".", "account.html")
@@ -1181,6 +1182,7 @@ def public_styles():
 @app.get("/food.js")
 @app.get("/supplies.js")
 @app.get("/daily.js")
+@app.get("/results.js")
 @app.get("/debts.js")
 @app.get("/dreams.js")
 @app.get("/moments.js")
@@ -5201,6 +5203,8 @@ def export_data():
         ("daily_marks", "SELECT m.* FROM daily_marks m JOIN daily_comers c ON c.id=m.comer_id WHERE c.user_id=%s ORDER BY m.comer_id,m.day"),
         ("daily_paid", "SELECT p.* FROM daily_paid p JOIN daily_comers c ON c.id=p.comer_id WHERE c.user_id=%s ORDER BY p.comer_id,p.month"),
         ("care_shares", "SELECT * FROM care_shares WHERE owner_id=%s OR recipient_id=%s ORDER BY id"),
+        ("result_subjects", "SELECT * FROM result_subjects WHERE user_id=%s ORDER BY id"),
+        ("results", "SELECT r.* FROM results r JOIN result_subjects s ON s.id=r.subject_id WHERE s.user_id=%s ORDER BY r.subject_id,r.day,r.id"),
         ("exam_plans", "SELECT id,client_id::text,title,exam_date::text,timezone,daily_minutes,topics,created_at FROM exam_plans WHERE user_id=%s ORDER BY id"),
         ("exam_plan_tasks", "SELECT ept.plan_id,ept.task_id FROM exam_plan_tasks ept JOIN exam_plans ep ON ep.id=ept.plan_id WHERE ep.user_id=%s"),
         ("workspace_preferences", "SELECT goal,onboarding_done,timezone,quiet_enabled,quiet_start::text,quiet_end::text,notification_mode,digest_time::text,celebrations FROM workspace_preferences WHERE user_id=%s"),
@@ -5990,6 +5994,7 @@ dreams.register(app, globals())
 food.register(app, globals())
 supplies.register(app, globals())
 daily.register(app, globals())
+results.register(app, globals())
 answers.register(app, globals())
 water.register(app, globals())
 moments.register(app, globals())

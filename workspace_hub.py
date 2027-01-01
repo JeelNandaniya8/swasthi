@@ -136,6 +136,7 @@ SOURCES = (
     ('task', 'tasks', 'id', 'title', 'details', 'details', 'NULL', 'NULL', 'TRUE'),
     ('thing', 'home_things', 'id', 'title', 'place', 'place', 'next_on::text', 'NULL', 'TRUE'),
     ('supply', 'supplies', 'id', 'name', 'unit', "''", supplies.ENDS + '::text', 'NULL', 'TRUE'),
+    ('result', 'result_subjects', 'id', 'name', "''", "''", 'NULL', 'NULL', 'TRUE'),
     ('comer', 'daily_comers', 'id', 'name', 'unit', "''", 'NULL', 'NULL', 'ended_on IS NULL'),
     ('key', 'home_keys', '0', 'kind', "''", 'words', 'NULL', 'NULL', 'TRUE'),
     ('bill', 'bills', 'id', 'title', "'bill'", "''", 'due_date::text', 'amount::text', 'active'),

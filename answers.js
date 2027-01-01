@@ -97,10 +97,22 @@
     return null;
   }
   /** What is being asked, or null when it is not one of the things Swasthi can answer in a sentence. */
+  /** "Maths ma ketla marks aavya?", "what is my CGPA", "physics ma pass thava ketla joiye". */
+  function ofMarks(text){
+    const line=String(text).toLowerCase().replace(/[?!.।,]+/gu,' ').replace(/\s+/g,' ').trim();if(line.length>90||/\d/.test(line.replace(/(?:sem|std|class|standard) ?\d+|\d+(?:th|mu|ma)/g,'')))return null;
+    const edge='(?![\\p{L}\\p{M}])',start='(?<![\\p{L}\\p{M}])',has=words=>new RegExp(start+'(?:'+words+')'+edge,'u').test(line);
+    const MARKS='marks?|cgpa|sgpa|spi|cpi|માર્ક્સ?|ગુણ|मार्क्स?|अंक|नंबर',PASS='pass (?:thava|thavu|thva|hone|hona|karva|karne)|to pass|પાસ થવા|पास होने',HOW='ketl[aiou]|kitn[aei]|how (?:many|much)|what|shu|su|kya|kyu|કેટલ[\\p{M}]*|શું|कितन[\\p{M}]*|क्या';
+    const point=/(?<![a-z])(cgpa|sgpa|spi|cpi)(?![a-z])/.exec(line);
+    if(point)return has(HOW)||/^(?:my |maro |maru |mari |mera |meri )?(?:cgpa|sgpa|spi|cpi)$/.test(line)?{about:'marks',words:[point[1]]}:null;
+    if(!has(HOW)||!(has(MARKS)||has(PASS))||has('when|kyare|kab|ક્યારે|कब'))return null;
+    const words=line.replace(new RegExp(start+'(?:'+PASS+'|'+MARKS+'|'+HOW+'|do|did|does|i|my|me|mane|mare|mujhe|mere|have|has|need|needed|get|got|score|scored|still|more|in|is|are|the|for|to|ma|mein|aavya|avya|aavyu|aaye|mile|malya|joie|joiye|joishe|joise|chahiye|haju|hju|aur|che|chhe|hai|hain|hata|hato|the|tha|lavva|lava|lane|મારે|મને|માં|આવ્યા|મળ્યા|જોઈએ|જોઈશે|હજી|હજુ|છે|હતા|મને|मुझे|मेरे|में|आए|मिले|चाहिए|और|हैं|है|थे)'+edge,'gu'),' ').replace(/(?<=[\p{L}\p{M}]{2})માં(?= |$)/gu,'').split(/\s+/).filter(Boolean);
+    return words.length<5?{about:'marks',words}:null;
+  }
   function asked(text,now,parse){
     text=String(text).replace(/(?<![\p{L}])aa?j ?na (?:divas|din)(?: ?ma| ?me)?(?![\p{L}])/iu,'aaje').replace(/આજના દિવસ(?:માં|ે)?/u,'આજે').replace(/आज के दिन(?: में)?/u,'आज');
     const feast=(typeof module!=='undefined'?require('./festivals.js'):window.SwasthiFestivals)?.asked(text,now.slice(0,10));if(feast)return feast;
     const now_=ofNow(text);if(now_)return now_;
+    const score=ofMarks(text);if(score)return score;
     // Someone who says hello is not writing down a task. They are greeted, and someone who is lost is shown how to begin.
     const plain=say(text).replace(/[!?.।,]+/gu,' ').replace(/\s+/g,' ').trim(),self='(?:swasthi|સ્વસ્થિ|स्वस्ति|स्वस्थि)';
     if(new RegExp('^(?:'+self+' )?(?:hi+|hello+|hey+|helo|hallo|namaste|namaskar|namaskaar|pranam|ram ram|jai shri? krishna|jai shree krishna|jay shree krishna|jai jinendra|jay jinendra|salaam|good (?:morning|afternoon|evening)|su ?prabhat|shubh savar|kem cho|kem che|kaise ho|kaisi ho|kaise hain|how are you|what.?s up|હાય|હેલો|નમસ્તે|નમસ્કાર|પ્રણામ|રામ રામ|જય શ્રી કૃષ્ણ|જય જિનેન્દ્ર|શુભ સવાર|કેમ છો|કેમ છે|हाय|हेलो|हैलो|नमस्ते|नमस्कार|प्रणाम|राम राम|जय श्री कृष्ण|जय जिनेंद्र|सुप्रभात|कैसे हो|कैसी हो|कैसे हैं)(?: (?:'+self+'|ji|bhai|ben|જી|ભાઈ|जी|भाई))?(?: (?:kem cho|kem che|kaise ho|how are you|કેમ છો|कैसे हो))?$','iu').test(plain))return {about:'hello'};
@@ -204,7 +216,7 @@
   const READING={pressure:'Blood pressure',sugar:'Blood sugar',temperature:'Temperature',weight:'Weight',oxygen:'Oxygen'},UNIT={sugar:'mg/dL',weight:'kg',oxygen:'%'};
   const NAMED={plan:'{title}: {day}.',exam:'{title} is on {day}.',meeting:'{title} is on {day}.',class:'{title} is on {day}.',supply:'{title} runs out on {day}.',birthday:'{title}’s birthday is on {day}.',bill:'{title} is to be paid by {day}.'};
   const NONE={plan:'No meeting is waiting.',exam:'No exam is written here.',meeting:'No meeting is waiting.',class:'No class is written here.',birthday:'No birthday is written here yet.',bill:'No bill is waiting.',supply:'Nothing is being counted yet.'};
-  const PLACE={daily:['daily','Comes every day'],times:['habits','Habits'],water:['habits','Habits'],number:['people','Your people'],ate:['food','Food'],glad:['moments','Good moments'],plan:['calendar','Calendar'],came:['money','Money'],last:['calendar','Calendar'],where:['home','Home'],now:['calendar','Calendar'],sum:['',''],attendance:['classes','Classes'],saved:['dreams','Dreams'],festival:['calendar','Calendar'],spent:['money','Money'],left:['money','Money'],owed:['debts','Lent and borrowed'],talked:['people','Your people'],reading:['body','Health'],hurt:['body','Health'],past:['week','Your week'],slept:['sleep','Sleep'],waiting:['tasks','Planner'],day:['calendar','Calendar'],exam:['exams','Exams'],meeting:['meetings','Meetings'],class:['classes','Classes'],birthday:['people','Your people'],bill:['bills','Bills'],supply:['supplies','What runs out'],hello:['chat','']};
+  const PLACE={marks:['results','Results'],daily:['daily','Comes every day'],times:['habits','Habits'],water:['habits','Habits'],number:['people','Your people'],ate:['food','Food'],glad:['moments','Good moments'],plan:['calendar','Calendar'],came:['money','Money'],last:['calendar','Calendar'],where:['home','Home'],now:['calendar','Calendar'],sum:['',''],attendance:['classes','Classes'],saved:['dreams','Dreams'],festival:['calendar','Calendar'],spent:['money','Money'],left:['money','Money'],owed:['debts','Lent and borrowed'],talked:['people','Your people'],reading:['body','Health'],hurt:['body','Health'],past:['week','Your week'],slept:['sleep','Sleep'],waiting:['tasks','Planner'],day:['calendar','Calendar'],exam:['exams','Exams'],meeting:['meetings','Meetings'],class:['classes','Classes'],birthday:['people','Your people'],bill:['bills','Bills'],supply:['supplies','What runs out'],hello:['chat','']};
   /** The sentence, a few smaller lines under it, and whether anything was found. */
   function told(ask,got){
     if(ask.thanks)return {found:true,line:t('Always here for you.'),more:[]};
@@ -264,6 +276,12 @@
       const month=date(got.month+'-01').replace(/^.*$/,()=>window.SaathiClock.say(got.month+'-01T00:00Z',{month:'long'},'UTC')),away=item=>item.away?fill(item.away===1?'1 day missed.':'{count} days missed.',{count:number(item.away)}):t('No day was missed.');
       const line=item=>item.monthly?item.title+': '+away(item):fill('{title}, {month}: {amount}.',{title:item.title,month,amount:rupees(item.total)});
       return {found:true,line:line(first),more:[...(items.length===1?[first.monthly?fill('The pay for {month} is {amount}.',{month,amount:rupees(first.total)}):[number(first.count),first.unit].filter(Boolean).join(' ')+'. '+away(first)]:items.slice(1).map(line))]};
+    }
+    if(got.about==='marks'){
+      if(!first)return {found:!word,line:t('No result is written yet.'),more:[]};
+      const share=item=>!item.last?item.title:/^(?:cgpa|sgpa|gpa|spi|cpi)$/i.test(item.title)?fill('{name}: {got} of {out}.',{name:item.title,got:number(item.last.got),out:number(item.last.out_of)}):fill('{name}: {got} of {out}.',{name:item.title,got:number(item.got),out:number(item.out_of)});
+      const need=item=>!item.total?'':!Number(item.need)?fill('You already have what {aim}% needs.',{aim:number(item.aim)}):!Number(item.left)?fill('All its marks are in. It came to {percent}%.',{percent:number(item.percent)}):Number(item.need)<=Number(item.left)?fill('{need} more from the {left} that are left make {aim}%.',{need:number(item.need),left:number(item.left),aim:number(item.aim)}):fill('{aim}% cannot come any more here, but {best}% still can. Talk to your teacher about the next chance.',{aim:number(item.aim),best:number(item.best)});
+      return {found:true,line:share(first),more:items.length===1?[need(first)||(/^(?:cgpa|sgpa|gpa|spi|cpi)$/i.test(first.title)?'':t('Say how many marks it has in all, and Swasthi will work out what you still need.'))].filter(Boolean):items.slice(1).map(item=>share(item)+' '+need(item))};
     }
     if(got.about==='attendance'){
       if(!first)return {found:!word,line:t('No class is counted yet.'),more:[]};
