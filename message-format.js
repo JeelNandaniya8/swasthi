@@ -1,10 +1,13 @@
 /* Shared safe Markdown and native MathML; all rendering assets are self-hosted. */
 (function(){'use strict';
+// The formula library is a third of the page's weight, so it comes only when a formula does. Until then the formula reads as it was written.
+let asked=null;
+function library(){return asked||=new Promise((done,fail)=>{const script=document.createElement('script');script.src='/vendor/katex-0.19.0.min.js';script.onload=done;script.onerror=()=>{asked=null;script.remove();fail()};document.head.append(script)})}
 function math(target,tex,block=false){
   // Native MathML ink can extend past its line box; leave scalable room inside the scroller.
   target.style.maxWidth='100%';target.style.overflowX='auto';target.style.display=block?'block':'inline-block';target.style.verticalAlign='middle';target.style.fontSize=/\\(?:dfrac|tfrac|frac|binom)\b/.test(tex)?'max(1.3em, 21px)':'max(1.15em, 18px)';target.style.lineHeight='1.65';target.style.paddingBlock='.4em';
   target.setAttribute('aria-label',tex);target.dataset.math=tex;target.dataset.display=String(block);
-  if(!window.katex){target.textContent=tex;return}
+  if(!window.katex){target.textContent=tex;library().then(()=>{if(window.katex&&target.dataset.math===tex)math(target,tex,block)},()=>{});return}
   try{window.katex.render(!block&&/\\(?:dfrac|tfrac|frac|binom)\b/.test(tex)?'\\displaystyle '+tex:tex,target,{output:'mathml',displayMode:block,throwOnError:true,trust:false,maxExpand:200,maxSize:15})}
   catch(error){target.replaceChildren(document.createTextNode(tex));target.title='Formula could not be rendered';target.classList.add('math-error')}
 }
@@ -49,5 +52,5 @@ function renderMarkdown(target,text){
   }
 }
 document.addEventListener('DOMContentLoaded',()=>{for(const target of document.querySelectorAll('[data-math]'))math(target,target.dataset.math,target.dataset.display==='true')});
-window.SaathiMarkup={render:renderMarkdown,inline:appendInline,math};
+window.SaathiMarkup={render:renderMarkdown,inline:appendInline,math,ready:library};
 })();

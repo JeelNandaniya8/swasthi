@@ -4,7 +4,9 @@
   const state={api:null,user:null,notify:()=>{},openView:null,openTask:null};
   const t=value=>window.SaathiI18n?.t(value)||value;
   function node(tag,text,cls){const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el}
-  function button(label,action,cls='secondary'){const el=node('button',t(label),cls);el.type='button';el.onclick=action;return el}
+  function button(label,action,cls='secondary'){const el=node('button',t(label),cls);el.type='button';
+    // A press that could not finish says so; it never fails in silence.
+    el.onclick=action&&(event=>{const done=action(event);if(done?.catch)done.catch(error=>state.notify?.(t(error.message),'error'));return done});return el}
   function dialog(title){const d=node('dialog',null,'hub-dialog'),head=node('header'),h=node('h2',t(title));h.id='hub-title-'+crypto.randomUUID();d.setAttribute('aria-labelledby',h.id);head.append(h,button('Close',()=>d.close()));d.append(head);document.body.append(d);d.addEventListener('close',()=>d.remove());return d}
   function showError(box,error){box.textContent=t(error.message||'Something went wrong.');box.setAttribute('role','alert')}
   async function openItem(item){
@@ -276,8 +278,21 @@
   function relabel(){if(latestToday)renderToday(latestToday);window.SaathiBills?.render();window.SaathiMoney?.render();window.SaathiBody?.render();window.SaathiSleep?.render();window.SaathiCare?.render();window.SaathiHome?.render();window.SaathiFamily?.render();window.SaathiMonth?.render();window.SaathiWeek?.render();window.SaathiKnown?.render();window.SaathiSelf?.render();window.SaathiStudy?.render();window.SaathiTests?.render();window.SaathiMaps?.render();window.SaathiPeople?.render();window.SaathiUrgent?.render();window.SaathiReal?.render?.();window.SaathiClasses?.render();window.SaathiDebts?.render();window.SaathiDreams?.render();window.SaathiMoments?.render();window.SaathiStories?.render();window.SaathiKeys?.render();window.SaathiJournal?.render();window.SaathiMeetings?.render();window.SaathiCapture?.show();window.SaathiPlans?.relabel();window.SaathiWorkspace?.relabel?.()}
   // Simple view: the people to call, as buttons a thumb cannot miss. After a call it asks once whether they talked.
   let calling=null;
+  /** In the large letters: one button for the night, one for the morning, and nothing about sleep in between. */
+  function renderPlainNight(data){
+    const box=document.getElementById('plainNight');if(!box)return;
+    const hour=clock().hour(),late=hour>=20||hour<4,lying=data.asleep,sleep=async()=>{await window.SaathiTools.load('sleep');return window.SaathiSleep};box.hidden=!(late||lying);box.replaceChildren();document.getElementById('plainPeople')[lying?'before':'after'](box);
+    if(lying){
+      if(late&&Date.now()-Date.parse(lying.slept_at)<4*36e5)box.append(node('p',t('Sleep well.'),'plain-ask'));
+      box.append(window.SaathiSky.action('I am up',async()=>{
+        // A night left open too long needs its hours asked, and that sentence lives on the Sleep page.
+        if(Date.now()-Date.parse(lying.slept_at)>16*36e5)await state.openView('sleep');
+        await (await sleep()).up();await state.refreshToday();
+      },late?'sky-secondary':'sky-primary'));
+    }else if(late)box.append(window.SaathiSky.action('Good night',async()=>{await (await sleep()).begin();await state.refreshToday()},'sky-secondary'));
+  }
   function renderPlain(data){
-    const box=document.getElementById('plainPeople');if(!box)return;
+    renderPlainNight(data);const box=document.getElementById('plainPeople');if(!box)return;
     const name=(template,person)=>{const words=node('span'),[before,after]=t(template).split('{name}');const who=node('span',person.name);who.setAttribute('data-user-content','');words.append(before,who,after||'');return words};
     const answer=(person,value)=>async event=>{
       const pressed=event.currentTarget;pressed.disabled=true;
@@ -336,7 +351,7 @@
     renderTasks(data);
     const revision=document.getElementById('todayRevision'),resume=document.getElementById('todayResume'),recent=data.recent_chat;
     if(revision){revision.hidden=!(data.revision_due>0);revision.replaceChildren(document.createTextNode(t('Revision ready')+': '+data.revision_due))}
-    if(resume){resume.hidden=!recent;if(recent){const title=node('b',recent.title);title.setAttribute('data-user-content','');resume.href='/chat?conversation='+recent.id;resume.replaceChildren(document.createTextNode(t('Continue a conversation')+': '),title)}}
+    if(resume){resume.hidden=!recent;if(recent){const title=node('b',recent.title);title.setAttribute('data-user-content','');resume.href='/chat?conversation='+recent.id;resume.replaceChildren(document.createTextNode(t('Continue a conversation')+':\u00a0'),title)}}
   }
   function viewChanged(id){
     document.querySelectorAll('.workspace-bottom-nav [data-open]').forEach(button=>{
@@ -347,6 +362,6 @@
   }
   function connect(options){Object.assign(state,options);document.querySelectorAll('[data-workspace-search]').forEach(el=>el.onclick=search);document.querySelectorAll('[data-focus-session]').forEach(el=>el.onclick=()=>focus());document.querySelectorAll('[data-life-reminder]').forEach(el=>el.onclick=()=>{state.openView('reminders');window.openWorkspaceEditor?.('reminderEditor','reminderTitle');const title=document.getElementById('reminderTitle');if(title)title.placeholder=t(el.dataset.lifeReminder)});}
   document.addEventListener('keydown',event=>{if(!document.getElementById('chatInput')&&(event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){event.preventDefault();search()}});
-  window.SaathiHub={connect,arrive,search,focus,renderToday,relabel,shortTime,viewChanged};
+  window.SaathiHub={connect,arrive,search,focus,renderToday,relabel,shortTime,viewChanged,plainNight:renderPlainNight};
 })();
 

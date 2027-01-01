@@ -90,7 +90,7 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 - **Mind.** Habits, check-ins and a breathing pause. In India, a free counsellor on Tele-MANAS (14416) is one press away.
 - **Conversation.** Talk a problem through by typing or by voice. Swasthi may suggest saving something, and nothing is saved until you say so.
 
-**For a parent or a grandparent**, one switch turns Today into a single sky: the next thing in large letters, a button to call each person they chose, and 112 for an emergency. After a call Swasthi asks once whether they talked, and nothing else.
+**For a parent or a grandparent**, one switch turns Today into a single sky: the next thing in large letters, a button to call each person they chose, and 112 for an emergency. After a call Swasthi asks once whether they talked, and nothing else. At night one button says good night, and in the morning one says I am up.
 
 ## What we will not do
 
