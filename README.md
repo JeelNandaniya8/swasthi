@@ -53,7 +53,7 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 - **Classes.** Each class is a kite with a lamp in it. The dotted line is the attendance the college asks for, so you see how many you can still miss, or how many bring it back.
 - **Before and after.** Write what you want to ask the doctor, or what to carry to the exam, as it comes to you. The day before, Swasthi checks that nothing is missing. Afterwards it asks how it went.
 - **Without the internet.** If you say yes once, the coming week stays readable on your phone: names and times, no amounts. Words you write while the line is down wait there until they find their place.
-- **Calendar.** A month of real moons. A day turns gold when something is waiting there, whether it is a task, a meeting, a bill, a birthday or an exam.
+- **Calendar.** A month of real moons. A day turns gold when something is waiting there, whether it is a task, a meeting, a bill, a birthday or an exam. One press puts the next six months into your phone’s own calendar, so it can remind you even when Swasthi is closed.
 - **Your week.** A look back without a score. Each finished thing is a star you can press, and one line about the week can go into your journal.
 - **Family.** One press says "I am well" and a light comes on in the window that your family sees. Each person chooses what the other can see. Invite a parent in their own language, and Swasthi opens for them in large letters. No location, no last seen, no tracking.
 - **Lent and borrowed.** Money between two people is a lamp-boat on a river, and it is wherever the money is. Swasthi can word a gentle message for you, and it never reminds anyone on its own.

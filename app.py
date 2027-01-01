@@ -484,7 +484,7 @@ def generate_otp():
 # --------------------------------------------------------------------
 # These answer with plain SELECTs. Without BEGIN and ROLLBACK each one saves two trips to a far database.
 READ_ONLY_PATHS = frozenset("/api/" + name for name in (
-    "workspace/today workspace/search workspace/preferences tasks bills money body calendar ahead week home classes debts dreams moments moments/any meetings people family "
+    "workspace/today workspace/search workspace/preferences tasks bills money body calendar calendar.ics ahead week home classes debts dreams moments moments/any meetings people family "
     "reminders habits journal check-ins memories revision mock-tests/history mindmaps/history conversations quick-notes me "
     "exam-plans chat-context push/config personal-context").split())
 
