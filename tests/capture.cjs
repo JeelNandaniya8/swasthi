@@ -179,6 +179,26 @@ for(const [text,want] of [
  ['maths mon wed 9 am, physics tue thu 10 am',['class|maths|2027-01-06|09:00','class|physics|2027-01-07|10:00']],['ફિઝિક્સ 12 ફેબ્રુઆરી, ગણિત 14 ફેબ્રુઆરી',['task|ફિઝિક્સ|2027-02-12','task|ગણિત|2027-02-14']],['भौतिकी 12 फरवरी, गणित 14 फरवरी',['task|भौतिकी|2027-02-12','task|गणित|2027-02-14']],
  ['Riya birthday 4 march, Karan birthday 9 may',['birthday|Riya birthday|2027-03-04','birthday|Karan birthday|2027-05-09']]])assert.deepEqual(parts(text),want,text);
 for(const text of ['Doctor tomorrow at 5, buy milk','milk, eggs, bread','maths monday, wednesday 10:30','meeting 10 jan, 5 pm','Dear parents, the meeting is on 5 jan, please come before 4 jan','On 5 jan, I met Ravi, on 6 jan I came home','Ba wants to die 5 feb, maths 6 feb'])assert.equal(parts(text),null,text);
+// Nobody asks to be woken in the evening, unless they say so.
+for(const text of ['wake me up at 5','mne 5 vagye uthadje','મને 5 વાગ્યે ઉઠાડજે','5 बजे उठाना','alarm 5 vagye','kal savare panch vagye uthvu che'])check(text,{kind:'reminder',day:'2027-01-06',clock:'05:00'});
+check('kal savare vehla uthvu che',{clock:'06:00'});check('wake me at 4 pm',{clock:'16:00'});check('5 vagye parcel uthavvanu',{clock:'17:00'});
+// The hour as it is said aloud, in every language.
+for(const [text,clock] of [['tran vagye meeting','15:00'],['sade panch vagye meeting','17:30'],['સાડા પાંચ વાગ્યે મીટિંગ','17:30'],['सवा छह बजे मीटिंग','18:15'],['pona aath vagye savare meeting','07:45'],['dodh vagye lunch meeting','13:30'],['ढाई बजे मीटिंग','14:30'],['sade 5 vagye meeting','17:30']])check(text,{kind:'meeting',clock});
+for(const [text,title,day] of [['pandar divas pachi doctor','doctor','2027-01-20'],['પંદર દિવસ પછી ડૉક્ટર','ડૉક્ટર','2027-01-20'],['दो हफ्ते बाद डेंटिस्ट','डेंटिस्ट','2027-01-19'],['dentist in two weeks','dentist','2027-01-19'],['after 3 months blood test','blood test','2027-04-05'],['semester exam 10 march thi sharu','semester exam sharu','2027-03-10'],['somvar thi gym','gym','2027-01-11'],['સોમવારથી જીમ','જીમ','2027-01-11']])check(text,{kind:'task',title,day});
+for(const text of ['do dhokla banavva','be kilo bataka','one piece cover'])check(text,{kind:'task',title:text,day:null,clock:null});
+check('mangal thi shukra 9 vagye office',{kind:'class',title:'office',clock:'09:00'});check('ravi ane guru 5 vagye aavse',{kind:'reminder',title:'ravi ane guru aavse'});
+// Done, missed or gone: a line about the day.
+for(const text of ['raat ni goli lidhi','ba ni dava lidhi','dava levanu bhuli gayo','light gai che','आज बिजली चली गई'])check(text,{kind:'page'});
+check('light bill bharvanu che',{kind:'task'});check('dava levani che',{kind:'task'});check('had a great day with friends',{kind:'good'});
+check('drink water every 2 hours',{kind:'habit'});check('kal ni flight 6:40 savare',{title:'flight',clock:'06:40'});check('passport expires 12 march 2028',{kind:'thing',title:'passport',day:'2028-03-12'});
+check('dada no blood test sugar fasting 128',{kind:'note',reading:null});assert.equal(parse('my sugar fasting 128',now).reading.value,'128');check('ravi 2000 aapi gayo',{kind:'came',title:'ravi',amount:'2000'});
+// A long silence is kept among the people, in any of the words for it.
+for(const [text,title] of [['ghana divas thi kaka sathe vaat nathi thai','kaka'],['ઘણા દિવસથી કાકા સાથે વાત નથી થઈ','કાકા'],["I haven't talked to Nana in weeks",'Nana'],['mama se baat nahi hui','mama']])check(text,{kind:'person',name:title});
+check('kaka sathe vaat karvi che',{kind:'task'});
+for(const text of ['aaje kai kari sakyo nahi','bahu stress che exam nu','padhvanu man nathi thatu','aaje varsad che','25 marks out of 30 in physics','mara paper saru gayu physics nu'])check(text,{kind:'page'});
+check('chasma no number -2.5',{kind:'note',day:null});check('ba nu blood group O+',{kind:'note'});check('maro blood group B+',{kind:'fact'});check('vajan 5 kilo ghatadvu che',{kind:'task',reading:null});
+check('gym 1500 monthly',{kind:'bill',title:'gym',amount:'1500'});check('har mahine 2 kg chokha',{kind:'thing'});check('gas nu bill aavyu 950',{kind:'bill',title:'gas nu bill'});
+check('meeting with sir at half past three',{title:'meeting with sir',clock:'15:30'});assert.equal(toward('mare kale shu che',now)?.day,'2027-01-06');assert.equal(toward('kale kai meeting che',now)?.day,'2027-01-06');
 console.log('PASS capture box: money spent, bills, meetings, people, reminders, tasks, notes and care in English, Gujarati and Hindi');
 
 // A share from another app is read on the device and never put where a server could see it.

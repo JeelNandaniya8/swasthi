@@ -28,6 +28,15 @@
     task:'task|to ?do|kaam|કામ|काम'
   };
   const MONTHS=['jan(?:uary)?|જાન્યુઆરી|जनवरी','feb(?:ruary)?|ફેબ્રુઆરી|फ़रवरी|फरवरी','mar(?:ch)?|માર્ચ|मार्च','apr(?:il)?|એપ્રિલ|अप्रैल','may|મે|मई','june?|જૂન|जून','july?|જુલાઈ|जुलाई','aug(?:ust)?|ઑગસ્ટ|ઓગસ્ટ|अगस्त','sep(?:t(?:ember)?)?|સપ્ટેમ્બર|सितंबर|सितम्बर','oct(?:ober)?|ઑક્ટોબર|ઓક્ટોબર|अक्टूबर|अक्तूबर','nov(?:ember)?|નવેમ્બર|नवंबर|नवम्बर','dec(?:ember)?|ડિસેમ્બર|दिसंबर|दिसम्बर'].map(names=>names.replace(/[\u0A80-\u0AFF]+/g,'$&(?:એ|ના|ની|નું|માં)?'));
+  const NUMBERS=[[1,'ek|one|એક|एक'],[2,'be|do|two|બે|दो'],[3,'tran|teen|three|ત્રણ|तीन'],[4,'char|chaar|four|ચાર|चार'],[5,'panch|paanch|five|પાંચ|पाँच|पांच'],[6,'chha|chhah|chhe|six|છ|छह|छः'],[7,'sat|saat|seven|સાત|सात'],[8,'aath|ath|eight|આઠ|आठ'],[9,'nav|nau|nine|નવ|नौ'],[10,'das|dus|ten|દસ|दस'],[11,'agiyar|agyar|agiar|gyarah|eleven|અગિયાર|ग्यारह'],[12,'bar|baar|barah|twelve|બાર|बारह'],[15,'pandar|pandrah|fifteen|પંદર|पंद्रह|पन्द्रह'],[20,'vis|vees|bees|twenty|વીસ|बीस'],[30,'tris|trees|tees|thirty|ત્રીસ|तीस']];
+  const UNIT='minutes?|mins?|hours?|hrs?|days?|weeks?|months?|minit|kalak|divas|athvadiy[aou]|mahin[ao]|ghante|din|haft[ae]|mahine|મિનિટ|કલાક|દિવસ|અઠવાડિય[\\u0ABE\\u0AC1\\u0A82]*|મહિન[\\u0ABE\\u0ACB]|मिनट|घंटे|दिन|हफ़्ते|हफ्ते|महीने',LATER='pachi|ma|baad|mein|પછી|માં|बाद|में|from now|later';
+  const FROM='(?:(?: ?(?:thi|થી)| (?:se|से))(?= |$))?';
+  // The word, the pieces of an hour in front of it, and "dodh" and "adhi", which are hours and a half by themselves.
+  const CLOCK='(?: (?:vage|vagye|vagya|vaage|vaagye|baje|o.?clock)|(?: )?(?:વાગ્યે|વાગે|વાગ્યા|बजे))';
+  const SPOKEN=new RegExp('(^|[^\\p{L}\\p{M}\\p{N}])((?:sad[aeh]+|saad[aeh]+|sav?a|sawa|pon[ae]|paun[ae]|સાડા|સવા|પોણા|साढ़े|साढे|सवा|पौने) )?('+NUMBERS.map(n=>n[1]).join('|')+'|(?<=[aeાેा] )\\d{1,2})('+CLOCK+')(?![\\p{L}\\p{M}])','iu');
+  const ODD=new RegExp('(^|[^\\p{L}\\p{M}\\p{N}])(dodh|dedh|adhi|dhai|adhai|દોઢ|અઢી|डेढ़|डेढ|ढाई|अढ़ाई)('+CLOCK+')(?![\\p{L}\\p{M}])','iu');
+  const HALVES=new RegExp('(^|[^\\p{L}\\p{M}\\p{N}])(half past|quarter past|quarter to) ('+NUMBERS.map(n=>n[1]).join('|')+'|\\d{1,2})(?![\\p{L}\\p{M}\\p{N}])','iu');
+  const COUNTED=new RegExp('(^|[^\\p{L}\\p{M}\\p{N}])('+NUMBERS.map(n=>n[1]).join('|')+')( (?:'+UNIT+')(?: (?:'+LATER+'))(?![\\p{L}\\p{M}])|(?<=(?:in|after) [a-z]+) (?:'+UNIT+')(?![\\p{L}\\p{M}]))','iu');
   const DAYS=['sunday|ravivare?|રવિવારે?|रविवार','monday|mon|somvare?|સોમવારે?|सोमवार','tuesday|tue|mangalvare?|મંગળવારે?|मंगलवार','wednesday|budhvare?|બુધવારે?|बुधवार','thursday|thu|guruvare?|ગુરુવારે?|गुरुवार','friday|fri|shukravare?|shukrvare?|શુક્રવારે?|शुक्रवार','saturday|shanivare?|શનિવારે?|शनिवार'];
   // What should not be kept waiting while it is written down.
   /** "Mathu dukhe che", "my knee hurts since yesterday": what hurts in the person's own words, and the day it began. */
@@ -100,11 +109,20 @@
     const whole=String(raw).replace(/\s+/g,' ').trim(),original=whole.replace(/^\[[^\]]*\d{1,2}[:.]\d{2}[^\]]*\] [^:]{1,60}: (?=\S)/u,''),today=now.slice(0,10);
     // Same length as the original, so removed words can be cut from what the person typed.
     let text=original.replace(/[૦-૯]/g,c=>c.charCodeAt(0)-0xAE6).replace(/[०-९]/g,c=>c.charCodeAt(0)-0x966),kept=original;
+    const monthsOn=n=>{const [y,m,d]=today.split('-').map(Number),last=new Date(Date.UTC(y,m-1+n+1,0)).getUTCDate();return new Date(Date.UTC(y,m-1+n,Math.min(d,last))).toISOString().slice(0,10)};
     const find=(source,cut=true)=>{
       const match=new RegExp('(^|[^\\p{L}\\p{M}\\p{N}])((?:'+source+'))(?=$|[^\\p{L}\\p{M}\\p{N}])','iu').exec(text);if(!match)return null;
       if(cut){const start=match.index+match[1].length,end=start+match[2].length,blank=' '.repeat(end-start);text=text.slice(0,start)+blank+text.slice(end);kept=kept.slice(0,start)+blank+kept.slice(end)}
       return match.slice(2);
     };
+    // "Pandar divas pachi" and "in two weeks": a number said as a word, where a stretch of time follows it.
+    const counted=word=>(NUMBERS.find(([,names])=>new RegExp('^(?:'+names+')$','iu').test(word))||[])[0],spell=line=>line.replace(COUNTED,(all,edge,word,rest)=>edge+String(counted(word)).padStart(word.length)+rest)
+      // "Sada panch vagye" is half past five, "sava" a quarter past, "pona" a quarter to.
+      .replace(SPOKEN,(all,edge,bit,word,rest)=>{const hour=counted(word)??Number(word),mins=/^(?:sad|saad|સાડ|साढ)/iu.test(bit||'')?30:/^(?:sav|સવ|सव)/iu.test(bit||'')?15:/^(?:p|પ|प)/iu.test(bit||'')?-15:0;
+        if(!(hour>=1&&hour<=12))return all;const at=mins<0?[hour===1?12:hour-1,45]:[hour,mins],said=(bit||'')+word;return edge+(at[0]+(at[1]?':'+at[1]:'')).padStart(said.length)+rest})
+      .replace(ODD,(all,edge,word,rest)=>edge+(/^(?:d|દ|ड)/iu.test(word)?'1:30':'2:30').padStart(word.length)+rest);
+    const halves=line=>line.replace(HALVES,(all,edge,bit,word)=>{const hour=counted(word)??Number(word);if(!(hour>=1&&hour<=12))return all;return edge+(/^quarter to/i.test(bit)?(hour===1?12:hour-1)+':45':hour+(/^half/i.test(bit)?':30':':15')).padEnd(all.length-edge.length)});
+    text=halves(spell(text));kept=halves(spell(kept));
     const has=name=>find(W[name],false)!==null,danger=CARE.heavy(original),urgent=CARE.urgent(original);
     const kindWord=has('note')&&/^(?:note|nondh|નોંધ|नोट)\s*[:\-]/iu.test(text)||/^(?:idea|thought|vichar|વિચાર|विचार)\s*[:\-]/iu.test(text)?'note':null;
     if(kindWord){find(W.note)}
@@ -120,14 +138,14 @@
       // "Chai pidhi 15 ni", "auto na 60 aapya", "petrol 500 bharavyu".
       ||(m=>m&&[m[2],m[1]])(new RegExp(lead+'(?:me |maine |મેં |मैंने )?([^\\d]{1,40}?) '+had+' '+sum+of+'?[.!]?$','iu').exec(digits))||(m=>m&&[m[2],m[1]])(new RegExp(lead+'(?:me |maine |મેં |मैंने )?([^\\d]{1,40}?)'+of+' '+sum+' (?:aa?pya|aa?pyu|aa?pi didha|didha|chukavya|diye|diya|de diye|આપ્યા|આપી દીધા|ચૂકવ્યા|दिए|दिये|दे दिए)[.!]?$','iu').exec(digits))||(m=>m&&[m[2],m[1]])(new RegExp(lead+'(petrol|diesel|cng|પેટ્રોલ|ડીઝલ|पेट्रोल|डीज़ल|डीजल) '+sum+of+'? (?:bhar[\\p{L}]+|pura[\\p{L}]+|nakh[\\p{L}]+|dal[\\p{L}]+|ભરા[\\p{L}\\p{M}]+|પુરા[\\p{L}\\p{M}]+|નખા[\\p{L}\\p{M}]+|भर[\\p{L}\\p{M}]+|डल[\\p{L}\\p{M}]+)[.!]?$','iu').exec(digits))),sent=!asked&&!kindWord&&(new RegExp(lead+'(?:me |i |maine |મેં |मैंने )?(.{1,40}?)(?: (?:ne|ko)|ને| ને| को) '+sum+' (?:mo[kc]l(?:ya|yu|i didha|aavya|avya)|bhej(?:e|a|i| diye| diya)|મોકલ્યા|મોકલ્યું|મોકલી દીધા|भेजे|भेजा|भेज दिए)(?: (?:che|chhe|hai|hain|છે|है|हैं))?[.!]?$','iu').exec(digits)||new RegExp(lead+'(?:i )?sent (.{1,40}?) '+sum+'(?: today| yesterday)?[.!]?$','iu').exec(digits)),worth=sent?[sent[2],sent[1]]:priced&&Number(priced[0].replace(/,/g,''))>=10&&!/(?:pase ?thi|paase ?thi|પાસેથી|udhar|udhaar|uchhina|ઉછીના|उधार)|(?: se| से)$/iu.test(priced[1])?priced:null;
     if(went)find('(?:(?:ma|mein|માં|में) )?(?:gaya|gayu|gayi|lagya|lagi gaya|ગયા|ગયું|લાગ્યા|गए|गये|लगे|लग गए)(?: (?:che|hai|hain|છે|है|हैं))?');
-    const came=!asked&&!kindWord&&/\d/.test(text)&&!went&&find('(?:salary|pension|scholarship|પેન્શન|पेंशन|pagar|pocket ?money|stipend|પગાર|सैलरी|तनख्वाह|वेतन)(?= (?:.* )?(?:aa?vi|aa?vyo|aa?vya|mali|malyo|malya|credited|came|received|aayi|aaya|mili|mila|આવી|આવ્યો|મળી|મળ્યો|आई|आया|मिली|मिला))|(?:i )?(?:got|received) (?:₹ ?|rs\\.? ?)?\\d[\\d,]*(?= (?:rs |rupees )?from )|credited',false)!==null;
+    const came=!asked&&!kindWord&&/\d/.test(text)&&!went&&find('(?:salary|pension|scholarship|પેન્શન|पेंशन|pagar|pocket ?money|stipend|પગાર|सैलरी|तनख्वाह|वेतन)(?= (?:.* )?(?:aa?vi|aa?vyo|aa?vya|mali|malyo|malya|credited|came|received|aayi|aaya|mili|mila|આવી|આવ્યો|મળી|મળ્યો|आई|आया|मिली|मिला))|(?:i )?(?:got|received) (?:₹ ?|rs\\.? ?)?\\d[\\d,]*(?= (?:rs |rupees )?from )|credited|(?:aa?pi gay[aiou]|aa?pi gai|de gay[aie]|આપી ગયો|આપી ગઈ|આપી ગયા|दे गया|दे गई|दे गए)(?: (?:che|hai|છે|है))?',false)!==null;
     // "I have to give Riya 300" and "300 to take from Riya" are money between two people, though nobody says lent.
     const due=!asked&&!kindWord&&(new RegExp('^(.{1,60}?)(?: (?:ne|ko)|ને| ને| को) '+sum+' (?:aapvana|aapvanu|apvana|apvanu|devana|dena|dene|આપવાના|देना|देने)(?: (?:baki|bakee|બાકી|बाकी))?(?: (?:che|chhe|hai|hain|છે|है|हैं))?[.!]?$','iu').exec(digits)||new RegExp('^i owe (.{1,60}?) '+sum+'[.!]?$','iu').exec(digits)),take=!asked&&!kindWord&&!due&&(new RegExp('^(.{1,60}?)(?: (?:pase ?thi|paase ?thi|se)| પાસેથી| से) '+sum+' (?:levana|levanu|lena|lene|લેવાના|लेना|लेने)(?: (?:baki|બાકી|बाकी))?(?: (?:che|chhe|hai|hain|છે|है|हैं))?[.!]?$','iu').exec(digits)||new RegExp('^(.{1,60}?) owes me '+sum+'[.!]?$','iu').exec(digits));
     // "Gave Ravi 500" is lent until the person says otherwise. The same words about the milkman or a shop are money gone.
     const gave=!asked&&!kindWord&&!due&&!take&&(new RegExp('^(?:(?:aaje|aaj|today|me|mein|maine|i|આજે|મેં|आज|मैंने) )*(.{1,40}?)(?: (?:ne|ko)|ને| ને| को) '+sum+' (?:aa?pya|aa?pyu|aa?pi didha|aa?pela|diye|diya|de diye|આપ્યા|આપ્યું|આપી દીધા|दिए|दिये|दिया|दे दिए)(?: (?:che|hai|hain|છે|है|हैं))?[.!]?$','iu').exec(digits)||new RegExp('^(?:today )?(?:i )?gave (.{1,40}?) '+sum+'(?: today)?[.!]?$','iu').exec(digits)),shop=!!gave&&/(?:wal[aei]|milkman|barber|vendor|vala|vali|driver|bhaiya|shop|store|dukan|mechanic|plumber|electrician|maid|cook|doctor|hospital|school|college|landlord|વાળા|વાળી|દુકાન|ડ્રાઇવર|ડૉક્ટર|वाले|वाला|वाली|दुकान|ड्राइवर|डॉक्टर)(?![\p{L}\p{M}])/iu.test(gave[1]),got=!asked&&!kindWord&&!due&&!take&&!gave&&new RegExp('^(?:(?:aaje|aaj|me|maine|આજે|મેં|आज|मैंने) )*(.{1,40}?)(?: (?:pase ?thi|paase ?thi|se)| પાસેથી| से) '+sum+' (?:lidha|lidhela|liye|liya|લીધા|लिए|लिये)(?: (?:che|hai|hain|છે|है|हैं))?[.!]?$','iu').exec(digits),gift=gave&&/\d/.test(gave[1])?null:gave;
     const spent=shop||!!worth||(!!brief&&Number(brief[1].replace(/,/g,''))>=10||went)||!asked&&/\d/.test(text)&&find(W.spent)!==null,before=spent&&(find(W.before)||find(W.next))!==null;
     // A number that was measured. Only a word for it with a believable number next to it counts, so "sugar 2 kg" stays shopping.
-    let reading=null;const measure=(kind,word,number,low,high,after='')=>{if(reading||asked||kindWord)return;const said=new RegExp('(?:^|[^\\p{L}\\p{M}])(?:'+word+')(?: (?:is|was|level|che|chhe|hai|છે|है))*[ :]*'+number+after,'iu').exec(text);if(!said)return;const value=Number(said[1]),second=said[2]?Number(said[2]):null;if(value<low||value>high||second!==null&&(second<20||second>=value))return;reading={kind,value:said[1],second:said[2]||null}};
+    let reading=null;const aim=/(?<![\p{L}\p{M}])(?:lose|reduce|gain|ghat\p{L}*|vadhar\p{L}*|utar\p{L}*|kam karn\p{L}*|ઘટાડ[\p{L}\p{M}]*|ઉતાર[\p{L}\p{M}]*|વધાર[\p{L}\p{M}]*|घटा[\p{L}\p{M}]*|कम करन[\p{L}\p{M}]*|बढ़ान[\p{L}\p{M}]*)(?: (?:che|chhe|hai|છે|છે|है))?[.!।]?$/iu.test(original),measure=(kind,word,number,low,high,after='')=>{if(reading||asked||kindWord||aim)return;const said=new RegExp('(?:^|[^\\p{L}\\p{M}])(?:'+word+')(?: (?:is|was|level|fasting|random|pp|che|chhe|hai|ભૂખ્યા|खाली पेट|છે|है))*[ :]*'+number+after,'iu').exec(text);if(!said)return;const value=Number(said[1]),second=said[2]?Number(said[2]):null;if(value<low||value>high||second!==null&&(second<20||second>=value))return;reading={kind,value:said[1],second:said[2]||null}};
     measure('pressure','bp|b\\.p\\.|blood pressure|બીપી|બ્લડ પ્રેશર|बीपी|ब्लड प्रेशर','(\\d{2,3}) ?(?:/|over|by) ?(\\d{2,3})(?!\\d)',50,300);
     measure('sugar','sugar|blood sugar|diabetes|glucose|સુગર|શુગર|ડાયાબિટીસ|शुगर|ग्लूकोज','(\\d{2,3})(?![\\d.])',40,900,'(?! ?(?:kg|kilo|g|gm|gram|rs|rupees|rupiya|₹|કિલો|ગ્રામ|રૂપિયા|किलो|ग्राम|रुपये))');
     measure('temperature','fever|temperature|tav|taav|bukhar|તાવ|बुखार','(\\d{2,3}(?:\\.\\d)?)(?![\\d.])',35,110);
@@ -144,13 +162,16 @@
     const expires=!reading&&/(?:^|[^\p{L}\p{M}])(?:expires?|expiry|warranty|guarantee|valid till|valid until|પૂરી થાય|વોરંટી|એક્સપાયર|वारंटी|एक्सपायर|समाप्त)(?![\p{L}\p{M}])/iu.test(text);
     let repeats=null;
     for(const name of ['daily','weekly','monthly','yearly'])if(!repeats&&find(W[name]))repeats=name;
+    if(!repeats&&!asked&&find('(?:every|dar|har|દર|हर) \\d{1,2} (?:hours?|hrs?|kalake?|ghante|કલાકે?|घंटे)',false))repeats='daily';
     let day=before?plus(today,-1):null,clock=null,moment=null,length=null,hit;
     // Something at home that comes round again after some months: a filter, a service.
     let months=null;if(!repeats&&!asked&&(hit=find('(?:every|dar|har|દર|हर) (\\d{1,2}) (?:months?|mahine|mahina|મહિને|महीने)'))&&+hit[1]>=1&&+hit[1]<=24)months=+hit[1];
     if(!repeats&&(hit=find('(?:every|dar|har|દર|हर) (\\d{1,3}) (?:days?|divase?|din|દિવસે?|दिन)')))repeats=Number(hit[1])||null;
-    if(hit=find('(?:in |after )?(\\d{1,3}) ?(minutes?|mins?|hours?|hrs?|days?|minit|kalak|divas|ghante|din|મિનિટ|કલાક|દિવસ|मिनट|घंटे|दिन)(?: (?:pachi|ma|baad|mein|પછી|માં|बाद|में|from now|later))')||find('in (\\d{1,3}) ?(minutes?|mins?|hours?|hrs?|days?)')){
-      const unit=/^(d|દ|द)/iu.test(hit[2])?1440:/^(h|k|g|ક|घ)/iu.test(hit[2])?60:1;moment=new Date(Date.parse(now+'Z')+Number(hit[1])*unit*60000).toISOString().slice(0,16);
-      day=moment.slice(0,10);if(unit<1440)clock=moment.slice(11);
+    if(hit=find('(?:in |after )?(\\d{1,3}) ?('+UNIT+')(?: (?:'+LATER+'))')||find('(?:in|after) +(\\d{1,3}) ?('+UNIT+')')){
+      const word=hit[2],n=Number(hit[1]);
+      if(/^(?:mon|mah|મહ|मह)/iu.test(word))day=monthsOn(n);
+      else{const unit=/^(?:w|ath|haf|અઠ|हफ)/iu.test(word)?10080:/^(?:d|દ|द)/iu.test(word)?1440:/^(?:h|k|g|ક|घ)/iu.test(word)?60:1;moment=new Date(Date.parse(now+'Z')+n*unit*60000).toISOString().slice(0,16);
+        day=moment.slice(0,10);if(unit<1440)clock=moment.slice(11)}
     }
     if(!moment&&(hit=find('(?:in |after )?(?:half an hour|half hour|aadha ghanta|aadhe ghante|ardho kalak|addho kalak|અડધો કલાક|અડધા કલાક|आधा घंटा|आधे घंटे)(?: (?:pachi|ma|baad|mein|પછી|માં|बाद|में|from now|later))?')||(hit=find('(?:in|after) an hour|(?:ek kalak|ek ghanta|ek ghante|એક કલાક|एक घंटा|एक घंटे) (?:pachi|ma|baad|mein|પછી|માં|बाद|में)')))){
       const half=/half|aadh|ar?d?dho|અડધ|आध/iu.test(hit[0]);moment=new Date(Date.parse(now+'Z')+(half?30:60)*60000).toISOString().slice(0,16);day=moment.slice(0,10);clock=moment.slice(11);
@@ -163,14 +184,14 @@
       const first=named(+stretch[1],monthOf(stretch[2]||stretch[4]));if(first){day=first;const from=text.indexOf(stretch[0]);text=text.slice(0,from)+' '.repeat(stretch[0].length)+text.slice(from+stretch[0].length)}
     }
     if(!day&&(hit=find('(\\d{4})-(\\d{1,2})-(\\d{1,2})')))day=real(+hit[1],+hit[2],+hit[3]);
-    if(!day&&(hit=find('(\\d{1,2})[/.](\\d{1,2})(?:[/.](\\d{4}|\\d{2}))?')))day=named(+hit[1],+hit[2],hit[3]);
+    if(!day&&(hit=find('(?<![-+])(\\d{1,2})[/.](\\d{1,2})(?:[/.](\\d{4}|\\d{2}))?')))day=named(+hit[1],+hit[2],hit[3]);
     // "Fees 5 Jan 2000" says how much, not which year.
     const YEAR=has('bill')?'(20[2-9]\\d)':'(\\d{4})';for(let m=0;!day&&m<12;m++){
-      if(hit=find('(\\d{1,2})(?:st|nd|rd|th)?(?: of)? (?:'+MONTHS[m]+')(?:,? '+YEAR+')?'))day=named(+hit[1],m+1,hit[2]);
-      else if(hit=find('(?:'+MONTHS[m]+') (\\d{1,2})(?:st|nd|rd|th)?(?:,? '+YEAR+')?'))day=named(+hit[1],m+1,hit[2]);
+      if(hit=find('(\\d{1,2})(?:st|nd|rd|th)?(?: of)? (?:'+MONTHS[m]+')(?:,? '+YEAR+')?'+FROM))day=named(+hit[1],m+1,hit[2]);
+      else if(hit=find('(?:'+MONTHS[m]+') (\\d{1,2})(?:st|nd|rd|th)?(?:,? '+YEAR+')?'+FROM))day=named(+hit[1],m+1,hit[2]);
     }
     function named(d,m,year){if(year)return real(year.length===2?2000+Number(year):+year,m,d);const thisYear=real(+today.slice(0,4),m,d);return thisYear&&thisYear>=today?thisYear:real(+today.slice(0,4)+1,m,d)}
-    if(!day&&(hit=find('(\\d{1,2})(?:st|nd|rd|th)(?! (?:drawer|floor|shelf|rack|cupboard|class|std|standard|semester|sem|year|grade|row|platform|gate|block|phase|dose|bench|unit|chapter|part|round|term|edition|hand|prize|rank|birthday|time)(?![\\p{L}]))')||find('(\\d{1,2}) ?(?:tarikhe?|taarikh|તારીખે?|तारीख)')||repeats==='monthly'&&find('on (\\d{1,2})(?![:.]\\d| ?(?:am|pm))'))){
+    if(!day&&(hit=find('(\\d{1,2})(?:st|nd|rd|th)(?! (?:drawer|floor|shelf|rack|cupboard|class|std|standard|semester|sem|year|grade|row|platform|gate|block|phase|dose|bench|unit|chapter|part|round|term|edition|hand|prize|rank|birthday|time)(?![\\p{L}]))')||find('(\\d{1,2}) ?(?:tarikhe?|taarikh|તારીખે?|तारीख)'+FROM)||repeats==='monthly'&&find('on (\\d{1,2})(?![:.]\\d| ?(?:am|pm))'))){
       let y=+today.slice(0,4),m=+today.slice(5,7);if(ahead){find('(?:next|aavta|avta|aavti|agle|agla|આવતા|આવતી|अगले|अगला) (?:month|mahine|mahina|mahinani|મહિને|મહિના|મહિનાની|महीने|महीना)(?: (?:ma|ni|ki|na|ke|માં|की|के)(?= ))?');if(++m>12){m=1;y++}}for(let n=0;n<12&&!day;n++){const guess=real(y,m,+hit[1]);if(guess&&guess>=today)day=guess;if(++m>12){m=1;y++}}
     }
     const tonight=/\btonight\b/i.test(text);
@@ -179,18 +200,22 @@
     let meets=null,many=false;if(!day&&!asked){
       const timed=/\d/.test(text)||['morning','noon','evening','night'].some(has);
       const DAYS_SHORT=DAYS.map((names,d)=>'(?:'+names+'|'+['sun','mon','tues?','wed','thu(?:rs)?','fri','sat'][d]+')'),one='('+DAYS_SHORT.join('|')+')',which=word=>DAYS_SHORT.findIndex(names=>new RegExp('^'+names+'$','iu').test(word)),lead_='(?:(?:every|on|dar|har|દર|हर) )?';
-      if(hit=find(lead_+one+through+one,timed)){const a=which(hit[1]),b=which(hit[2]),all=[];for(let n=0;n<7;n++){const d=(a+n)%7;all.push(d);if(d===b)break}meets=all}
+      // "Mangal thi shukra": the short names are safe only when two of them make a stretch, since Ravi and Som are people too.
+      const AREA=['ravi|રવિ|रवि','som|સોમ|सोम','mangal|મંગળ|मंगल','budh|બુધ|बुध','guru|ગુરુ|गुरु','shukra?|શુક્ર|शुक्र','shani|શનિ|शनि'],wide='('+DAYS_SHORT.map((names,d)=>names.slice(0,-1)+'|'+AREA[d]+')').join('|')+')',whose=word=>DAYS_SHORT.findIndex((names,d)=>new RegExp('^(?:'+names+'|'+AREA[d]+')$','iu').test(word));
+      if(hit=find(lead_+wide+through+wide,timed)){const a=whose(hit[1]),b=whose(hit[2]),all=[];for(let n=0;n<7;n++){const d=(a+n)%7;all.push(d);if(d===b)break}meets=all}
       else if(hit=find(lead_+one+'(?:(?: ?, ?(?:and )?| ?& ?| (?:and|ane|aur|અને|और) | )'+one+'(?![\\p{L}\\p{M}]))+',timed))meets=[...new Set(hit[0].split(/[ ,&]+/u).map(which).filter(d=>d>=0))];
       else if(hit=find('(?:on )?(?:week ?days)',timed))meets=[1,2,3,4,5];
       // Without a time nothing can meet, and choosing one of the days would lose the others.
       if(meets&&!timed){many=true;meets=null}
       if(meets){const week=new Date(today).getUTCDay();day=plus(today,Math.min(...meets.map(d=>(d-week+7)%7||7)));repeats??='weekly'}
     }
-    if(!day&&!many)for(let d=0;d<7;d++)if(hit=find('(?:(?:every|dar|har|દર|हर|next|this|on|aavta|avta|aavti|agle|આવતા|આવતી|अगले) )?(?:'+DAYS[d]+')')){
+    if(!day&&!many)for(let d=0;d<7;d++)if(hit=find('(?:(?:every|dar|har|દર|हर|next|this|on|aavta|avta|aavti|agle|આવતા|આવતી|अगले) )?(?:'+DAYS[d]+')'+FROM)){
       const week=new Date(today).getUTCDay();day=soon?plus(today,(8-week)%7+(week===1?7:0)+(d+6)%7):plus(today,(d-week+7)%7||7);if(repeats===null&&/^(?:every|dar|har|દર|हर) /iu.test(hit[0]))repeats='weekly';break}
     if(!day&&soon)day=plus(today,7);
     if(day){find('(?<= {3})(?:sudhi ?ma|sudhi|pehla|pahela|tak|સુધીમાં|સુધી|પહેલાં|तक|से पहले)');find('(?:on|by|before)(?= {4})')}
     const text0=text,journey=/(?<![\p{L}\p{M}])(?:train|bus|flight|gadi|ટ્રેન|બસ|ગાડી|ફ્લાઇટ|ट्रेन|बस|गाड़ी|फ़्लाइट|फ्लाइट)(?![\p{L}\p{M}])/iu.test(original);
+    // Nobody asks to be woken at five in the evening.
+    const waking=/(?<![\p{L}\p{M}])(?:w[ao]ke(?: me)?(?: up)?|get up|alarm|alaram|uth(?:vu|vanu|vani|vana|ad|na|ana|ao|u )\p{L}*|jaga(?:d|na|o)\p{L}*|(?:ઉઠ|ઊઠ|જગાડ|એલાર્મ|उठ|जगा|अलार्म)[\p{L}\p{M}]*)(?![\p{L}\p{M}])/iu.test(original),early=/(?<![\p{L}\p{M}])(?:early|ve?he?l[aiou]|vahel[aiou]|jaldi|વહેલ[\p{L}\p{M}]*|जल्दी)(?![\p{L}\p{M}])/iu.test(original);
     let part=null;for(const name of ['morning','noon','evening','night'])if(!part&&find(W[name]))part=name;
     if(tonight)part='night';
     if(!clock){
@@ -210,14 +235,15 @@
         else if(h>=1&&h<=12){
           if(part==='morning')h%=12;else if(part==='noon')h=h>=10?h:h+12;else if(part==='evening')h=h%12+12;
           else if(part==='night')h=h>=6&&h<12?h+12:h===12?0:h;
+          else if(waking&&!part&&h<12);
           else if(journey&&hit?.[2]);// A timetable says 18:45 when it means the evening.
           else h=h<=7||h<12&&/(?<![\p{L}\p{M}])(?:dinner|supper|party|movie|garba|ડિનર|પાર્ટી|ગરબા|डिनर|पार्टी|गरबा)(?![\p{L}\p{M}])/iu.test(original)?h+12:h; // Dinner at 8 is never in the morning.
           if(part==='night'&&h<5&&day)day=plus(day,1);
         }
         clock=pad(h)+':'+pad(m);
-      }else if(part)clock={morning:'09:00',noon:'14:00',evening:'18:00',night:'21:00'}[part];
+      }else if(part)clock={morning:waking||early?'06:00':'09:00',noon:'14:00',evening:'18:00',night:'21:00'}[part];
     }
-    if(months&&!day){const [y,m,d]=today.split('-').map(Number),last=new Date(Date.UTC(y,m-1+months+1,0)).getUTCDate();day=new Date(Date.UTC(y,m-1+months,Math.min(d,last))).toISOString().slice(0,10)}
+    if(months&&!day)day=monthsOn(months)
     const dated=!!day;if(clock&&!day)day=today+'T'+clock>now?today:plus(today,1);
     let amount=null;
     if(hit=find('(?:₹|rs\\.?|inr) ?(\\d[\\d,]*(?:\\.\\d{1,2})?)')||find('(\\d[\\d,]*(?:\\.\\d{1,2})?) ?(?:rs|rupees|rupiya|rupaye|રૂપિયા|रुपये|रुपए)'))amount=hit[1].replace(/,/g,'');
@@ -233,11 +259,11 @@
     if(came&&!amount&&(hit=find('(\\d[\\d,]{0,9}(?:\\.\\d{1,2})?)')))amount=hit[1].replace(/,/g,'');
     const exam=/(?:^|[^\p{L}\p{M}])(?:exam|paper|test|pariksha|parixa|પરીક્ષા|પેપર|परीक्षा|पेपर)(?![\p{L}\p{M}])/iu.test(original)&&!/stud|prepar|taiyari|padh|revis|vanch|વાંચ|તૈયારી|पढ़|तैयारी|blood|result/iu.test(original);
     // A birthday belongs to a person, and comes back every year by itself.
-    const born=!asked&&!kindWord&&!amount&&day&&/(?:^|[^\p{L}\p{M}])(?:birth ?day|janmdivas|janamdivas|janmadivas|janamdin|janmdin|જન્મદિવસ|જન્મ દિવસ|जन्मदिन|जन्म दिन)(?![\p{L}\p{M}])/iu.exec(original),whose=born&&original.slice(0,born.index+1).replace(/^(?:my|mara|mari|maro|મારા|મારી|મારો|मेरे|मेरी|मेरा) /iu,'').replace(/(?:'s|’s| no| nu| na| ni| ka| ki| ke|નો|ના|ની|નું| का| की| के)?\s*$/iu,'').trim(),birthday=whose&&whose.length<=40&&!/\d/.test(whose)&&!/^(?:happy|wish|buy|gift|party)(?: |$)/iu.test(whose)&&!/(?:gift|party|cake|ભેટ|પાર્ટી|કેક|गिफ्ट|पार्टी|केक)/iu.test(original)?{name:whose,day:day.slice(5)}:null;
+    const born=!asked&&!kindWord&&!amount&&day&&/(?:^|[^\p{L}\p{M}])(?:birth ?day|janmdivas|janamdivas|janmadivas|janamdin|janmdin|જન્મદિવસ|જન્મ દિવસ|जन्मदिन|जन्म दिन)(?![\p{L}\p{M}])/iu.exec(original),whose=born&&original.slice(0,born.index+1).replace(/^(?:my|mara|mari|maro|મારા|મારી|મારો|मेरे|मेरी|मेरा) /iu,'').replace(/(?: (?:ne|ko)|ને| को)? (?:happy|હેપી|हैप्पी)\s*$/iu,'').replace(/(?:'s|’s| no| nu| na| ni| ka| ki| ke|નો|ના|ની|નું| का| की| के)?\s*$/iu,'').trim(),birthday=whose&&whose.length<=40&&!/\d/.test(whose)&&!/^(?:happy|wish|buy|gift|party)(?: |$)/iu.test(whose)&&!/(?:gift|party|cake|ભેટ|પાર્ટી|કેક|गिफ्ट|पार्टी|केक)/iu.test(original)?{name:whose,day:day.slice(5)}:null;
     // How a person feels is a page for themselves, never a thing to be ticked off.
     // These carry a whole evening in them, whatever else the line says. "At night" in them is no reminder.
-    const low=!asked&&!kindWord&&!amount&&(!day||day<=today)&&!/\d/.test(text)&&/(?<![\p{L}\p{M}])(?:ekl[aiou] (?:padi|lag)|akela (?:lag|ho)|(?:man|mann) (?:nathi|nahi|nahin) lag|koi (?:mane |mujhe )?samaj\p{L}* (?:nathi|nahi|nahin)|(?:neend|nind|u+n?gh) (?:nahi|nahin|nathi) a|nobody understands me|cannot sleep|એકલ[\p{L}\p{M}]* (?:પડી|લાગ)|મન નથી લાગ|કોઈ (?:મને )?સમજ[\p{L}\p{M}]* નથી|ઊંઘ નથી આવ|अकेला (?:लग|हो)|मन नहीं लग|कोई (?:मुझे )?नहीं समझ|नींद नहीं आ)/iu.test(original);
-    const worry=/(?<![\p{L}\p{M}])(?:nervous|scared|afraid|worried|anxious|stressed|chinta|tension|b[ie]+k lag\p{L}*|dar lag\p{L}*|gabh?ra\p{L}*|ચિંતા|ટેન્શન|બીક|ડર લાગ|ગભરા|चिंता|टेंशन|डर लग|घबरा)/iu.test(original),heavy=low||!asked&&!kindWord&&!has('talk')&&!clock&&!amount&&(!day||day<=today||worry)&&!/\d/.test(text)&&(/^(?:(?:aaje|aaj|today|mane|mujhe|i(?: am|.m| feel)?|આજે|મને|आज|मुझे) )*(?:(?:very|so|really|bahu|bahut|bov|khub|ખૂબ|બહુ|बहुत) )?(?:angry|furious|homesick|miss(?:ing)? (?:home|ma|ba|mummy|papa|dad|mom)|(?:ghar|gharni|mummy|ba|ma|papa)(?: (?:ni|ki))? yaad|ઘરની યાદ|घर की याद|guss[aoe]|radvu|rad(?:u|vanu)|rona|kantal[aoi]|ગુસ્સો|રડવું|કંટાળો|गुस्सा|ग़ुस्सा|रोना)(?: (?:aa?ve|aa|aa?vyo|aavyu|aaya|raha|rahi|rha|hai|che|chhe|today|આવે|આવ્યો|છે|आ|रहा|आया|है))*[.!]?$/iu.test(original)||/^(?:aaje |aaj |today |આજે |आज )?(?:i(?: am|.m| feel| was)|i(?= can.?t sleep| cannot sleep)|feeling|mood|mane|maru man|man|mera man|mujhe|મને|મારું મન|મન|મૂડ|मुझे|मेरा मन|मन|मूड|bahu|bahut|bov|ખૂબ|બહુ|बहुत)(?: .*)? ?(?:sad|low|lonely|alone|anxious|worried|stressed|tired|upset|exhausted|kharab|thaki gay[oiau]|thakela|udaas|udas|ekl[uo]|akela|chinta|tension|dar lag|b[ie]+k lag|gabh?ra[\p{L}]*|nervous|scared|afraid|બીક લાગ|ડર લાગ|ગભરા|डर लग|घबरा|nathi lagtu|nahi lag|(?:uu?n?gh|uundh|undh|neend|nind) (?:nathi|nahi|nahin) aa?|can.?t sleep|cannot sleep|ઊંઘ નથી|नींद नहीं|ખરાબ|થાકી ગય|ઉદાસ|એકલ|ચિંતા|ટેન્શન|ગમતું નથી|લાગતું નથી|खराब|ख़राब|थक गय|उदास|अकेल|चिंता|टेंशन|नहीं लग)/iu.test(original));
+    const low=!asked&&!kindWord&&!amount&&(!day||day<=today)&&!/\d/.test(text)&&/(?<![\p{L}\p{M}])(?:ekl[aiou] (?:padi|lag)|akela (?:lag|ho)|(?:man|mann) (?:nathi|nahi|nahin) (?:lag|tha|kar|hot|ho )|(?:kai|kashu|kuch|kuchh) (?:j )?(?:kari|kar) (?:sak\p{L}*|na sak\p{L}*|nahi[n]?) |(?:kai|kashu|kuch|kuchh) gamtu nathi|koi (?:mane |mujhe )?samaj\p{L}* (?:nathi|nahi|nahin)|(?:neend|nind|u+n?gh) (?:nahi|nahin|nathi) a|nobody understands me|cannot sleep|એકલ[\p{L}\p{M}]* (?:પડી|લાગ)|મન નથી (?:લાગ|થ)|કંઈ (?:જ )?કરી (?:શક|ન શક)[\p{L}\p{M}]* |કંઈ ગમતું નથી|કોઈ (?:મને )?સમજ[\p{L}\p{M}]* નથી|ઊંઘ નથી આવ|अकेला (?:लग|हो)|मन नहीं (?:लग|कर|हो)|कुछ नहीं कर पा|कोई (?:मुझे )?नहीं समझ|नींद नहीं आ)/iu.test(original);
+    const worry=/(?<![\p{L}\p{M}])(?:nervous|scared|afraid|worried|anxious|stressed|chinta|tension|stress(?= (?:che|chhe|hai|thay|lage|ho|feel))|b[ie]+k lag\p{L}*|dar lag\p{L}*|gabh?ra\p{L}*|ચિંતા|ટેન્શન|બીક|ડર લાગ|ગભરા|चिंता|टेंशन|डर लग|घबरा)/iu.test(original),heavy=low||worry&&!asked&&!kindWord&&!has('talk')&&!clock&&!amount&&!/\d/.test(text)&&/(?<![\p{L}\p{M}])(?:stress|tension|chinta|ટેન્શન|ચિંતા|टेंशन|चिंता) (?:che|chhe|hai|thay|lage|ho|થાય|છે|है|हो)/iu.test(original)||!asked&&!kindWord&&!has('talk')&&!clock&&!amount&&(!day||day<=today||worry)&&!/\d/.test(text)&&(/^(?:(?:aaje|aaj|today|mane|mujhe|i(?: am|.m| feel)?|આજે|મને|आज|मुझे) )*(?:(?:very|so|really|bahu|bahut|bov|khub|ખૂબ|બહુ|बहुत) )?(?:angry|furious|homesick|miss(?:ing)? (?:home|ma|ba|mummy|papa|dad|mom)|(?:ghar|gharni|mummy|ba|ma|papa)(?: (?:ni|ki))? yaad|ઘરની યાદ|घर की याद|guss[aoe]|radvu|rad(?:u|vanu)|rona|kantal[aoi]|ગુસ્સો|રડવું|કંટાળો|गुस्सा|ग़ुस्सा|रोना)(?: (?:aa?ve|aa|aa?vyo|aavyu|aaya|raha|rahi|rha|hai|che|chhe|today|આવે|આવ્યો|છે|आ|रहा|आया|है))*[.!]?$/iu.test(original)||/^(?:aaje |aaj |today |આજે |आज )?(?:i(?: am|.m| feel| was)|i(?= can.?t sleep| cannot sleep)|feeling|mood|mane|maru man|man|mera man|mujhe|મને|મારું મન|મન|મૂડ|मुझे|मेरा मन|मन|मूड|bahu|bahut|bov|ખૂબ|બહુ|बहुत)(?: .*)? ?(?:sad|low|lonely|alone|anxious|worried|stressed|tired|upset|exhausted|kharab|thaki gay[oiau]|thakela|udaas|udas|ekl[uo]|akela|chinta|tension|dar lag|b[ie]+k lag|gabh?ra[\p{L}]*|nervous|scared|afraid|બીક લાગ|ડર લાગ|ગભરા|डर लग|घबरा|nathi lagtu|nahi lag|(?:uu?n?gh|uundh|undh|neend|nind) (?:nathi|nahi|nahin) aa?|can.?t sleep|cannot sleep|ઊંઘ નથી|नींद नहीं|ખરાબ|થાકી ગય|ઉદાસ|એકલ|ચિંતા|ટેન્શન|ગમતું નથી|લાગતું નથી|खराब|ख़राब|थक गय|उदास|अकेल|चिंता|टेंशन|नहीं लग)/iu.test(original));
     // A month alone means its first day, for something to be done. What is over, felt or only planned is left as it was said.
     if(!day&&!spent&&!came&&!owed&&!clock&&!reading&&!heavy&&!danger&&!/^(?:plan|think|book|idea|[^ ]+ (?:told|said))(?: |$)/iu.test(original)&&(hit=find('(?:(?:in|by|next) )'+MONTH+'(?: (\\d{4}))?')||find(MONTH+'(?: (\\d{4}))? (?:ma|mein|sudhi|tak|માં|સુધી|में|तक)')||find('(?=[^ ]+માં)'+MONTH+'()')||find(MONTH+' (\\d{4})'))){
       const m=monthOf(hit[1]),y=+today.slice(0,4);if(hit[2])day=real(+hit[2],m,1);else if(m!==+today.slice(5,7))day=real(m<+today.slice(5,7)?y+1:y,m,1);if(day&&day<today)day=null;
@@ -246,7 +272,7 @@
     const rhythm=typeof repeats==='number'?repeats:{daily:1,weekly:7,monthly:30,yearly:365}[repeats];
     // A good thing is kept only when the words say so, and never when they also ask for something or carry pain.
     const begun=/^(?:good(?: thing| moment)?|saru|sari (?:vaat|vat|kshan)|acch?a|acch?i baat|સારું|સારી (?:વાત|ક્ષણ)|अच्छा|अच्छी बात|अच्छा पल)\s*[:\-–]\s*(\S.*)$/iu.exec(original),felt=/^(?:i am |i'm |i feel |so |very |aaje |aje |aaj |આજે |आज )*(?:grateful|thankful|happy|glad) (?:for|that|because) \S|(?:^|[^\p{L}\p{M}])(?:maja aa?vi|majja aa?vi|maza aaya|saru lagyu|acch?a laga|khush thay(?:o|i|a)|મજા આવી|સારું લાગ્યું|ખુશી થઈ|मज़ा आया|मजा आया|अच्छा लगा|खुशी हुई)(?![\p{L}\p{M}])(?! (?:jaa?y|jaa?se|jashe|જાય|જશે))/iu.test(original)||
-      /^(?:(?:it|today|yesterday|aaje|aaj|aajno|aaj ka|kale|kal|આજે|આજનો|કાલે|आज|आज का|कल) )*(?:was |had )?(?:a |such a |the )?(?:very |really |so |bahu |bahut |bov |khub |ખૂબ |બહુ |बहुत )?(?:good|great|lovely|nice|wonderful|beautiful|best|sar[aou]|saras|mast|acc?hh?[aio]|badhiya|સારો|સરસ|મસ્ત|अच्छा|बढ़िया) (?:day|divas|din|દિવસ|दिन)(?: (?:today|hato|gayo|rahyo|tha|gaya|raha|હતો|ગયો|રહ્યો|था|गया|रहा))?(?: (?:che|hai|છે|है))?[.!]?$/iu.test(original)||
+      /^(?:(?:it|today|yesterday|aaje|aaj|aajno|aaj ka|kale|kal|આજે|આજનો|કાલે|आज|आज का|कल) )*(?:was |had )?(?:a |such a |the )?(?:very |really |so |bahu |bahut |bov |khub |ખૂબ |બહુ |बहुत )?(?:good|great|lovely|nice|wonderful|beautiful|best|sar[aou]|saras|mast|acc?hh?[aio]|badhiya|સારો|સરસ|મસ્ત|अच्छा|बढ़िया) (?:day|divas|din|દિવસ|दिन)(?: (?:today|hato|gayo|rahyo|tha|gaya|raha|હતો|ગયો|રહ્યો|था|गया|रहा))?(?: (?:che|hai|છે|है))?(?: with .{1,60}?)?[.!]?$/iu.test(original)||
       /^(?:(?:i|hu|main|aaje|aaj|today|હું|આજે|मैं|आज) )*(?:am |feel |feeling )?(?:so |very |really |bahu |bahut |bov |khub |ખૂબ |બહુ |बहुत )?(?:happy|khush|ખુશ|खुश|ख़ुश)(?: (?:today|chu|chhu|hu|hoon|hun|છું|हूँ|हूं))?[.!]?$/iu.test(original);
     // Joy already felt can only belong to the day before, though "kale" and "kal" also mean tomorrow.
     if((begun||felt)&&day===plus(today,1)&&/(?:^|[^\p{L}\p{M}])(?:kale|kaale|kal|કાલે|ગઈકાલે|कल)(?![\p{L}\p{M}])/iu.test(original))day=plus(today,-1);
@@ -261,21 +287,27 @@
     const ache=!danger&&!asked&&!kindWord&&!clock&&!reading&&!spent&&!owed?hurts(original,today):null;
     let kind=kindWord||(ache?'ache':lasts?'supply':night?'sleep':aside?'dream':birthday?'birthday':past&&told?'story':glad&&(begun||!amount)?'good':owed&&amount?'debt':reading?'reading':sits||months&&!clock||stored&&!clock||expires&&day?'thing':came&&amount&&(!day||day<=today)?'came':spent&&amount&&(!day||day<=today)?'spent':heavy&&!danger?'page':bill&&(day||amount||repeats)?'bill':talk&&repeats&&!clock?'person':meets&&clock?'class':meeting&&clock?'meeting':clock||(asked&&day)?'reminder':original.length>140?'note':'task');
     // What has already happened is a line about the day, never something left to do. "Kale" can then only be yesterday.
-    const happened=!danger&&!asked&&!repeats&&['task','reminder','meeting'].includes(kind)&&(!day||day<=plus(today,2))&&!/(?:^| )(?:khatam|khatm|puru|pura|puro|khali|over|kho|khovai|light|lights|bagdi|tuti|lost|खो|ખોવાઈ|ખતમ|પૂરું|ખાલી|खत्म|ख़त्म|खाली)(?= |$)/iu.test(original)&&
-      (/^(?:(?:today|yesterday|finally) )?(?:(?:i|we) (?:read|made|did|had|got|went|met|[a-z]+ed|ran|drank|saw|wrote|learnt|swam|won|lost|slept|woke)|studied|walked|ran|drank|went|met|saw|played|learned|learnt|wrote|cooked|visited|watched|swam|exercised|meditated)(?= )/iu.test(original)||/^\d+(?:\.\d+)? [a-z]+ (?:studied|walked|ran|drank|played|slept|exercised)(?= |$)/iu.test(original)||
+    const dark=/^(?:(?:aaje|aaj|pachi|fari|આજે|ફરી|आज|फिर) )*(?:light|lights|power|current|vijli|bijli|લાઇટ|વીજળી|लाइट|बिजली)(?: (?:fari|pachi|ફરી|फिर(?: से)?))? (?:gai|gayi|gone|chali gai|chali gayi|jati rahi|ગઈ|જતી રહી|गई|चली गई)(?: (?:che|chhe|hai|છે|है))?[.!।]?$/iu.test(original);
+    const sky=/^(?:(?:aaje|aaj|kale|kal|today|bahu|khub|bahut|bov|આજે|બહુ|ખૂબ|आज|बहुत|it is|it's|very|so) )*(?:varsad|varsaad|baarish|barish|thandi|thand|garmi|raining|hot|cold|વરસાદ|ઠંડી|ગરમી|बारिश|ठंड|गर्मी)(?: (?:pad[\p{L}]*|aavyo|ho rahi|today|પડે|પડ્યો|આવ્યો|हो रही))?(?: (?:che|chhe|hai|hato|hati|tha|thi|છે|હતો|હતી|है|थी))?[.!।]?$/iu.test(original),scored=/^\d{1,3}(?:\.\d+)? (?:marks? )?(?:out of|\/) ?\d{1,3}(?: in .{2,40})?[.!]?$|^\d{1,3} marks out of \d{1,3}(?: in .{2,40})?[.!]?$/iu.test(original),wentWell=/(?<![\p{L}\p{M}])(?:exam|paper|test|viva|interview|પેપર|પરીક્ષા|ટેસ્ટ|पेपर|परीक्षा|टेस्ट) (?:(?:bahu|bov|khub|bahut|બહુ|ખૂબ|बहुत) )?(?:sar[uoi]|saras|mast|kharab|thik|acc?hh?[aiu]|સારું|સારો|સારી|સરસ|ખરાબ|अच्छा|अच्छी|खराब) (?:gay[uoia]|gai|ગયું|ગયો|ગઈ|गया|गई)(?![\p{L}\p{M}])/iu.test(original);
+    const happened=dark||sky||scored||wentWell||!danger&&!asked&&!repeats&&['task','reminder','meeting'].includes(kind)&&(!day||day<=plus(today,2))&&!/(?:^| )(?:khatam|khatm|puru|pura|puro|khali|over|kho|khovai|light|lights|bagdi|tuti|lost|खो|ખોવાઈ|ખતમ|પૂરું|ખાલી|खत्म|ख़त्म|खाली)(?= |$)/iu.test(original)&&
+      (/^(?:(?:today|yesterday|finally) )?had (?:an?|such|no) /iu.test(original)||/(?<![\p{L}\p{M}])(?:goli|golio|dava|davao|dawa|dawai|tablets?|insulin|ગોળી|ગોળીઓ|દવા|દવાઓ|गोली|दवा|दवाई)(?: .{1,12})? (?:lidh[aiou]|lai lidh[aiou]|kha?dh[aiou]|pidh[aiou]|le li|kha li|lithi|લીધી|લઈ લીધી|ખાધી|પીધી|ले ली|ली|खा ली|खाई)(?: (?:che|chhe|hai|છે|है))?[.!।]?$/iu.test(original)||/(?<![\p{L}\p{M}])(?:bhuli gay[aiou]|bhuli gai|bhul gay[aie]|ભૂલી ગયો|ભૂલી ગઈ|ભૂલી ગયા|भूल गया|भूल गई|i forgot)(?![\p{L}\p{M}])/iu.test(original)||/^(?:(?:today|yesterday|finally) )?(?:(?:i|we) (?:read|made|did|had|got|went|met|[a-z]+ed|ran|drank|saw|wrote|learnt|swam|won|lost|slept|woke)|studied|walked|ran|drank|went|met|saw|played|learned|learnt|wrote|cooked|visited|watched|swam|exercised|meditated)(?= )/iu.test(original)||/^\d+(?:\.\d+)? [a-z]+ (?:studied|walked|ran|drank|played|slept|exercised)(?= |$)/iu.test(original)||
       /(?:^| )(?:marks?|results?) aa?vy[ua] .{1,12}$/iu.test(original)||new RegExp('(?:^| )(?:(?:exam|paper|test|viva|interview|pariksha|parixa|પરીક્ષા|પેપર|ટેસ્ટ|परीक्षा|पेपर|टेस्ट)(?: .{1,20})? (?:saru|saro|sari|saras|mast|kharab|thik|theek|acc?hh?[aiu]|bura|સારું|સારી|સારો|સરસ|ખરાબ|अच्छा|अच्छी|खराब|ख़राब) (?:gay[aiou]|gai|rahyu|rahyo|rahi|hua|hui|ગયું|ગઈ|ગયો|રહ્યું|રહી|गया|गई|हुआ|हुई)|(?:exam|paper|test|viva|interview) went (?:well|badly|bad|ok|okay|fine|great)|saa?f kar(?:i|yu|yo|ya)|dhoy[aou]|dhoi (?:nakhy|lidh|didh)[aiou]|badl(?:y|avy)[aou]|pani (?:a?apy[aou]|a?api didh[aiou])|સાફ (?:કરી|કર્યું|કર્યો|કર્યા)|ધોયા|ધોયું|ધોયો|ધોઈ નાખ્યા|બદલ્યું|બદલ્યો|પાણી આપ્યું|(?:साफ़|साफ) (?:किया|की|किए)|धोए|धोया|bhany[ao]|vanch(?:yu|yo|ya)|chaly[ao]|dod[iy]?y[ao]|pidh[ua]|ramy[ao]|joyu|joyi|sikhy[aou]|lakhyu|malyo|malya|kary[uo]|thay[uo]|sut[ao]|suti|uthy[ao]|hat[uoia]|(?:marks?|result|percent|%)(?: .{1,12})? aa?vy[ua]|(?<![iI] )gay[ao]|(?<![iI] )gai|padha|padhi|chala|dauda|piya|mila|dekha|seekha|kiya|hua|soya|ભણ્યો|ભણ્યા|વાંચ્યું|ચાલ્યો|ચાલ્યા|દોડ્યો|પીધું|રમ્યો|રમ્યા|જોયું|શીખ્યો|લખ્યું|મળ્યો|મળ્યા|કર્યું|કર્યો|થયું|સૂતો|ઊઠ્યો|હતો|હતી|હતું|હતા|(?<!ઈ )ગયો|(?<!ઈ )ગયા|पढ़ा|चला|दौड़ा|पिया|मिला|देखा|सीखा|लिखा|खेला|किया|हुआ|सोया|था|थी|थे)(?: (?:che|chhe|hat[uoia]|hai|tha|thi|છે|હતો|હતી|હતું|હતા|है|था|थी|थे))?[.!।]?$','iu').test(original));
     if(low&&kind==='page')clock=null;
     if(heavy&&kind==='page'&&day>today)day=null;
+    // "Ghana divas thi kaka sathe vaat nathi thai": someone who has gone quiet belongs among the people to keep near.
+    const quiet=!danger&&!asked&&!kindWord&&!clock?(new RegExp('^(?:(?:ghan[aiou]|bahu|khub|ketlay|kai|kafi|bahut|ઘણા|કેટલાય|બહુ|कई|बहुत|काफ़ी|काफी) (?:divas|time|samay|vakhat|din|દિવસ|સમય|વખત|दिन|समय)(?: ?(?:thi|se|થી)| से)?(?: (?:thaya|thai gaya|ho gaye|થયા|થઈ ગયા|हो गए))? )?(.{2,40}?)(?: ?(?:sathe|saathe|સાથે)| (?:jode|se|જોડે|से)) (?:(?:ghan[aiou] (?:divas|time) ?thi|ઘણા (?:દિવસ|સમય)થી) )?(?:vaat|vat|baat|વાત|बात) (?:nathi|nahi|nahin|નથી|नहीं) (?:thai|thayi|kari|hui|huyi|ki|થઈ|થઇ|કરી|हुई|की)(?: (?:che|hai|है))?[.!।]?$','iu').exec(original)||/^(?:i )?(?:haven.?t|have not) (?:talked|spoken) (?:to|with) (.{2,40}?) (?:in|for) (?:a while|ages|a long time|(?:many |so many |a few )?(?:days|weeks|months))[.!]?$/iu.exec(original)):null;
+    if(quiet&&['task','person','page'].includes(kind)){kind='person';kept=quiet[1].replace(/^(?:my|mara|mari|maro|મારા|મારી|मेरे|मेरी) /iu,'');day=null}
     // What comes round again is never a task that ends with one tick. The house keeps it, a daily thing is a moon,
     // and a medicine without a time asks for the time.
     let days=null;
+    if(kind==='task'&&!asked&&!amount&&repeats==='monthly'&&!/\d ?(?:kg|kilo|l|litre|liter|km|minute|min|hour|times?|var|page)/iu.test(original)){const sum=/(?:^| )(\d{3,6})(?= |$)/.exec(text);if(sum&&/\p{L}{2}/u.test(original)){amount=sum[1];kept=kept.replace(sum[1],' ');kind='bill';day=day||monthsOn(0)}}
     if(kind==='task'&&!asked&&!danger&&!meeting&&repeats&&!clock){
       const weekly=repeats==='weekly'||repeats===7,own=/(?<![\p{L}\p{M}])(?:stud(?:y|ies)|revis\p{L}*|padh\p{L}*|vanch\p{L}*|read|exercise|kasrat|yoga|gym|walk|chalva|meditat\p{L}*|dhyan|journal|practi[cs]e|riyaz|ભણ[\p{L}\p{M}]*|વાંચ[\p{L}\p{M}]*|કસરત|યોગ|ધ્યાન|ચાલવા|पढ़[\p{L}\p{M}]*|कसरत|योग|ध्यान|टहल[\p{L}\p{M}]*)(?![\p{L}\p{M}])/iu.test(original);
       if(/(?<![\p{L}\p{M}])(?:goli|dava|dawa|dawai|medicines?|tablets?|insulin|ગોળી|દવા|ઇન્સ્યુલિન|गोली|दवा|दवाई|इंसुलिन)(?![\p{L}\p{M}])/iu.test(original)&&(repeats==='daily'||repeats===1))kind='reminder';
       else if(repeats==='daily'||repeats===1||weekly&&own&&!day)kind='habit';
       else{kind='thing';if(repeats==='monthly')months=1;else if(repeats==='yearly')months=12;else if(rhythm<=365)days=rhythm;else kind='task';
         if(!day&&days)day=plus(today,days);
-        if(!day&&months){const [y,m,d]=today.split('-').map(Number),last=new Date(Date.UTC(y,m-1+months+1,0)).getUTCDate();day=new Date(Date.UTC(y,m-1+months,Math.min(d,last))).toISOString().slice(0,10)}}
+        if(!day&&months)day=monthsOn(months)}
     }
     // Words like these are never a task or an alarm with a title. They stay on a page only the person can read.
     if(danger){kind='page';clock=null;if(day>today)day=null}
@@ -284,16 +316,18 @@
     if(hers&&!clock&&!asked)kind='note';
     // A number to be found again later is a note, not a task.
     if(kind==='task'&&!day&&(!talk||/(?:^| )(?:number|nambar|નંબર|नंबर)(?= |$)/iu.test(text))&&(/(?:^|[^\d])(?:\+?91[ -]?)?[6-9]\d{4}[ -]?\d{5}(?!\d)/.test(text)||/(?:^| )(?:password|passcode|pin|code|upi|ifsc|number|nambar|pan|aadhaa?r|પાસવર્ડ|નંબર|पासवर्ड|नंबर)(?: (?:is|no|che|chhe|hai|card))*[ :]+(?=[^ ]*\d)[^ ]{4,}(?: [^ ]*\d[^ ]*)*(?: (?:che|chhe|hai|છે|है))?$/iu.test(text)||/(?:^| )(?:size|saiz|માપ|साइज़)(?: (?:is|che|hai))* \d{1,3}(?: (?:che|hai))?$/iu.test(text)))kind='note';
+    if(kind==='task'&&!day&&/(?:blood ?group|બ્લડ ગ્રુપ|ब्लड ग्रुप)(?: (?:is|che|hai|છે|है))? ?:? ?(?:AB|A|B|O) ?(?:\+|-|positive|negative|પોઝિટિવ|નેગેટિવ|पॉजिटिव|नेगेटिव)/iu.test(original))kind='note';
     // Two facts about themselves that a doctor asks for. What is true of someone else is only a note.
-    const group=/^(?:my |maru |mara |mera |મારું |मेरा )?(?:blood ?group|બ્લડ ગ્રુપ|ब्लड ग्रुप)(?: (?:is|che|hai|છે|है))? ?[:]? ?(AB|A|B|O) ?(\+|-|positive|negative|પોઝિટિવ|નેગેટિવ|पॉजिटिव|नेगेटिव)(?: ?(?:ve|che|hai|છે|है))*[.!]?$/iu.exec(original),
+    const group=/^(?:my |mar[ouia] |mera |મારું |મારો |मेरा )?(?:blood ?group|બ્લડ ગ્રુપ|ब्लड ग्रुप)(?: (?:is|che|hai|છે|है))? ?[:]? ?(AB|A|B|O) ?(\+|-|positive|negative|પોઝિટિવ|નેગેટિવ|पॉजिटिव|नेगेटिव)(?: ?(?:ve|che|hai|છે|है))*[.!]?$/iu.exec(original),
       refuses=/^(?:i am |i'm )allergic to (.{2,80}?)[.!]?$/iu.exec(original)||/^i have (?:an? )?(.{2,80}?) allergy[.!]?$/iu.exec(original)||/^(?:mane |mujhe |મને |मुझे )(.{2,80}?)(?: ?(?:ni|thi|se|ki)|ની|થી| से| की) (?:allergy|એલર્જી|एलर्जी) (?:che|chhe|hai|છે|है)[.!।]?$/iu.exec(original);
     const fact=!danger&&!asked&&!kindWord?group?{kind:'blood',value:group[1].toUpperCase()+(/^(?:\+|p|પો|पॉ)/iu.test(group[2])?'+':'-')}:refuses?{kind:'allergies',value:refuses[1][0].toLocaleUpperCase()+refuses[1].slice(1)}:null:null;if(fact)kind='fact';
     if(lasts){kept=lasts.name;clock=null;day=null}
     if(put){kept=(put[1]||put[2]);kept=kept[0].toLocaleUpperCase()+kept.slice(1)}
     if(sits)kept=sits[1];
     if(kind==='came')find('(?:i )?(?:got|received)');
+    if(kind==='came')find('(?:aa?pi gay[aiou]|aa?pi gai|de gay[aie]|આપી ગયો|આપી ગઈ|આપી ગયા|दे गया|दे गई|दे गए)(?: (?:che|hai|છે|है))?');
     if(kind==='task')find('^(?:'+W.task+')');
-    if(kind==='bill'){const before=[text,kept];find('(?:bharvanu|bharvani|bharvana|bharvu|bharna|bharni|ભરવાનું|ભરવાની|ભરવાના|ભરવું|भरना|भरनी)(?: (?:che|chhe|hai|છે|है))?');if(!/[\p{L}]{2}/u.test(kept.replace(/(?:che|hai|ne|e|છે|है)/giu,'')))[text,kept]=before}
+    if(kind==='bill'){const before=[text,kept];find('(?<=bill |બિલ |बिल )(?:aa?vyu|aa?vi gayu|aaya|aa gaya|આવ્યું|આવી ગયું|आया|आ गया)(?: (?:che|hai|છે|है))?');find('(?:bharvanu|bharvani|bharvana|bharvu|bharna|bharni|ભરવાનું|ભરવાની|ભરવાના|ભરવું|भरना|भरनी)(?: (?:che|chhe|hai|છે|है))?');if(!/[\p{L}]{2}/u.test(kept.replace(/(?:che|hai|ne|e|છે|है)/giu,'')))[text,kept]=before}
     if(kind==='spent')find('(?:par|ma|maate|mate|pe|mein|no|na|પર|માં|માટે|નો|ના|पर|में|का|के)(?=\\s*$)');
     if(kind==='spent')kept=kept.replace(/(?<=[\u0A80-\u0AFF]{2})માં(?=\s*$)/u,'');
     // What is left, without the small words that only joined the removed parts.
@@ -301,6 +335,9 @@
     const trim=value=>{let title=value.replace(/\s+/g,' ').replace(/^[\s,.:;\-]+|[\s,.:;\-]+$/g,''),before;do{before=title;title=title.replace(new RegExp('^'+edge+'(?=\\s)[\\s,]*','iu'),'').replace(new RegExp('[\\s,]+'+edge+'$','iu'),'').replace(/^[\s,.:;\-]+|[\s,.:;\-]+$/g,'')}while(title!==before);return title};
     // A whole sentence reads badly with its date cut out, so a long message is named by its first sentence.
     let title=(trim(kept)||original).slice(0,120);const long=original.length>60;
+    // The word that only tied a removed day to the thing: "kal ni flight" is the flight, a passport that "expires" is the passport.
+    const tied=/^(?:ni|no|nu|na|ki|ka|ની|નો|નું|ના|की|का) (?=\S)/iu;if(!long&&tied.test(title)&&!original.toLowerCase().startsWith(title.toLowerCase()))title=title.replace(tied,'');
+    if(kind==='thing'&&expires)title=title.replace(/ (?:expires?(?: on)?|expire(?: (?:thay|thase|hoga|hota))?|valid|till|until|valid till|valid until|puri thay|પૂરી થાય|એક્સપાયર થાય|समाप्त(?: होगा)?)$/iu,'')||title;
     if(long){
       const body=original.replace(/^(?:dear|hello|hi|hey) [^,]{1,40}, */iu,''),first=/^(.*?(?:[\p{L}\p{M}\p{N})]{4,}\.|[!?।]))(?=\s|$)/u.exec(body)?.[1]||body;
       title=first.replace(/[\s.!?।]+$/u,'')||original;title=title[0].toLocaleUpperCase()+title.slice(1);if(title.length>90)title=title.slice(0,90).replace(/\s+\S*$/,'')+'…';
@@ -359,7 +396,7 @@
     if(asks(text)&&/(?:^|[^\p{L}\p{M}])(?:classes|time ?table|lectures|ટાઇમટેબલ|ટાઈમટેબલ|ક્લાસિસ|टाइम ?टेबल)(?![\p{L}\p{M}])/iu.test(text))return {view:'classes'};
     if(/^(?:how (?:was|did) my year|show (?:me )?(?:my|the whole) year|my year$)|(?:maru|mare|mera|gayu|gaya|pichh?la|aakhu|pura) (?:varsh|varas|saal)(?= (?:kevu|kaisa|kem|batav|dikhao|juo)|\?|$)|(?:મારું|ગયું|આખું) વર્ષ(?= (?:કેવું|બતાવ)|\?|$)|(?:मेरा|पिछला|बीता|पूरा) साल(?= (?:कैसा|दिखा)|\?|$)/iu.test(text))return {view:'year'};
     if(/^(?:what (?:shall|should|can|do) (?:we|i) (?:eat|cook)|what(?:'s| is) for (?:breakfast|lunch|dinner)|(?:(?:aaj|aaje|aje|savare|bapore|sanje|ra+tre|lunch ma|dinner ma|khane me|aaj ra+t|આજે|સવારે|બપોરે|સાંજે|રાત્રે|आज|सुबह|दोपहर|शाम|रात) ?(?:ko |को |में )?)*(?:(?:shu|su|shun) (?:khai[sy]h?u|khavu|jamvu|jamishu|ban+a+v[iu]?\w*|ra+ndh\w*)|kya (?:kha(?:ye|yen|u|na|aye)|bana(?:u|ye|yen|na)|paka(?:u|ye|yen|na))|શું (?:ખાઈશું|ખાવું|જમવું|જમીશું|બનાવું|બનાવવું|બનાવીએ|બનાવીશું|રાંધું|રાંધવું)|क्या (?:खाएँ|खाएं|खाऊँ|खाना|बनाएँ|बनाएं|बनाऊँ|बनाना|पकाएँ|पकाएं|पकाऊँ)))(?= (?:dinner|lunch|ma|me|today|tonight|hai|che|છે|है)|[\s?.!]*$)/iu.test(text))return {view:'food'};
-    const open=/^(?:what(?: (?:do i have|have i got|is there|is)|'s|’s)(?: on| for| planned for| happening)?|(?:aaje|aje|aaj|kale|kaale|kal|parmdivse|param divase|parso|\S*va+re?|આજે|કાલે|પરમ દિવસે|\S+વારે?|आज|कल|परसों|\S+वार(?: को)?) (?:mare |mane |mujhe |maru |મારે |मुझे |मेरा )?(?:shu|su|shun|kya|શું|क्या)(?= ))/iu.test(text),rest=text.replace(/[?.!]+$/,'').replace(/^what['’]s /i,'').replace(/(?:^|(?<= ))(?:what|do|i|have|got|is|there|on|for|planned|happening|next|this|mare|mane|mujhe|maru|shu|su|shun|kya|che|chhe|hai|hain|karvanu|karna|karvu|kaam|plan|ko|મારે|શું|છે|કરવાનું|કામ|मुझे|मेरा|क्या|है|हैं|करना|काम|को)(?= |$)/giu,'').replace(/\s+/g,' ').trim();
+    const open=/^(?:what(?: (?:do i have|have i got|is there|is)|'s|’s)(?: on| for| planned for| happening)?|(?:(?:mare|mane|mujhe|મારે|मुझे) )?(?:aaje|aje|aaj|kale|kaale|kal|parmdivse|param divase|parso|\S*va+re?|આજે|કાલે|પરમ દિવસે|\S+વારે?|आज|कल|परसों|\S+वार(?: को)?) (?:mare |mane |mujhe |maru |મારે |मुझे |मेरा )?(?:shu|su|shun|kya|શું|क्या|(?:kai|koi|કોઈ|कोई) (?:meeting|plan|class|kaam|exam|મીટિંગ|ક્લાસ|કામ|પરીક્ષા|मीटिंग|क्लास|काम|परीक्षा))(?= ))/iu.test(text),rest=text.replace(/[?.!]+$/,'').replace(/^what['’]s /i,'').replace(/(?:^|(?<= ))(?:what|do|i|have|got|is|there|on|for|planned|happening|next|this|mare|mane|mujhe|maru|shu|su|shun|kya|che|chhe|hai|hain|karvanu|karna|karvu|kaam|plan|kai|koi|meeting|class|exam|કોઈ|મીટિંગ|ક્લાસ|પરીક્ષા|कोई|मीटिंग|क्लास|परीक्षा|ko|મારે|શું|છે|કરવાનું|કામ|मुझे|मेरा|क्या|है|हैं|करना|काम|को)(?= |$)/giu,'').replace(/\s+/g,' ').trim();
     if(!open)return null;const g=parse(rest||text,now);
     return g.day&&rest.split(' ').length<=2&&g.title.replace(/[\s.?]/g,'').toLocaleLowerCase()===rest.replace(/[\s.?]/g,'').toLocaleLowerCase()?{day:g.day}:null;
   }
@@ -458,7 +495,7 @@
       debt:()=>['/api/debts',{way:g.owed.way,name:title,amount:g.amount,note:g.owed.note,since:g.day&&g.day<window.SaathiClock.date()?g.day:window.SaathiClock.date()}],
       reading:()=>['/api/body/readings',{...g.reading}],
       thing:()=>['/api/home',{title:title.slice(0,120),place:g.place||'',next_on:g.day||null,every_months:g.months,every_days:g.days,remind_days:g.day?g.days&&g.days<=31?0:7:null}],
-      person:()=>['/api/people',{name:title,phone:'',every_days:g.every_days,since:window.SaathiClock.date()}],
+      person:()=>['/api/people',{name:title,phone:'',every_days:g.every_days,since:window.SaathiClock.date(),same:true}],
       story:()=>['/api/stories',{who:g.told.who,question:'',words:g.told.words,day:window.SaathiClock.date()}],
       dream:()=>['/api/dreams/'+meant(g).id+'/moves',{amount:g.aside.amount,way:'in'}],
       sleep:()=>['/api/sleep',{slept_at:window.SaathiClock.fromInput(g.night.from),woke_at:window.SaathiClock.fromInput(g.night.to)}],

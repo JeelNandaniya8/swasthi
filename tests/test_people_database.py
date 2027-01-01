@@ -63,6 +63,8 @@ def test_people_validate_dedupe_and_stay_private(db_app):
     same = str(uuid.uuid4())
     ba = add(client,client_id=same).json['person']
     assert add(client,client_id=same).json['person']['id'] == ba['id']
+    # Said in passing, a name already here is that person. Written on the page itself, two people may share one.
+    assert add(client,name='bA',same=True,every_days=30).json['person'] == ba
     for wrong in ({'name':''},{'phone':'javascript:1'},{'phone':'12'},{'every_days':0},{'every_days':'7'},{'since':day(1)},{'since':None},{'client_id':'x'}):
         assert add(client,**wrong).status_code == 400, wrong
     assert client.get('/api/reminders').json['reminders'] == []
