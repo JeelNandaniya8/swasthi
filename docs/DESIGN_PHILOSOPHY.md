@@ -5,6 +5,7 @@
 ## One idea: your life under your own sky
 
 - **The day is the interface.** Time is shown as light, not as a grid. The sun is now.
+- **Today is one place.** The sky of this hour comes down to hills and a small house with its window lit. The box to put things down is the ground under it, and below lies the night with one light for every part of life. Nothing on the way is a white page.
 - **What you finish stays.** Each finished task is a star. Stars are present all day and become visible when the light goes. Today's are gold; the last 30 days stay white.
 - **The day has an end.** In the evening, unfinished items can be closed one at a time: tomorrow, no date, or done. Then the page says that it is enough.
 
