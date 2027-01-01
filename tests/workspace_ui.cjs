@@ -498,8 +498,9 @@ module.exports=async function reviewUI(page,width,base){
  // In January the whole year is one press away.
  await page.evaluate(()=>{localStorage.removeItem('swasthi-hushed');SaathiHub.renderToday({tasks:[],day:[],stars:[],noticed:[{kind:'turned'}]})});await page.getByRole('button',{name:'See the whole year'}).click();await page.waitForFunction(()=>document.activeElement?.id==='yearTitle');await page.evaluate(()=>openView('overview'));await page.waitForFunction(()=>yearSky.hidden&&!weekSky.hidden);
  // A question is looked for and nothing is saved.
- await page.getByLabel('What is on your mind?').fill('passport kya che?');assert.equal(await page.locator('#captureSave').textContent(),'Find it');assert.equal(await page.locator('#captureKinds [aria-pressed=true]').count(),0);await fits('capture question');
- await page.locator('#captureSave').click();await page.locator('.hub-result').first().waitFor();assert.equal(await page.locator('dialog[open] input[type=search]').inputValue(),'passport kya che?');await page.keyboard.press('Escape');
+ await page.getByLabel('What is on your mind?').fill('passport kya che?');assert.equal(await page.locator('#captureSave').textContent(),'Ask');assert.equal(await page.locator('#captureKinds [aria-pressed=true]').count(),0);await fits('capture question');
+ // Nothing by that name was given a place, so the search opens.
+ await page.route('**/api/answer**',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({about:'where',items:[]})}));await page.locator('#captureSave').click();await page.locator('.hub-result').first().waitFor();await page.unroute('**/api/answer**');assert.equal(await page.locator('dialog[open] input[type=search]').inputValue(),'passport kya che?');await page.keyboard.press('Escape');
  await page.locator('[data-kind=task]').click();assert.equal(await page.locator('#captureSave').textContent(),'Save');
  // A question about a day or about spending is answered in place, and the answer leads to its page.
  const posted=[];page.on('request',call=>{if(call.method()!=='GET'&&/api.(tasks|meetings|quick|notes)/.test(call.url()))posted.push(call.url())});

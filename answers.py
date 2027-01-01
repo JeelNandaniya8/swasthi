@@ -258,6 +258,28 @@ def came(cur, uid, words, ask, now, zone):
     return {'amount': str(total[0]['amount']), 'items': [{'title': row['note'], 'amount': str(row['amount'])} for row in most]}
 
 
+def last(cur, uid, words, ask, now, zone):
+    """The day something was last done: the tank cleaned, the rent paid, the cylinder filled."""
+    if not words:
+        raise ValueError('Ask it in another way.')
+    _, values = named('title', words)
+    cur.execute(f"""SELECT MIN(title) AS title,MAX(day) AS day FROM (
+            SELECT title,done_on AS day FROM home_things WHERE user_id=%(uid)s AND done_on IS NOT NULL
+            UNION ALL SELECT title,(completed_at AT TIME ZONE %(zone)s)::date FROM tasks WHERE user_id=%(uid)s AND completed AND completed_at IS NOT NULL
+            UNION ALL SELECT b.title,(p.paid_at AT TIME ZONE %(zone)s)::date FROM bill_payments p JOIN bills b ON b.id=p.bill_id WHERE p.user_id=%(uid)s
+            UNION ALL SELECT h.name,e.entry_date FROM habit_entries e JOIN habits h ON h.id=e.habit_id WHERE h.user_id=%(uid)s
+            UNION ALL SELECT title,(starts_at AT TIME ZONE %(zone)s)::date FROM meetings WHERE user_id=%(uid)s AND repeats<>'weekly' AND starts_at<%(now)s
+            UNION ALL SELECT name,counted_on FROM supplies WHERE user_id=%(uid)s AND amount=filled
+        ) AS things(title,day) WHERE day<=%(today)s{''.join(f' AND (title ILIKE %(like{n})s OR title ~* %(name{n})s)' for n in range(len(words)))}
+        GROUP BY LOWER(title) ORDER BY 2 DESC,1 LIMIT {SHOWN}""",
+                {'uid': uid, 'zone': str(zone), 'now': now, 'today': now.astimezone(zone).date(), **{f'like{n}': values[2 * n] for n in range(len(words))}, **{f'name{n}': values[2 * n + 1] for n in range(len(words))}})
+    today = now.astimezone(zone).date()
+    found = [(row['title'], row['day']) for row in cur.fetchall()]
+    plates = {one['id']: one for one in food.dishes(cur, uid) if one['eaten']}
+    found += [(plates[number]['name'], date.fromisoformat(max(meal['on'] for meal in plates[number]['eaten']))) for number in meant(cur, {number: one['name'] for number, one in plates.items()}, words)]
+    return {'items': [{'title': title, 'day': day.isoformat(), 'days': (today - day).days} for title, day in sorted(found, key=lambda one: one[1], reverse=True)[:SHOWN]]}
+
+
 def where(cur, uid, words, ask, now, zone):
     """Where the keys are. Only what was given a place can answer."""
     if not words:
@@ -267,7 +289,7 @@ def where(cur, uid, words, ask, now, zone):
     return {'items': [{'title': row['title'], 'place': row['place']} for row in cur.fetchall()]}
 
 
-ANSWERS = {'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
+ANSWERS = {'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
 
 
 def register(app, b):

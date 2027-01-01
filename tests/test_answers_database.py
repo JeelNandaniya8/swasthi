@@ -190,3 +190,20 @@ def test_where_something_is_what_came_in_and_when_something_is(db_app):
     assert float(ask(c, 'came', **span)['amount']) == 38500 and float(ask(c, 'came', words='vakro', **span)['amount']) == 6500
     found, = ask(c, 'coming', kind='plan', words='insurance')['items']
     assert (found['title'], found['day'], found['days']) == ('Car insurance', day(40), 40)
+
+
+def test_the_day_something_was_last_done(db_app):
+    _, c, db = db_app
+    today = datetime.now(ZONE).date().isoformat()
+    made(c, '/api/home', title='Pani ni tanki saaf karvi', place='', next_on=today, every_months=None, every_days=15, remind_days=0)
+    made(c, '/api/supplies', name='Gas cylinder', unit='', amount='1', used='1', every_days=30, remind_days=None)
+    assert ask(c, 'last', words='tanki')['items'] == [] and ask(c, 'last', words='zebra')['items'] == [] and c.get('/api/answer?about=last').status_code == 400
+    thing = c.get('/api/home').json['things'][0]
+    assert c.post(f"/api/home/{thing['id']}/done", json={'next_on': today}).status_code == 200
+    assert ask(c, 'last', words='ટાંકી')['items'] == [{'title': 'Pani ni tanki saaf karvi', 'day': today, 'days': 0}]
+    assert ask(c, 'last', words='gas')['items'] == [{'title': 'Gas cylinder', 'day': today, 'days': 0}]
+    made(c, '/api/food', dishes=[{'name': 'Khichdi'}])
+    dish, = c.get('/api/food').json['dishes']
+    assert ask(c, 'last', words='khichdi')['items'] == []
+    assert c.post(f"/api/food/{dish['id']}/eaten", json={'on': today, 'meal': 'evening'}).status_code == 200
+    assert ask(c, 'last', words='ખીચડી')['items'] == [{'title': 'Khichdi', 'day': today, 'days': 0}]
