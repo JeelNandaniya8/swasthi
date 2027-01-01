@@ -1,5 +1,6 @@
 """One question about your own life, answered from what you wrote. Plain reads of owned rows; no AI and nothing stored."""
 from datetime import date, datetime, time, timedelta, timezone
+from textwrap import shorten
 
 from flask import jsonify, request
 
@@ -10,6 +11,7 @@ import money
 import month
 import people
 import supplies
+import week
 from together import read_all
 from workspace_hub import other_names, search_pattern
 
@@ -124,6 +126,20 @@ def day(cur, uid, words, ask, now, zone):
     return {'day': wanted.isoformat(), 'items': [{'title': item['title'], 'time': item['time'], 'kind': item['kind']} for item in items if not (item['quiet'] and item['kind'] == 'reminder')][:12]}
 
 
+def past(cur, uid, words, ask, now, zone):
+    """What a person wrote of one day that is over, or of today so far."""
+    wanted = day_of(ask.get('from'))
+    if not timedelta(0) <= now.astimezone(zone).date() - wanted <= WIDEST:
+        raise ValueError('Choose a valid date.')
+    since, until = (datetime.combine(one, time(), zone) for one in (wanted, wanted + timedelta(days=1)))
+    done, money_out, pages = read_all(cur, [
+        (week.FINISHED, {'uid': uid, 'start': wanted, 'end': wanted, 'since': since, 'until': until, 'shown': 60}),
+        ("SELECT COALESCE(SUM(amount),0) AS amount FROM money_entries WHERE user_id=%s AND kind='spent' AND happened_on=%s", (uid, wanted)),
+        ('SELECT content FROM journal_entries WHERE user_id=%s AND entry_date=%s ORDER BY id LIMIT 3', (uid, wanted))])
+    return {'day': wanted.isoformat(), 'spent': str(money_out[0]['amount']), 'pages': [shorten(row['content'], 160, placeholder='…') for row in pages],
+            'items': [{'kind': row['kind'], 'title': row['title']} for row in done if row['title'] and row['kind'] != 'journal'][:12]}
+
+
 def reading(cur, uid, words, ask, now, zone):
     if ask.get('kind') not in READINGS:
         raise ValueError('Ask it in another way.')
@@ -204,7 +220,7 @@ def meant(cur, names, words):
     return [row['id'] for row in cur.fetchall()]
 
 
-ANSWERS = {'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'slept': slept, 'waiting': waiting}
+ANSWERS = {'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
 
 
 def register(app, b):
