@@ -33,7 +33,7 @@ for(const [text,want] of [
   ['salary aavi 25000',{kind:'came',amount:'25000'}],['got 2000 from papa',{kind:'came',title:'from papa',amount:'2000'}],['salary slip collect karvi',{kind:'task'}],['got a call from the bank',{kind:'task'}],
   ['Papa no birthday 14 March',{kind:'birthday',birthday:{name:'Papa',day:'03-14'}}],['બા નો જન્મદિવસ 3 જૂન',{kind:'birthday',birthday:{name:'બા',day:'06-03'}}],['दादी का जन्मदिन 12 अगस्त को है',{birthday:{name:'दादी',day:'08-12'}}],["Ba's birthday is on 14 March",{birthday:{name:'Ba',day:'03-14'}}],
   ['buy gift for Ba birthday 14 March',{kind:'task',birthday:null}],['Riya birthday party 14 march 7pm',{kind:'reminder',birthday:null}],
-  ['aaj mood bahut kharab hai',{kind:'page'}],['aaje bahu thaki gayo chu',{kind:'page'}],['મને બહુ ચિંતા થાય છે',{kind:'page'}],['I am tired of waiting, call plumber',{kind:'task'}],['bahut kaam hai',{kind:'task'}],['aaj jeena nahi, marna chahta hu',{danger:true}],
+  ['aaj mood bahut kharab hai',{kind:'page'}],['aaje bahu thaki gayo chu',{kind:'page'}],['મને બહુ ચિંતા થાય છે',{kind:'page'}],['I am tired of waiting, call plumber',{kind:'task'}],['bahut kaam hai',{kind:'task'}],['aaj jeena nahi, marna chahta hu',{danger:true,kind:'page'}],
   ['passport blue file ma che',{kind:'thing',title:'passport',place:'blue file ma'}],['water filter change every 3 months',{kind:'thing',title:'water filter change',day:'2027-04-05',months:3}]
 ])check(text,want);
 for(const [text,name,amount,way] of [['Riya ne 300 aapvana che','Riya','300','took'],['Riya pase thi 300 levana che','Riya','300','lent'],['રિયાને ૩૦૦ આપવાના છે','રિયા','300','took'],['रिया से 300 लेने हैं','रिया','300','lent'],['I owe Riya 300','Riya','300','took'],['Ravi owes me 1,200','Ravi','1200','lent']])check(text,{kind:'debt',title:name,amount,owed:{way,note:''}});
@@ -69,7 +69,7 @@ for(const text of ['gusse aave che','gusso aave che','radvu aave che','i am angr
 for(const text of ['good day for a walk','khush nathi','happy birthday card','good shoes','miss home delivery','ghar ni yaad karavje'])assert.ok(!['good','page'].includes(parse(text,now).kind),text);
 for(const [text,place] of [['keys are in the drawer','the drawer'],['my glasses are on the table','on the table'],['house keys are under the mat','under the mat'],['chashma table par che','table par']])check(text,{kind:'thing',place});
 for(const text of ['meeting is in the office','file is in progress','my watch is in repair','i am in the bus'])assert.notEqual(parse(text,now).kind,'thing',text);
-for(const [text,kind] of [['buy good shoes','task'],['happy birthday Meet','task'],['good: I want to die','task'],['kale maja aavi jaay evu kaam','task']])check(text,{kind,glad:null});
+for(const [text,kind] of [['buy good shoes','task'],['happy birthday Meet','task'],['good: I want to die','page'],['kale maja aavi jaay evu kaam','task']])check(text,{kind,glad:null});
 check('movie ma maja aavi 300 kharchya',{kind:'spent'});
 check('kale maja aavi jaay evu kaam',{day:'2027-01-06'});
 check('light bill 850 rupiya 8 tarikh',{kind:'bill',title:'light bill',amount:'850',day:'2027-01-08'});
@@ -93,7 +93,7 @@ check('note: Blood group is B positive',{kind:'note',text:'note: Blood group is 
 check('31/12 party',{day:'2027-12-31',title:'party'});check('3/1 form',{day:'2028-01-03'});check('30 february form',{day:null});
 check('Finish on 2027-03-10',{day:'2027-03-10',title:'Finish'});
 check('medicine tonight at 11',{kind:'reminder',day:'2027-01-05',clock:'23:00'});
-for(const text of ['I want to die','mare jivvu nathi','મારે જીવવું નથી','मैं मरना चाहता हूँ'])assert.equal(parse(text,now).danger,true,text);
+for(const text of ['I want to die','mare jivvu nathi','મારે જીવવું નથી','मैं मरना चाहता हूँ']){const got=parse(text,now);assert.equal(got.danger,true,text);assert.equal(got.kind,'page',text)}
 assert.equal(parse('Finish the diet plan',now).danger,false);
 assert.equal(ready('meeting',parse('Doctor tomorrow',now)),false);assert.equal(ready('bill',parse('Rent 8500',now)),false);assert.equal(ready('task',parse('Doctor tomorrow',now)),true);
 check('[5:30 pm, 12/01/2026] Ravi: Your electricity bill of Rs. 1,240 is due on 10 January',{kind:'bill',amount:'1240',day:'2027-01-10'});
@@ -132,6 +132,15 @@ for(const text of ['Doctor told me to walk daily','Sir told me that the test is 
 for(const [said,shown] of [['કાલે સાંજે પાંચ વાગ્યે ડૉક્ટર','કાલે સાંજે 5 વાગ્યે ડૉક્ટર'],['સાડા દસ વાગ્યે મીટિંગ','10:30 વાગ્યે મીટિંગ'],['કાલે ૫ વાગ્યે','કાલે 5 વાગ્યે'],['कल शाम साढ़े पाँच बजे डॉक्टर','कल शाम 5:30 बजे डॉक्टर'],['कल सुबह पौने नौ बजे क्लास','कल सुबह 8:45 बजे क्लास'],['ढाई बजे फ़ोन','2:30 बजे फ़ोन'],['पंद्रह जनवरी बिजली बिल','15 जनवरी बिजली बिल'],['doctor tomorrow at half past five','doctor tomorrow at 5:30'],['Class at five','Class at 5'],['call three friends','call three friends'],['meet at one place','meet at one place'],['એક મિત્રને મળવું','એક મિત્રને મળવું']])assert.equal(spoken(said),shown);
 check(spoken('પંદર જાન્યુઆરીએ લાઇટ બિલ'),{kind:'bill',title:'લાઇટ બિલ',day:'2027-01-15'});check(spoken('કાલે સાંજે સાડા પાંચ વાગ્યે ડૉક્ટર'),{kind:'meeting',title:'ડૉક્ટર',clock:'17:30'});
 assert.equal(ready('spent',parse('chai',now)),false);
+// Everyday words of a student and of an old person, as they are said.
+for(const [text,want] of [
+  ['chai pidhi 15 ni',{kind:'spent',title:'chai',amount:'15'}],['auto na 60 aapya',{kind:'spent',title:'auto',amount:'60'}],['petrol 500 bharavyu',{kind:'spent',title:'petrol',amount:'500'}],['sabji lidhi 120 ni',{kind:'spent',title:'sabji',amount:'120'}],['ચા પીધી 15 ની',{kind:'spent',amount:'15'}],['2 kg sabji lidhi',{amount:null}],
+  ['mess nu bill 2500 aavyu',{kind:'bill',amount:'2500'}],['pagar aavyo 25000',{kind:'came',amount:'25000'}],['pappa no phone number 9876543210',{kind:'note'}],['call 9876543210 at 5 pm',{kind:'reminder',clock:'17:00'}],
+  ['gadi ni chavi kabat ma che',{kind:'thing',title:'gadi ni chavi'}],['ઘરની ચાવી ટેબલ પર છે',{kind:'thing',title:'ઘરની ચાવી'}],['aaje exam saru gayu',{kind:'page'}],['exam went well',{kind:'page'}],['mane bik lage che exam ni',{kind:'page'}],['I am nervous about tomorrow',{kind:'page',day:null}],
+  ['mane 10 minute ma yaad karavje',{kind:'reminder',unnamed:true,clock:'10:10'}]])check(text,want);
+assert.deepEqual(parse('kal rat na 11 thi 6 sutyo',now).night,{from:'2027-01-04T23:00',to:'2027-01-05T06:00'});
+for(const text of ['Ba nu bp 150/90','બાનું બીપી 150/90',"mummy's sugar 180"])assert.deepEqual([parse(text,now).kind,parse(text,now).reading],['note',null],text);for(const text of ['bp 130/85','maru bp 130/85','aaj nu bp 130/85','sugar 142'])assert.equal(parse(text,now).kind,'reading',text);
+for(const text of ['jivvanu man nathi','mare marvu che','jindagi thi thaki gayo chu'])assert.equal(parse(text,now).kind,'page',text);
 // What comes round again is never a task that ends with one tick.
 for(const [text,want] of [
   ['dar 15 divase pani ni tanki saaf karvi',{kind:'thing',title:'pani ni tanki saaf karvi',days:15,months:null,day:'2027-01-20'}],['har 15 din me paani ki tanki saaf karni hai',{kind:'thing',days:15}],['every 2 days water the plants',{kind:'thing',title:'water the plants',days:2,day:'2027-01-07'}],

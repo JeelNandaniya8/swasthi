@@ -6,7 +6,7 @@
   let reading=null,open=false,fresh=null,busy=false;
   const day=value=>new Intl.DateTimeFormat((document.documentElement.lang||'en')+'-IN',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'}).format(new Date(value));
   const fields=['journalTitle','journalDate','journalContent'],values=()=>({title:$('journalTitle').value,entry_date:$('journalDate').value,content:$('journalContent').value}),draftKey=()=>$('journalId').value||'new';
-  const fill=item=>{$('journalTitle').value=item.title||'';$('journalDate').value=item.entry_date||localDate();$('journalContent').value=item.content||''};
+  const fill=item=>{$('journalTitle').value=item.title||'';$('journalDate').value=item.entry_date||localDate();$('journalContent').value=item.content||'';care()};
 
   function read(entry){if(!reading&&!$('journalId').value)keep();reading=entry;open=false;fresh=null;words();draw();focus($('journalName'),$('journalSky'))}
   function write(entry){reading=null;$('journalId').value=entry?.id||'';const draft=window.SaathiRecovery?.getDraft('journal',draftKey());fill(draft||entry||{});words();draw();$('journalContent').focus()}
@@ -48,6 +48,7 @@
     $('journalList').replaceChildren(...(state.journal.length?[...months].map(([month,items])=>{const box=el('section'),all=el('ul');box.append(own(el('h3',month)),all);for(const item of items){const entry=el('li'),row=el('button',null,'sky-row');row.type='button';row.append(own(el('b',item.title)),own(el('span',day(item.entry_date))));row.onclick=()=>{read(item);$('journalSky').scrollIntoView()};entry.append(row);all.append(entry)}return box}):looking?[el('p',t('Nothing found for that.'),'helper')]:[]));
   }
   let settled=false;
+  const care=window.SwasthiCareWords.beside($('journalContent'),$('journalCare'));
   function renderJournal(){
     openLinkedRecord('journal',state.journal);if(reading)reading=state.journal.find(item=>item.id===reading.id)||reading;
     if(!settled){settled=true;const draft=!$('journalContent').value&&!$('journalId').value&&window.SaathiRecovery?.getDraft('journal','new');if(draft)fill(draft)}

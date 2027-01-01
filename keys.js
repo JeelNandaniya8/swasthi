@@ -62,7 +62,7 @@
 
   const field=$('keyWords'),care=$('keyCare');
   function phrase(){const [,name,question,hint]=of(editing);$('keySheetTitle').textContent=t(question);field.placeholder=t(hint);field.setAttribute('aria-label',t(name))}
-  const heavy=()=>{care.hidden=!window.SaathiCapture?.danger?.(field.value)};
+  const heavy=()=>{care.hidden=!window.SwasthiCareWords.heavy(field.value)};
   function write(kind){editing=kind;$('keyError').textContent='';phrase();field.value=drafts[kind]??kept(kind)?.words??'';heavy();$('keySheet').showModal();field.focus()}
   field.oninput=heavy;
   // Closing the sheet does not throw away what was half written.
