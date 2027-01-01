@@ -1,7 +1,7 @@
 // Visual regressions use the same isolated API fixtures as the core browser suite.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 module.exports=async function reviewUI(page,width,base){
- const views=['overview','tasks','calendar','week','money','body','home','bills','people','urgent','meetings','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
+ const views=['overview','tasks','calendar','week','money','body','home','bills','people','urgent','real','meetings','reminders','habits','journal','checkins','memory','family','study','healer','mocktests','mindmaps','account'];
  const artifacts=process.env.SAATHI_UI_ARTIFACTS;
  if(artifacts)fs.mkdirSync(artifacts,{recursive:true});
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -102,6 +102,11 @@ module.exports=async function reviewUI(page,width,base){
   const next=say([{kind:'measure',what:'pressure',count:12},{kind:'late',count:4}]),title=say([{kind:'waiting',id:5,title:'<b>Old</b>',count:40}]);localStorage.removeItem('swasthi-hushed');return {all,first,after,next,title,none:say([])}});
  assert.ok(noticed.all.every(line=>line&&!line.includes('{')));assert.equal(noticed.first,'You usually write down your blood pressure. The last time was 12 days ago.');assert.equal(noticed.after,null);assert.match(noticed.next,/^4 nights/);assert.equal(noticed.title,'<b>Old</b> has waited 40 days. It is all right to let it go.');assert.equal(noticed.none,null);
  // Urgent help: the calls are plain links, the place never leaves the phone by itself, and a copy is kept only when asked.
+ await page.evaluate(()=>openView('real'));await page.locator('#realActs .sky-primary').waitFor();await fits('real');
+ await page.locator('#realPaper').fill('Mummy, I will be late tonight');await page.locator('#realActs .sky-primary').click();assert.equal(await page.locator('#realTitle').textContent(),'No sign that I know.');assert.equal(await page.locator('#realBelow').isVisible(),false);
+ await page.getByRole('button',{name:'Another message'}).click();assert.equal(await page.evaluate(()=>document.activeElement.id),'realPaper');assert.equal(await page.locator('#realPaper').inputValue(),'');
+ const calls=[];const listen=request=>calls.push(request.url());page.on('request',listen);await page.locator('#realPaper').fill('<b>KYC</b> expired. Your account will be blocked today. Share the OTP with our officer');await page.locator('#realActs .sky-primary').click();
+ assert.equal(await page.locator('#realTitle').textContent(),'Wait. Do not answer it yet.');assert.equal(await page.evaluate(()=>document.activeElement.id),'realTitle');assert.equal(await page.locator('#realLit').textContent(),'<b>KYC</b> expired. Your account will be blocked today. Share the OTP with our officer');assert.equal(await page.locator('#realSigns li').count(),await page.locator('#realLit mark').count());await fits('real signs');page.off('request',listen);assert.deepEqual(calls,[],'The message never leaves the phone');
  await page.evaluate(()=>openView('urgent'));await page.locator('#urgentFacts dd').first().waitFor();await fits('urgent help');
  assert.deepEqual(await page.locator('#urgentSky .sky-words a').evaluateAll(nodes=>nodes.slice(0,2).map(node=>node.getAttribute('href'))),['tel:112','tel:108']);
  assert.ok((await page.locator('#urgentPeople a').first().getAttribute('href')).startsWith('tel:'));assert.equal(await page.evaluate(()=>localStorage.getItem('swasthi-urgent')),null);

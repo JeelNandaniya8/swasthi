@@ -409,13 +409,14 @@ button.day-line:hover b { text-decoration: underline; text-decoration-thickness:
 .capture-kinds [aria-pressed="true"] { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 8px; }
 .capture-name { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 14px; margin-top: 14px; color: var(--muted); font-size: calc(17px*var(--text,1)); }
 .capture-name[hidden] { display: none; }
-.workspace-polish.study-desk #overview .capture-name input { width: 100%; min-height: 48px; font-size: calc(19px*var(--text,1)); }
+.workspace-polish.study-desk #overview .capture-name input { width: 100%; min-height: 48px; padding: 0 14px; font-size: calc(19px*var(--text,1)); }
 .capture-end { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 14px; }
 .workspace-polish.study-desk .capture-end p { margin: 0; color: var(--ink); font-size: calc(19px*var(--text,1)); line-height: 1.45; }
 .workspace-polish.study-desk .capture-end .primary { flex: none; min-width: 112px; min-height: 52px; font-size: calc(18px*var(--text,1)); }
 .study-desk .capture button:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 /* Life areas read as plain words with their current state, not as icon tiles. */
 .study-desk .care-line { margin: 0 0 28px; color: var(--ink); font-size: calc(18px*var(--text,1)); line-height: 1.5; }
+.workspace-polish.study-desk .care-line .sky-link { min-height: 44px; padding: 8px 0; color: var(--ink); font-size: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .care-line a { display: inline-block; padding: 8px 0; color: inherit; font-weight: 600; text-underline-offset: 4px; white-space: nowrap; }
 /* Whitespace groups the rest of Today; boxes are kept for things you act on. */
 .workspace-polish.study-desk :is(.section-head,.today-layout,.panel-head) .eyebrow { display: none; }
@@ -1097,3 +1098,20 @@ html[data-view="simple"] .workspace-polish.study-desk .back-to-today:not([hidden
 .noticed { margin: 0 0 52px; } .noticed[hidden] { display: none; }
 .noticed-words { max-width: 30ch; margin: 0 0 8px; color: var(--ink); font-size: clamp(24px,3vw,34px); font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; text-wrap: balance; }
 .workspace-polish.study-desk #overview .noticed .sky-link { margin-right: 28px; color: var(--muted); } .workspace-polish.study-desk #overview .noticed .noticed-way { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 6px; }
+
+/* Is it real? A sheet of paper, and the moon that is held behind it. */
+.sky-page[data-scene="real"] { --moon: 226 236 244; background: linear-gradient(180deg,#04090f 0%,#0a1722 55%,#142a38 88%,#1b3543); }
+.sky-page[data-scene="real"]::after { box-shadow: none; } .sky-page[data-scene="real"][data-found="stop"],.sky-page[data-scene="real"][data-found="twice"] { --moon: 255 205 120; }
+.real-stage { position: relative; z-index: 2; display: grid; place-items: center; min-width: 0; padding: 20px 0 40px; }
+.real-stage::before { content: ""; position: absolute; top: 50%; left: 50%; width: min(620px,104%); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle,rgb(var(--moon)/.5) 0 46%,rgb(var(--moon)/.14) 47%,transparent 70%); transform: translate(-50%,-50%); transition: opacity .6s; opacity: .45; }
+.sky-page[data-scene="real"]:not([data-found=""]) .real-stage::before { opacity: 1; }
+.workspace-polish.study-desk .real-sheet { position: relative; box-sizing: border-box; width: min(500px,100%); min-height: 300px; max-height: 58vh; margin: 0; padding: 30px 32px; overflow: auto; border: 0; border-radius: 3px; background: rgb(18 36 49/.9); color: #f2f7f9; font: inherit; font-size: calc(21px*var(--text,1)); line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; resize: none; transform: rotate(-.8deg); }
+.workspace-polish.study-desk #real textarea.real-sheet { border-radius: 3px; background: #1b3343; color: #f2f7f9; font-size: calc(21px*var(--text,1)); } .workspace-polish.study-desk textarea.real-sheet::placeholder { color: #b9ced9; opacity: 1; } .workspace-polish.study-desk textarea.real-sheet:focus-visible { outline: 3px solid #ffd588; outline-offset: 4px; }
+.workspace-polish.study-desk p.real-sheet { background: radial-gradient(circle at 50% 46%,#fffaf0,rgb(var(--moon)) 135%); color: #241f16; } .workspace-polish.study-desk .real-sheet[hidden] { display: none; }
+.real-sheet mark { padding: 1px 0 2px; background: linear-gradient(transparent 8%,#f5a623 8% 92%,transparent 92%); color: #1b1206; font-weight: 600; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.sky-ground.real-ground { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 40px; } .workspace-polish.study-desk .real-ground>p { flex: 1 1 380px; max-width: 58ch; margin: 0; color: #d5e2e9; font-size: calc(18px*var(--text,1)); }
+.real-ground .sky-acts { align-items: center; margin: 0; } .real-ground .sky-link { display: inline-flex; align-items: center; min-height: 48px; }
+.workspace-polish.study-desk #realCount { margin: 0; padding-top: 40px; font-size: calc(26px*var(--text,1)); font-weight: 600; }
+.real-signs { display: grid; gap: 26px; max-width: 860px; margin: 24px 0 20px; padding: 0; list-style: none; } .real-signs li { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,3fr); gap: 6px 36px; } .real-signs b { color: #ffd588; font-size: calc(20px*var(--text,1)); font-weight: 600; overflow-wrap: anywhere; } .real-signs span { font-size: calc(20px*var(--text,1)); line-height: 1.45; }
+@media (max-width:780px) { .sky-page[data-scene="real"] { min-height: 0; } .sky-page[data-scene="real"] .sky-words { padding-bottom: 8px; } .workspace-polish.study-desk .real-sheet { min-height: 220px; max-height: none; padding: 22px 20px; } textarea.real-sheet { height: 240px; } .sky-ground.real-ground { padding-bottom: 96px; } .sky-page[data-scene="real"]:has(+.sky-below:not([hidden])) .real-ground { padding-bottom: 30px; } .real-signs li { grid-template-columns: 1fr; } }
+@media (forced-colors:active) { .workspace-polish.study-desk .real-sheet { border: 1px solid; } .real-sheet mark { background: Mark; color: MarkText; } }
