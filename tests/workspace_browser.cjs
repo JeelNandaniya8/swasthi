@@ -156,7 +156,7 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    assert.equal(await page.locator('.nav > a[href="/chat"]').count(),1);
    assert.equal(await page.locator('#moreNavigation [data-view="study"],#moreNavigation [data-view="healer"]').count(),2,'Study and Care remain reachable');
    assert.equal(await page.locator('.nav-group').count(),7,'Places are grouped by the part of life they belong to');
-   await page.locator('.day-line',{hasText:'Your exam is in 2 days.'}).waitFor();
+   await page.locator('button.day-line',{hasText:'Your exam is in 2 days.'}).waitFor();
    assert.ok(await page.locator('.day-moment').first().evaluate(node=>node.getBoundingClientRect().bottom+scrollY<innerHeight),'The next timed action is in view without scrolling');
    assert.ok(await page.evaluate(()=>{const before=document.documentElement.dataset.theme;document.documentElement.dataset.theme='light';const light=getComputedStyle(document.body).getPropertyValue('--paper').trim();document.documentElement.dataset.theme='dark';const dark=getComputedStyle(document.body).getPropertyValue('--paper').trim();if(before)document.documentElement.dataset.theme=before;else delete document.documentElement.dataset.theme;return Boolean(light&&dark&&light!==dark)}),'Light and dark workspace surfaces are distinct');
    assert.ok(!requests.some(url=>/dashboard-(study|care|mindmaps)\.js/.test(url)),'Heavy tools must not load on Today');

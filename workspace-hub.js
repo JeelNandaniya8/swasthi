@@ -130,7 +130,7 @@
     for(const [key,value] of Object.entries(values||{}))text=text.replace('{'+key+'}',value);
     const [before,after]=text.split('{title}');line.append(document.createTextNode(before));
     if(after!==undefined){const title=node('b',item.title);title.setAttribute('data-user-content','');line.append(title,document.createTextNode(after))}
-    if(item){line.type='button';line.classList.add('day-moment',item.kind);line.onclick=()=>item.kind==='task'?openItem({kind:'task',id:item.id}):state.openView({bill:'bills',person:'people',meeting:'meetings',family:'family'}[item.kind]||'reminders')}
+    if(item){line.type='button';line.classList.add('day-moment',item.kind);line.onclick=()=>item.kind==='task'||item.kind==='exam'?openItem({kind:item.kind,id:item.id}):state.openView({bill:'bills',person:'people',meeting:'meetings',family:'family'}[item.kind]||'reminders')}
     return line;
   }
   // A star keeps its place for as long as its task stays finished. Stars that would sit behind words step back.
@@ -201,7 +201,7 @@
     const close=(data.people||[]).find(person=>person.due);
     if(looking===null&&close&&minute>=(close.birthday?360:480)&&minute<1290)lines.push(briefLine(close.birthday?'It is {title}’s birthday today.':'Talk to {title} today?',{id:close.id,title:close.name,kind:'person'}));
     if(looking===null&&data.family?.thoughts){const line=briefLine('Someone in your family is thinking of you.',{kind:'family'});lines.push(line)}
-    if(looking===null&&data.next_exam){const days=data.next_exam.days_left;lines.push(briefLine(days>1?'Your exam is in {count} days.':days===1?'Your exam is tomorrow.':'Your exam is today.',null,{count:days}))}
+    if(looking===null&&data.next_exam){const days=data.next_exam.days_left;lines.push(briefLine(days>1?'Your exam is in {count} days.':days===1?'Your exam is tomorrow.':'Your exam is today.',{kind:'exam',id:data.next_exam.id},{count:days}))}
     // A morning is easier to begin when its end is in sight.
     const free=Math.max(...ahead.map(item=>minutesOf(item.at)+(item.minutes||0)));
     if(looking===null&&minute>=300&&minute<720&&ahead.length&&free<1260)lines.push(briefLine('After {time}, the day is yours.',null,{time:clockLabel(free)}));
@@ -260,7 +260,7 @@
   const wait=(view,calls)=>{const place=document.querySelector('.nav [data-view="'+view+'"]');if(!place)return;place.classList.toggle('waiting',Boolean(calls));if(calls)place.setAttribute('aria-description',t('Something is waiting here'));else place.removeAttribute('aria-description')};
   function renderAreas(data){
     const set=(id,text,count,calls)=>{wait(id==='work'?'tasks':id,calls);const el=document.getElementById('life-'+id);if(el){el.parentElement.classList.toggle('calls',Boolean(calls));el.textContent=t(text).replace('{count}',count);el.toggleAttribute('data-user-content',count!==undefined)}};
-    if(data.next_exam)set('study','Exam in {count} days',data.next_exam.days_left,data.next_exam.days_left<4);
+    if(data.next_exam){const days=data.next_exam.days_left;if(days>1)set('study','Exam in {count} days',days,days<4);else set('study',days?'Exam tomorrow':'Exam today',undefined,true)}
     else if(data.revision_due>0)set('study','{count} to revise',data.revision_due,true);
     else set('study','Plan and practise');
     const bill=data.bills?.[0];

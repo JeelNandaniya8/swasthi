@@ -2058,5 +2058,7 @@ window.SaathiI18n.register({
   "No line will be read from now on. What was already sent cannot be taken back.": "હવેથી કોઈ લીટી વંચાશે નહીં. જે પહેલાં મોકલાઈ ગયું છે તે પાછું ન આવે.",
   "Fold the letter": "પત્ર વાળી દો",
   "Loading...": "ખૂલી રહ્યું છે...",
-  "The letter could not be opened.": "પત્ર ખૂલ્યો નહીં."
+  "The letter could not be opened.": "પત્ર ખૂલ્યો નહીં.",
+  "Exam today": "પરીક્ષા આજે",
+  "Exam tomorrow": "પરીક્ષા આવતીકાલે"
 });
