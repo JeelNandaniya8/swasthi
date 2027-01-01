@@ -63,6 +63,12 @@
     if(has('spend')&&(has('much','what')||/^(?:my|maro|mara|mera|મારો|मेरा)\s/iu.test(say(text))&&words.length<5&&question))return {about:'spent',...span(words,now),words:rest('spend','much','what','money','when','who')};
     if(question&&(has('owe')&&!/\d{2}/.test(text)||has('money')&&has('give')))return {about:'owed',words:plainly(rest('owe','give','money','much','what','who','left','when'))};
     if(has('birthday')&&question)return {about:'coming',kind:'birthday',words:rest('birthday','when','who','what','next','much','days')};
+    // "Kyar thi mathu dukhe che?" is the doctor's question. The other one is when it last hurt.
+    const aching=words.filter(word=>/^(?:hurt\p{L}*|pain\p{L}*|ach\p{L}*|\p{L}+aches?|dukh\p{L}*|dard|દુખ[\p{L}\p{M}]*|दर्द|दुख[\p{L}\p{M}]*)$/u.test(word)),ill=/^(?:\p{L}+ache|fever|cough|cold|tav|taav|sh?ardi|udhras|khaa?nsi|bukhaa?r|zukaa?m|તાવ|શરદી|ઉધરસ|ખાંસી|बुखार|सर्दी|ज़ुकाम|जुकाम|खाँसी|खांसी)$/u,since=/(?:^|\s)(?:since when|how long|kya+r ?thi|kyare ?thi|kab ?se|ket?la (?:divas|time|samay)(?:\s?thi)?|kitne (?:din|time) ?se|ક્યાર ?થી|ક્યારથી|કેટલા (?:દિવસ|સમય) ?થી|कब से|कितने दिन ?से)(?=\s|$|\?)/iu.test(text);
+    if((aching.length||words.some(word=>ill.test(word)))&&(since||has('when')&&(aching.length||has('past')))){
+      const named=rest('when','what','much','days','past','left').filter(word=>!/^(?:thi|se|long|kyar|kyaar|kyarthi|hurt\p{L}*|pain\p{L}*|aching|aches|ache|dukh\p{L}*|dard|ma|mein|avyo|aavyo|aavi|time|samay|sh|ક્યાર[\p{L}\p{M}]*|દુખ[\p{L}\p{M}]*|આવ[\p{L}\p{M}]*|दर्द|दुख[\p{L}\p{M}]*|आया)$/u.test(word));
+      return {about:'hurt',words:named};
+    }
     const kind=Object.keys(READINGS).find(name=>words.some(word=>READINGS[name].test(word)));
     if(kind&&!has('days')&&(has('much','what')||question&&has('past')))return rest('much','what','past','when').filter(word=>!READINGS[kind].test(word)&&!/^(?:blood|level|reading|બ્લડ|ब्लड)$/u.test(word)).length?null:{about:'reading',kind};
     if(has('sleep')&&has('much','what')&&!rest('sleep','much','what','past').filter(word=>!/^(?:night|hours?|kalak|ghante|raat|raate|ratre|rat|રાત્રે|રાતે|કલાક|रात|घंटे)$/u.test(word)).length)return {about:'slept'};
@@ -94,7 +100,7 @@
   const READING={pressure:'Blood pressure',sugar:'Blood sugar',temperature:'Temperature',weight:'Weight',oxygen:'Oxygen'},UNIT={sugar:'mg/dL',weight:'kg',oxygen:'%'};
   const NAMED={exam:'{title} is on {day}.',meeting:'{title} is on {day}.',class:'{title} is on {day}.',supply:'{title} runs out on {day}.',birthday:'{title}’s birthday is on {day}.',bill:'{title} is to be paid by {day}.'};
   const NONE={exam:'No exam is written here.',meeting:'No meeting is waiting.',class:'No class is written here.',birthday:'No birthday is written here yet.',bill:'No bill is waiting.',supply:'Nothing is being counted yet.'};
-  const PLACE={spent:['money','Money'],left:['money','Money'],owed:['debts','Lent and borrowed'],talked:['people','Your people'],reading:['body','Health'],slept:['sleep','Sleep'],waiting:['tasks','Planner'],day:['calendar','Calendar'],exam:['exams','Exams'],meeting:['meetings','Meetings'],class:['classes','Classes'],birthday:['people','Your people'],bill:['bills','Bills'],supply:['supplies','What runs out']};
+  const PLACE={spent:['money','Money'],left:['money','Money'],owed:['debts','Lent and borrowed'],talked:['people','Your people'],reading:['body','Health'],hurt:['body','Health'],slept:['sleep','Sleep'],waiting:['tasks','Planner'],day:['calendar','Calendar'],exam:['exams','Exams'],meeting:['meetings','Meetings'],class:['classes','Classes'],birthday:['people','Your people'],bill:['bills','Bills'],supply:['supplies','What runs out']};
   /** The sentence, a few smaller lines under it, and whether anything was found. */
   function told(ask,got){
     const word=(ask.words||[]).join(' '),items=got.items||[],first=items[0];
@@ -122,6 +128,11 @@
       if(word)return {found:true,line:fill('You last talked to {name} on {day}.',{name:first.title,day:date(first.day,first.days>300)}),more:[first.days?first.days===1?t('Yesterday'):fill('{count} days ago',{count:number(first.days)}):t('Today')],call:first.phone&&first};
       const waiting=items.filter(item=>item.due);if(!waiting.length)return {found:true,line:t('Nobody is waiting. You have kept in touch.'),more:[]};
       return {found:true,line:fill('{name} would be glad to hear from you.',{name:waiting[0].title}),more:waiting.map(item=>item.title+': '+fill(item.days===1?'Last talk yesterday':'Last talk {count} days ago',{count:number(item.days)})),call:waiting[0].phone&&waiting[0]};
+    }
+    if(got.about==='hurt'){
+      if(!first)return {found:!word,line:t('Nothing is written as hurting.'),more:[]};
+      const day=value=>window.SaathiClock.say(value+'T00:00Z',{day:'numeric',month:'long'},'UTC'),long=item=>fill(item.days===1?'1 day':'{count} days',{count:number(item.days)}),line=item=>item.ended_on?fill('{title}: {from} to {to}.',{title:item.title,from:day(item.began_on),to:day(item.ended_on)}):fill('{title}: since {day}.',{title:item.title,day:day(item.began_on)});
+      return {found:true,line:line(first),more:[long(first),...items.slice(1).map(item=>line(item)+' '+long(item))]};
     }
     if(got.about==='coming'){
       if(!first)return {found:!word,line:t(NONE[got.kind]),more:[]};
