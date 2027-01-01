@@ -48,6 +48,8 @@ function mindmapLayout(root,collapsed=new Set(),heightFor=()=>300){
 }
 function renderMindmapTree(data){
   const svg=$('mmSvg'),nodesLayer=$('mmNodes');svg.replaceChildren();nodesLayer.replaceChildren();if(!data?.root)return;
+  // A formula is taller than its source, so a map that holds one is laid out again once formulas can be drawn.
+  if(!window.katex&&/[\\$]/.test(JSON.stringify(data)))window.SaathiMarkup?.ready?.().then(()=>{if(window.katex&&state.activeMindmap?.data===data)renderMindmapTree(data)},()=>{});
   state.mmCollapsed??=new Set();let layout=mindmapLayout(data.root,state.mmCollapsed);state.mmLayout=layout;
   const stage=$('mmStage');stage.style.minWidth='0';stage.style.minHeight='0';stage.style.width=layout.width+'px';stage.style.height=layout.height+'px';svg.setAttribute('viewBox',`0 0 ${layout.width} ${layout.height}`);
   const language=state.user?.language||'en',labels={en:['Expand','Collapse'],gu:['ખોલો','સંકેલો'],hi:['खोलें','समेटें']}[language]||['Expand','Collapse'];
