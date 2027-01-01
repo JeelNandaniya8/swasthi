@@ -64,7 +64,7 @@
 
         <!-- The page hands over the home screen's key, or asks the home screen to forget. -->
         <activity android:name=".LinkActivity" android:exported="true" android:excludeFromRecents="true"
-            android:theme="@android:style/Theme.NoDisplay">
+            android:taskAffinity="" android:theme="@style/Clear">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

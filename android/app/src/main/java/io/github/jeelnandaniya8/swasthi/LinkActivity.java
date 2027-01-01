@@ -9,6 +9,8 @@ import android.widget.Toast;
 
 /** The person pressed "Show it there" or "Take it away" on the page. */
 public class LinkActivity extends Activity {
+    private boolean placing;
+
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -16,14 +18,24 @@ public class LinkActivity extends Activity {
         if ("day".equals(host) && key != null && key.matches("[\\w.-]{20,400}")) {
             Day.keepKey(this, key);
             DayJob.ask(this, 0);
-            place();
+            placing = true;
             say(R.string.shown);
         } else if ("away".equals(host)) {
             Day.forget(this);
             DayWidget.paint(this);
             say(R.string.taken);
         }
-        finish();
+        if (!placing) finish();
+    }
+
+    /** Android listens to this only from a screen that is really in front. */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (placing) getWindow().getDecorView().post(() -> {
+            place();
+            finish();
+        });
     }
 
     /** Android asks where to put it. The person can say no. */

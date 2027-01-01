@@ -17,11 +17,14 @@ adb shell "am start -a android.intent.action.VIEW -d swasthi://day -p $app --es 
 adb shell uiautomator dump /sdcard/seen.xml >/dev/null
 add=$(adb shell cat /sdcard/seen.xml | tr '>' '\n' | grep -iE 'text="(add|add automatically|add to home screen)"' | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | head -1 | tr -c '0-9' ' ' || true)
 adb shell cat /sdcard/seen.xml | grep -oE 'text="[^"]+"' | head -12 || true
-if [ -n "$add" ]; then read -r a b c d <<< "$add"; adb shell input tap $(((a + c) / 2)) $(((b + d) / 2)); sleep 3; fi
+[ -n "$add" ] || { echo 'Android never asked where to put the day'; exit 1; }
+read -r a b c d <<< "$add"; adb shell input tap $(((a + c) / 2)) $(((b + d) / 2)); sleep 4
 adb shell input keyevent HOME; look placed
 jobs=$(adb shell dumpsys jobscheduler)
 [[ $jobs == *"$app/.DayJob"* ]] || { echo 'The day was never asked for'; exit 1; }
-adb shell "dumpsys appwidget" | grep -A3 "$app" | head -8 || true
+adb shell uiautomator dump /sdcard/seen.xml >/dev/null
+home=$(adb shell cat /sdcard/seen.xml)
+[[ $home == *'Say it, and Swasthi keeps it.'* ]] || { echo 'The day is not on the home screen'; grep -oE 'text="[^"]+"' <<< "$home" | head -12; exit 1; }
 adb shell "am start -a android.intent.action.PROCESS_TEXT -t text/plain -n $app/.GiveActivity --es android.intent.extra.PROCESS_TEXT milk"; look words
 adb shell "am start -a android.intent.action.ASSIST -n $app/.SpeakActivity"; look speak
 adb shell input keyevent HOME
