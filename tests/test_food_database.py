@@ -25,6 +25,10 @@ def test_kitchen_remembers_dishes_and_when_they_were_eaten(db_app):
     assert c.post(path, json=meal).json['dishes'][0]['eaten'] == [meal]
     assert c.post(path, json=meal).json['dishes'][0]['eaten'] == [meal]
     assert c.delete(path, json=meal).json['dishes'][0]['eaten'] == []
+    for asked in ('khichdi', 'when did we eat khichdi', 'khichdi kyare khadhi hati?', 'ખીચડી'):
+        c.post(path, json=meal)
+        found = [one for one in c.get('/api/workspace/search', query_string={'q': asked}).json['items'] if one['kind'] == 'dish']
+        assert (not found) if asked == 'ખીચડી' else [(one['title'], one['at'], one['id']) for one in found] == [('Khichdi', today, first['id'])], asked
     far = (datetime.now(timezone.utc).date() - timedelta(days=9)).isoformat()
     for wrong in ({'on': far, 'meal': 'noon'}, {'on': today, 'meal': 'any'}, {'on': 'soon', 'meal': 'noon'}, [], None):
         assert c.post(path, json=wrong).status_code == 400
