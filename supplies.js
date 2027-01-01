@@ -66,7 +66,7 @@
     $('suppliesSheetTitle').textContent=t(item?'Count it again':'How much is there?');$('suppliesSheet').showModal();(name.value&&!item?amount:item?amount:name).focus();
   }
   const filled=()=>sentence($('suppliesMoreSentence'),'I bought {amount} more.',{amount:added});
-  function buy(item){filling=item;$('suppliesMoreError').textContent='';filled();$('suppliesMoreTitle').textContent=item.name;const usual=Number(item.filled);added.value=usual===Number(item.left)?'':item.filled;$('suppliesMoreSheet').showModal();added.focus();added.select()}
+  function buy(item){filling=item;$('suppliesMoreError').textContent='';filled();$('suppliesMoreTitle').textContent=item.name;added.value=item.bought||item.filled;$('suppliesMoreSheet').showModal();added.focus();added.select()}
   $('suppliesAdd').onclick=()=>write(null);
   sheet({dialog:$('suppliesSheet'),form:$('suppliesForm'),error:$('suppliesError'),close:$('suppliesClose'),back:$('suppliesAdd'),save:async()=>{
     const body={name:name.value,unit:unit.value,amount:plain(amount.value),used:plain(used.value),every_days:Number(every.value),remind_days:remind.value?Number(remind.value):null},saved=await send(editing?'/'+editing:'',editing?'PUT':'POST',editing?body:{...body,client_id:clientId});

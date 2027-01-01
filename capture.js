@@ -314,7 +314,7 @@
   /** A question that one sentence can answer. "What do I have tomorrow" is one too. */
   const answerable=(g,path)=>chosen!==null||g.danger||path&&!path.day&&path.view!=='money'?null:path?.day>=window.SaathiClock.date()?{about:'day',from:path.day}:window.SaathiAnswers?.asked(g.text,window.SaathiClock.input(new Date()),parse)||null;
   /** "Light bill bhari didhu" says that something is done. Words that fitted nothing here are saved as they are. */
-  const finished=g=>chosen!==null||g.danger||sorting!==null||unfound===g.text?null:window.SaathiDeeds?.did(g.text)||null;
+  const finished=g=>chosen!==null||g.danger||sorting!==null||unfound===g.text?null:window.SaathiDeeds?.didAll(input().value)||window.SaathiDeeds?.did(g.text)||null;
   const when=(day,clock)=>window.SaathiClock.say(day+'T'+(clock||'00:00')+'Z',{weekday:'long',day:'numeric',month:'long',...(clock?{hour:'numeric',minute:'2-digit'}:{})},'UTC');
   function detail(kind,g){
     if(!ready(kind,g))return t(kind==='spent'?'Add how much, for example 40.':kind==='bill'?'Add a date, for example 5 January.':'Add a time, for example tomorrow at 9 am.');
@@ -370,7 +370,7 @@
     box.hidden=false;$('captureSave').textContent=t(ask?'Ask':deed?'Mark it done':finding?'Find it':'Save');$('captureCare').hidden=!g.danger;
     each(list);if(list)return;
     $('captureKinds').replaceChildren(...kinds.map(item=>{const button=document.createElement('button');button.type='button';button.dataset.kind=item;button.textContent=t(NAMES[item]);button.setAttribute('aria-pressed',String(item===kind));button.onclick=()=>{chosen=item;show();$('captureKinds').querySelector('[aria-pressed=true]').focus()};return button}));
-    if(finding){$('captureTrees').hidden=$('captureTitle').closest('label').hidden=true;$('captureDetail').textContent=ask?t('Swasthi will answer from what you wrote.'):deed?t('Swasthi will find it and mark it.'):path?.day?when(path.day):path?t('Swasthi will open {page}.').replace('{page}',t({money:'Money',classes:'Classes',food:'Food',year:'The whole year'}[path.view])):t('Swasthi will look in everything you have kept.');$('captureSave').disabled=busy;return}
+    if(finding){$('captureTrees').hidden=$('captureTitle').closest('label').hidden=true;$('captureDetail').textContent=ask?t('Swasthi will answer from what you wrote.'):deed?t(Array.isArray(deed)?'Swasthi will find each of them and mark it.':'Swasthi will find it and mark it.'):path?.day?when(path.day):path?t('Swasthi will open {page}.').replace('{page}',t({money:'Money',classes:'Classes',food:'Food',year:'The whole year'}[path.view])):t('Swasthi will look in everything you have kept.');$('captureSave').disabled=busy;return}
     const title=$('captureTitle');trees(kind,g);title.closest('label').hidden=['note','page','reading','good','story','dream','sleep'].includes(kind);title.maxLength=['person','birthday','came','spent','debt','class','supply'].includes(kind)?80:120;if(renamed===null)title.value=kind==='birthday'?g.birthday.name:kind==='person'?g.name:g.title;
     $('captureDetail').textContent=detail(kind,g);$('captureSave').disabled=busy||!ready(kind,g)||kind==='dream'&&!(dreams&&meant(g));
   }
@@ -446,7 +446,14 @@
       const deed=finished(g);
       if(deed){
         if(busy)return;busy=true;show();const aloud=voiced;
-        try{const found=await window.SaathiDeeds.tell(deed,g.text,{api:options.api,notify:options.notify,changed:view=>options.saved(null,view),aloud});busy=false;if(found===true){voiced=false;clear()}else if(found)unfound=g.text;else{unfound=g.text;options.notify(t('Nothing by that name is here. You can save the words as they are.'),'info')}}
+        const tools={api:options.api,notify:options.notify,changed:view=>options.saved(null,view),aloud};
+        try{
+          if(Array.isArray(deed)){
+            const left=await window.SaathiDeeds.tellAll(deed,g.text,tools);busy=false;voiced=false;if(!left.length)return clear();
+            // What could not be placed stays in the box, as it was written.
+            chosen=renamed=null;input().value=left.join(', ');unfound=left.length>1?guess().text:null;options.notify(t('Some words did not fit anything here. They are still in the box.'),'info');return;
+          }
+          const found=await window.SaathiDeeds.tell(deed,g.text,tools);busy=false;if(found===true){voiced=false;clear()}else if(found)unfound=g.text;else{unfound=g.text;options.notify(t('Nothing by that name is here. You can save the words as they are.'),'info')}}
         catch(error){if(navigator.onLine===false)unfound=g.text;options.notify(t(error.message),'error')}finally{busy=false;show()}return;
       }
       if(chosen===null&&!g.danger&&asks(g.text)){window.SaathiHub.search(g.text);return}const list=parted();if(list)return all(list);if(busy||!g.text||!ready(kind,g)||kind==='dream'&&!(dreams&&meant(g)))return;

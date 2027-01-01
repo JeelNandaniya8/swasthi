@@ -62,7 +62,11 @@ def test_supply_counts_down_and_is_filled_again(db_app):
     assert c.post(path, json={'amount': '30', 'ends_on': low['ends_on']}).json['supply']['left'] == '32'
     assert c.post(path, json={'amount': '30', 'ends_on': low['ends_on']}).status_code == 409, 'A second press adds nothing'
     full = c.get('/api/supplies').json['supplies'][0]
-    assert (full['left'], full['filled'], full['days']) == ('32', '32', 16)
+    assert (full['left'], full['filled'], full['days'], full['bought']) == ('32', '32', 16, '30'), 'What is usually bought is not what stands on the shelf'
+    undone = c.put(f"/api/supplies/{first['id']}", json={**TABLETS, 'amount': '2', 'filled': '30', 'bought': '30'}).json['supply']
+    assert (undone['left'], undone['filled'], undone['bought']) == ('2', '30', '30'), 'A purchase can be taken back whole'
+    assert c.put(f"/api/supplies/{first['id']}", json={**TABLETS, 'amount': '2', 'filled': '0'}).status_code == 400
+    assert c.post(path, json={'amount': '30', 'ends_on': undone['ends_on']}).json['supply']['left'] == '32'
 
     back(module, first, 90)
     gone = c.get('/api/supplies').json['supplies'][0]
