@@ -85,6 +85,7 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 - **Classes.** Each class is a kite with a lamp in it. The dotted line is the attendance the college asks for, so you see how many you can still miss, or how many bring it back.
 - **Exams.** An exam is a town at the end of a night railway. Say the day and the topics, and Swasthi puts a stop on each day you have and leaves the last one free. A lamp comes on at every stop behind you. If some days went by, one press moves the rest ahead, without a word about it.
 - **Before and after.** Write what you want to ask the doctor, or what to carry to the exam, as it comes to you. The day before, Swasthi checks that nothing is missing. Afterwards it asks how it went.
+- **On your home screen.** The Android app is the same Swasthi with a door outside it: today's sky, the next thing in it, and one round button. Press it, say it, and your words are waiting in the box. The button is also in the panel you pull down from the top, and words picked in any other app can be given to Swasthi. The app asks for no messages, calls, contacts or location.
 - **Without the internet.** If you say yes once, the coming week stays readable on your phone: names and times, no amounts. Words you write while the line is down wait there until they find their place.
 - **Calendar.** A month of real moons. A day turns gold when something is waiting there, whether it is a task, a meeting, a bill, a birthday or an exam. One press puts the next six months into your phone’s own calendar, so it can remind you even when Swasthi is closed.
 - **Your week.** A look back without a score. Each finished thing is a star you can press, and one line about the week can go into your journal. **The whole year** is one long look: every finished thing leaves a line of light around a still star, and the picture can be kept without a single name in it.
@@ -145,6 +146,7 @@ There is no front-end framework and no build step, because the people it is for 
 | `dashboard.html`, `chat.html`, `sky.js`, `study-desk.css` | The signed-in places and the sky they share |
 | `migrations/` | Numbered database changes that run once, in order |
 | `statement.py` | Reads a bank or UPI statement in memory (PDF, CSV, .xlsx) and keeps nothing by itself |
+| `android/`, `phone.py` | The Android app in plain Java, under 1 MB, and the one short answer its home screen may read |
 | `functions/alertsclock/` | The small clock that sends alerts on time |
 | `tests/` | Over 1,100 server tests, and real-browser checks at five widths in three languages |
 
@@ -177,7 +179,7 @@ bash scripts/check_javascript.sh   # browser code
 
 Swasthi is young and free, and runs on free hosting. The first visit after a quiet spell can take about a minute to wake. Alerts are best effort, so use a separate alarm for anything you must not miss. Payments are switched off.
 
-Next comes an Android app. What changed so far is in [docs/HISTORY.md](docs/HISTORY.md).
+The Android app is new and has been tried on an emulator, not yet on many real phones. How to build it is in [android/README.md](android/README.md). What changed so far is in [docs/HISTORY.md](docs/HISTORY.md).
 
 Found something wrong, or something unkind? [Open an issue](https://github.com/JeelNandaniya8/swasthi/issues/new/choose). For a security problem, read [SECURITY.md](SECURITY.md) first. To help build it, start with [CONTRIBUTING.md](CONTRIBUTING.md).
 

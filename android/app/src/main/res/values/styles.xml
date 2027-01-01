@@ -1,0 +1,25 @@
+<resources>
+    <color name="night">#050f18</color>
+    <style name="Night" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/night</item>
+        <item name="android:statusBarColor">@color/night</item>
+        <item name="android:navigationBarColor">@color/night</item>
+    </style>
+    <style name="Clear" parent="@android:style/Theme.Translucent.NoTitleBar" />
+    <style name="Small">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">#e6f0f5</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:shadowColor">#99050f18</item>
+        <item name="android:shadowRadius">6</item>
+    </style>
+    <style name="Big" parent="Small">
+        <item name="android:textColor">#ffffff</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:maxLines">2</item>
+    </style>
+</resources>

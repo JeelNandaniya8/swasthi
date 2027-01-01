@@ -1,0 +1,21 @@
+<resources>
+    <string name="speak">बोलें</string>
+    <string name="write">लिखें</string>
+    <string name="give">Swasthi को दें</string>
+    <string name="say_it">बोलिए, Swasthi याद रखेगा।</string>
+    <string name="widget_name">आपका दिन</string>
+    <string name="widget_about">दिन का अगला काम, और बोलने का एक बटन।</string>
+    <string name="quiet">आज और कुछ बाकी नहीं।</string>
+    <string name="morning">सुप्रभात</string>
+    <string name="afternoon">शुभ दोपहर</string>
+    <string name="evening">शुभ संध्या</string>
+    <string name="night">शांत रात</string>
+    <string name="today">आज</string>
+    <string name="tomorrow">कल</string>
+    <string name="in_two_days">दो दिन में</string>
+    <string name="late">अभी बाकी</string>
+    <string name="birthday">आज जन्मदिन</string>
+    <string name="call">आज एक फ़ोन?</string>
+    <string name="shown">आपका दिन होम स्क्रीन पर आएगा।</string>
+    <string name="taken">होम स्क्रीन आपका दिन भूल गई है।</string>
+</resources>

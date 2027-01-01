@@ -430,6 +430,8 @@
   // Words shared from another app. They are taken out of the address before anything else can read it.
   try{if(location.hash==='#share-file'){sessionStorage.setItem('swasthi-file','1');history.replaceState(null,'',location.pathname+location.search)}}catch(_){}
   try{const shared=/^#share(?:=(.+)|-again)$/.exec(location.hash);if(shared){sessionStorage.setItem('swasthi-shared',shared[1]?decodeURIComponent(shared[1]):'');history.replaceState(null,'',location.pathname+location.search)}}catch(_){}
+  // The Write button on the phone's home screen.
+  try{if(location.hash==='#write'){sessionStorage.setItem('swasthi-write','1');history.replaceState(null,'',location.pathname+location.search)}}catch(_){}
   const $=id=>document.getElementById(id),t=value=>window.SaathiI18n?.t(value)||value;
   const LINE='¶';
   const NAMES={fact:'For the doctor',ache:'What hurts',class:'Classes',task:'Task',habit:'Habits',reminder:'Reminder',meeting:'Meeting',spent:'Spent',reading:'Health',thing:'Home',birthday:'Birthday',came:'Money came in',page:'Journal',bill:'Bill',debt:'Lent and borrowed',person:'Your people',note:'Note',good:'Good moments',story:'Story',dream:'Dreams',sleep:'Sleep',supply:'What runs out'},VIEWS={fact:'body',ache:'body',supply:'supplies',class:'classes',birthday:'people',came:'money',page:'journal',sleep:'sleep',dream:'dreams',story:'stories',debt:'debts',task:'tasks',habit:'habits',reminder:'reminders',meeting:'meetings',spent:'money',reading:'body',thing:'home',bill:'bills',person:'people',good:'moments'};
@@ -689,6 +691,7 @@
   function receive(){
     if(/Android/.test(navigator.userAgent)&&matchMedia('(display-mode: standalone)').matches)$('captureHelp').textContent='Write it the way you would say it, or share a message here from another app.';
     void brought();
+    try{if(sessionStorage.getItem('swasthi-write')){sessionStorage.removeItem('swasthi-write');input().focus();input().scrollIntoView({block:'center'})}}catch(_){}
     let words=null;try{words=sessionStorage.getItem('swasthi-shared');sessionStorage.removeItem('swasthi-shared')}catch(_){}
     if(words===null)return;
     if(!words)return options.notify(t('Swasthi was still getting ready. Please share it once more.'),'info');

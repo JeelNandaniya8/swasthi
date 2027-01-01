@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name" translatable="false">Swasthi</string>
+    <string name="asset_statements" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://saathi-md5w.onrender.com\"}}]</string>
+    <string name="share_target" translatable="false">{\"action\":\"https://saathi-md5w.onrender.com/share\",\"method\":\"POST\",\"enctype\":\"multipart/form-data\",\"params\":{\"title\":\"title\",\"text\":\"text\",\"files\":[{\"name\":\"file\",\"accept\":[\"application/pdf\",\"text/csv\",\"text/comma-separated-values\",\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\"]}]}}</string>
+</resources>

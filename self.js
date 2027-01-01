@@ -25,6 +25,7 @@
   }
   function open(key){chosen=chosen===key?null:key;render();focus($('selfTitle'),$('selfSky'))}
   async function lock(){
+    window.SwasthiPhone?.paint();
     const can=await window.SaathiLock.possible(),on=window.SaathiLock.on(),button=$('lockToggle');button.disabled=!can&&!on;button.textContent=t(on?'Take the lock off':can?'Lock it':'Not available');
   }
   $('lockToggle').onclick=async()=>{

@@ -70,6 +70,7 @@ import home_keys
 import sleep
 import meetings
 import money
+import phone
 import statement
 import month
 import week
@@ -494,7 +495,7 @@ def generate_otp():
 # --------------------------------------------------------------------
 # These answer with plain SELECTs. Without BEGIN and ROLLBACK each one saves two trips to a far database.
 READ_ONLY_PATHS = frozenset("/api/" + name for name in (
-    "answer workspace/today workspace/search workspace/preferences tasks bills money body calendar calendar.ics ahead week week/year home keys sleep supplies classes food debts dreams moments moments/any stories meetings people family "
+    "phone/day answer workspace/today workspace/search workspace/preferences tasks bills money body calendar calendar.ics ahead week week/year home keys sleep supplies classes food debts dreams moments moments/any stories meetings people family "
     "reminders habits journal check-ins memories revision mock-tests/history mindmaps/history conversations quick-notes me "
     "exam-plans chat-context push/config personal-context").split())
 
@@ -1150,6 +1151,7 @@ def public_styles():
 @app.get("/recovery.js")
 @app.get("/bills.js")
 @app.get("/money.js")
+@app.get("/phone.js")
 @app.get("/statement.js")
 @app.get("/body.js")
 @app.get("/month.js")
@@ -3876,14 +3878,8 @@ def next_reminder_occurrence(next_run, recurrence, now):
     return next_run, True
 
 
-def require_user_id():
-    if hasattr(g, "authenticated_user_id"):
-        return g.authenticated_user_id
-    user_id = session.get("user_id")
-    session_version = session.get("session_version")
-    if not user_id or not session_version:
-        g.authenticated_user_id = None
-        return None
+def user_at(user_id, session_version):
+    """The account behind a login that is still good, or None."""
     conn = get_db()
     cur = conn.cursor()
     try:
@@ -3900,7 +3896,19 @@ def require_user_id():
                 conn.autocommit = False
             finally:
                 conn.close()
-    if not user or user["session_version"] != session_version:
+    return user if user and user["session_version"] == session_version else None
+
+
+def require_user_id():
+    if hasattr(g, "authenticated_user_id"):
+        return g.authenticated_user_id
+    user_id = session.get("user_id")
+    session_version = session.get("session_version")
+    if not user_id or not session_version:
+        g.authenticated_user_id = None
+        return None
+    user = user_at(user_id, session_version)
+    if not user:
         session.clear()
         g.authenticated_user_id = None
         return None
@@ -5953,6 +5961,7 @@ people.register(app, globals())
 meetings.register(app, globals())
 money.register(app, globals())
 statement.register(app, globals())
+phone.register(app, globals())
 month.register(app, globals())
 week.register(app, globals())
 household.register(app, globals())

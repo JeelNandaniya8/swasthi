@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Opens every door of the app on an empty phone with no internet, and looks that nothing falls over.
+set -euo pipefail
+app=io.github.jeelnandaniya8.swasthi
+out=${1:-seen}
+mkdir -p "$out"
+adb wait-for-device
+timeout 300 adb shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+adb shell 'svc wifi disable; svc data disable; settings put global window_animation_scale 0'
+adb install -r app/build/outputs/apk/release/app-release.apk
+adb logcat -c
+look() { sleep 6; adb exec-out screencap -p > "$out/$1.png"; adb shell dumpsys activity activities | grep -m1 -i 'ResumedActivity' || true; }
+adb shell "am start -W -a android.intent.action.VIEW -d swasthi://day -p $app --es key WzEsMV0.abcdefghijkl_mnop-qrstuv"; look home-screen
+# Android asks where to put the day. Say yes, the way a finger would.
+adb shell uiautomator dump /sdcard/seen.xml >/dev/null
+add=$(adb shell cat /sdcard/seen.xml | tr '>' '\n' | grep -iE 'text="(add|add automatically|add to home screen)"' | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | head -1 | tr -c '0-9' ' ')
+if [ -n "$add" ]; then read -r a b c d <<< "$add"; adb shell input tap $(((a + c) / 2)) $(((b + d) / 2)); sleep 3; fi
+adb shell input keyevent HOME; look placed
+adb shell dumpsys jobscheduler | grep -q "$app/.DayJob" || { echo 'The day was never asked for'; exit 1; }
+adb shell "dumpsys appwidget" | grep -A3 "$app" | head -8 || true
+adb shell "am start -W -a android.intent.action.PROCESS_TEXT -t text/plain -n $app/.GiveActivity --es android.intent.extra.PROCESS_TEXT milk"; look words
+adb shell "am start -W -a android.intent.action.ASSIST -n $app/.SpeakActivity"; look speak
+adb shell input keyevent HOME
+adb shell "am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $app/.OpenActivity"; look open
+adb shell "am start -W -a android.intent.action.VIEW -d swasthi://away -p $app"; sleep 2
+adb logcat -d -b crash > "$out/crash.txt"
+if grep -q "$app" "$out/crash.txt"; then cat "$out/crash.txt"; exit 1; fi
+echo 'PASS: every door of the app opens on an empty phone'

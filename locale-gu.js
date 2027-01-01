@@ -2386,5 +2386,9 @@ window.SaathiI18n.register({
   "Happy birthday, {name}! When shall we meet?": "{name}, જન્મદિવસની શુભેચ્છા! આપણે ક્યારે મળીશું?",
   "{name}, I was thinking of you. How are you?": "{name}, તમારી યાદ આવી. કેમ છો?",
   "{name}, we have not talked for many days. Is everything all right?": "{name}, ઘણા દિવસથી વાત નથી થઈ. બધું બરાબર છે ને?",
-  "{name}, shall we talk this evening? I want to hear your voice.": "{name}, આજે સાંજે વાત કરીએ? તમારો અવાજ સાંભળવો છે."
+  "{name}, shall we talk this evening? I want to hear your voice.": "{name}, આજે સાંજે વાત કરીએ? તમારો અવાજ સાંભળવો છે.",
+  "Your day on the home screen": "હોમ સ્ક્રીન પર તમારો દિવસ",
+  "The next thing, a bill that is near, someone to call. Never amounts or medicines. Anyone who picks up this phone can read it.": "હવે પછીનું કામ, નજીક આવેલું બિલ, કોને ફોન કરવો. રકમ કે દવા ક્યારેય નહીં. આ ફોન હાથમાં લેનાર કોઈ પણ એ વાંચી શકે.",
+  "Show it there": "ત્યાં બતાવો",
+  "Take it away": "ત્યાંથી હટાવો"
 });
