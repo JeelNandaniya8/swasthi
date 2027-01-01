@@ -7,8 +7,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/saathi-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png">
 <title>Your workspace · Swasthi</title>
-<script src="/theme.js?v=20270101r"></script>
-<script src="/lock.js?v=20270101r"></script>
+<script src="/theme.js?v=20270101s"></script>
+<script src="/lock.js?v=20270101s"></script>
 <style>
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 :root{color-scheme:light;--canvas:#f7f6f1;--paper:#fffefa;--side:#efeee8;--ink:#1e211d;--muted:#6f756d;--soft:#8b9089;--line:rgba(35,40,33,.1);--strong:rgba(35,40,33,.17);--gold:#9d7624;--gold-soft:#eee3c8;--sage:#567364;--sage-soft:#e4ece7;--danger:#a3473f;--danger-soft:#f7e9e6;--shadow:0 22px 60px rgba(31,35,28,.09);--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
@@ -130,7 +130,7 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
 <link rel="stylesheet" href="/workspace.css?v=20261031a">
 <link rel="stylesheet" href="/daily-workspace.css?v=20260927c">
 <link rel="stylesheet" href="/workspace-hub.css?v=20261021a">
-<link rel="stylesheet" href="/study-desk.css?v=20270101r">
+<link rel="stylesheet" href="/study-desk.css?v=20270101s">
 </head>
 <body class="workspace-polish study-desk">
 <a class="skip-link" href="#overview" id="skipWorkspace">Skip to workspace</a>
@@ -362,12 +362,12 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
 <section class="view" id="checkins"><div class="sky-page" id="checkinSky" data-scene="mood" data-mood="3">
   <div class="sky-words"><h1 id="checkinHead" tabindex="-1">Where is your sun right now?</h1><p>There is no right height. Every day has its own light.</p></div>
   <form id="checkinForm"><div class="mood-options" id="moodOptions" role="group" aria-label="How is the day feeling?"><button class="mood-option" type="button" aria-pressed="false" data-mood="1"><span></span>Very low</button><button class="mood-option" type="button" aria-pressed="false" data-mood="2"><span></span>Low</button><button class="mood-option active" type="button" aria-pressed="true" data-mood="3"><span></span>Okay</button><button class="mood-option" type="button" aria-pressed="false" data-mood="4"><span></span>Good</button><button class="mood-option" type="button" aria-pressed="false" data-mood="5"><span></span>Great</button></div>
-  <label class="energy-line"><span>Energy level</span><input id="energyInput" type="range" min="1" max="5" value="3"><output id="energyValue">3</output></label>
+  <label class="energy-line"><span>Energy level</span><input id="energyInput" type="range" min="1" max="5" value="3"><output id="energyValue">Some</output></label>
   <textarea id="checkinNote" maxlength="700" rows="2" aria-label="Reflection, optional" placeholder="What shaped today?"></textarea>
   <div class="sky-acts"><button class="sky-primary" type="submit">Save check-in</button><button class="sky-link" type="button" data-schedule-checkin data-i18n="scheduleCheckin">Schedule a check-in</button></div></form>
 </div>
-<div class="checkin-past"><p class="care-line"><span data-ui-text>If things feel too heavy, talk to a person now. Tele-MANAS is free, day and night.</span> <a href="tel:14416" data-ui-text>Call 14416</a></p>
-  <h2 id="trendTitle">Your last days</h2><div class="trend" id="checkinTrend" aria-hidden="true"></div><div id="checkinList"></div>
+<div class="sky-below checkin-past"><p class="care-line"><span data-ui-text>If things feel too heavy, talk to a person now. Tele-MANAS is free, day and night.</span> <a href="tel:14416" data-ui-text>Call 14416</a></p>
+  <h2 id="trendTitle">Your last days</h2><ul class="mood-days" id="checkinTrend" aria-labelledby="trendTitle"></ul><div class="mood-read" id="checkinList" role="status"></div>
   <details class="checkin-share"><summary data-i18n="checkinSummary">Download check-in summary</summary><p data-i18n="checkinSummaryNote">Self-reported mood and energy ratings (1–5), not clinical measurements. Share only if you choose.</p><label><input id="checkinIncludeNotes" type="checkbox"> <span data-i18n="checkinIncludeNotes">Include my private notes</span></label><button type="button" class="secondary" id="downloadCheckinSummary" data-i18n="checkinSummary">Download check-in summary</button></details></div></section>
 
 <section class="view" id="memory"><div class="sky-page" id="knownSky" data-scene="known">
@@ -545,19 +545,19 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
   <button type="button" data-open="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18"/></svg><span data-i18n="planner">Planner</span></button>
 </nav>
 
-<script src="/i18n.js?v=20270101r"></script>
-<script src="/lazy-tools.js?v=20270101r"></script>
-<script src="/workspace-hub.js?v=20270101r"></script>
-<script src="/away.js?v=20270101r"></script>
-<script src="/capture.js?v=20270101r"></script>
-<script src="/sky.js?v=20270101r"></script>
-<script src="/plans.js?v=20270101r"></script>
-<script src="/recovery.js?v=20270101r"></script>
+<script src="/i18n.js?v=20270101s"></script>
+<script src="/lazy-tools.js?v=20270101s"></script>
+<script src="/workspace-hub.js?v=20270101s"></script>
+<script src="/away.js?v=20270101s"></script>
+<script src="/capture.js?v=20270101s"></script>
+<script src="/sky.js?v=20270101s"></script>
+<script src="/plans.js?v=20270101s"></script>
+<script src="/recovery.js?v=20270101s"></script>
 <script src="/account-clock.js?v=20261014a"></script>
 <script src="/vendor/katex-0.19.0.min.js" defer></script>
 <script src="/message-format.js?v=20261018math"></script>
 <script src="/study-jobs.js?v=20261020a"></script>
-<script src="/workspace.js?v=20270101r"></script>
+<script src="/workspace.js?v=20270101s"></script>
 <script src="/daily-workspace.js?v=20261021a"></script>
 <script src="/personal-context.js?v=20261008c"></script>
 <script src="/classroom.js?v=20261021files"></script>
@@ -609,7 +609,7 @@ async function openLinkedRecord(kind,items=[]){
  let record=items.find(item=>item.id===id);if(!record&&['task','reminder'].includes(kind)){try{const data=await api('/api/'+(kind==='task'?'tasks':'reminders')+'/'+id);if(data[kind]?.id===id)record=data[kind]}catch(error){state.linkedResourceHandled.delete(kind);toast(error.message,'error');return}}if(!record&&['habit','journal','checkin'].includes(kind)){try{const config={habit:['/api/habits','habits'],journal:['/api/journal','entries'],checkin:['/api/check-ins','check_ins']}[kind],data=await api(config[0]+'?id='+id);record=data[config[1]]?.find(item=>item.id===id)}catch(error){state.linkedResourceHandled.delete(kind);toast(error.message,'error');return}}if(!record){toast('This saved item is no longer available.','error');return}
  if(kind==='habit'){editHabit(record);return}
  if(kind==='journal'){editJournal(record);return}
- if(kind==='checkin'){let row=document.querySelector('[data-record-kind="checkin"][data-record-id="'+id+'"]');if(!row){row=checkinItem(record);$('checkinList').prepend(row)}row.tabIndex=-1;row.style.outline='2px solid var(--gold)';requestAnimationFrame(()=>{row.scrollIntoView({block:'center'});row.focus({preventScroll:true})});return}
+ if(kind==='checkin'){showCheckin(record);return}
  if(kind==='memory'){SaathiKnown.open(record.id);return}
  if(kind==='reminder'){editReminder(record);return}
  state.tasks=[record,...(state.tasks||[]).filter(item=>item.id!==id)];state.taskFilter=record.completed?'done':'open';renderTasks();
@@ -760,7 +760,7 @@ $('reminderForm').addEventListener('submit',async event=>{
   }catch(error){toast(error.message)}finally{state.reminderSaving=false;button.disabled=false;form.removeAttribute('aria-busy')}
 });$('reminderCancel').onclick=cancelReminderEdit;$('notificationButton').onclick=requestNotifications;
 let journalTimer;$('journalSearch').addEventListener('input',event=>{clearTimeout(journalTimer);journalTimer=setTimeout(()=>refreshJournal(event.target.value).catch(error=>toast(error.message)),350)});
-$('moodOptions').addEventListener('click',event=>{const button=event.target.closest('[data-mood]');if(!button)return;state.mood=Number(button.dataset.mood);$('checkinSky').dataset.mood=state.mood;document.querySelectorAll('[data-mood]').forEach(item=>{item.classList.toggle('active',item===button);item.setAttribute('aria-pressed',String(item===button))})});$('energyInput').oninput=event=>$('energyValue').textContent=event.target.value;$('checkinForm').addEventListener('submit',async event=>{event.preventDefault();const button=event.submitter;button.disabled=true;try{const data=await api('/api/check-ins',{method:'POST',body:JSON.stringify({mood:state.mood,energy:Number($('energyInput').value),note:$('checkinNote').value})});state.checkins.unshift(data.check_in);$('checkinNote').value='';renderCheckins();toast('Check-in saved.')}catch(error){toast(error.message)}finally{button.disabled=false}});
+$('moodOptions').addEventListener('click',event=>{const button=event.target.closest('[data-mood]');if(!button)return;state.mood=Number(button.dataset.mood);$('checkinSky').dataset.mood=state.mood;document.querySelectorAll('[data-mood]').forEach(item=>{item.classList.toggle('active',item===button);item.setAttribute('aria-pressed',String(item===button))})});$('energyInput').oninput=()=>window.SaathiPlans?.energy();$('checkinForm').addEventListener('submit',async event=>{event.preventDefault();const button=event.submitter;button.disabled=true;try{const data=await api('/api/check-ins',{method:'POST',body:JSON.stringify({mood:state.mood,energy:Number($('energyInput').value),note:$('checkinNote').value})});state.checkins.unshift(data.check_in);$('checkinNote').value='';renderCheckins();toast('Check-in saved.')}catch(error){toast(error.message)}finally{button.disabled=false}});
 $('profileForm').addEventListener('submit',async event=>{event.preventDefault();const button=event.submitter;button.disabled=true;try{const data=await api('/api/profile',{method:'PATCH',body:JSON.stringify({name:$('profileName').value,username:$('profileUsername').value})});setUser(data.user);toast('Profile updated.')}catch(error){toast(error.message)}finally{button.disabled=false}});$('passwordForm').addEventListener('submit',async event=>{event.preventDefault();const button=event.submitter;button.disabled=true;try{await api('/api/change-password',{method:'POST',body:JSON.stringify({current_password:$('currentPassword').value,new_password:$('newPassword').value})});event.target.reset();toast('Password changed.')}catch(error){toast(error.message)}finally{button.disabled=false}});$('languageSelect').addEventListener('change',async event=>{const previous=state.user?.language||'en';event.target.disabled=true;try{const data=await api('/api/preferences',{method:'PATCH',body:JSON.stringify({language:event.target.value})});setUser(data.user);updateGreeting();toast('Language preference saved.')}catch(error){event.target.value=previous;toast(error.message)}finally{event.target.disabled=false}});document.querySelectorAll('[data-plan]').forEach(button=>button.addEventListener('click',async()=>{try{const data=await api('/api/upgrade',{method:'POST',body:JSON.stringify({plan:button.dataset.plan})});setUser(data.user);toast(data.message)}catch(error){toast(error.message)}}));
 $('logoutButton').onclick=async()=>{try{if(!await SaathiWorkspace.prepareLogout())return;await api('/api/logout',{method:'POST',body:'{}'});window.SaathiRecovery?.forgetAccount();location.href='/'}catch(error){toast(error.message,'error')}};$('logoutAllButton').onclick=async()=>{const confirmed=await confirmAction({title:'Log out every device?',message:'Every Swasthi session for this account, including this browser, will end immediately.',confirmLabel:'Log out everywhere',tone:'warning'});if(!confirmed)return;const button=$('logoutAllButton');button.disabled=true;try{if(!await SaathiWorkspace.prepareLogout()){button.disabled=false;return}await api('/api/logout-all',{method:'POST',body:'{}'});window.SaathiRecovery?.forgetAccount();location.href='/account?next=/dashboard'}catch(error){button.disabled=false;toast(error.message,'error')}};$('deleteAccountButton').onclick=()=>{$('deletePassword').value='';$('deleteDialog').showModal()};$('cancelDelete').onclick=()=>$('deleteDialog').close();$('confirmDelete').onclick=async()=>{const button=$('confirmDelete');button.disabled=true;try{await api('/api/account',{method:'DELETE',body:JSON.stringify({password:$('deletePassword').value})});window.SaathiRecovery?.forgetAccount();location.href='/'}catch(error){toast(error.message,'error')}finally{button.disabled=false}};$('installButton').onclick=installApp;$('accountInstallButton').onclick=installApp;window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();state.deferredInstall=event;$('installButton').hidden=false;$('accountInstallButton').disabled=false;$('accountInstallButton').textContent='Install'});
 const workspaceSections=[

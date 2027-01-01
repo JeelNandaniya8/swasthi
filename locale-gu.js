@@ -1875,5 +1875,11 @@ window.SaathiI18n.register({
   "Write a new page": "નવું પાનું લખો",
   "Pages you wrote": "તમે લખેલાં પાનાં",
   "The whole walk": "આખી સફર",
-  "Write something first. One page can hold up to 20,000 characters.": "પહેલાં કંઈક લખો. એક પાનામાં 20,000 અક્ષર સમાય છે."
+  "Write something first. One page can hold up to 20,000 characters.": "પહેલાં કંઈક લખો. એક પાનામાં 20,000 અક્ષર સમાય છે.",
+  "Almost none": "લગભગ નહીં",
+  "A little": "થોડી",
+  "Some": "ઠીકઠીક",
+  "A good amount": "સારી એવી",
+  "Plenty": "ભરપૂર",
+  "Energy": "ઊર્જા"
 });

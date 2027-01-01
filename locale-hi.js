@@ -1875,5 +1875,11 @@ window.SaathiI18n.register({
   "Write a new page": "नया पन्ना लिखें",
   "Pages you wrote": "आपके लिखे पन्ने",
   "The whole walk": "पूरा सफ़र",
-  "Write something first. One page can hold up to 20,000 characters.": "पहले कुछ लिखें। एक पन्ने में 20,000 अक्षर आ सकते हैं।"
+  "Write something first. One page can hold up to 20,000 characters.": "पहले कुछ लिखें। एक पन्ने में 20,000 अक्षर आ सकते हैं।",
+  "Almost none": "लगभग नहीं",
+  "A little": "थोड़ी",
+  "Some": "ठीक-ठाक",
+  "A good amount": "अच्छी-ख़ासी",
+  "Plenty": "भरपूर",
+  "Energy": "ऊर्जा"
 },'hi');
