@@ -109,7 +109,7 @@
         else if(h>=1&&h<=12){
           if(part==='morning')h%=12;else if(part==='noon')h=h>=10?h:h+12;else if(part==='evening')h=h%12+12;
           else if(part==='night')h=h>=6&&h<12?h+12:h===12?0:h;
-          else h=h<=7?h+12:h;
+          else h=h<=7||h<12&&/(?<![\p{L}\p{M}])(?:dinner|supper|party|movie|garba|ડિનર|પાર્ટી|ગરબા|डिनर|पार्टी|गरबा)(?![\p{L}\p{M}])/iu.test(original)?h+12:h; // Dinner at 8 is never in the morning.
           if(part==='night'&&h<5&&day)day=plus(day,1);
         }
         clock=pad(h)+':'+pad(m);
@@ -225,6 +225,12 @@
     };
     window.addEventListener('pagehide',()=>ear?.abort());
   }
+  /** A message shared from another app is also held to the light, on this device, before anyone answers it. */
+  async function doubt(words){
+    try{await window.SaathiTools.load('real')}catch(_){return}
+    const real=window.SaathiReal;if(!real?.show||real.level(real.look(words))!=='stop')return;
+    $('captureDoubt').hidden=false;$('captureLook').onclick=()=>{$('captureDoubt').hidden=true;real.show(words);window.openView('real')};input().addEventListener('input',()=>{$('captureDoubt').hidden=true},{once:true});
+  }
   /** Puts shared words in the box. Nothing is saved until the person presses Save. */
   function receive(){
     if(/Android/.test(navigator.userAgent)&&matchMedia('(display-mode: standalone)').matches)$('captureHelp').textContent='Write it the way you would say it, or share a message here from another app.';
@@ -233,6 +239,7 @@
     if(!words)return options.notify(t('Swasthi was still getting ready. Please share it once more.'),'info');
     const line=words.replace(/\s+/g,' ').trim(),limit=input().maxLength;
     input().value=line.slice(0,limit);chosen=null;renamed=null;show();input().focus();input().setSelectionRange(0,0);input().scrollIntoView({block:'center'});
+    doubt(words);
     if(line.length>limit)options.notify(t('That was long, so only the first part is here.'),'info');
   }
   window.SaathiCapture={connect,show,hear};

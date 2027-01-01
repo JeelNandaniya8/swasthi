@@ -15,6 +15,7 @@ check('Talk to Riya every 10 days',{kind:'person',name:'Riya',every_days:10});
 check('Remind me to call Ba tomorrow at 7 pm',{kind:'reminder',title:'call Ba',day:'2027-01-06',clock:'19:00'});
 check('kale savare 8 vagye dudh levanu yaad karavje',{kind:'reminder',title:'dudh levanu',day:'2027-01-06',clock:'08:00'});
 check('Remind me in 30 minutes to turn off the gas',{kind:'reminder',title:'turn off the gas',day:'2027-01-05',clock:'10:30'});
+check('dinner at our place at 8',{clock:'20:00'});check('પાર્ટી 9 વાગ્યે',{clock:'21:00'});check('breakfast at 8',{clock:'08:00'});
 check('water the plants at 8 am',{kind:'reminder',day:'2027-01-06',clock:'08:00'});
 check('Submit lab file by Friday',{kind:'task',title:'Submit lab file',day:'2027-01-08',clock:null});
 check('Buy 2 notebooks',{kind:'task',title:'Buy 2 notebooks',day:null,amount:null});

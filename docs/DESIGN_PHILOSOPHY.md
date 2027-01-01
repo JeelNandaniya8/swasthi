@@ -55,6 +55,7 @@ Your people, Calendar, Your week, Memory, Study, Mock tests, Mind maps, Family, 
 - **The first words**: one sentence with three blanks, in the language the person picks, and one press to skip it.
 - **Today**: say it in one box, do one thing, then see the whole life as lights. A light is warm when something waits.
 - **Urgent help**: a lighthouse. The brightest thing on the page is the call itself, and it is a plain link, so it works before anything has loaded.
+- **Is it real?**: a sheet of paper held up to the moon. What was hidden in a message shows through as marked words, each with one plain reason. It is read on the phone by rules that are written in `real.js`, never by AI, and it never says that a message is safe. Every answer ends with a person: someone you trust, a number you already had, or 1930.
 - **What Swasthi noticed**: one sentence on Today, never more than one a day, with "Not now" beside it. It may say that days were heavy, never what someone has or should feel.
 - **Focus**: a dark room and one candle. It burns lower as the time passes, a pause puts it out, and there are no running digits to watch.
 - **Public pages, errors and search**: the same sky above, open ground below for reading. Privacy starts with the short version in all three languages, and a lost address says first that nothing was lost.
