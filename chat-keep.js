@@ -7,18 +7,19 @@
   let ready=null,offer=null,turn=0,input,box,options;
   const el=(tag,text,name)=>{const node=document.createElement(tag);if(text)node.textContent=text;if(name)node.className=name;return node};
   const press=(label,run)=>{const button=el('button',label,'sky-link');button.type='button';button.onclick=run;return button};
-  const load=()=>ready??=['/festivals.js?v=cc250d2bfb','/capture.js?v=cc250d2bfb','/answers.js?v=cc250d2bfb','/deeds.js?v=cc250d2bfb'].reduce((before,src)=>before.then(()=>new Promise((done,failed)=>{const script=el('script');script.src=src;script.onload=done;script.onerror=()=>{script.remove();failed(Error('offline'))};document.head.append(script)})),Promise.resolve()).then(()=>window.SaathiCapture.connect({api:options.api,notify:options.notify,saved:()=>{}})).catch(()=>{ready=null});
+  const load=()=>ready??=['/festivals.js?v=65e3def7e8','/capture.js?v=65e3def7e8','/answers.js?v=65e3def7e8','/deeds.js?v=65e3def7e8'].reduce((before,src)=>before.then(()=>new Promise((done,failed)=>{const script=el('script');script.src=src;script.onload=done;script.onerror=()=>{script.remove();failed(Error('offline'))};document.head.append(script)})),Promise.resolve()).then(()=>window.SaathiCapture.connect({api:options.api,notify:options.notify,saved:()=>{}})).catch(()=>{ready=null});
   function hide(){offer=null;box.hidden=true;box.replaceChildren()}
   async function look(){
     const mine=++turn,words=input.value.trim();if(!words||words.length>200||/\n/.test(words))return hide();
     await load();if(mine!==turn||!window.SaathiCapture?.offer)return;
     const found=window.SaathiCapture.offer(words);if(!found?.ask&&QUIET.test(words))return hide();
     // "Light bill bhari didhu" marks the bill. With a price in it, what was bought is money gone.
-    let deed=found?.ask?null:window.SaathiDeeds?.didAll(words)||window.SaathiDeeds?.did(words)||null;if(found?.items&&['more','ate'].includes(deed?.kind))deed=null;
+    let deed=found?.ask||found?.go?null:window.SaathiDeeds?.didAll(words)||window.SaathiDeeds?.did(words)||null;if(found?.items&&['more','ate'].includes(deed?.kind))deed=null;
     if(!found&&!deed)return hide();
     window.SaathiAnswers?.hush();offer=found||{};
     const line=el('p',null,'chat-keep-line');
     if(found?.ask)line.append(press(t('Answer from what I wrote'),()=>answer(words)));
+    else if(found?.go)line.append(press(found.go.set?t('Change it'):t('Open {page}').replace('{page}',t(found.go.name)),()=>{const way=found.go;options.clear();turn++;hide();window.SwasthiPlaces.go(way,options).catch(error=>options.notify(t(error.message),'error'))}));
     else if(deed)line.append(press(t('Mark it done'),()=>done(deed,words,found)));
     else kept(line,found);
     box.replaceChildren(line);box.hidden=false;

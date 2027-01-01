@@ -283,7 +283,7 @@
   }
   // Words built from counts and dates need another pass once a language file arrives.
   let latestToday=null;
-  function relabel(){if(latestToday)renderToday(latestToday);window.SaathiBills?.render();window.SaathiMoney?.render();window.SaathiBody?.render();window.SaathiSleep?.render();window.SaathiCare?.render();window.SaathiHome?.render();window.SaathiFamily?.render();window.SaathiMonth?.render();window.SaathiWeek?.render();window.SaathiKnown?.render();window.SaathiSelf?.render();window.SaathiStudy?.render();window.SaathiExams?.render();window.SaathiResults?.render();window.SaathiTrips?.render();window.SaathiApplications?.render();window.SaathiGifts?.render();window.SaathiBring?.render();window.SaathiSomeday?.render();window.SaathiFood?.render();window.SaathiSupplies?.render();window.SaathiComers?.render();window.SaathiTests?.render();window.SaathiMaps?.render();window.SaathiPeople?.render();window.SaathiUrgent?.render();window.SaathiReal?.render?.();window.SaathiClasses?.render();window.SaathiDebts?.render();window.SaathiDreams?.render();window.SaathiMoments?.render();window.SaathiStories?.render();window.SaathiKeys?.render();window.SaathiJournal?.render();window.SaathiMeetings?.render();window.SaathiCapture?.show();window.SaathiPlans?.relabel();window.SaathiWorkspace?.relabel?.()}
+  function relabel(){window.SwasthiPlaces?.draw();if(latestToday)renderToday(latestToday);window.SaathiBills?.render();window.SaathiMoney?.render();window.SaathiBody?.render();window.SaathiSleep?.render();window.SaathiCare?.render();window.SaathiHome?.render();window.SaathiFamily?.render();window.SaathiMonth?.render();window.SaathiWeek?.render();window.SaathiKnown?.render();window.SaathiSelf?.render();window.SaathiStudy?.render();window.SaathiExams?.render();window.SaathiResults?.render();window.SaathiTrips?.render();window.SaathiApplications?.render();window.SaathiGifts?.render();window.SaathiBring?.render();window.SaathiSomeday?.render();window.SaathiFood?.render();window.SaathiSupplies?.render();window.SaathiComers?.render();window.SaathiTests?.render();window.SaathiMaps?.render();window.SaathiPeople?.render();window.SaathiUrgent?.render();window.SaathiReal?.render?.();window.SaathiClasses?.render();window.SaathiDebts?.render();window.SaathiDreams?.render();window.SaathiMoments?.render();window.SaathiStories?.render();window.SaathiKeys?.render();window.SaathiJournal?.render();window.SaathiMeetings?.render();window.SaathiCapture?.show();window.SaathiPlans?.relabel();window.SaathiWorkspace?.relabel?.()}
   // Simple view: the people to call, as buttons a thumb cannot miss. After a call it asks once whether they talked.
   let calling=null;
   /** In the large letters: one button for the night, one for the morning, and nothing about sleep in between. */
@@ -393,6 +393,7 @@
     if(resume){resume.hidden=!recent;if(recent){const title=node('b',recent.title);title.setAttribute('data-user-content','');resume.href='/chat?conversation='+recent.id;resume.replaceChildren(document.createTextNode(t('Continue a conversation')+':\u00a0'),title)}}
   }
   function viewChanged(id){
+    window.SwasthiPlaces?.visited(id);
     document.querySelectorAll('.workspace-bottom-nav [data-open]').forEach(button=>{
       const active=button.dataset.open===id;
       button.classList.toggle('active',active);
