@@ -1,0 +1,165 @@
+"""One question about your own life, answered from what you wrote. Plain reads of owned rows; no AI and nothing stored."""
+from datetime import date, datetime, time, timedelta, timezone
+
+from flask import jsonify, request
+
+import alerts
+import money
+import month
+import people
+from together import read_all
+from workspace_hub import other_names, search_pattern
+
+READINGS = ('pressure', 'sugar', 'weight', 'temperature', 'oxygen')
+COMING = ('bill', 'birthday', 'exam', 'meeting', 'class')
+WIDEST = timedelta(days=366)
+SHOWN = 4
+
+
+def day_of(value):
+    try:
+        day = date.fromisoformat(value or '')
+    except ValueError:
+        raise ValueError('Choose a valid date.') from None
+    if not 2000 <= day.year <= 2100:
+        raise ValueError('Choose a valid date.')
+    return day
+
+
+def words_of(value):
+    words = (value or '').split()
+    if len(words) > 6 or len(value or '') > 100:
+        raise ValueError('Ask it in fewer words.')
+    return words
+
+
+def named(column, words):
+    """Every word must be there, by any of the names people use for it."""
+    return ''.join(f' AND ({column} ILIKE %s OR {column} ~* %s)' for _ in words), [part for word in words for part in (search_pattern(word), other_names(word))]
+
+
+def spent(cur, uid, words, ask, now, zone):
+    first, last = day_of(ask.get('from')), day_of(ask.get('to'))
+    if not timedelta(0) <= last - first <= WIDEST:
+        raise ValueError('Choose a valid date.')
+    since, until = (datetime.combine(day, time(), zone) for day in (first, last + timedelta(days=1)))
+    note, values = named('note', words)
+    title, more = named('b.title', words)
+    total, most, paid = read_all(cur, [
+        (f"SELECT COALESCE(SUM(amount),0) AS amount,COUNT(*) AS many FROM money_entries WHERE user_id=%s AND kind='spent' AND happened_on BETWEEN %s AND %s{note}", (uid, first, last, *values)),
+        (f"""SELECT MIN(note) AS note,SUM(amount) AS amount FROM money_entries WHERE user_id=%s AND kind='spent' AND note<>'' AND happened_on BETWEEN %s AND %s{note}
+            GROUP BY LOWER(note) ORDER BY 2 DESC,1 LIMIT 3""", (uid, first, last, *values)),
+        (f'SELECT COALESCE(SUM(p.amount),0) AS amount FROM bill_payments p JOIN bills b ON b.id=p.bill_id WHERE p.user_id=%s AND p.paid_at>=%s AND p.paid_at<%s{title}', (uid, since, until, *more)),
+    ])
+    return {'amount': str(total[0]['amount']), 'many': total[0]['many'], 'bills': str(paid[0]['amount']), 'items': [{'title': row['note'], 'amount': str(row['amount'])} for row in most]}
+
+
+def owed(cur, uid, words, ask, now, zone):
+    name, values = named('name', words)
+    cur.execute(f'''SELECT MIN(name) AS name,way,SUM(amount-returned) AS amount FROM debts WHERE user_id=%s AND closed IS NULL AND amount>returned{name}
+        GROUP BY LOWER(name),way ORDER BY 3 DESC,1''', (uid, *values))
+    rows = cur.fetchall()
+    total = lambda way: str(sum(row['amount'] for row in rows if row['way'] == way))
+    return {'lent': total('lent'), 'took': total('took'), 'items': [{'title': row['name'], 'way': row['way'], 'amount': str(row['amount'])} for row in rows[:6]]}
+
+
+def left(cur, uid, words, ask, now, zone):
+    purse = money.state(cur, uid, now.astimezone(zone).date())
+    return {'money': purse and {name: purse.get(name) for name in ('left', 'over', 'ends_on', 'today_left', 'kept', 'short', 'days')}}
+
+
+def talked(cur, uid, words, ask, now, zone):
+    name, values = named('p.name', words)
+    today = now.astimezone(zone).date()
+    cur.execute(people.ROWS + name + ' ORDER BY p.id LIMIT 50', (uid, *values))
+    found = [people.person_dict(row, today) for row in cur.fetchall()]
+    # Without a name the question is who has been waiting longest.
+    found = sorted(found, key=lambda one: (one['paused'], not one['due'], -one['days'])) if not words else found
+    return {'items': [{'title': one['name'], 'day': one['last'], 'days': one['days'], 'due': one['due'], 'phone': one['phone']} for one in found if words or not one['paused']][:SHOWN]}
+
+
+def coming(cur, uid, words, ask, now, zone):
+    kind = ask.get('kind')
+    if kind not in COMING:
+        raise ValueError('Ask it in another way.')
+    today = now.astimezone(zone).date()
+    clock = now.astimezone(zone).strftime('%H:%M')
+    items = [item for item in month.gather(cur, uid, today, today + WIDEST - timedelta(days=1), zone, today, True) if item['kind'] == kind and (item['day'] > today.isoformat() or not item['time'] or item['time'] >= clock)]
+    if kind == 'bill':
+        cur.execute('SELECT id,title,amount,due_date FROM bills WHERE user_id=%s AND active ORDER BY due_date,id', (uid,))
+        rows = cur.fetchall()
+        late = [{'id': row['id'], 'day': row['due_date'].isoformat(), 'time': None, 'title': row['title']} for row in rows if row['due_date'] < today]
+        amounts = {row['id']: row['amount'] for row in rows}
+        items = [{**item, 'amount': None if amounts.get(item['id']) is None else str(amounts[item['id']])} for item in late + items]
+    if words and items:
+        # The same names as in search: whoever asks for the light bill finds Electricity.
+        titles = sorted({item['title'] for item in items})
+        title, values = named('title', words)
+        cur.execute(f'SELECT title FROM UNNEST(%s::text[]) AS known(title) WHERE TRUE{title}', (titles, *values))
+        known = {row['title'] for row in cur.fetchall()}
+        items = [item for item in items if item['title'] in known]
+    # Each thing once, on the day it comes next.
+    seen, first = set(), []
+    for item in items:
+        if kind == 'exam' or item['title'] not in seen:
+            seen.add(item['title'])
+            first.append({'title': item['title'], 'day': item['day'], 'time': item['time'], 'days': (date.fromisoformat(item['day']) - today).days, 'amount': item.get('amount')})
+    return {'kind': kind, 'items': first[:SHOWN]}
+
+
+def day(cur, uid, words, ask, now, zone):
+    wanted = day_of(ask.get('from'))
+    today = now.astimezone(zone).date()
+    if not timedelta(0) <= wanted - today <= WIDEST:
+        raise ValueError('Choose a valid date.')
+    items = month.gather(cur, uid, wanted, wanted, zone, today)
+    # What happens every day does not fill a day. It is left out, as on the calendar.
+    return {'day': wanted.isoformat(), 'items': [{'title': item['title'], 'time': item['time'], 'kind': item['kind']} for item in items if not (item['quiet'] and item['kind'] == 'reminder')][:12]}
+
+
+def reading(cur, uid, words, ask, now, zone):
+    if ask.get('kind') not in READINGS:
+        raise ValueError('Ask it in another way.')
+    cur.execute('SELECT TRIM_SCALE(value) AS value,TRIM_SCALE(second) AS second,meal,taken_at FROM body_readings WHERE user_id=%s AND kind=%s ORDER BY taken_at DESC,id DESC LIMIT 3', (uid, ask.get('kind')))
+    return {'kind': ask.get('kind'), 'items': [{'value': str(row['value']) + (f"/{row['second']}" if row['second'] is not None else ''), 'meal': row['meal'], 'at': row['taken_at'].isoformat()} for row in cur.fetchall()]}
+
+
+def slept(cur, uid, words, ask, now, zone):
+    cur.execute('SELECT slept_at,woke_at FROM sleeps WHERE user_id=%s AND woke_at>%s ORDER BY woke_at DESC LIMIT 14', (uid, now - timedelta(days=7)))
+    nights = [(row['woke_at'].astimezone(zone).date(), round((row['woke_at'] - row['slept_at']).total_seconds() / 60)) for row in cur.fetchall()]
+    whole = {}
+    for woke, minutes in nights:
+        whole[woke] = whole.get(woke, 0) + minutes
+    last = max(whole) if whole else None
+    return {'nights': len(whole), 'day': last and last.isoformat(), 'last': last and whole[last], 'usual': round(sum(whole.values()) / len(whole)) if whole else None}
+
+
+def waiting(cur, uid, words, ask, now, zone):
+    many, first = read_all(cur, [
+        ('SELECT COUNT(*) AS many FROM tasks WHERE user_id=%s AND NOT completed', (uid,)),
+        ('SELECT title,due_at FROM tasks WHERE user_id=%s AND NOT completed ORDER BY due_at NULLS LAST,id LIMIT 3', (uid,)),
+    ])
+    return {'many': many[0]['many'], 'items': [{'title': row['title'], 'at': row['due_at'] and row['due_at'].isoformat()} for row in first]}
+
+
+ANSWERS = {'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'slept': slept, 'waiting': waiting}
+
+
+def register(app, b):
+    @app.get('/api/answer')
+    def answer():
+        uid = b['require_user_id']()
+        if not uid:
+            return jsonify(error='Please log in first.', login_required=True), 401
+        conn = b['get_db']()
+        try:
+            about = request.args.get('about')
+            if about not in ANSWERS:
+                raise ValueError('Ask it in another way.')
+            words = words_of(request.args.get('words'))
+            with conn.cursor() as cur:
+                return jsonify(about=about, **ANSWERS[about](cur, uid, words, request.args, datetime.now(timezone.utc), alerts.zone_of(cur, uid)))
+        except ValueError as error:
+            return jsonify(error=str(error)), 400
+        finally:
+            conn.close()

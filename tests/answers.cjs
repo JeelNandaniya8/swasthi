@@ -1,0 +1,29 @@
+const assert=require('node:assert/strict'),{asked}=require('../answers.js'),{parse}=require('../capture.js');
+// Friday 1 January 2027, half past nine in the morning.
+const now='2027-01-01T09:30',ask=text=>asked(text,now,parse);
+function check(text,want){const got=ask(text);if(want===null)return assert.equal(got,null,text+' '+JSON.stringify(got));assert.ok(got,text);for(const [key,value] of Object.entries(want))assert.deepEqual(got[key],value,text+' '+key+' '+JSON.stringify(got))}
+const all=(want,...texts)=>{for(const text of texts)check(text,want)};
+all({about:'spent',from:'2027-01-01',to:'2027-01-01',when:'This month',words:[]},'how much did I spend this month?','aa mahine ketlo kharcho thayo?','આ મહિને કેટલો ખર્ચ થયો?','is mahine kitna kharch hua','इस महीने कितना खर्च हुआ?','how much have i spent');
+all({about:'spent',from:'2026-12-01',to:'2026-12-31',when:'Last month',words:[]},'how much did I spend last month','gaya mahine ketla paisa vaprya','ગયા મહિને કેટલો ખર્ચ થયો','पिछले महीने कितना खर्च किया');
+all({about:'spent',from:'2026-12-28',to:'2027-01-01',when:'This week',words:['petrol']},'how much did I spend on petrol this week','aa athvadiye petrol ma ketlo kharcho thayo');
+all({about:'spent',when:'Yesterday',from:'2026-12-31',to:'2026-12-31'},'how much did I spend yesterday','kale ketlo kharcho thayo','gaikale ketla vaprya');
+all({about:'left'},'how much money do I have left?','ketla paisa bachya che?','કેટલા પૈસા બચ્યા છે?','kitne paise bache hain','कितने पैसे बचे हैं?','how much can I spend today','aaje ketla vapri shaku');
+all({about:'owed',words:[]},'who owes me money?','kone paisa aapvana che?','કોને પૈસા આપવાના છે?','kisko paise dene hain','किससे पैसे लेने हैं?','ketla udhar che?');
+all({about:'owed',words:['ravi']},'how much does Ravi owe me','Ravi ne ketla paisa aapvana che','Ravi pase thi ketla paisa levana che');
+all({about:'talked',words:['mummy']},'when did I last talk to Mummy?','mummy sathe chhelle kyare vaat thai?','mummy se kab baat hui thi');
+check('મમ્મી સાથે છેલ્લે ક્યારે વાત થઈ?',{about:'talked',words:['મમ્મી']});check('मम्मी से कब बात हुई?',{about:'talked',words:['मम्मी']});
+all({about:'talked',words:[]},'who should I call?','kone phone karvo joie?'.replace(' joie',''),'કોને ફોન કરવાનો છે?');
+all({about:'coming',kind:'birthday',words:['ba']},"when is Ba's birthday?",'ba no birthday kyare che');check('બાનો જન્મદિવસ ક્યારે છે?',{about:'coming',kind:'birthday'});
+all({about:'coming',kind:'exam',words:[]},'when is my next exam?','pariksha kyare che?','પરીક્ષા ક્યારે છે?','परीक्षा कब है?','exam ma ketla divas baki che?');
+all({about:'coming',kind:'exam',words:['physics']},'when is the physics exam','physics ni pariksha kyare che');
+all({about:'coming',kind:'bill',words:['light']},'when is the light bill due','light bill kyare bharvanu che?','light bill ketlu che');
+all({about:'coming',kind:'bill',words:[]},'which bills are left','kya bill baki che?','કયા બિલ બાકી છે?','कौन से बिल बाकी हैं?');
+check('when is the rent due?',{about:'coming',kind:'bill',words:['rent']});
+all({about:'coming',kind:'meeting',words:[]},'when is my next meeting?','meeting kyare che');check('next class kyare che?',{about:'coming',kind:'class',words:[]});
+all({about:'reading',kind:'pressure'},'what was my last BP?','maru bp ketlu hatu?','મારું બીપી કેટલું હતું?','मेरा बीपी कितना था?');all({about:'reading',kind:'weight'},'how much do I weigh','maru vajan ketlu che?');
+all({about:'slept'},'how much did I sleep?','ketlu sutu?','રાત્રે કેટલું સૂતો?','kitna soya','how did I sleep last night');
+all({about:'day',from:'2027-01-02'},'am I free tomorrow?','hu kale free chu?','હું કાલે ફ્રી છું?','क्या मैं कल फ्री हूँ?');check('am I free on sunday',{about:'day',from:'2027-01-03'});
+all({about:'waiting'},'what is left?','shu baki che?','શું બાકી છે?','ketla kaam baki che?','क्या बाकी है?','how many tasks are left');
+// Things to keep, things to do and questions for someone else are not questions to Swasthi.
+for(const text of ['petrol 200','Ravi ne 500 udhar aapya','pay light bill 5 jan','ask Ravi when the exam is','doctor tomorrow at 5','call mummy tomorrow','Ba no birthday 4 march','bp 128/82','paid 300 for lunch','remind me to sleep','buy a free gift','I talked to Mummy today','how to spend less','physics exam 12 feb','when should I call the doctor','how many exams do students have','passport kya che?','khichdi kyare khadhi hati?','what is for dinner','maths class monday 9 am','maru vajan 62','sutu nathi','kon aave che?','free pass for the fair 9 jan','how much water should I drink'])check(text,null);
+console.log('PASS questions: money, lending, people, days, health and sleep in English, Gujarati and Hindi');
