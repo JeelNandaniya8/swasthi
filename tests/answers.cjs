@@ -79,6 +79,8 @@ assert.equal(ask('what is 15 percent of 2400').value,360);assert.deepEqual(ask('
 all({about:'daily',words:['dudh']},'dudh ketlu aavyu aa mahine','aa mahine dudh nu ketlu thayu');check('દૂધ કેટલું આવ્યું?',{about:'daily',words:['દૂધ']});
 all({about:'came',words:['pension']},'pension aavyu?','maru pension aavyu ke nahi');check('મારું પેન્શન આવ્યું?',{about:'came',words:['પેન્શન']});check('pension 25000 aavyu',null);
 all({about:'reading',kind:'sugar'},'chhelle sugar kyare mapi hati','છેલ્લે સુગર ક્યારે માપી હતી');check('last time bp check kyare karyu',{about:'reading',kind:'pressure'});check('આજે વાતાવરણ કેવું છે',{about:'self',kind:'sky'});
+all({about:'day',from:'2027-01-02'},'kale no plan shu che','કાલનો પ્લાન શું છે');check('koni birthday aave che',{about:'coming',kind:'birthday',words:[]});
+check('what did i write about papa',{about:'said',words:['papa']});check('show my spending on travel',{about:'spent',when:'This month',words:['travel']});
 console.log('PASS questions: money, lending, people, days, health and sleep in English, Gujarati and Hindi');
 for(const [text,kind,name] of [['dadi nu sugar ketlu hatu?','sugar','Dadi'],['papa nu blood group shu che','blood','Papa'],['baby ni rasi kyare che?','rasi','Baby'],['dadi ni tabiyat kevi che?','all','Dadi'],['baby no janam kyare thayo','age','Baby']])assert.deepEqual(ask(text),{about:'kin',kind,words:[name]},text);
 // The small questions of a day, in all the ways they are said.

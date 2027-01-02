@@ -10,4 +10,5 @@ for(const [text,last,want] of [['no, 6',doctor,{day:'2027-01-06',clock:'18:00'}]
 for(const text of ['milk 60','dentist at 6','no sugar in tea','na pade to saru','call Riya tomorrow','6 eggs','aaje shu che?','no','buy gas','nathi khadhu','no 5 pm'.replace('no ','')])assert.ok(!mend(text,doctor,now,parse)?.back&&!mend(text,doctor,now,parse)?.g,text);
 for(const text of ['6 pm','no, 60'])assert.equal(mend(text,null,now,parse),null,text);assert.equal(mend('6 pm',chai,now,parse),null);assert.equal(mend('no, 60',doctor,now,parse),null);
 assert.equal(mend('no, 2 hajar',parse('chai 200',now),now,parse).g.amount,'2000');
+{const {mend}=require('../mend.js'),{parse}=require('../capture.js'),now='2027-01-02T10:00',last=parse('call boss',now);for(const text of ['on leave friday','friday raja che','kale raja'])require('node:assert/strict').equal(mend(text,last,now,parse),null,text+' is a day off, not a new day for the last thing');require('node:assert/strict').equal(mend('on friday',last,now,parse).g.day,'2027-01-08')}
 console.log('ok mend');

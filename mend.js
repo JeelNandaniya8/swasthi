@@ -21,7 +21,7 @@
     if(money)return null;
     if(bare){if(!marked||!TIMED.includes(last.kind)||!last.clock||!/^(?:\d|1\d|2[0-3])$/.test(text))return null;text+=' vage'}
     // Nothing but a day and a time may stand in the line. With a name in it, it is something of its own.
-    const g=parse(text+' zzq',now);if(g.title.trim().toLowerCase()!=='zzq'||g.amount||g.repeats||g.danger||!g.day&&!g.clock)return null;
+    const g=parse(text+' zzq',now);if(g.title.trim().toLowerCase()!=='zzq'||!['task','reminder','meeting'].includes(g.kind)||g.amount||g.repeats||g.danger||!g.day&&!g.clock)return null;
     const next={...last};
     if(g.clock){
       if(!TIMED.includes(last.kind))return null;let clock=g.clock;
