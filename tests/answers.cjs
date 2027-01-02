@@ -77,6 +77,8 @@ all({about:'coming',kind:'bill',words:[]},'kaya bill baki che','which bills are 
 assert.deepEqual(ask('when is moms birthday').words,['mom']);for(const one of ['what bills are due this week','aa athvadiye kaya bill bharvana che','इस हफ़्ते कौन से बिल भरने हैं'])assert.equal(ask(one).kind,'bill',one);assert.equal(ask('what is due this week').kind,'due');
 assert.equal(ask('what is 15 percent of 2400').value,360);assert.deepEqual(ask('did i do yoga today'),{about:'did',words:['yoga']});assert.equal(ask('what meetings do i have tomorrow').about,'day');assert.equal(ask('how long till 31 march').about,'weekday');assert.equal(ask('motu kharch kayu hatu').kind,'most');
 all({about:'daily',words:['dudh']},'dudh ketlu aavyu aa mahine','aa mahine dudh nu ketlu thayu');check('દૂધ કેટલું આવ્યું?',{about:'daily',words:['દૂધ']});
+all({about:'came',words:['pension']},'pension aavyu?','maru pension aavyu ke nahi');check('મારું પેન્શન આવ્યું?',{about:'came',words:['પેન્શન']});check('pension 25000 aavyu',null);
+all({about:'reading',kind:'sugar'},'chhelle sugar kyare mapi hati','છેલ્લે સુગર ક્યારે માપી હતી');check('last time bp check kyare karyu',{about:'reading',kind:'pressure'});check('આજે વાતાવરણ કેવું છે',{about:'self',kind:'sky'});
 console.log('PASS questions: money, lending, people, days, health and sleep in English, Gujarati and Hindi');
 for(const [text,kind,name] of [['dadi nu sugar ketlu hatu?','sugar','Dadi'],['papa nu blood group shu che','blood','Papa'],['baby ni rasi kyare che?','rasi','Baby'],['dadi ni tabiyat kevi che?','all','Dadi'],['baby no janam kyare thayo','age','Baby']])assert.deepEqual(ask(text),{about:'kin',kind,words:[name]},text);
 // The small questions of a day, in all the ways they are said.

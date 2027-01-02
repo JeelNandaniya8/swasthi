@@ -378,6 +378,12 @@ for(const [text,day] of [['light bill 1800 paanch tarikhe','2027-01-05'],['લ�
 for(const [text,name,unit,usual,monthly] of [['dudh roj 2 liter','Dudh','liter','2',false],['દૂધ વાળાને રોજ 2 લિટર','દૂધ વાળા','લિટર','2',false],['રોજ 2 લિટર દૂધ આવે છે','દૂધ','લિટર','2',false],['છાપું રોજ આવે છે','છાપું','','1',false],['bai roj aave che','Bai','','1',true]]){const got=parse(text,now);assert.equal(got.kind,'comer',text);assert.deepEqual([got.comes.name,got.comes.unit,got.comes.usual,got.comes.rate,got.comes.monthly],[name,unit,usual,'0',monthly],text)}
 for(const text of ['paani roj 3 liter pivu','mummy roj aave che'])assert.notEqual(parse(text,now).kind,'comer',text);
 assert.equal(parse('પાસપોર્ટ કબાટમાં છે',now).place,'કબાટમાં');assert.equal(parse('चावल ख़त्म होने वाले हैं',now).kind,'bring');
+// A tablet tied to a meal is of every day, and a voice that frightens brings the steps against a trick.
+for(const [text,clock] of [['goli jamya pachi',null],['ડાયાબિટીસની દવા જમ્યા પહેલાં બપોરે 1 વાગ્યે','13:00'],['दवा खाने के बाद रात 9 बजे','21:00']]){const got=parse(text,now);assert.deepEqual([got.kind,got.repeats,got.clock||null],['reminder','daily',clock],text)}
+assert.equal(parse('kale goli jamya pachi 2 vage',now).repeats,null);assert.equal(parse('jamya pachi dava lidhi',now).kind,'page');
+for(const text of ['account band thai jashe evo phone aavyo','bank mathi phone aavyo ke kyc karo nahi to khatu bandh thase','koi e phone kari kahyu police case thayo che paisa aapo','किसी ने कहा खाता बंद हो जाएगा','કોઈએ ફોન કરી કહ્યું કે ખાતું બંધ થઈ જશે','phone aavyo ke parcel ma drugs che'])assert.equal(parse(text,now).trouble,'trick',text);
+for(const text of ['bank ne phone kari khatu bandh karavvanu che','sim card block karva call karvo','kale police station javanu che','shop bandh che evu kahyu'])assert.ok(!parse(text,now).trouble,text);
+assert.equal(parse('एलआईसी की किश्त 15 तारीख को 3200',now).kind,'bill');assert.equal(parse('पेंशन खाते में 42000 बचे हैं',now).kind,'note');assert.equal(parse('राशन में दाल चीनी और तेल लाना है',now).bring.length,3);
 console.log('PASS sharing from another app stays on the device');
 })().catch(error=>{console.error(error);process.exitCode=1});
 // What is seen in someone at home is theirs. What cannot wait still brings 112 first.

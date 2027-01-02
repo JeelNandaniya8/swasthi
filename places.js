@@ -106,6 +106,7 @@
     if(GEAR.test(text))return {view:'account',name:'Account'};
     for(const rule of WAYS){const found=rule.exec(text);if(!found)continue;const word=found[1].replace(/^(?:the|my) /,''),view=BY.get(word)||BY.get(word.replace(/ (?:nu|no|ni|na|ka|ki|ke|નું|નો|ની|ના|का|की|के)$/u,''));if(view)return {view,name:PLACES[view][0],...(PART[word]?{part:PART[word]}:{})}}
     if(LAY.some(rule=>rule.test(text)))return {do:'week'};
+    if(/^(?:(?:mari|mere|mara|મારી|मेरे) (?:sathe|saathe|sath|saath|સાથે|साथ) (?:thodi |થોડી |थोड़ी )?(?:va+t|vato|ba+t|baatein|વાત|વાતો|बात|बातें) (?:karo?|kar ?ne|karjo|karoge|karsho|કરો|કરશો|કર|करो|करोगे|कीजिए)|(?:mujh ?se|muj ?se|मुझसे) (?:ba+t|बात) (?:karo|करो)|(?:can (?:you|we) )?talk (?:to|with) me|mare va+t karvi che|મારે વાત કરવી છે|mujhe ba+t karni hai|मुझे बात करनी है)(?: please)?$/iu.test(text))return {do:'talk',words:String(raw).trim()};
     return lamp(text)||(TEACH.some(rule=>rule.test(text))&&!OWN.test(text.replace(/^(?:mane|mujhe|muje|mne|મને|मुझे) /u,''))?{do:'talk',words:String(raw).trim()}:null);
   }
   /** What is typed in the menu. Names come first, then the other words for a place. */
