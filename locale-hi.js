@@ -2341,6 +2341,7 @@ window.SaathiI18n.register({
   "Banks should be open on {day}.": "{day} बैंक खुले होने चाहिए.",
   "Each state has its own bank holidays, so ask your branch if the work is important.": "हर राज्य की बैंक छुट्टियाँ अलग होती हैं. काम ज़रूरी हो तो शाखा से पूछ लें.",
   "ATM, UPI and net banking work on holidays too.": "ATM, UPI और नेट बैंकिंग छुट्टी के दिन भी चलते हैं.",
+  "No jar is written here yet, so there is nothing to count.": "यहाँ अभी कोई जार नहीं लिखा है, इसलिए गिनने को कुछ नहीं है.",
   "Full moon": "पूरा चाँद",
   "New moon": "बिना चाँद की रात",
   "One thing": "एक बात",
