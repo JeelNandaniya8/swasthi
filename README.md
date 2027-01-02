@@ -221,7 +221,7 @@ bash scripts/check_javascript.sh   # browser code
 
 ## Where it stands
 
-Swasthi is young and free, and runs on free hosting. The first visit after a quiet spell can take about a minute to wake. Alerts are best effort, so use a separate alarm for anything you must not miss. Payments are switched off.
+Swasthi is young and free, and runs on free hosting. The first visit after a quiet spell can take about a minute to wake. Alerts are best effort. When a phone will not ring for something, Swasthi says so the moment it is kept, and can hand it to the phone's own calendar, which rings on the minute. Use an alarm too for anything you must not miss. Payments are switched off.
 
 The computer apps are new too. Each is built, installed and opened on GitHub's own Windows, Mac and Linux machines, and nobody has lived with one yet; they are not signed with a paid certificate, so Windows and Mac warn before the first opening. How they are made is in [desktop/README.md](desktop/README.md).
 

@@ -481,6 +481,14 @@
     const pump=/^((?:aaje |aaj |kale |kal |આજે |आज )?)((?:bike|car|scooter|activa|gadi) ma )?(petrol|diesel|cng|પેટ્રોલ|ડીઝલ|पेट्रोल|डीज़?ल)(?: ?(?:ma|nu|ka|માં|का|में))? (\d{2,5}) ?(?:nu |rs |rupiya )?(?:nakh\p{L}*|purav\p{L}*|bharav\p{L}*|dalvaya|dala|bharwaya|bharvaya|નખાવ[\p{L}\p{M}]*|પુરાવ[\p{L}\p{M}]*|ભરાવ[\p{L}\p{M}]*|डलवाया|भरवाया)$/iu.exec(told)||/^((?:aaje |aaj |kale |kal |આજે |आज )?)((?:bike|car|scooter|activa|gadi) ma )?(\d{2,5}) (?:rs |rupiya )?(?:nu |ka |નું |का )?(petrol|diesel|cng|પેટ્રોલ|ડીઝલ|पेट्रोल|डीज़?ल) (?:nakh\p{L}*|purav\p{L}*|bharav\p{L}*|dalvaya|dala|bharwaya|નખાવ[\p{L}\p{M}]*|પુરાવ[\p{L}\p{M}]*|ભરાવ[\p{L}\p{M}]*|डलवाया|भरवाया)$/iu.exec(told);
     if(pump&&!/v[ou] che$|vanu/iu.test(told)){const [first,second]=/\d/.test(pump[3])?[pump[4],pump[3]]:[pump[3],pump[4]];return {...parse('spent '+(/^k/i.test(pump[1])?'yesterday ':'')+first+' '+second,now),text:told}}
     const holds=/^(?:mari|mara|મારી|mere|मेरे) (?:pa+se|પાસે|paas|पास) ([\p{L}\p{M}]{2,20}) ?(?:na|ના|ke|के) (\d[\d,]*)(?: (?:rs|rupiya|rupees|રૂપિયા|रुपये))?(?: (?:che|chhe|hai|hain|છે|है|हैं))?$/iu.exec(told);if(holds)return {...parse(holds[1]+' ne '+holds[2]+' aapvana che',now),text:told};
+    // Work money, said the way a shop or an office says it.
+    const due=/^([\p{L}\p{M}]{3,20}(?: ?(?:bhai|ben|sir|ભાઈ))?) ?(?:pa+se ?thi|pa+se|taraf ?thi|પાસેથી|પાસે|से|के पास से) (\d[\d,]*)(?: (?:rs|rupiya|રૂપિયા|रुपये))? (?:nu |no |ka )?(?:payment|paisa|પેમેન્ટ|પૈસા|पेमेंट|पैसे) (?:baki|baaki|levanu|levana|pending|બાકી|લેવાના|बाकी|लेना|लेने)(?: (?:che|chhe|hai|hain|છે|है|हैं))?$/iu.exec(told);if(due)return {...parse(due[1]+' pase thi '+due[2]+' levana che',now),text:told};
+    const wage=/^((?:aaje |aaj |kale |kal )?)([\p{L}\p{M} ]{2,24}?) ?(?:ne|ko|ને|को) (pagar|salary|tankha|પગાર|तनख़?्वाह|सैलरी) (?:aapy[aou]|api|aapi|didh[aou]|di|diya|આપ્યો|આપ્યા|આપી|दी|दिया) (\d[\d,]*)$/iu.exec(told);if(wage)return {...parse(wage[1]+wage[2]+' pagar '+wage[4]+' aapya',now),kind:'spent',title:wage[2]+' '+wage[3],name:wage[2]+' '+wage[3],amount:wage[4].replace(/,/g,''),text:told};
+    const at_=/^(petrol pump|dukan|medical|hotel|restaurant|canteen|market|bazaa?r|kirana|mall|dmart|પેટ્રોલ પંપ|દુકાન|હોટલ|पेट्रोल पंप|दुकान|होटल) (?:par|pe|ma|me|પર|માં|पर|में) (\d{2,5})$/iu.exec(told);if(at_)return {...parse('spent '+at_[1]+' '+at_[2],now),text:told};
+    // Money that fell, milk already given and a fast that is on are said, not asked for.
+    if(/^(?:i )?lost (?:₹ ?)?\d+(?: ?(?:rs|rupees|rupiya))?$|^(?:aaje |aaj |today |આજે |आज )?(?:mare |mane |maro |મારે |मेरा )?(?:roz[oa]|upva+s|vrat|ekta?nu|fast|રોજો|રોઝો|ઉપવાસ|વ્રત|रोज़ा|रोजा|उपवास|व्रत)(?: (?:che|chhe|hai|rakhyo|rakhyu|rakha|છે|રાખ્યો|રાખ્યું|है|रखा)){1,2}$/iu.test(told))return asPage();
+    if(/^(?:baby|babu|balak|bachch?[aou]|munno|munni|son|daughter|બાળક|બાબા|बच्चे|बेबी)(?: ne| ko|ને| को) .{2,30} (?:aapyu|aapi|aapyo|pivdavyu|khavdavyu|diya|di|pilaya|khilaya|આપ્યું|આપી|પીવડાવ્યું|ખવડાવ્યું|दिया|दी|पिलाया|खिलाया) (?:at )?\d{1,2}(?::\d\d)?(?: ?(?:vage|vagye|baje|am|pm|વાગ્યે|વાગે|बजे))$/iu.test(told))return asPage();
+    const papers=/^((?:[\p{L}\p{M}]+ ){0,3}?(?:papers?|documents?|dastavej|file|passport|aadhaa?r(?: card)?|pan card|marksheet|chaa?vi|keys?|daagina|dagina|jewell?ery|sonu|પેપર|દસ્તાવેજ|ફાઇલ|ચાવી|દાગીના|પાસપોર્ટ|काग़?ज़?ात|दस्तावेज़?|चाबी|गहने)) ((?:bank|locker|kabat|tijori|drawer|almari|cupboard|bag|office|ghar|બેંક|લોકર|કબાટ|તિજોરી|बैंक|लॉकर|अलमारी|तिजोरी)(?: ?(?:na|ke) [\p{L}\p{M}]+)?)(?: ma| me| mein|માં| માં| में) (?:che|chhe|hai|hain|છે|है|हैं)$/iu.exec(told);if(papers)return {...parse('chavi kabat ma muki che',now),title:papers[1],name:papers[1],place:papers[2]+' ma',text:told};
     if(GONE.test(said)&&!/\d/.test(said)){
       const words=String(said).replace(GONE,'').replace(/\s+/g,' ').trim(),got=words?parse(words,now):null;
       if(got&&['task','reminder','meeting','note','page'].includes(got.kind)&&!/(?<!\p{L})\p{L}+v(?:anu|ani|ano|ana|u|i) hat/iu.test(words)){const title=words[0].toLocaleUpperCase()+words.slice(1);return {...got,kind:'page',title,name:title.slice(0,80),clock:null,repeats:null,dated:true,day:plus(String(now).slice(0,10),-1),text:String(said).replace(/\s+/g,' ').trim()}}
@@ -1148,7 +1156,13 @@
   /** What each choice would save, or null when a date or time is still needed. */
   function ready(kind,guess){return guess.code?false:kind==='result'?!!guess.marks:kind==='trip'?!!guess.trip:kind==='chance'?!!guess.chance:kind==='wish'?!!guess.wish:kind==='cycle'?!!guess.cycle:kind==='kin'?!!guess.near:kind==='move'?!!guess.road:kind==='learnt'?!!guess.lamp:kind==='peg'?!!guess.peg:kind==='rest'?!!guess.rest:kind==='bring'?!!guess.bring:kind==='gift'?!!guess.gift:kind==='care'?!!guess.care:kind==='fact'?!!guess.fact:kind==='ache'?!!guess.ache:kind==='good'?!!guess.glad:kind==='class'?!!(guess.meets&&guess.clock):kind==='dream'?!!guess.aside:kind==='sleep'?!!guess.night:kind==='supply'?!!guess.lasts:kind==='comer'?!!guess.comes:['goal','budget'].includes(kind)?!!guess.amount:kind==='birthday'?!!guess.birthday:kind==='page'?true:kind==='came'?!!guess.amount:kind==='story'?!!guess.told:kind==='debt'?!!(guess.owed&&guess.amount):kind==='bill'||kind==='person'||kind==='note'||kind==='task'||kind==='habit'||kind==='thing'?kind!=='bill'||!!guess.day:kind==='spent'?!!guess.amount:kind==='reading'?!!guess.reading:!!guess.clock}
 
-  const api={parse,several:(raw,now)=>{const {text,was}=sums(raw),all=eachGiven(text,now)||several(text,now)||chores(text,now)||eachDay(text,now);return was.length&&all?worded(all,was):all},ready,spoken,treeFor,asks,toward};
+  /** One event for each hour, in a file that the phone's own calendar opens. Times are the wall clock, so nothing shifts with a zone. */
+  function icsOf(list){
+    const plain=text=>String(text).replace(/[\\;,]/g,mark=>'\\'+mark).replace(/\s+/g,' '),stamp=(day,clock)=>day.replace(/-/g,'')+'T'+clock.replace(':','')+'00',RULE={daily:'FREQ=DAILY',weekly:'FREQ=WEEKLY',monthly:'FREQ=MONTHLY',yearly:'FREQ=YEARLY'},
+      fold=line=>{let out='',size=0;for(const mark of line){const bytes=new TextEncoder().encode(mark).length;if(size+bytes>73){out+='\r\n ';size=1}out+=mark;size+=bytes}return out},made=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
+    return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Swasthi//EN',...list.flatMap((item,n)=>['BEGIN:VEVENT','UID:'+made+'-'+n+'-'+Math.random().toString(36).slice(2)+'@swasthi','DTSTAMP:'+made,'DTSTART:'+stamp(item.day,item.clock),'DURATION:PT15M',...(RULE[item.repeats]?['RRULE:'+RULE[item.repeats]]:[]),'SUMMARY:'+plain(item.title),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+plain(item.title),'TRIGGER:'+(item.early?'-PT'+item.early+'M':'PT0M'),'END:VALARM','END:VEVENT']),'END:VCALENDAR',''].map(fold).join('\r\n');
+  }
+  const api={icsOf,parse,several:(raw,now)=>{const {text,was}=sums(raw),all=eachGiven(text,now)||several(text,now)||chores(text,now)||eachDay(text,now);return was.length&&all?worded(all,was):all},ready,spoken,treeFor,asks,toward};
   parse.sums=text=>sums(text).text;
   if(typeof module!=='undefined'){module.exports=api;return}
   // Words shared from another app. They are taken out of the address before anything else can read it.
@@ -1314,7 +1328,7 @@
   const told=({kind,g})=>{const own=['learnt','move','kin','reading','sleep','note','page','good','story','ache','fact','dream','budget'].includes(kind),name=own?'':called({...g,kind}),line=detail(kind,g);return name+(name&&line?', ':'')+line};
   function lately(things,undo){
     if(!undo.length)return paper();
-    past.unshift({at:Date.now(),undo,one:things.length===1&&undo.length===1?{...things[0].g,kind:things[0].kind}:null,words:things.map(item=>item.kind==='cycle'?t('Cycle'):told(item)).join('; '),views:[...new Set(things.map(item=>VIEWS[item.kind]))]});past.splice(8);paper();
+    past.unshift({at:Date.now(),undo,one:things.length===1&&undo.length===1?{...things[0].g,kind:things[0].kind}:null,words:things.map(item=>item.kind==='cycle'?t('Cycle'):told(item)).join('; '),views:[...new Set(things.map(item=>VIEWS[item.kind]))],rings:things.filter(({kind,g})=>['reminder','meeting'].includes(kind)&&g.clock&&g.day).map(({kind,g})=>({title:called({...g,kind}),day:g.day,clock:g.clock,repeats:g.repeats,early:kind==='meeting'?15:0}))});past.splice(8);paper();
   }
   /** Something that was marked done. It says itself in the answer above, and here it can be taken back later. */
   const remember=(undo,views,words)=>{past.unshift({at:Date.now(),undo:[undo],one:null,words,views});past.splice(8);paper()};
@@ -1323,9 +1337,19 @@
     const wide=box.querySelector('details')?.open||false;box.replaceChildren();if(past.length){
       const [last,...before]=past;box.append(row(last));
       if(last.one&&['reminder','meeting','task','bill','spent','came','debt'].includes(last.one.kind)){const hint=document.createElement('small');hint.textContent=t(last.one.clock?'To change it, say “no, 6 pm”.':'To change it, say “no, 60” or “no, Friday”.');box.append(hint)}
+      if(last.rings?.length)bell(box,last.rings);
       if(before.length){const more=document.createElement('details'),head=document.createElement('summary');head.textContent=t('Before this');more.open=wide;more.append(head,...before.map(row));box.append(more)}
     }
     box.hidden=!past.length||!!input().value.trim();
+  }
+  /** A reminder that cannot ring is a promise nobody keeps, so it is said at once, with the two ways to change it. */
+  function bell(box,list){
+    const status=window.SaathiWorkspace?.pushStatus?.();if(!status||status==='unknown')return;
+    const line=document.createElement('p'),words=document.createElement('span'),press=(label,run)=>{const button=document.createElement('button');button.type='button';button.className='sky-link';button.textContent=t(label);button.onclick=run;line.append(button)};
+    line.className='capture-bell';words.textContent=t(status==='on'?'The alert can come up to half an hour late.':'This phone will not ring for it yet.');line.append(words);
+    if(status==='off'&&window.SaathiWorkspace.canRing?.())press('Let it ring',async()=>{await window.SaathiWorkspace.togglePush();paper()});
+    press('Put it in the phone’s calendar',()=>{const link=document.createElement('a'),url=URL.createObjectURL(new Blob([icsOf(list)],{type:'text/calendar'}));link.href=url;link.download='swasthi.ics';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),6e4);options.notify(t('Open the file, and the phone’s calendar will ring on the minute.'),'success')});
+    box.append(line);
   }
   async function takeBack(item=recent()){
     if(!item||item.going)return;item.going=true;

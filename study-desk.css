@@ -1761,3 +1761,5 @@ html[data-view="simple"] .workspace-polish.study-desk .plain-today .capture-phot
 .workspace-polish.study-desk .toy b { margin-top: 4px; font-size: calc(15px*var(--text,1)); font-weight: 600; line-height: 1.15; text-align: center; white-space: normal; } .workspace-polish.study-desk .toy small { color: #f1dfc3; font-size: calc(14px*var(--text,1)); }
 .jhumar-cradle svg { display: block; width: 100%; height: 96px; margin-top: 6px; } .jhumar-cradle .wood { stroke: #24182a; stroke-width: 6; } .jhumar-cradle .cloth { fill: #b5483f; stroke: #24182a; stroke-width: 2; }
 .balance-kinds { margin: 18px 0 0; padding: 0; list-style: none; max-width: 30em; } .balance-kinds li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid rgb(243 226 196/.25); } .balance-kinds li.balance-wish { display: block; border: 0; color: #ffe3a3; }
+.study-desk #overview .capture-last .capture-bell { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgb(226 173 59/.35); }
+.study-desk #overview .capture-last .capture-bell span { flex-basis: 100%; }

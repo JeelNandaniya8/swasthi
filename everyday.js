@@ -55,6 +55,7 @@
     }
     if(only(line,[WHAT,STUDY],[TODAY,TOMORROW,DO,'first|pehla|pehle|pela|next|start|પહેલા|पहले'].join('|')))return {about:'study'};
     const near=has(line,TODAY)&&!/aajkal|आजकल/u.test(line),before=has(line,'yesterday|gaikale|gai kale|ગઈકાલે')||has(line,'kaa?le|kal|કાલે|कल');
+    const FEELS='lagtu|lagyu|lage|lagta|lagti|lag|laga|લાગતું|લાગ્યું|લાગે|लग|लगा|लगता',ME='mane|mujhe|મને|मुझे';if(has(line,ME)&&only(line,[HOW,FEELS],[ME,WAS,DO,'yesterday|gaikale|gai|kaa?le|kal|ગઈકાલે|કાલે|कल',WEEK,THIS].join('|'))&&(before||has(line,WAS)||has(line,WEEK)))return {about:'felt',from:before?shift(today,-1):shift(today,-6),to:before?shift(today,-1):today};
     if(only(line,[HOW,MOOD],[WAS,TODAY,'yesterday|gaikale|gai|kaa?le|kal|ગઈકાલે|કાલે|कल',THIS,WEEK,'in|maru|taru'].join('|'))||/^(?:hu |main |મને |હું |मैं )?(?:hamna |hamana |aajkal |હમણાં |आजकल )?(?:kevo|kevi|kaisa|kaisi|કેવો|કેવી|कैसा|कैसी) (?:chu|chhu|hu|hoon|hun|છું|हूँ|हूं)$|^how (?:am i|have i been)(?: doing| lately| these days)?$/u.test(line))return {about:'felt',from:near?today:before?shift(today,-1):shift(today,-6),to:before&&!near?shift(today,-1):today};
     const TALE='story|stories|tale|varta|vaarta|kahani|kissa|kisso|વાર્તા|કહાની|કિસ્સો|कहानी|किस्सा',TOLD='told|tell|said|say|kahi|kahyu|kahyo|kidhi|kidhu|sambhlavi|sambhlavo|sambhalavi|sunai|sunao|suni|batav|read|kahi hati|કહી|કહ્યું|સંભળાવી|સંભળાવો|सुनाई|सुनाओ|कही|कहा';
     if(has(line,TALE)&&(has(line,TOLD)||has(line,WHAT))&&!/\d/.test(line)&&!has(line,'write|make|new|navi|create|lakho|likho|moral|about|નવી|नई')){
