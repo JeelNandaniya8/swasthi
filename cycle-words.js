@@ -21,7 +21,7 @@
     take('(?:for |since )?(?:the )?(?:last |past |chhella |pichhle |છેલ્લા |पिछले )?(\\d{1,2}|'+Object.keys(COUNT).join('|')+') (?:divas|din|days?|દિવસ|दिन)(?: (?:pehla+|pahela+|pehle|pahle|ago|back|પહેલાં?|પેલા|पहले))?'+THI,part=>shift(today,-(Number(part[1])||COUNT[part[1].toLowerCase()])));
     const at=(number,month)=>{let [y,m]=today.split('-').map(Number);if(month)m=month;const make=()=>new Date(Date.UTC(y,m-1,number)).toISOString().slice(0,10);if(make()>today){if(month)y--;else if(--m<1){m=12;y--}}return make()};
     MONTHS.forEach((words,index)=>{take('(?:on |since |from )?(?:the )?(\\d{1,2})(?:st|nd|rd|th|mi)? (?:of )?(?:'+words+')'+THI,part=>at(Number(part[1]),index+1));take('(?:on |since |from )?(?:'+words+') (\\d{1,2})(?:st|nd|rd|th)?'+THI,part=>at(Number(part[1]),index+1))});
-    take('(?:on |since |from )?(?:the )?(\\d{1,2})(?:st|nd|rd|th|mi)? ?(?:tarikhe?|tarikh ne|ta[a]?rikh|તારીખે?|तारीख़?|तारीख)'+THI,part=>at(Number(part[1])));
+    take('(?:on |since |from )?(?:the )?(\\d{1,2})(?:st|nd|rd|th|mi)? ?(?:tarikhe?|tarikh ne|ta[a]?rikh|તારીખે?|तारीख़??|तारीख़?)'+THI,part=>at(Number(part[1])));
     take('(?:on|since) the (\\d{1,2})(?:st|nd|rd|th)?',part=>at(Number(part[1])));
     WEEK.forEach((words,index)=>take('(?:on |since |from |last )?(?:'+words+')'+THI,()=>shift(today,-((new Date(today+'T00:00Z').getUTCDay()-index+7)%7||7))));
     take('(?:since |from )?(?:aa?je|aa?j|today|this (?:morning|evening|afternoon)|tonight|now|just|hamna+|abhi|haji|આજે?|હમણાં|आज|अभी)'+THI,()=>today);

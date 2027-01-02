@@ -113,3 +113,6 @@ for(const text of ['gaya mahina karta vadhare kharch thayo','did i spend more th
 check('mane kaik saru kahe',{about:'glad'});check('su bhuli gayo chu',{about:'waiting'});check('sugar vadhe che ke ghate che',{about:'reading',kind:'sugar'});
 assert.equal(asked('kal kaun sa exam hai',now,parse).about,'day');assert.deepEqual(asked('petrol ma aa mahine ketla gaya',now,parse).words,['petrol']);
 assert.equal(ask('library ni book kyare aapvani che')?.about,'coming');
+assert.deepEqual(ask('bank kale khulli che'),{about:'bank',day:'2027-01-02'});assert.equal(ask('બેંક આજે બંધ છે?').about,'bank');for(const text of ['bank khatu bandh karavvu che','kale bank javu che'])assert.notEqual(asked(text,now,parse)?.about,'bank',text);
+// A Hindi keyboard may leave the small dot out or put it in. Both are heard.
+for(const text of ['इस महीने कितना खर्च हुआ','इस महीने कितना ख़र्च हुआ'])assert.equal(ask(text).about,'spent',text);for(const text of ['आज 500 खर्च हुए','आज 500 ख़र्च हुए'])assert.equal(parse(text,now).kind,'spent',text);for(const text of ['5 तारीख को किराया भरना है','5 तारीख़ को किराया भरना है'])assert.equal(parse(text,now).day,'2027-01-05',text);
