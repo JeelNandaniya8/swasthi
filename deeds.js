@@ -84,7 +84,10 @@
     if(/[?\n¶]/.test(raw))return null;
     // "Office no message aavyo ke meeting 4 vage che" tells of something to come.
     if((typeof module!=='undefined'?require('./day-words.js'):window.SwasthiDays)?.inner(raw))return null;
-    const text=digits(String(raw)).toLocaleLowerCase().replace(/(\d),(?=\d{2,3})/g,'$1').replace(/[₹"“”]/g,' ₹ ').replace(/[.,!।;:]+(?= |$)/gu,' ').replace(/[’']s(?![\p{L}])/gu,'').replace(/\s+/g,' ').trim();
+    let text=digits(String(raw)).toLocaleLowerCase().replace(/(\d),(?=\d{2,3})/g,'$1').replace(/[₹"“”]/g,' ₹ ').replace(/[.,!।;:]+(?= |$)/gu,' ').replace(/[’']s(?![\p{L}])/gu,'').replace(/\s+/g,' ').trim();
+    // "Udhar chukavyu Ravi ne 500" says it from the other end, and "meeting postpone thai gai somvar par" says the day last.
+    text=text.replace(/^(?:udhar|udhari|karj|ઉધાર|उधार) (?:chuk[^ ]*|ચૂક[^ ]*|चुका[^ ]*)(?: (?:didh[^ ]*|diya|દીધું|दिया))? (.{2,24}?) (?:ne|ko|ને|को) (\d{2,7})$/u,'$1 ne $2 pacha aapya').replace(/^(.{2,24}?) (?:ne|ko|ને|को) (\d{2,7}) (?:chuk(?:v|av)y[^ ]*|ચૂકવ્યા|चुकाए)$/u,'$1 ne $2 pacha aapya')
+      .replace(/^(.{2,40}?) (?:postpone|postponed|પોસ્ટપોન|पोस्टपोन) (?:thai gai|thai gayi|thayi|ho gai|ho gayi|થઈ ગઈ|હો ગઈ|हो गई|हो गयी) (.{2,20}?) (?:par|pe|પર|पर)$/u,'$1 $2 par rakho');
     // A book that was given back has a peg of its own, and no sum of money.
     const home=text&&(typeof module!=='undefined'?require('./peg-words.js'):window.SwasthiPegs)?.returned(raw);if(home)return {kind:'back',words:home};
     const bed=text&&(NIGHT.test(text)?'night':UP.test(text)?'morning':'');if(bed)return {kind:bed,words:[]};

@@ -489,6 +489,20 @@
     if(/^(?:i )?lost (?:₹ ?)?\d+(?: ?(?:rs|rupees|rupiya))?$|^(?:aaje |aaj |today |આજે |आज )?(?:mare |mane |maro |મારે |मेरा )?(?:roz[oa]|upva+s|vrat|ekta?nu|fast|રોજો|રોઝો|ઉપવાસ|વ્રત|रोज़ा|रोजा|उपवास|व्रत)(?: (?:che|chhe|hai|rakhyo|rakhyu|rakha|છે|રાખ્યો|રાખ્યું|है|रखा)){1,2}$/iu.test(told))return asPage();
     if(/^(?:baby|babu|balak|bachch?[aou]|munno|munni|son|daughter|બાળક|બાબા|बच्चे|बेबी)(?: ne| ko|ને| को) .{2,30} (?:aapyu|aapi|aapyo|pivdavyu|khavdavyu|diya|di|pilaya|khilaya|આપ્યું|આપી|પીવડાવ્યું|ખવડાવ્યું|दिया|दी|पिलाया|खिलाया) (?:at )?\d{1,2}(?::\d\d)?(?: ?(?:vage|vagye|baje|am|pm|વાગ્યે|વાગે|बजे))$/iu.test(told))return asPage();
     const papers=/^((?:[\p{L}\p{M}]+ ){0,3}?(?:papers?|documents?|dastavej|file|passport|aadhaa?r(?: card)?|pan card|marksheet|chaa?vi|keys?|daagina|dagina|jewell?ery|sonu|પેપર|દસ્તાવેજ|ફાઇલ|ચાવી|દાગીના|પાસપોર્ટ|काग़?ज़?ात|दस्तावेज़?|चाबी|गहने)) ((?:bank|locker|kabat|tijori|drawer|almari|cupboard|bag|office|ghar|બેંક|લોકર|કબાટ|તિજોરી|बैंक|लॉकर|अलमारी|तिजोरी)(?: ?(?:na|ke) [\p{L}\p{M}]+)?)(?: ma| me| mein|માં| માં| में) (?:che|chhe|hai|hain|છે|है|हैं)$/iu.exec(told);if(papers)return {...parse('chavi kabat ma muki che',now),title:papers[1],name:papers[1],place:papers[2]+' ma',text:told};
+    const again=(line,extra={})=>({...parse(line,now),...extra,text:told}),called_=(name)=>({title:name[0].toLocaleUpperCase()+name.slice(1),name:name[0].toLocaleUpperCase()+name.slice(1)});let hit_;
+    // "Dada pase thi 200 malya", "12500 came from the shop", "aaje 12500 no vakro thayo": money that came in, with where from.
+    if(hit_=/^(?:mane |mujhe |મને |मुझे )?(?:aaje |aaj |આજે |आज )?([\p{L}\p{M} ]{2,24}?)(?: pa+se ?thi| paas ?se| se|પાસેથી| પાસેથી| से| के पास से) (\d{2,7})(?: (?:rs|rupiya|rupaye|rupees|રૂપિયા|रुपये|रुपए))? (?:malya|mila|mile|મળ્યા|मिले|मिला)$/iu.exec(told))return again(hit_[2]+' malya',called_(hit_[1]));
+    if(hit_=/^(?:mane |mujhe |મને |मुझे )?(\d{2,7})(?: (?:rs|rupiya|rupaye|rupees|રૂપિયા|रुपये))? (?:malya|mile|mila|મળ્યા|मिले) ([\p{L}\p{M} ]{2,24}?)(?: pa+se ?thi| paas ?se| se|પાસેથી| પાસેથી| से)$/iu.exec(told)||/^(?:i )?(?:got|received) (\d{2,7}) from (?:the |my )?([\p{L} ]{2,24})$/iu.exec(told))return again(hit_[1]+' malya',called_(hit_[2]));
+    if(hit_=/^(?:mari |maro |my |meri |aaje |મારી |મારો |मेरी )?(salary|pagar|pension|stipend|scholarship|bonus|pocket money|પગાર|પેન્શન|શિષ્યવૃત્તિ|वेतन|पेंशन|सैलरी|छात्रवृत्ति) (\d{2,7}) (?:aavi|aavyo|aavyu|aayi|aaya|came|credited|mili|mila|malyo|malyu|આવી|આવ્યો|આવ્યું|મળ્યો|મળ્યું|आई|आया|मिली|मिला)(?: (?:gai|gayi|gayo|gayu|gaya|ગઈ|ગયો|ગયું|गई|गया))?$/iu.exec(told))return again(hit_[2]+' malya',called_(hit_[1]));
+    if(hit_=/^(\d{2,7}) (?:came|received) from (?:the |my )?([\p{L} ]{2,24})$/iu.exec(told))return again(hit_[1]+' malya',called_(hit_[2]));
+    if(hit_=/^(?:aaje |aaj |today |આજે |आज )?(\d{2,7})(?: (?:rs|rupiya|રૂપિયા|रुपये))? ?(?:no |nu |ni |નો |ની |की |का )?(vakro|vakra|dhandho|kamani|kamai|વકરો|ધંધો|કમાણી|कमाई|धंधा)(?: (?:thayo|thai|thayi|hui|hua|થયો|થઈ|हुई|हुआ))?$/iu.exec(told))return again(hit_[1]+' malya',called_(hit_[2]));
+    if(hit_=/^(?:aaje |aaj |today |આજે |आज )?(?:i )?(?:(?:earned|made) (\d{2,7})|(\d{2,7}) (kamaya|kamayo|kamayi|kamaye|કમાયા|કમાયો|કમાઈ|कमाए|कमाया))(?: today)?$/iu.exec(told))return again((hit_[1]||hit_[2])+' malya',called_(hit_[1]?'Earnings':/[\u0a80-\u0aff]/.test(told)?'કમાણી':/[\u0900-\u097f]/.test(told)?'कमाई':'Kamani'));
+    // "Bike levi che diwali sudhi 90000 ni": a thing to buy, with a sum and a day, is something to save for.
+    if(hit_=/^(?:mare |mujhe |મારે |मुझे )?([\p{L}\p{M} ]{2,24}?) (?:lev[iuoa]|kharidv[iuoa]|leni|lena|kharidna|kharidni|લેવી|લેવું|લેવો|ખરીદવી|ખરીદવું|लेनी|लेना|खरीदना|खरीदनी) (?:che|hai|છે|है)(?: ([\p{L}\p{M}]{3,12}) (sudhi(?:ma)?|tak|સુધી(?:માં)?|तक))? (\d{4,8}) ?(?:ni|no|nu|na|wali|vali|ki|ka|ની|નો|નું|की|का)?$/iu.exec(told))return again((hit_[2]?hit_[2]+' sudhi ':'')+hit_[1]+' mate '+hit_[4]+' bhega karva che');
+    // "Har mahine 500 bachavu chu": put aside each month, so it comes up with the bills under its own name.
+    if(hit_=/^(?:mare |mujhe |મારે |मुझे )?(?:(?:har|dar|every|દર|हर) ?(?:mahine|month|મહિને|महीने) (\d{2,7}) (?:(?:ni |ki )?(?:bachat|saving|savings|બચત|बचत) kar[^ ]*|bach(?:av|aan)[^ ]*|save|બચાવ[^ ]*|बचा[^ ]*)|(?:saving|savings|bachat|બચત|बचत) kar[^ ]* (?:che |hai )?(?:mahine|har mahine|dar mahine|મહિને|महीने) (\d{2,7})|save (\d{2,7}) (?:every|each|a) month)(?: (?:chu|chhu|che|hai|hu|hoon|છું|છે|हूँ|है))?$/iu.exec(told))return again('har mahine savings '+(hit_[1]||hit_[2]||hit_[3]),called_(/[\u0a80-\u0aff]/.test(told)?'બચત':/[\u0900-\u097f]/.test(told)?'बचत':/bach/i.test(told)?'Bachat':'Savings'));
+    if(hit_=/^([\p{L}\p{M} ]{2,24}? (?:repair|servicing|રિપેર|सर्विस|रिपेयर))(?: ?(?:ma|me|mein|માં|में)) (?:aapy[aou]|aapi|diya|di|diye|આપ્યા|આપ્યું|આપ્યો|આપી|दिया|दी|दिए)(?: (?:che|hai|છે|है|kale|aaje))?$/iu.exec(told))return again(hit_[1]+' ma che');
+    if(/^(?:mari |my )?(?:attendance|hajri|haajri|હાજરી|हाज़?िरी) \d{1,3}(?:\.\d+)? ?(?:%|percent|per ?cent|taka|ટકા|प्रतिशत)(?: [^\d]{2,40})?$/iu.test(told))return asPage();
     const say_=(kind,title)=>({...asPage(),kind,title,name:title});
     // "Phone ocho vaparvo che", "junk food bandh karvu che": a change of days, so it is a habit and not one thing to tick off.
     const less=/^(?:(?:mare|mane|mujhe|i (?:want|need) to|મારે|મને|मुझे) )?((?:(?:phone|mobile|screen ?time|instagram|insta|reels|social media|youtube|tv|junk ?food|outside food|bahar nu|mithai|sugar|khand|chai|coffee|gusso|gussa|overthinking|procrastination|ફોન|મોબાઇલ|જંક ફૂડ|ચા|ગુસ્સો|फ़?ोन|जंक फूड|चाय|ग़?ुस्सा)(?: no| nu| ka)? (?:och[ouia]|kam|thod[ouia]|bandh?|ઓછ[ોુા]ં?|બંધ|कम|बंद) ?(?:vaparv[oua]n?|karv[oua]n?|khav[oua]n?|piv[oaui]n?|jov[oua]n?|karn[aie]|khana|pina|peena|dekhna|use karna|વાપરવો|કરવો|કરવું|કરવી|ખાવું|પીવી|करना|करनी|खाना|पीना))|(?:use (?:my )?(?:phone|mobile|instagram) less|less screen time|(?:stop|quit|eat less) (?:junk food|sugar|scrolling|overthinking))|(?:pani|water|પાણી|पानी) (?:vadhare|vadhu|jyada|more|વધારે|વધુ|ज़्यादा|ज्यादा) (?:pivu|pivanu|pina|peena|પીવું|પીવાનું|पीना)|drink more water)(?: (?:che|chhe|joie|joiye|hai|chahiye|છે|જોઈએ|है|चाहिए))?$/iu.exec(told);if(less)return {...say_('habit',less[1][0].toLocaleUpperCase()+less[1].slice(1)),repeats:'daily',day:null};
@@ -1481,23 +1495,28 @@
   }
   /** Speaking fills the same box. The browser does the listening; nothing is saved until the person presses Save. */
   function hear(){
-    const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition,button=$('captureSpeak'),help=$('captureHelp');if(!Recognition||!button||!button.hidden)return;
+    const button=$('captureSpeak');if(!button||!button.hidden)return;
+    listen(button,$('captureHelp'),text=>{input().value=spoken(text).slice(0,input().maxLength);chosen=null;renamed=null;voiced=true;window.SaathiAnswers?.hush();show()},()=>{
+      // In simple view a spoken question is answered at once. Anything that would be kept still waits for Save.
+      if(window.SaathiSimpleView?.on()){const g=guess();if(g.trouble)return void follow(g.trouble);const way=toward(g.text,window.SaathiClock.input(new Date()));if(!mended(g)&&(way?.set||way?.name||way?.do||answerable(g,way))){$('captureForm').requestSubmit();return}}
+      ($('captureSave').disabled?input():$('captureSave')).focus()},message=>options.notify(message,'info'));
+  }
+  /** One ear for every place that can be spoken to. The button stays hidden where the browser cannot listen. */
+  function listen(button,help,said_,done,tell){
+    const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Recognition)return;
     let ear=null,usual='',heard=false;button.hidden=false;
-    const rest=message=>{ear=null;button.classList.remove('listening');button.setAttribute('aria-pressed','false');help.textContent=t(usual);if(message)options.notify(t(message),'info')};
+    const rest=message=>{ear=null;button.classList.remove('listening');button.setAttribute('aria-pressed','false');help.textContent=t(usual);if(message)tell(t(message))};
     button.onclick=()=>{
       if(ear){ear.stop();return}
       window.speechSynthesis?.cancel();usual=help.dataset.usual??=help.textContent;heard=false;
       const mine=ear=new Recognition();mine.lang={gu:'gu-IN',hi:'hi-IN'}[document.documentElement.lang]||'en-IN';mine.interimResults=true;mine.continuous=false;
-      mine.onresult=event=>{if(ear!==mine)return;const said=[...event.results].map(result=>result[0].transcript).join(' ').trim();if(!said)return;heard=true;input().value=spoken(said).slice(0,input().maxLength);chosen=null;renamed=null;voiced=true;window.SaathiAnswers?.hush();show()};
+      mine.onresult=event=>{if(ear!==mine)return;const said=[...event.results].map(result=>result[0].transcript).join(' ').trim();if(!said)return;heard=true;said_(said)};
       mine.onerror=event=>{if(ear!==mine)return;rest(event.error==='aborted'?'':['not-allowed','service-not-allowed'].includes(event.error)?'The microphone is blocked. Allow it in your browser, or type instead.':event.error==='network'?'The speech service cannot be reached. Please type it instead.':'Nothing was heard. Please try once more.')};
-      mine.onend=()=>{if(ear!==mine)return;rest(heard?'':'Nothing was heard. Please try once more.');
-        // In simple view a spoken question is answered at once. Anything that would be kept still waits for Save.
-        if(heard&&window.SaathiSimpleView?.on()){const g=guess();if(g.trouble)return void follow(g.trouble);const way=toward(g.text,window.SaathiClock.input(new Date()));if(!mended(g)&&(way?.set||way?.name||way?.do||answerable(g,way))){$('captureForm').requestSubmit();return}}
-        if(heard)($('captureSave').disabled?input():$('captureSave')).focus()};
+      mine.onend=()=>{if(ear!==mine)return;rest(heard?'':'Nothing was heard. Please try once more.');if(heard)done()};
       button.classList.add('listening');button.setAttribute('aria-pressed','true');help.textContent=t('Listening. Your browser turns the sound into words, and its maker may process it. Swasthi never keeps the sound.');
       try{mine.start()}catch(_){rest('Nothing was heard. Please try once more.')}
     };
-    window.addEventListener('pagehide',()=>ear?.abort());
+    window.addEventListener('pagehide',()=>ear?.abort());return ()=>ear?.abort();
   }
   /** A message shared from another app is also held to the light, on this device, before anyone answers it. */
   async function doubt(words){
@@ -1550,5 +1569,5 @@
     const list=(several(words,now)||[g]).map(item=>ready(item.kind,item)?item:{...item,kind:'task'});if(!list.every(item=>ready(item.kind,item)))return null;
     return {items:list.map(item=>({title:['learnt','move','kin','reading','sleep','note','page','good','story','ache','fact','dream','budget'].includes(item.kind)?item.text:called(item),line:detail(item.kind,item),place:t(NAMES[item.kind])})),keep:()=>keepAll(list,()=>{},true)};
   }
-  window.SaathiCapture={parse,connect,show,hear,waiting,offer,begin,keepAll,detail,NAMES};
+  window.SaathiCapture={parse,connect,show,hear,listen,spoken,waiting,offer,begin,keepAll,detail,NAMES};
 })();
