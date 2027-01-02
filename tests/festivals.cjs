@@ -19,3 +19,5 @@ for(const [id,least,most] of [['punam',28,31],['amas',28,31],['agiyaras',13,17]]
 for(const [text,id] of [['agiyaras kyare che','agiyaras'],['punam kyare che','punam'],['next full moon','punam'],['અમાસ ક્યારે છે','amas'],['एकादशी कब है','agiyaras'],['guru purnima kyare che','gurupurnima'],['sharad punam kyare che','sharad'],['aaje kai tithi che','tithi']])assert.equal(F.asked(text,'2027-01-05')?.id,id,text);
 assert.equal(F.tithiName('2027-05-20','gu'),'પૂનમ');assert.equal(F.tithiName('2027-10-31','gu'),'સુદ બીજ');assert.equal(F.asked('Punam ne phone karvo','2027-01-05'),null);assert.equal(F.around('agiyaras e upvas','2027-01-05').day,when('agiyaras','2027-01-05'));}
 console.log('PASS festivals: asked in EN/GU/HI, used as a day, never guessed');
+// A life can be asked about. A bank balance is another question.
+for(const text of ['mara jivan ma balance che?','is my life balanced','મારા જીવનમાં સંતુલન છે','मेरी ज़िंदगी में संतुलन है'])assert.equal(asked(text,now,parse)?.about,'balance',text);assert.notEqual(asked('bank balance ketlu che',now,parse)?.about,'balance');

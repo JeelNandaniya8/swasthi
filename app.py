@@ -81,6 +81,7 @@ import home_keys
 import sleep
 import meetings
 import moves
+import balance
 import nights
 import pegs
 import money
@@ -523,7 +524,7 @@ def generate_otp():
 # --------------------------------------------------------------------
 # These answer with plain SELECTs. Without BEGIN and ROLLBACK each one saves two trips to a far database.
 READ_ONLY_PATHS = frozenset("/api/" + name for name in (
-    "phone/day answer workspace/today workspace/search workspace/preferences tasks bills money body calendar calendar.ics ahead week week/year home keys sleep supplies bring daily results trips applications gifts gifts/home classes food debts dreams someday cycles kin moves nights pegs moments moments/any stories meetings people family "
+    "phone/day answer workspace/today workspace/search workspace/preferences tasks bills money body calendar calendar.ics ahead week week/year balance home keys sleep supplies bring daily results trips applications gifts gifts/home classes food debts dreams someday cycles kin moves nights pegs moments moments/any stories meetings people family "
     "reminders habits journal check-ins memories revision mock-tests/history mindmaps/history conversations quick-notes me "
     "exam-plans chat-context push/config personal-context").split())
 
@@ -1090,7 +1091,7 @@ def join_waitlist():
 def account_page():
     if session.get("user_id") and require_user_id():
         destination = request.args.get("next", "/dashboard")
-        if not re.fullmatch(r"/computer|/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|calendar|week|money|body|home|keys|sleep|supplies|bring|daily|bills|people|urgent|real|classes|exams|nights|results|trips|applications|gifts|food|debts|dreams|someday|cycle|kin|moves|pegs|moments|stories|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
+        if not re.fullmatch(r"/computer|/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|calendar|week|balance|money|body|home|keys|sleep|supplies|bring|daily|bills|people|urgent|real|classes|exams|nights|results|trips|applications|gifts|food|debts|dreams|someday|cycle|kin|moves|pegs|moments|stories|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
             destination = "/dashboard"
         return redirect(destination)
     return send_from_directory(".", "account.html")
@@ -1222,6 +1223,7 @@ def public_styles():
 @app.get("/cycle.js")
 @app.get("/kin.js")
 @app.get("/move.js")
+@app.get("/balance.js")
 @app.get("/nights.js")
 @app.get("/pegs.js")
 @app.get("/bring.js")
@@ -6060,6 +6062,7 @@ someday.register(app, globals())
 cycles.register(app, globals())
 kin.register(app, globals())
 moves.register(app, globals())
+balance.register(app, globals())
 nights.register(app, globals())
 pegs.register(app, globals())
 daysoff.register(app, globals())

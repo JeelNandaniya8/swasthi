@@ -25,6 +25,7 @@ import someday
 import cycles
 import kin
 import moves
+import balance
 import nights
 import pegs
 import daysoff
@@ -516,6 +517,12 @@ def runs_out(cur, uid, words, ask, now, zone):
     return {'items': [{'title': one['name'], 'days': one['days'] - 1} for one in supplies.load(cur, uid, now.astimezone(zone).date())[:6]]}
 
 
+def leaning(cur, uid, words, ask, now, zone):
+    """Which parts of life the last four weeks went to, the most first."""
+    parts = balance.load(cur, uid, zone)['parts']
+    return {'items': [{'title': one['part'], 'days': one['days']} for one in sorted(parts, key=lambda one: -one['days'])]}
+
+
 def one_day(cur, uid, words, ask, now, zone):
     """Something for a free evening. By chance, so the answer is not always the same."""
     kind = ask.get('kind') if ask.get('kind') in someday.KINDS else None
@@ -756,7 +763,7 @@ def who_has(cur, uid, words, ask, now, zone):
     return {'items': lying(cur, uid, words, 'in' if ask.get('way') == 'in' else 'out')}
 
 
-ANSWERS = {'said': said, 'runs': runs_out, 'compare': compare, 'learnt': learnt, 'doses': doses, 'pegs': who_has, 'moved': moved, 'did': did, 'person': person, 'habits': habits, 'week': ahead, 'cook': cook, 'study': study, 'felt': felt, 'story': story, 'fact': fact, 'wake': wake, 'listed': listed, 'kin': at_home, 'rest': rest, 'now_do': now_do, 'cycle': cycle, 'someday': one_day, 'bring': to_bring, 'care': cared, 'gift': given, 'chance': chances, 'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
+ANSWERS = {'said': said, 'balance': leaning, 'runs': runs_out, 'compare': compare, 'learnt': learnt, 'doses': doses, 'pegs': who_has, 'moved': moved, 'did': did, 'person': person, 'habits': habits, 'week': ahead, 'cook': cook, 'study': study, 'felt': felt, 'story': story, 'fact': fact, 'wake': wake, 'listed': listed, 'kin': at_home, 'rest': rest, 'now_do': now_do, 'cycle': cycle, 'someday': one_day, 'bring': to_bring, 'care': cared, 'gift': given, 'chance': chances, 'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
 
 
 def register(app, b):
