@@ -1273,7 +1273,7 @@
   }
   async function follow(kind){await window.SaathiTools.load('urgent');window.SaathiUrgent.open(kind)}
   function show(){
-    const box=$('capturePreview'),g=guess();$('captureLast').hidden=!!g.text||!past.length;if(!g.text){box.hidden=true;$('captureCare').hidden=!held;$('captureUrgent').hidden=true;way(null);return}
+    const box=$('capturePreview'),g=input().value.trim()?guess():{text:''};$('captureLast').hidden=!!g.text||!past.length;if(!g.text){box.hidden=true;$('captureCare').hidden=!held;$('captureUrgent').hidden=true;way(null);return}
     const change=mended(g);if(change){
       box.hidden=false;each(null);$('captureCare').hidden=!held;way(null);$('captureUrgent').hidden=$('captureTrees').hidden=$('captureTitle').closest('label').hidden=true;$('captureKinds').replaceChildren();$('captureSave').textContent=t(change.back?'Undo':'Change it');$('captureSave').disabled=busy;
       $('captureDetail').textContent=change.back?t('The last thing will be as it was before.'):called(change.g)+', '+detail(change.g.kind,change.g);return}
@@ -1474,7 +1474,10 @@
     };
     receive();hear();waiting();
     // The rules are made ready while nobody is typing, so the first letter does not wait for them on a slow phone.
-    (window.requestIdleCallback||setTimeout)(()=>{const now=window.SaathiClock.input(new Date()),line='kale vachhe kaik 5 vage';several(line,now);toward(line,now);window.SaathiAnswers?.asked(line,now,parse);window.SaathiDeeds?.did(line)});
+    // One small piece at a time, so a finger on the page is never kept waiting behind them.
+    {const now=window.SaathiClock.input(new Date()),line='kale vachhe kaik 5 vage',idle=window.requestIdleCallback||setTimeout;
+    const pieces=[()=>CARE.heavy(line),()=>CARE.urgent(line),()=>TROUBLE.read(line),()=>KIN.said(line,now,()=>({})),()=>MOVE.said(line,now),()=>parse(line,now),()=>several(line,now),()=>toward(line,now),()=>window.SaathiAnswers?.asked(line,now,parse),()=>window.SaathiDeeds?.did(line)];
+    const warm=()=>{const piece=pieces.shift();if(!piece)return;piece();idle(warm)};idle(warm)}
   }
   /** Speaking fills the same box. The browser does the listening; nothing is saved until the person presses Save. */
   function hear(){

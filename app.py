@@ -99,6 +99,7 @@ import study_reference
 from ai_transport import post as provider_post
 from flask import Flask, request, jsonify, send_from_directory, session, Response, g, send_file, redirect, stream_with_context, has_request_context
 from pypdf import PdfReader
+import quick_words
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
@@ -364,6 +365,8 @@ def add_security_headers(response):
         if response.status_code == 200 and request.method == "GET" and request.accept_encodings["gzip"] > 0 and not response.headers.get("Content-Encoding"):
             response.direct_passthrough = False
             content = response.get_data()
+            if request.path.endswith(".js") and not request.path.startswith("/vendor/"):
+                content = quick_words.quick(content.decode("utf-8")).encode("utf-8")
             if len(content) > 1024:
                 packed = compressed_asset(content)
                 if len(packed) < len(content):

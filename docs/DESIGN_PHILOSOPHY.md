@@ -81,7 +81,7 @@ Your people, Calendar, Your week, Memory, Study, Mock tests, Mind maps, Family, 
 - **The icon**: one sun over one hill. It has to be recognisable at the size of a fingernail, so it carries nothing else.
 - **Planner**: a stepwell, the kind Gujarat has built for a thousand years to walk down to water in the heat. Each day is a storey. Today is where the light still falls, later days are deeper and cooler. Each task is a clay lamp in a niche; touching it lights it. What is done floats on the water at the bottom, one small light each. Late things are "Still open", never a count of failures.
 - **Reminders**: a latkan, the string of brass bells beside a door. A due bell is bright and sways. Touch it and it has rung; a daily one is back on the string for tomorrow. Paused ones are grey and still.
-- **Habits**: every circle is a day. A missed day is an empty ring and is not counted.
+- **Habits**: every circle is a day. A missed day is an empty ring and is not counted. A new habit can follow something that already happens every day, because a day remembers "after tea" better than it remembers an hour.
 - **Check-in**: the height of the sun is the answer. There is no average and no verdict. Past days are suns over the same horizon: the height is the mood, the glow is the energy, and one day is read at a time.
 - **Care**: a night sea and one light that breathes. It keeps no record and asks nothing. Panic is met with one sense at a time, never a list.
 - **What runs out**: a kitchen shelf at night with jars of light. The light stands as high as what is left and falls a little every day, so the end is seen before it is missed. It counts and never advises: how much medicine to take is not Swasthi's to say.

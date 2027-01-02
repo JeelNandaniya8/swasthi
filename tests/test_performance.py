@@ -36,6 +36,30 @@ def test_public_asset_compression_and_revalidation(backend, asset):
     cached = client.get(f'/{asset}?v={version}', headers={'Accept-Encoding': 'gzip', 'If-None-Match': packed.headers['ETag']})
     assert cached.status_code == 304
 
+def test_word_rules_are_sent_with_their_letters_written_out(backend):
+    client = backend.app.test_client()
+    packed = client.get('/capture.js', headers={'Accept-Encoding': 'gzip'})
+    sent = gzip.decompress(packed.data).decode()
+    assert '\\p{L}' in (ROOT / 'capture.js').read_text(encoding='utf-8') and '\\p{L}' not in sent
+    assert len(packed.data) < 200_000
+
+
+def test_letters_mean_the_same_when_written_out():
+    import unicodedata
+    import quick_words
+    kinds = {name: re.compile('[' + quick_words.quick('[\\p{' + name + '}]')[1:-1] + ']') for name in 'LMN'}
+    both = re.compile(quick_words.quick(r'[\p{L}\p{M}]'))
+    for code in [*range(0x41, 0x250), *range(0x900, 0x980), *range(0xa80, 0xb00)]:
+        letter, kind = chr(code), unicodedata.category(chr(code))
+        if kind in ('Cn', 'No') or code in (0xaa, 0xb5, 0xba):
+            continue
+        for name in 'LMN':
+            assert bool(kinds[name].match(letter)) == (kind[0] == name), (hex(code), kind, name)
+        assert bool(both.match(letter)) == (kind[0] in 'LM'), (hex(code), kind)
+    # A bracket that belongs to the script is not a list of letters.
+    assert quick_words.quick(r"[/^(?:run|ran \p{L}*)$/u]").count('[') == 2
+
+
 def test_every_script_and_style_has_the_address_of_its_content():
     # Browsers keep a versioned file for a month, so a changed file must have a new address. Run scripts/version_assets.py.
     found = subprocess.run([sys.executable, str(ROOT / 'scripts/version_assets.py'), '--check'], capture_output=True, text=True)

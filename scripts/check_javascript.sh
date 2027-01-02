@@ -94,3 +94,9 @@ node --check functions/alertsclock/index.mjs
 node tests/alerts_clock.cjs
 node tests/real_signs.cjs
 node tests/mend.cjs
+# The browser gets the word rules with their letters written out (quick_words.py). The same language tests run on those.
+sent=$(mktemp -d)
+python3 quick_words.py "$sent"
+cp -r tests ./*.html "$sent"/
+for test in capture answers deeds places move_words night_words peg_words trouble care_words festivals mend bank_words; do (cd "$sent" && node "tests/$test.cjs"); done
+rm -rf "$sent"
