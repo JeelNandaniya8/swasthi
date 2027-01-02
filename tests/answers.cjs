@@ -119,3 +119,6 @@ for(const text of ['इस महीने कितना खर्च हु�
 // Questions with the days at either end, or asked in a shorter way.
 for(const [text,want] of [['ketla paisa vaparya aa athvadiye','spent'],['Ravi pase ketla levana che','owed'],['is tomorrow a holiday','rest'],['ghar ma shu khutyu che','runs'],['what is running out','runs'],['how was my week','felt'],['biggest expense this month','spent']])assert.equal(ask(text)?.about,want,text);
 assert.deepEqual(ask('how many days till my exam').words,[]);
+// A month said by its name is the one that has been.
+check('december ma ketlo kharch thayo',{about:'spent',from:'2026-12-01',to:'2026-12-31',when:'month:2026-12',words:[]});check('january ma ketlo kharch thayo',{about:'spent',from:'2027-01-01',when:'This month'});check('ડિસેમ્બરમાં કેટલો ખર્ચ થયો',{about:'spent',from:'2026-12-01'});
+check('gai kale mane kevu lagyu',{about:'felt',from:'2026-12-31',to:'2026-12-31'});check('mara vajan ma ketlo farak padyo',{about:'reading',kind:'weight'});

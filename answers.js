@@ -29,7 +29,8 @@
     days:/^(?:days?|divas|divso|din|દિવસ|दिन)$/u
   };
   const READINGS={pressure:/^(?:bp|pressure|બીપી|બ્લડપ્રેશર|પ્રેશર|बीपी|प्रेशर)$/u,sugar:/^(?:sugar|glucose|diabetes|સુગર|શુગર|ડાયાબિટીસ|शुगर|डायबिटीज़?)$/u,weight:/^(?:weight|weigh|vajan|wajan|વજન|वज़न|वजन)$/u,temperature:/^(?:temperature|fever|tav|taav|bukhar|તાવ|बुखार)$/u,oxygen:/^(?:oxygen|spo2|ઓક્સિજન|ऑक्सीजन)$/u};
-  const SPAN={today:/^(?:today|aaj|aaje|aje|આજે|आज)$/u,yesterday:/^(?:yesterday|gaikale|ગઈકાલે)$/u,tomorrow:/^(?:kale|kaale|kal|કાલે|कल)$/u,week:/^(?:week|athvadi\p{L}*|aathvadi\p{L}*|hafte|hafta|haft\p{L}*|અઠવાડિ[\p{L}\p{M}]*|હફ્ત[\p{L}\p{M}]*|हफ़्ते|हफ्ते|सप्ताह)$/u,month:/^(?:month|months|mahin\p{L}*|maheen\p{L}*|મહિન[\p{L}\p{M}]*|महीन[\p{L}\p{M}]*)$/u,year:/^(?:year|varsh|varsh\p{L}*|varas|saal|વર્ષ[\p{L}\p{M}]*|साल)$/u};
+  const MONTHS=['january|jan|જાન્યુઆરી|जनवरी','february|feb|ફેબ્રુઆરી|फरवरी|फ़रवरी','march|માર્ચ|मार्च','april|એપ્રિલ|अप्रैल','મે|मई','june|જૂન|जून','july|જુલાઈ|जुलाई','august|aug|ઓગસ્ટ|ઑગસ્ટ|अगस्त','september|sept|સપ્ટેમ્બર|सितंबर|सितम्बर','october|oct|ઓક્ટોબર|ઑક્ટોબર|अक्टूबर|अक्तूबर','november|nov|નવેમ્બર|नवंबर|नवम्बर','december|dec|ડિસેમ્બર|दिसंबर|दिसम्बर'].map(names=>new RegExp('^(?:'+names+')(?:ma|માં|માં)?$','u'));
+  const SPAN={named:{test:word=>MONTHS.some(re=>re.test(word))},today:/^(?:today|aaj|aaje|aje|આજે|आज)$/u,yesterday:/^(?:yesterday|gaikale|ગઈકાલે)$/u,tomorrow:/^(?:kale|kaale|kal|કાલે|कल)$/u,week:/^(?:week|athvadi\p{L}*|aathvadi\p{L}*|hafte|hafta|haft\p{L}*|અઠવાડિ[\p{L}\p{M}]*|હફ્ત[\p{L}\p{M}]*|हफ़्ते|हफ्ते|सप्ताह)$/u,month:/^(?:month|months|mahin\p{L}*|maheen\p{L}*|મહિન[\p{L}\p{M}]*|महीन[\p{L}\p{M}]*)$/u,year:/^(?:year|varsh|varsh\p{L}*|varas|saal|વર્ષ[\p{L}\p{M}]*|साल)$/u};
   const WEEKDAYS=[/^(?:sunday|raviva?a?r\p{L}*|itvar|રવિવાર[\p{L}\p{M}]*|रविवार|इतवार)$/u,/^(?:monday|somva?a?r\p{L}*|સોમવાર[\p{L}\p{M}]*|सोमवार)$/u,/^(?:tuesday|mangalva?a?r\p{L}*|મંગળવાર[\p{L}\p{M}]*|मंगलवार)$/u,/^(?:wednesday|budhva?a?r\p{L}*|બુધવાર[\p{L}\p{M}]*|बुधवार)$/u,/^(?:thursday|guruva?a?r\p{L}*|ગુરુવાર[\p{L}\p{M}]*|गुरुवार)$/u,/^(?:friday|shukra?va?a?r\p{L}*|શુક્રવાર[\p{L}\p{M}]*|शुक्रवार)$/u,/^(?:saturday|shaniva?a?r\p{L}*|શનિવાર[\p{L}\p{M}]*|शनिवार)$/u];
   const BEFORE=/^(?:last|previous|past|gaya|gai|gayi|gayu|pichh?l[aei]|પાછલ[\p{L}\p{M}]*|ગયા|ગઈ|ગયું|पिछल[\p{L}\p{M}]*|बीते)$/u;
   const THERE=/^(?:attend\p{L}*|ha+ja+ri|bunk\p{L}*|હાજરી|બંક|हाज़िरी|हाजिरी|बंक)$/u,SAVED=/^(?:saved?|savings?|bhega|bhegu|bachav\p{L}*|bachaye|jama|ભેગ[\p{L}\p{M}]*|બચાવ[\p{L}\p{M}]*|જમા|बचाए|बचाये|जमा|इकट्ठ[\p{L}\p{M}]*)$/u,NEED=/^(?:need|joie|joiye|joiae|joishe|chahiye|જોઈએ|જોઈશે|चाहिए)$/u;
@@ -44,12 +45,16 @@
   const POLITE=/^(?:bhai|ben|bahen|ji|sir|madam|ભાઈ|બેન|બહેન|જી|સર|भाई|बहन|जी|सर)$/u;
   const shift=(day,count)=>{const at=new Date(day+'T00:00:00Z');at.setUTCDate(at.getUTCDate()+count);return at.toISOString().slice(0,10)};
   const say=value=>value.toLocaleLowerCase().replace(/[’']s(?![\p{L}])/gu,'').replace(/(\p{L})\.(?=\p{L}\b)/gu,'$1');
+  // A named month is said in the person's own language; every other span has words of its own.
+  const spell=when=>/^month:/.test(when||'')?new Intl.DateTimeFormat(typeof document==='undefined'?'en':document.documentElement.lang||'en',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(when.slice(6)+'-01T00:00Z')):typeof window==='undefined'?when:window.SaathiI18n?.t(when)||when;
   function span(words,now){
     const day=now.slice(0,10),has=re=>words.some(word=>re.test(word)),
       // "Petrol ma ketla gaya aa mahine" went this month. Only "gaya mahine" is the month before.
       before=[SPAN.week,SPAN.month,SPAN.year].some(re=>words.some((word,n)=>re.test(word)&&(BEFORE.test(words[n-1]||'')||BEFORE.test(words[n-2]||'')&&!/^(?:aa|this|is|chalu|આ|ચાલુ|इस)$/u.test(words[n-1]))));
     if(has(SPAN.yesterday)||has(SPAN.tomorrow))return {from:shift(day,-1),to:shift(day,-1),when:'Yesterday'};
     if(has(SPAN.today))return {from:day,to:day,when:'Today'};
+    // "December ma ketlo kharch thayo" is the December that has been, and never this month.
+    const month=MONTHS.findIndex(re=>has(re));if(month>=0){const year=Number(day.slice(0,4))-(month+1>Number(day.slice(5,7))?1:0),from=year+'-'+String(month+1).padStart(2,'0')+'-01',end=shift(new Date(Date.UTC(year,month+1,1)).toISOString().slice(0,10),-1);return {from,to:end>day?day:end,when:from.slice(0,7)===day.slice(0,7)?'This month':'month:'+from.slice(0,7)}}
     if(has(SPAN.week)){const start=shift(day,-((new Date(day+'T00:00:00Z').getUTCDay()+6)%7));return before?{from:shift(start,-7),to:shift(start,-1),when:'Last week'}:{from:start,to:day,when:'This week'}}
     if(has(SPAN.year)){const year=Number(day.slice(0,4));return before?{from:(year-1)+'-01-01',to:(year-1)+'-12-31',when:'Last year'}:{from:year+'-01-01',to:day,when:'This year'}}
     const first=day.slice(0,8)+'01';if(before&&has(SPAN.month)){const end=shift(first,-1);return {from:end.slice(0,8)+'01',to:end,when:'Last month'}}
@@ -167,6 +172,7 @@
     if(/^(?:(?:mara|mari|mere|મારા|मेरे) (?:par|upar|sar|પર|ઉપર|पर|सर) )(?:ket?l[aiou]|kitn[aei]|કેટલ[\p{M}]+|कितन[\p{M}]+) (?:devu|dev[ua]|udhar|karj\p{L}*|loan|દેવું|ઉધાર|કરજ|लोन|कर्ज़?|उधार)/iu.test(line)||/^how much (?:debt|loan) do i have$/iu.test(line))return {about:'owed',words:[]};
     if(hit=/^(?:(?:my|mari|maru|meri|મારી|मेरी) )?((?:(?:home|personal|gold|car|bike|education|ghar) )?(?:loan|લોન|लोन)) (?:haju |hju |હજી |अभी )?(?:ket?l[iu]|kitn[iae]|કેટલ[\p{M}]+|कितन[\p{M}]+) (?:haju |hju )?(?:ba+ki|left|રહી|બાકી|बाकी|बाक़ी)(?= |$)/iu.exec(line))return {about:'owed',words:hit[1].split(' ')};
     if(/(?:^| )(?:gay[aei]|last|pichhl[ae]|ગયા|पिछले) (?:month|mahin[aeo]|મહિના|મહિને|महीने) (?:karta|kartaa|thi|se|than|ni sarkhamni[a-z]*|કરતાં?|થી|से)(?= |$)/iu.test(line)&&/(?:kharch|spen[dt]|vapr|vapar|paisa|ખર્ચ|વાપર|ख़?र्च|ख़?र्च)/iu.test(line)||/(?:spen[dt]|spending).{0,24}(?:more|less|compared).{0,16}last month$/iu.test(line))return {about:'compare',words:[]};
+    if(/^(?:mar[aiou] |mer[aei] |my |મારા |મારું |मेरे |मेरा )?(?:weight|vajan|વજન|वज़न|वजन)(?:માં| ma| me| mein| में)? (?:(?:ket?l|kitn|શું |shu |kya |કેટલ|कितन)[\p{L}\p{M}]* ?)(?:farak|fark|change|difference|vadhyu|ghatyu|badla|badha|ghata|ફરક|વધ્યું|ઘટ્યું|फ़?र्क़?|बढ़ा|घटा|बदला)/iu.test(line))return {about:'reading',kind:'weight'};
     if(new RegExp('^'+MINE+'(?:sugar|bp|weight|vajan|વજન|સુગર|બીપી|शुगर|बीपी|वज़न|वजन) (?:vadh|ghat|badh|વધ|ઘટ|बढ़|घट)','iu').test(line)&&/ (?:ke|kya|or|કે|या)(?= )/iu.test(line)){const kind=Object.keys(READINGS).find(name=>line.split(' ').some(word=>READINGS[name].test(word)));if(kind)return {about:'reading',kind}}
     if(hit=/^(?:(?:mane|mare|મારે|मुझे) )?(aaje|aaj|kale|kaale|kal|today|tomorrow|આજે|કાલે|आज|कल) (?:(?:mare|મારે|मुझे) )?(?:(?:shu|su|kya|શું|क्या) (?:kar[vn]\p{L}*|કરવું|करना) (?:joie|joiye|jo+i+e|chahiye|che|hai|જોઈએ|છે|चाहिए|है)|(?:kay[iou]|kai|kaun ?s[ai]|kis(?:ka|ki)|shen[iu]|કઈ|કયું|शु|कौन ?स[ाी]|किसका) (?:exam|paper|test|class|lecture|meeting|પરીક્ષા|પેપર|परीक्षा|पेपर)(?: (?:che|chhe|hai|છે|है))?)$/iu.exec(line))return {about:'day',from:/^(?:ka|tom|કા|कल)/iu.test(hit[1])?shift(now.slice(0,10),1):now.slice(0,10)};
     if(/^(?:hu |main |હું |मैं )?(?:shu|su|kya|kai|શું|क्या) (?:bhul[iy]\S* (?:gay[oi]|javu|jau|raha|rahyo|rahi)|bhool (?:gaya|gayi|raha|rahi)|ભૂલી (?:ગયો|ગઈ)|भूल (?:गया|गई|रहा|रही))(?: (?:chu|chhu|hu|hoon|છું|हूँ|हूं))?$|^(?:what (?:am i|did i) forget(?:ting)?)$/iu.test(line))return {about:'waiting'};
@@ -339,12 +345,12 @@
     if(ask.about==='sum')return {found:true,line:new Intl.NumberFormat((document.documentElement.lang||'en')+'-IN',{maximumFractionDigits:4}).format(ask.value)+(ask.unit?'\u00a0'+ask.unit:''),more:[]};
     const word=(ask.words||[]).join(' '),items=got.items||[],first=items[0];
     if(got.about==='spent'&&got.kind==='most'){
-      const when=t(ask.when);if(!first)return {found:true,line:fill('{when}: nothing is written as spent.',{when}),more:[]};
+      const when=spell(ask.when);if(!first)return {found:true,line:fill('{when}: nothing is written as spent.',{when}),more:[]};
       return {found:true,line:fill('{when}: most went on {title}, {amount}.',{when,title:first.title,amount:rupees(first.amount)}),more:items.slice(1).map(item=>item.title+': '+rupees(item.amount)),note:'Only what you wrote down is counted.'};
     }
     if(got.about==='times'){
       if(!first)return {found:!word,line:t('No habit is written here yet.'),more:[]};
-      const when=t(ask.when),line=item=>fill(item.many===1?'{title}: 1 day.':'{title}: {count} days.',{title:item.title,count:number(item.many)}),seen=first.day?fill('The last time was {day}.',{day:date(first.day)}):'';
+      const when=spell(ask.when),line=item=>fill(item.many===1?'{title}: 1 day.':'{title}: {count} days.',{title:item.title,count:number(item.many)}),seen=first.day?fill('The last time was {day}.',{day:date(first.day)}):'';
       return {found:true,line:when+'. '+line(first),more:items.length>1?items.slice(1).map(line):[seen].filter(Boolean)};
     }
     if(got.about==='water'){
@@ -358,7 +364,7 @@
     }
     if(got.about==='glad')return first?{found:true,line:first.title,more:[date(first.day,first.day.slice(0,4)!==window.SaathiClock.date().slice(0,4)),...items.slice(1).map(item=>item.title)]}:{found:true,line:t('No good moment is kept here yet.'),more:[t('When something small goes well, tell me. I will keep it for a harder day.')]};
     if(got.about==='spent'){
-      const amount=Number(got.amount),bills=Number(got.bills),when=t(ask.when);if(!amount&&!bills)return {found:!word,line:fill('{when}: nothing is written as spent.',{when}),more:[]};
+      const amount=Number(got.amount),bills=Number(got.bills),when=spell(ask.when);if(!amount&&!bills)return {found:!word,line:fill('{when}: nothing is written as spent.',{when}),more:[]};
       const more=items.length>1||first&&first.title.toLocaleLowerCase()!==word?items.map(item=>item.title+': '+rupees(item.amount)):[];if(amount&&bills)more.push(fill('Bills paid: {amount}',{amount:rupees(bills)}));
       return {found:true,line:!amount?fill('{when}: bills of {amount} were paid.',{when,amount:rupees(bills)}):word?fill('{when}: {amount} went on {word}.',{when,amount:rupees(amount),word}):fill('{when}: {amount} was spent.',{when,amount:rupees(amount)}),more,note:'Only what you wrote down is counted.'};
     }
@@ -371,7 +377,7 @@
       return {found:true,line:fill('{amount} is with you.',{amount:rupees(money.left)}),more};
     }
     if(got.about==='came'){
-      const when=t(ask.when);if(!Number(got.amount))return {found:true,line:fill('{when}: nothing is written as come in.',{when}),more:[]};
+      const when=spell(ask.when);if(!Number(got.amount))return {found:true,line:fill('{when}: nothing is written as come in.',{when}),more:[]};
       return {found:true,line:fill('{when}: {amount} came in.',{when,amount:rupees(got.amount)}),more:items.length>1||!word?items.map(item=>item.title+': '+rupees(item.amount)):[],note:'Only what you wrote down is counted.'};
     }
     // A page of the journal is shown, and never read out.
@@ -417,7 +423,7 @@
     if(got.about==='moved'){
       const count=value=>new Intl.NumberFormat((document.documentElement.lang||'en')+'-IN',{maximumFractionDigits:1}).format(value),N={walk:'Walk',run:'Run',ride:'Cycling',gym:'Exercise',yoga:'Yoga',swim:'Swimming',dance:'Dance',game:'A game',other:'Something else',all:'Movement'},long=m=>[Math.floor(m/60)&&fill(Math.floor(m/60)===1?'1 hour':'{count} hours',{count:count(Math.floor(m/60))}),m%60&&fill('{count} min',{count:count(m%60)})].filter(Boolean).join(' '),far=Number(got.km)?(got.nearly?t('about')+' ':'')+fill('{count} km',{count:count(Number(got.km))}):'';
       const size=[far,got.steps&&fill('{count} steps',{count:count(got.steps)}),got.minutes&&long(got.minutes)].filter(Boolean).join(', ');
-      return got.n?{found:true,line:t(ask.when)+', '+t(N[got.kind])+': '+size+'.',more:got.days>1?[fill('On {count} days.',{count:count(got.days)})]:[]}:{found:false,line:t('Nothing is written for that yet.'),more:[],tries:['I walked 3 km today','45 minutes of yoga'].map(line=>t(line))};
+      return got.n?{found:true,line:spell(ask.when)+', '+t(N[got.kind])+': '+size+'.',more:got.days>1?[fill('On {count} days.',{count:count(got.days)})]:[]}:{found:false,line:t('Nothing is written for that yet.'),more:[],tries:['I walked 3 km today','45 minutes of yoga'].map(line=>t(line))};
     }
     if(got.about==='kin'){
       const S=window.SaathiSky.health,FIXED=['blood','allergies','conditions','medicines'],STEP={birth:'At birth','6w':'6 weeks','10w':'10 weeks','14w':'14 weeks','9m':'9 months','16m':'16 months','5y':'5 years','10y':'10 years','16y':'16 years'},LABEL={...S.names,ache:'What hurts',visit:'Went to the doctor',word:'Something to remember',rasi:'Vaccines'};
@@ -502,7 +508,7 @@
       return {found:true,line:fill(first?'{day}: this is what you ate.':'{day}: no food is written. Say what you ate, and it stays with the day.',{day}),more:items.map(item=>fill(MEAL[item.meal],{title:item.title}))};
     }
     if(got.about==='past'){
-      const day=ask.to&&ask.to!==ask.from?t(ask.when):date(got.day),SAID={task:'Finished: {title}',bill:'{title} is paid.',talk:'You talked to {title}.',story:'A story from {title}.'},more=[...new Set(items.map(item=>SAID[item.kind]?fill(SAID[item.kind],{title:item.title}):item.kind==='move'?t(item.title):item.title))];
+      const day=ask.to&&ask.to!==ask.from?spell(ask.when):date(got.day),SAID={task:'Finished: {title}',bill:'{title} is paid.',talk:'You talked to {title}.',story:'A story from {title}.'},more=[...new Set(items.map(item=>SAID[item.kind]?fill(SAID[item.kind],{title:item.title}):item.kind==='move'?t(item.title):item.title))];
       if(Number(got.spent))more.push(fill('{amount} was spent.',{amount:rupees(got.spent)}));
       if(!more.length&&!got.pages.length)return {found:true,line:fill('{day}: nothing is written.',{day}),more:[]};
       // A page of the journal is shown, and never read out: others may be in the room.

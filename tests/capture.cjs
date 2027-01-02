@@ -364,6 +364,8 @@ for(const [text,want] of [['raate 6 kalak sutho',{kind:'page'}],['physics chapte
 for(const [text,want] of [['light bill 1240 last date 12',{kind:'bill',amount:'1240',day:'2027-01-12'}],['school fee 12000 bharvani che 10 sudhi',{kind:'bill',amount:'12000',day:'2027-01-10'}],['maid kale nahi aave',{kind:'task',day:'2027-01-06',clock:null}],['kale interview che 11 vage, Infocity ma',{kind:'meeting',day:'2027-01-06',clock:'11:00'}]]){const got=parse(text,'2027-01-05T10:00');for(const key in want)assert.equal(got[key],want[key],text+' '+key)}
 for(const [text,title,place] of [['ચશ્મા ટીવી પાસે મૂક્યા છે','ચશ્મા','ટીવી પાસે'],['चश्मा टीवी के पास रखा है','चश्मा','टीवी के पास'],['chashma tv pase mukya che','chashma','tv pase']]){const got=parse(text,'2027-01-05T10:00');assert.deepEqual([got.kind,got.title,got.place],['thing',title,place])}
 assert.equal(several('दवा सुबह और रात को लेनी है','2027-01-05T10:00')[0].title,'दवा लेनी');
+{const file=require('../capture.js').icsOf([{title:'દવા, સવારની; બહુ લાંબું નામ જે એક લીટીમાં ન સમાય',day:'2027-01-06',clock:'08:00',repeats:'daily',early:0},{title:'Meeting',day:'2027-01-07',clock:'11:30',repeats:null,early:15}]),open=file.replace(/\r\n /g,'');
+assert.ok(file.split('\r\n').every(line=>Buffer.byteLength(line)<=75));assert.match(open,/DTSTART:20270106T080000\r\n/);assert.match(open,/RRULE:FREQ=DAILY/);assert.match(open,/SUMMARY:દવા\\, સવારની\\; બહુ/);assert.match(open,/TRIGGER:-PT15M/);assert.equal(open.match(/BEGIN:VEVENT/g).length,2)}
 console.log('PASS sharing from another app stays on the device');
 })().catch(error=>{console.error(error);process.exitCode=1});
 // What is seen in someone at home is theirs. What cannot wait still brings 112 first.

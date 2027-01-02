@@ -1148,7 +1148,13 @@
   /** What each choice would save, or null when a date or time is still needed. */
   function ready(kind,guess){return guess.code?false:kind==='result'?!!guess.marks:kind==='trip'?!!guess.trip:kind==='chance'?!!guess.chance:kind==='wish'?!!guess.wish:kind==='cycle'?!!guess.cycle:kind==='kin'?!!guess.near:kind==='move'?!!guess.road:kind==='learnt'?!!guess.lamp:kind==='peg'?!!guess.peg:kind==='rest'?!!guess.rest:kind==='bring'?!!guess.bring:kind==='gift'?!!guess.gift:kind==='care'?!!guess.care:kind==='fact'?!!guess.fact:kind==='ache'?!!guess.ache:kind==='good'?!!guess.glad:kind==='class'?!!(guess.meets&&guess.clock):kind==='dream'?!!guess.aside:kind==='sleep'?!!guess.night:kind==='supply'?!!guess.lasts:kind==='comer'?!!guess.comes:['goal','budget'].includes(kind)?!!guess.amount:kind==='birthday'?!!guess.birthday:kind==='page'?true:kind==='came'?!!guess.amount:kind==='story'?!!guess.told:kind==='debt'?!!(guess.owed&&guess.amount):kind==='bill'||kind==='person'||kind==='note'||kind==='task'||kind==='habit'||kind==='thing'?kind!=='bill'||!!guess.day:kind==='spent'?!!guess.amount:kind==='reading'?!!guess.reading:!!guess.clock}
 
-  const api={parse,several:(raw,now)=>{const {text,was}=sums(raw),all=eachGiven(text,now)||several(text,now)||chores(text,now)||eachDay(text,now);return was.length&&all?worded(all,was):all},ready,spoken,treeFor,asks,toward};
+  /** One event for each hour, in a file that the phone's own calendar opens. Times are the wall clock, so nothing shifts with a zone. */
+  function icsOf(list){
+    const plain=text=>String(text).replace(/[\\;,]/g,mark=>'\\'+mark).replace(/\s+/g,' '),stamp=(day,clock)=>day.replace(/-/g,'')+'T'+clock.replace(':','')+'00',RULE={daily:'FREQ=DAILY',weekly:'FREQ=WEEKLY',monthly:'FREQ=MONTHLY',yearly:'FREQ=YEARLY'},
+      fold=line=>{let out='',size=0;for(const mark of line){const bytes=new TextEncoder().encode(mark).length;if(size+bytes>73){out+='\r\n ';size=1}out+=mark;size+=bytes}return out},made=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
+    return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Swasthi//EN',...list.flatMap((item,n)=>['BEGIN:VEVENT','UID:'+made+'-'+n+'-'+Math.random().toString(36).slice(2)+'@swasthi','DTSTAMP:'+made,'DTSTART:'+stamp(item.day,item.clock),'DURATION:PT15M',...(RULE[item.repeats]?['RRULE:'+RULE[item.repeats]]:[]),'SUMMARY:'+plain(item.title),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+plain(item.title),'TRIGGER:'+(item.early?'-PT'+item.early+'M':'PT0M'),'END:VALARM','END:VEVENT']),'END:VCALENDAR',''].map(fold).join('\r\n');
+  }
+  const api={icsOf,parse,several:(raw,now)=>{const {text,was}=sums(raw),all=eachGiven(text,now)||several(text,now)||chores(text,now)||eachDay(text,now);return was.length&&all?worded(all,was):all},ready,spoken,treeFor,asks,toward};
   parse.sums=text=>sums(text).text;
   if(typeof module!=='undefined'){module.exports=api;return}
   // Words shared from another app. They are taken out of the address before anything else can read it.
@@ -1314,7 +1320,7 @@
   const told=({kind,g})=>{const own=['learnt','move','kin','reading','sleep','note','page','good','story','ache','fact','dream','budget'].includes(kind),name=own?'':called({...g,kind}),line=detail(kind,g);return name+(name&&line?', ':'')+line};
   function lately(things,undo){
     if(!undo.length)return paper();
-    past.unshift({at:Date.now(),undo,one:things.length===1&&undo.length===1?{...things[0].g,kind:things[0].kind}:null,words:things.map(item=>item.kind==='cycle'?t('Cycle'):told(item)).join('; '),views:[...new Set(things.map(item=>VIEWS[item.kind]))]});past.splice(8);paper();
+    past.unshift({at:Date.now(),undo,one:things.length===1&&undo.length===1?{...things[0].g,kind:things[0].kind}:null,words:things.map(item=>item.kind==='cycle'?t('Cycle'):told(item)).join('; '),views:[...new Set(things.map(item=>VIEWS[item.kind]))],rings:things.filter(({kind,g})=>['reminder','meeting'].includes(kind)&&g.clock&&g.day).map(({kind,g})=>({title:called({...g,kind}),day:g.day,clock:g.clock,repeats:g.repeats,early:kind==='meeting'?15:0}))});past.splice(8);paper();
   }
   /** Something that was marked done. It says itself in the answer above, and here it can be taken back later. */
   const remember=(undo,views,words)=>{past.unshift({at:Date.now(),undo:[undo],one:null,words,views});past.splice(8);paper()};
@@ -1323,9 +1329,19 @@
     const wide=box.querySelector('details')?.open||false;box.replaceChildren();if(past.length){
       const [last,...before]=past;box.append(row(last));
       if(last.one&&['reminder','meeting','task','bill','spent','came','debt'].includes(last.one.kind)){const hint=document.createElement('small');hint.textContent=t(last.one.clock?'To change it, say “no, 6 pm”.':'To change it, say “no, 60” or “no, Friday”.');box.append(hint)}
+      if(last.rings?.length)bell(box,last.rings);
       if(before.length){const more=document.createElement('details'),head=document.createElement('summary');head.textContent=t('Before this');more.open=wide;more.append(head,...before.map(row));box.append(more)}
     }
     box.hidden=!past.length||!!input().value.trim();
+  }
+  /** A reminder that cannot ring is a promise nobody keeps, so it is said at once, with the two ways to change it. */
+  function bell(box,list){
+    const status=window.SaathiWorkspace?.pushStatus?.();if(!status||status==='unknown')return;
+    const line=document.createElement('p'),words=document.createElement('span'),press=(label,run)=>{const button=document.createElement('button');button.type='button';button.className='sky-link';button.textContent=t(label);button.onclick=run;line.append(button)};
+    line.className='capture-bell';words.textContent=t(status==='on'?'The alert can come up to half an hour late.':'This phone will not ring for it yet.');line.append(words);
+    if(status==='off'&&window.SaathiWorkspace.canRing?.())press('Let it ring',async()=>{await window.SaathiWorkspace.togglePush();paper()});
+    press('Put it in the phone’s calendar',()=>{const link=document.createElement('a'),url=URL.createObjectURL(new Blob([icsOf(list)],{type:'text/calendar'}));link.href=url;link.download='swasthi.ics';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),6e4);options.notify(t('Open the file, and the phone’s calendar will ring on the minute.'),'success')});
+    box.append(line);
   }
   async function takeBack(item=recent()){
     if(!item||item.going)return;item.going=true;

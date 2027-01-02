@@ -209,6 +209,6 @@
     loadPush();
     const linkedNote=(window.location?.search||'').match(/[?&]note=(\d+)(?:&|$)/)?.[1];if(linkedNote&&/^\d+$/.test(linkedNote))openNote(Number(linkedNote));
   }
-  window.SaathiWorkspace={connect,relabel:renderPush,renderAvatar,openNotes,openNote,togglePush,prepareLogout,pushStatus:()=>!pushSupported()?'off':state.pushConfig===null?'unknown':state.pushConfig.enabled&&state.pushId&&Notification.permission==='granted'?'on':'off',testPush:async()=>{if(!state.pushId)throw Error('Enable background alerts on this device first.');const result=await state.api('/api/push/test',{method:'POST',body:JSON.stringify({subscription_id:state.pushId})});state.notify(result.message)},pushActive:()=>Boolean(state.pushId),pushConfigured:()=>Boolean(state.pushConfig?.enabled)};
+  window.SaathiWorkspace={connect,relabel:renderPush,renderAvatar,openNotes,openNote,togglePush,canRing:()=>pushSupported()&&!!state.pushConfig?.enabled&&Notification.permission!=='denied',prepareLogout,pushStatus:()=>!pushSupported()?'off':state.pushConfig===null?'unknown':state.pushConfig.enabled&&state.pushId&&Notification.permission==='granted'?'on':'off',testPush:async()=>{if(!state.pushId)throw Error('Enable background alerts on this device first.');const result=await state.api('/api/push/test',{method:'POST',body:JSON.stringify({subscription_id:state.pushId})});state.notify(result.message)},pushActive:()=>Boolean(state.pushId),pushConfigured:()=>Boolean(state.pushConfig?.enabled)};
 })();
 
