@@ -16,7 +16,7 @@
     // "60, not 50", "not 5, 6", "kale nahi, parso": what is wanted is on the far side of the no.
     let hit=/^(.+?)[, ]+(?:not|instead of) .+$/iu.exec(text)||/^not .+?[, ]+(?:but )?(\S+(?: (?:am|pm|vage|vagye|baje))?)$/iu.exec(text)||/^.+? (?:nahi|nahin|nai|નહીં|નહિ|नहीं|नही)[, ]+(.+)$/iu.exec(text);if(hit){text=hit[1].trim();marked=true}
     for(let n=0;n<2&&TAIL.test(text);n++){const rest=text.replace(TAIL,'').trim();if(!rest)break;text=rest}
-    text=text.replace(/^(?:to|at|for|on)\s+/i,'');const bare=/^(?:₹|rs\.? ?)?(\d[\d,]{0,9}(?:\.\d{1,2})?)(?: ?(?:₹|rs|rupees|rupiya|rupaye|રૂપિયા|रुपये|रुपए))?$/iu.exec(text),money=bare&&bare[0]!==bare[1];
+    text=text.replace(/^(?:to|at|for|on)\s+/i,'');if(PAID.includes(last.kind)&&parse.sums)text=parse.sums(text);const bare=/^(?:₹|rs\.? ?)?(\d[\d,]{0,9}(?:\.\d{1,2})?)(?: ?(?:₹|rs|rupees|rupiya|rupaye|રૂપિયા|रुपये|रुपए))?$/iu.exec(text),money=bare&&bare[0]!==bare[1];
     if(bare&&PAID.includes(last.kind)&&(money||last.kind!=='bill'||marked&&Number(bare[1].replace(/,/g,''))>31)){const amount=bare[1].replace(/,/g,'');return Number(amount)>0&&Number(amount)!==Number(last.amount)?{g:{...last,amount}}:null}
     if(money)return null;
     if(bare){if(!marked||!TIMED.includes(last.kind)||!last.clock||!/^(?:\d|1\d|2[0-3])$/.test(text))return null;text+=' vage'}

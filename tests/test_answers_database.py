@@ -374,3 +374,21 @@ def test_how_much_was_studied(db_app):
             cur.execute("""INSERT INTO focus_sessions(user_id,client_id,duration_seconds,elapsed_seconds,status,last_started_at,created_at)
                 SELECT id,gen_random_uuid(),1500,%s,%s,NOW(),NOW() FROM users ORDER BY id LIMIT 1""", (spent, state))
     assert ask(c, 'learnt', **{'from': today, 'to': today})['minutes'] == 35
+
+
+def test_lines_that_hold_a_word_and_this_month_beside_the_last(db_app):
+    _, c, db = db_app
+    today = datetime.now(ZONE).date()
+    last_month = today.replace(day=1) - timedelta(days=1)
+    with db() as conn, conn.cursor() as cur:
+        cur.execute("INSERT INTO quick_notes(user_id,client_id,title,content) SELECT id,gen_random_uuid(),'h','Hemoglobin 10.2' FROM users ORDER BY id LIMIT 1")
+        cur.execute("INSERT INTO journal_entries(user_id,title,content,entry_date,created_at,updated_at) SELECT id,'','Vaal kapavya aaje',%s,NOW(),NOW() FROM users ORDER BY id LIMIT 1", (last_month,))
+        for amount, day in ((500, today), (200, last_month.replace(day=1))):
+            cur.execute("INSERT INTO money_entries(user_id,client_id,kind,amount,note,happened_on) SELECT id,gen_random_uuid(),'spent',%s,'petrol',%s FROM users ORDER BY id LIMIT 1", (amount, day))
+    assert ask(c, 'said', words='hemoglobin')['items'] == [{'title': 'Hemoglobin 10.2', 'day': today.isoformat(), 'page': False}]
+    # Nothing was marked as done, but a page tells of it, and it is known to be a page.
+    found = ask(c, 'last', words='vaal')
+    assert found['items'] == [] and found['written'] == [{'title': 'Vaal kapavya aaje', 'day': last_month.isoformat(), 'page': True}]
+    beside = ask(c, 'compare')
+    assert float(beside['now']) == 500 and float(beside['before']) == 200
+    assert c.get('/api/answer?about=said').status_code == 400
