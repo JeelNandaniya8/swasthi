@@ -144,7 +144,7 @@
     const t=value=>window.SaathiI18n?.t(value)||value;
     let label='Enable alerts',said=['Get alerts on this device, even when Swasthi is closed.'],disabled=false,note=said[0];
     if(!pushSupported()){label='Not supported';said=[note='This browser cannot show alerts. On iPhone, add Swasthi to your Home Screen and open it there.'];disabled=true}
-    else if(state.pushConfig===null){label='Retry setup check';said=[note='Could not check alerts. Try again when you are online.']}
+    else if(state.pushConfig===null){label='Retry setup check';said=[note=navigator.onLine===false?'Could not check alerts. Try again when you are online.':'Alerts could not be set up here. Try once more, or open Swasthi in another browser.']}
     else if(!state.pushConfig.enabled){label='Not set up yet';said=[note='Alerts are not ready yet. Your list still works here.'];disabled=true}
     else if(Notification.permission==='denied'){label='Permission blocked';said=[note='Alerts are blocked. Allow notifications in your browser settings, then reload.'];disabled=true}
     else if(state.pushId){label='Disable on this device';said=[note='Alerts are on for this device.','They never show a name or an amount on the lock screen.']}

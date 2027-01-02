@@ -445,6 +445,7 @@ def test_the_milkman_is_found_by_the_milk(db_app):
         got = ask(c, 'owed', words=word)
         assert got['items'] == [] and [(one['title'], one['count'], one['total']) for one in got['comes']['items']] == [('દૂધ વાળા', '2', '0.00')], word
     assert ask(c, 'owed', words='ramesh')['comes'] is None
+    assert [one['title'] for one in ask(c, 'daily', words='दूधवाले')['items']] == ['દૂધ વાળા']
 
 
 def test_food_and_travel_are_asked_for_by_one_word(db_app):

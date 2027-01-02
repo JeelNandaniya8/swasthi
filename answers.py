@@ -71,7 +71,7 @@ def named(column, words):
 # Food, travel and the like are asked for by one word and written down by many.
 SORTS = [({'food', 'eating', 'eatingout', 'khava', 'jamva', 'khavama', 'khana', 'khane', 'nasta', 'snacks', 'ખાવા', 'ખાવાનું', 'જમવા', 'નાસ્તા', 'खाना', 'खाने', 'नाश्ते'},
           ('food lunch dinner breakfast brunch snacks? nasto nasta nashta tea chai chaha coffee juice zomato swiggy restaurant hotel dhaba canteen mess tiffin thali pizza burger sandwich samosa vada ?pav dosa idli pani ?puri bhaji ice ?cream maggi biryani roti '
-           'khavanu jamvanu khana jaman cake', 'ચા|કોફી|નાસ્ત|જમવા|ખાવા|ટિફિન|સમોસા|પીઝા|વડાપાઉં|ઢોસા|આઈસ્ક્રીમ|चाय|कॉफ़?ी|नाश्त|खान|टिफ़?िन|समोस|पिज़?्ज़?ा')),
+           'khavanu jamvanu khana jaman cake sabji sabzi shak shaak vegetables? fruits? grocery groceries kirana kariyana kariyanu ration raashan milk dudh doodh', 'ચા|કોફી|નાસ્ત|જમવા|ખાવા|ટિફિન|સમોસા|પીઝા|વડાપાઉં|ઢોસા|આઈસ્ક્રીમ|શાક|દૂધ|કરિયાણ|રેશન|ફળ|सब्ज़?ी|दूध|किरान|राशन|फल|चाय|कॉफ़?ी|नाश्त|खान|टिफ़?िन|समोस|पिज़?्ज़?ा')),
          ({'travel', 'transport', 'commute', 'travelling', 'musafari', 'safar', 'મુસાફરી', 'પ્રવાસ', 'सफ़र', 'सफर', 'यात्रा'},
           ('travel uber ola rapido auto rickshaw taxi cab bus train metro petrol diesel cng fuel toll parking flight ticket brts fare bhadu kiraya', 'ઓટો|રિક્ષા|બસ|ટ્રેન|પેટ્રોલ|ટિકિટ|મેટ્રો|ऑटो|रिक्शा|बस|ट्रेन|पेट्रोल|टिकट|मेट्रो'))]
 
@@ -511,6 +511,7 @@ def every_day(cur, uid, words, ask, now, zone):
     if not today - timedelta(days=366) <= wanted <= today:
         raise ValueError('Choose a valid date.')
     known = {one['id']: one for one in daily.load(cur, uid, today, wanted) if one['days']}
+    words = [word for word in (BRINGER.sub('', word) for word in words) if word] or words
     rows = [known[number] for number in (meant(cur, {number: one['name'] for number, one in known.items()}, words) if words else known)]
     return {'month': wanted.isoformat()[:7], 'items': [{'title': one['name'], **{key: one[key] for key in ('id', 'unit', 'monthly', 'count', 'came', 'away', 'total')}} for one in rows[:SHOWN]]}
 

@@ -2477,6 +2477,7 @@ window.SaathiI18n.register({
   "Write the price": "ભાવ લખો",
   "{day}: nothing else is planned.": "{day}: બીજું કંઈ નક્કી નથી.",
   "As every day: {list}.": "રોજની જેમ: {list}.",
+  "Alerts could not be set up here. Try once more, or open Swasthi in another browser.": "અહીં એલર્ટ ચાલુ થઈ શક્યા નહીં. ફરી એક વાર પ્રયત્ન કરો, અથવા Swasthi બીજા બ્રાઉઝરમાં ખોલો.",
   "Full moon": "પૂર્ણ ચંદ્ર",
   "New moon": "ચંદ્ર વગરની રાત",
   "One thing": "એક વાત",

@@ -1,7 +1,7 @@
-const CACHE_NAME = "saathi-shell-7f9ccb67d2";
+const CACHE_NAME = "saathi-shell-ba29581f40";
 const APP_SHELL = [
   "/", "/privacy", "/terms",
-  "/limitations", "/support", "/offline.html", "/account-clock.js?v=5507744ff3", "/care-words.js?v=67492696cd", "/market.js?v=95e57584a8", "/wish-words.js?v=25a917056d", "/cycle-words.js?v=a59c44f140", "/kin-words.js?v=fbf00ea52b", "/move-words.js?v=2f231a695c", "/night-words.js?v=6eb088ef76", "/peg-words.js?v=404465d225", "/day-words.js?v=08191f31bd", "/places.js?v=a99cca2bc3", "/trouble.js?v=65d1928d58", "/away.js?v=5178ba4a37", "/lock.js?v=9cc9d227da", "/manifest.webmanifest",
+  "/limitations", "/support", "/offline.html", "/account-clock.js?v=5507744ff3", "/care-words.js?v=67492696cd", "/market.js?v=2df3e6cccd", "/wish-words.js?v=25a917056d", "/cycle-words.js?v=a59c44f140", "/kin-words.js?v=fbf00ea52b", "/move-words.js?v=2f231a695c", "/night-words.js?v=6eb088ef76", "/peg-words.js?v=deead90cbe", "/day-words.js?v=08191f31bd", "/places.js?v=a99cca2bc3", "/trouble.js?v=65d1928d58", "/away.js?v=5178ba4a37", "/lock.js?v=9cc9d227da", "/manifest.webmanifest",
   "/saathi-icon.svg", "/public.css?v=674f164023", "/theme.js?v=ae5e9adea4", "/site-theme.css?v=cf8c6d5f23"
 ];
 
