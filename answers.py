@@ -68,6 +68,23 @@ def named(column, words):
     return ''.join(f' AND ({column} ILIKE %s OR {column} ~* %s)' for _ in words), [part for word in words for part in (search_pattern(word), other_names(word))]
 
 
+# Food, travel and the like are asked for by one word and written down by many.
+SORTS = [({'food', 'eating', 'eatingout', 'khava', 'jamva', 'khavama', 'khana', 'khane', 'nasta', 'snacks', 'ખાવા', 'ખાવાનું', 'જમવા', 'નાસ્તા', 'खाना', 'खाने', 'नाश्ते'},
+          ('food lunch dinner breakfast brunch snacks? nasto nasta nashta tea chai chaha coffee juice zomato swiggy restaurant hotel dhaba canteen mess tiffin thali pizza burger sandwich samosa vada ?pav dosa idli pani ?puri bhaji ice ?cream maggi biryani roti '
+           'khavanu jamvanu khana jaman cake', 'ચા|કોફી|નાસ્ત|જમવા|ખાવા|ટિફિન|સમોસા|પીઝા|વડાપાઉં|ઢોસા|આઈસ્ક્રીમ|चाय|कॉफ़?ी|नाश्त|खान|टिफ़?िन|समोस|पिज़?्ज़?ा')),
+         ({'travel', 'transport', 'commute', 'travelling', 'musafari', 'safar', 'મુસાફરી', 'પ્રવાસ', 'सफ़र', 'सफर', 'यात्रा'},
+          ('travel uber ola rapido auto rickshaw taxi cab bus train metro petrol diesel cng fuel toll parking flight ticket brts fare bhadu kiraya', 'ઓટો|રિક્ષા|બસ|ટ્રેન|પેટ્રોલ|ટિકિટ|મેટ્રો|ऑटो|रिक्शा|बस|ट्रेन|पेट्रोल|टिकट|मेट्रो'))]
+
+
+def of_sort(words):
+    """The pattern for a whole sort of spending, and the words that are still to be found beside it."""
+    for names, (latin, indic) in SORTS:
+        if any(word.lower() in names for word in words):
+            plain = latin.replace(' ?', '~').split()
+            return '(?:^|[^[:alnum:]])(?:' + '|'.join(word.replace('~', ' ?') for word in plain) + ')(?![[:alnum:]])|' + indic, [word for word in words if word.lower() not in names | {'bahar', 'outside', 'out', 'બહાર', 'बाहर'}]
+    return None, words
+
+
 def spent(cur, uid, words, ask, now, zone):
     if ask.get('kind') == 'most':
         return heaviest(cur, uid, ask, now, zone)
@@ -75,8 +92,11 @@ def spent(cur, uid, words, ask, now, zone):
     if not timedelta(0) <= last - first <= WIDEST:
         raise ValueError('Choose a valid date.')
     since, until = (datetime.combine(day, time(), zone) for day in (first, last + timedelta(days=1)))
+    sort, words = of_sort(words)
     note, values = named('note', words)
     title, more = named('b.title', words)
+    if sort:
+        note, values, title, more = note + ' AND note ~* %s', [*values, sort], title + ' AND b.title ~* %s', [*more, sort]
     total, most, paid = read_all(cur, [
         (f"SELECT COALESCE(SUM(amount),0) AS amount,COUNT(*) AS many FROM money_entries WHERE user_id=%s AND kind='spent' AND happened_on BETWEEN %s AND %s{note}", (uid, first, last, *values)),
         (f"""SELECT MIN(note) AS note,SUM(amount) AS amount FROM money_entries WHERE user_id=%s AND kind='spent' AND note<>'' AND happened_on BETWEEN %s AND %s{note}

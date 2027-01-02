@@ -387,6 +387,9 @@ assert.equal(parse('एलआईसी की किश्त 15 तारीख
 // The words of a working day.
 for(const [text,kind,name,amount] of [['paid shah traders 12000','spent','shah traders','12000'],['refund 500 from amazon','came','Amazon','500'],['invoice 25000 pending from Shah Traders','debt','Shah Traders','25000'],['home loan 3 lakh left','debt','home loan','300000'],['leave lidhi che friday ni','rest','Day off',null],['back pain from sitting all day','ache','back pain',null],['client meeting moved to thursday 4 pm','meeting','client meeting',null],['boss sathe 1 on 1 thursday 11 am','meeting','boss sathe meeting',null],['car ka insurance 15 feb ko khatam','thing','car ka insurance',null],['house rent agreement renew 1 april','task','house rent agreement renew',null]]){const got=parse(text,now);assert.deepEqual([got.kind,got.title,got.amount||null,got.text],[kind,name,amount,text],text)}
 assert.equal(parse('meeting notes: budget 5 lakh approved',now).kind,'note');assert.equal(parse('paid 500 for lunch',now).kind,'spent');
+// English that looks back is a line of the journal. An errand that only mentions the past is still to be done.
+for(const text of ['boss shouted at me in front of everyone','my manager was rude to me today','i had a fight with ravi','everyone forgot my birthday','they rejected my leave','got promoted today','team lunch was fun','feeling burnt out','too much work these days','i hate my job'])assert.equal(parse(text,now).kind,'page',text);
+for(const text of ['ask boss why he blamed me','check if the package came','find who was absent','redo the test i failed'])assert.equal(parse(text,now).kind,'task',text);
 console.log('PASS sharing from another app stays on the device');
 })().catch(error=>{console.error(error);process.exitCode=1});
 // What is seen in someone at home is theirs. What cannot wait still brings 112 first.

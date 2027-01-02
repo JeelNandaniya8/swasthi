@@ -1,4 +1,4 @@
-const CACHE_NAME = "saathi-shell-07f50e81f4";
+const CACHE_NAME = "saathi-shell-bc5a218c67";
 const APP_SHELL = [
   "/", "/privacy", "/terms",
   "/limitations", "/support", "/offline.html", "/account-clock.js?v=5507744ff3", "/care-words.js?v=67492696cd", "/market.js?v=95e57584a8", "/wish-words.js?v=25a917056d", "/cycle-words.js?v=a59c44f140", "/kin-words.js?v=fbf00ea52b", "/move-words.js?v=2f231a695c", "/night-words.js?v=6eb088ef76", "/peg-words.js?v=404465d225", "/day-words.js?v=941982ebb0", "/places.js?v=a99cca2bc3", "/trouble.js?v=65d1928d58", "/away.js?v=5178ba4a37", "/lock.js?v=9cc9d227da", "/manifest.webmanifest",
