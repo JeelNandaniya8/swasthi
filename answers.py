@@ -575,6 +575,19 @@ def study(cur, uid, words, ask, now, zone):
     return {'task': piece[0]['title'] if piece else None, 'items': found}
 
 
+def learnt(cur, uid, words, ask, now, zone):
+    # Time kept by the focus timer, and the pieces of an exam plan that were finished.
+    since, until = day_of(ask.get('from')), day_of(ask.get('to'))
+    if not timedelta(0) <= until - since <= timedelta(days=31):
+        raise ValueError('Choose a valid date.')
+    start, end = datetime.combine(since, time(), zone), datetime.combine(until + timedelta(days=1), time(), zone)
+    kept, pieces = read_all(cur, [
+        ("SELECT COALESCE(SUM(elapsed_seconds),0)::int/60 AS minutes FROM focus_sessions WHERE user_id=%s AND status IN ('completed','cancelled') AND created_at>=%s AND created_at<%s", (uid, start, end)),
+        ("""SELECT t.title FROM exam_plan_tasks e JOIN tasks t ON t.id=e.task_id WHERE t.user_id=%s AND t.completed AND t.completed_at>=%s AND t.completed_at<%s
+            ORDER BY t.completed_at DESC LIMIT 5""", (uid, start, end))])
+    return {'minutes': kept[0]['minutes'], 'items': [{'title': row['title']} for row in pieces]}
+
+
 def felt(cur, uid, words, ask, now, zone):
     """How the days were, one line for a day, from the check-ins. The last one of a day speaks for it."""
     since, until = day_of(ask.get('from')), day_of(ask.get('to'))
@@ -705,7 +718,7 @@ def who_has(cur, uid, words, ask, now, zone):
     return {'items': lying(cur, uid, words, 'in' if ask.get('way') == 'in' else 'out')}
 
 
-ANSWERS = {'doses': doses, 'pegs': who_has, 'moved': moved, 'did': did, 'person': person, 'habits': habits, 'week': ahead, 'cook': cook, 'study': study, 'felt': felt, 'story': story, 'fact': fact, 'wake': wake, 'listed': listed, 'kin': at_home, 'rest': rest, 'now_do': now_do, 'cycle': cycle, 'someday': one_day, 'bring': to_bring, 'care': cared, 'gift': given, 'chance': chances, 'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
+ANSWERS = {'learnt': learnt, 'doses': doses, 'pegs': who_has, 'moved': moved, 'did': did, 'person': person, 'habits': habits, 'week': ahead, 'cook': cook, 'study': study, 'felt': felt, 'story': story, 'fact': fact, 'wake': wake, 'listed': listed, 'kin': at_home, 'rest': rest, 'now_do': now_do, 'cycle': cycle, 'someday': one_day, 'bring': to_bring, 'care': cared, 'gift': given, 'chance': chances, 'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
 
 
 def register(app, b):

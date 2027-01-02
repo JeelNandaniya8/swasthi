@@ -363,3 +363,14 @@ def test_the_medicines_written_for_today_are_read_back(db_app):
     # What rings every day is today's too, even when the next ring is tomorrow.
     assert [(one['title'], one['time']) for one in ask(c, 'doses')['items']] == [('Sugar tablet', '08:00'), ('Vitamin goli', '10:00'), ('BP ni goli', '21:00')]
     assert [one['title'] for one in ask(c, 'doses', words='bp')['items']] == ['BP ni goli']
+
+
+def test_how_much_was_studied(db_app):
+    _, c, db = db_app
+    today = datetime.now(ZONE).date().isoformat()
+    assert ask(c, 'learnt', **{'from': today, 'to': today}) == {'about': 'learnt', 'minutes': 0, 'items': []}
+    with db() as conn, conn.cursor() as cur:
+        for spent, state in ((1500, 'completed'), (600, 'cancelled')):
+            cur.execute("""INSERT INTO focus_sessions(user_id,client_id,duration_seconds,elapsed_seconds,status,last_started_at,created_at)
+                SELECT id,gen_random_uuid(),1500,%s,%s,NOW(),NOW() FROM users ORDER BY id LIMIT 1""", (spent, state))
+    assert ask(c, 'learnt', **{'from': today, 'to': today})['minutes'] == 35
