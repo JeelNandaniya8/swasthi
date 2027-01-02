@@ -335,8 +335,16 @@
     const form=document.getElementById('captureForm'),slot=document.getElementById('plainSay'),header=document.getElementById('daySky');if(!form||!slot||!header)return;
     const simple=Boolean(window.SaathiSimpleView?.on());if(simple&&form.parentElement!==slot)slot.append(form);else if(!simple&&form.parentElement===slot)header.after(form);
   }
+  /** The three things asked most often of somebody in the house. One press, and the answer is said aloud. */
+  function renderPlainAsks(){
+    const box=document.getElementById('plainAsks');if(!box||!window.SaathiSimpleView?.on())return;
+    const ask=(words,about)=>window.SaathiSky.action(words,async()=>{
+      await window.SaathiAnswers.answer(about(),t(words),state.api,true);document.getElementById('captureAnswer')?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    },'sky-link');
+    box.replaceChildren(ask('What is there today?',()=>({about:'day',from:clock().date()})),ask('My medicines today',()=>({about:'doses',words:[]})),ask('What day is it?',()=>({about:'now',kind:'day'})));
+  }
   function renderPlain(data){
-    settleCapture();renderPlainDue(data);renderPlainWell(data);renderPlainNight(data);const box=document.getElementById('plainPeople');if(!box)return;
+    settleCapture();renderPlainAsks();renderPlainDue(data);renderPlainWell(data);renderPlainNight(data);const box=document.getElementById('plainPeople');if(!box)return;
     const name=(template,person)=>{const words=node('span'),[before,after]=t(template).split('{name}');const who=node('span',person.name);who.setAttribute('data-user-content','');words.append(before,who,after||'');return words};
     const answer=(person,value)=>async event=>{
       const pressed=event.currentTarget;pressed.disabled=true;
