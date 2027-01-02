@@ -438,7 +438,12 @@
       const title=got.title.replace(/ (?:paid|bhari|bharyu|bharya|bharyo|chukavi|chukavyu|chukavya|ભરી|ભર્યું|ભર્યા|ચૂકવ્યા|ચૂકવી|भरी|भरा|चुकाई)(?: (?:didh[iuoa]|nakh[iy]\S*|lidh[iua]|દીધી|દીધું|દીધા|નાખી|दी))?(?: (?:che|chhe|hai|છે|है))?$/iu,'');return {...got,kind:'spent',title,name:title}}
     return got;
   }
-  function parse(raw,now){
+  // "Somvare nahi, mangalvare" takes back the first day, and "roj sivay ravivar" is Monday to Saturday.
+  const DAYWORD='(?:kaa?le|kal|aaje|aaj|today|tomorrow|parso|parmdi\\p{L}*|'+DAYS.join('|')+'|કાલે|આજે|પરમદિવસે|कल|आज|परसों)',TAKEN=new RegExp('(?<![\\p{L}\\p{M}])(?:not )?(?:on )?(?:'+DAYWORD+'|\\d{1,2} ?(?:vage|vagye|baje|am|pm|વાગ્યે|વાગે|बजे)) ?(?:nahi|nahin|nai|nhi|નહીં|નહિ|नहीं),? (?:pan |but |balki |પણ )?(?=(?:on |at )?(?:'+DAYWORD+'|\\d{1,2}(?:[:.]\\d\\d)? ?(?:vage|vagye|baje|am|pm|વાગ્યે|વાગે|बजे))(?![\\p{L}\\p{M}]))','iu'),
+    SUN='(?:ravivare?|sunday|રવિવારે?|रविवार)',SIX=new RegExp('(?<![\\p{L}\\p{M}])(?:(?:roj|daily|every ?day|har ?roj|har din|દરરોજ|રોજ|रोज़?|हर दिन)(?: \\p{L}+)? (?:sivay|except|sivay na|સિવાય|सिवाय) '+SUN+'|'+SUN+' (?:sivay|chhod ?(?:ke|kar|ne)|સિવાય|छोड़कर|के सिवाय?)(?: na| ના)? (?:badha divas|roj|daily|har ?roj|har din|રોજ|દરરોજ|रोज़?|हर दिन))(?![\\p{L}\\p{M}])','iu');
+  const plainDays=raw=>String(raw).replace(TAKEN,'').replace(SIX,'monday to saturday');
+  function parse(said,now){
+    const raw=plainDays(said);if(raw!==String(said))return {...parse(raw,now),text:String(said).replace(/\s+/g,' ').trim()};
     const {text,was}=sums(raw);if(!was.length)return settled(read(raw,now),now);
     const got=settled(read(text,now),now);return {...worded(got,was),text:String(raw).replace(/\s+/g,' ').trim()};
   }
@@ -604,6 +609,7 @@
     let day=before?plus(today,-1):null,clock=null,moment=null,length=null,hit;
     // Something at home that comes round again after some months: a filter, a service.
     let months=null;if(!repeats&&!asked&&(hit=find('(?:every|dar|har|દર|हर) (\\d{1,2}) (?:months?|mahine|mahina|મહિને|महीने)'))&&+hit[1]>=1&&+hit[1]<=24)months=+hit[1];
+    if(!repeats&&!asked&&find('(?:(?:every|on) )?alternate days?|every (?:other|second) day|(?:dar )?ek (?:divas|din) (?:chh?odi ?(?:ne)?|muki ?(?:ne)?|chh?od ?(?:kar|ke))|eka+ntar[ae]|એક દિવસ (?:છોડીને|મૂકીને)|એકાંતરે|एक दिन छोड़कर'))repeats=2;
     if(!repeats&&(hit=find('(?:every|dar|har|દર|हर) (\\d{1,3}) (?:days?|divase?|din|દિવસે?|दिन)')))repeats=Number(hit[1])||null;
     if(hit=find('(?:in |after )?(\\d{1,3}) ?('+UNIT+')(?: (?:'+LATER+'))')||find('(?:in|after) +(\\d{1,3}) ?('+UNIT+')')){
       const word=hit[2],n=Number(hit[1]);
@@ -613,6 +619,13 @@
     }
     if(!moment&&(hit=find('(?:in |after )?(?:half an hour|half hour|aadha ghanta|aadhe ghante|ardho kalak|addho kalak|અડધો કલાક|અડધા કલાક|आधा घंटा|आधे घंटे)(?: (?:pachi|ma|baad|mein|પછી|માં|बाद|में|from now|later))?')||(hit=find('(?:in|after) an hour|(?:ek kalak|ek ghanta|ek ghante|એક કલાક|एक घंटा|एक घंटे) (?:pachi|ma|baad|mein|પછી|માં|बाद|में)')))){
       const half=/half|aadh|ar?d?dho|અડધ|आध/iu.test(hit[0]);moment=new Date(Date.parse(now+'Z')+(half?30:60)*60000).toISOString().slice(0,16);day=moment.slice(0,10);clock=moment.slice(11);
+    }
+    // "2nd Saturday", "bija shanivare", "chhella ravivare": counted in this month, or in the next when it has gone.
+    const NTH=[[1,'1st|first|pahel[aoe]|pehl[aoe]|પહેલા|पहल[ाे]'],[2,'2nd|second|bij[aoe]|dusr[ae]|બીજા|दूसर[ाे]'],[3,'3rd|third|trij[aoe]|tisr[ae]|ત્રીજા|तीसर[ाे]'],[4,'4th|fourth|chotha?[oe]?|chauth[ae]|ચોથા|चौथ[ाे]'],[0,'last|chh?ell[aoe]|aakhri|akhri|છેલ્લા|आख़?िरी']];
+    if(!day&&!asked)for(const [n,words] of NTH)for(let d=0;d<7&&!day;d++)if(hit=find('(?:(?:next|aavta|aavti|agle|આવતા|अगले) (?:month|mahine|mahina|મહિને|મહિનાના|મહિના|महीने) (?:na |no |ni |ma |ke |the |ના |के )?)?(?:the |every )?(?:'+words+') (?:'+DAYS[d]+')(?: (?:of (?:the |this |next )?month|of next month))?'+FROM)){
+      if(!n&&!/month/iu.test(hit[0])&&/^last/iu.test(hit[0].trim())){day=null;break}
+      const base=new Date(today.slice(0,7)+'-01T00:00Z'),skip=/(?:next month|aavt[ai] mahin|agle mahin|આવતા મહિન|अगले महीन)/iu.test(hit[0])?1:0;
+      for(let m=skip;m<skip+2&&!day;m++){const at=new Date(Date.UTC(base.getUTCFullYear(),base.getUTCMonth()+m,1)),first=(d-at.getUTCDay()+7)%7+1,last=new Date(Date.UTC(at.getUTCFullYear(),at.getUTCMonth()+1,0)).getUTCDate(),date=n?first+(n-1)*7:first+Math.floor((last-first)/7)*7,got=at.toISOString().slice(0,8)+pad(date);if(got>=today)day=got}
     }
     // "Next month on the 5th" skips the 5th of this month. "Next week" alone is seven days from now.
     const ahead=find('(?:next|aavta|avta|aavti|agle|agla|આવતા|આવતી|अगले|अगला) (?:month|mahine|mahina|mahinani|મહિને|મહિના|મહિનાની|महीने|महीना)(?: (?:ma|ni|ki|na|ke|માં|की|के)(?= ))?',false),soon=find('(?:next|aavta|avta|aavti|agle|agla|આવતા|આવતી|अगले|अगला) (?:week|athvadiye|athvadiya|hafte|hafta|અઠવાડિયે|અઠવાડિયા|हफ़्ते|हफ्ते)(?: (?:ma|ni|ki|na|ke|માં|में)(?= ))?');
@@ -660,6 +673,8 @@
     // Nobody asks to be woken at five in the evening.
     const waking=/(?<![\p{L}\p{M}])(?:w[ao]ke(?: me)?(?: up)?|get up|alarm|alaram|ut+h(?:vu|vanu|vani|vana|ad|na|ana|ao|u )\p{L}*|jaga(?:d|na|o)\p{L}*|(?:ઉઠ|ઊઠ|જગાડ|એલાર્મ|उठ|जगा|अलार्म)[\p{L}\p{M}]*)(?![\p{L}\p{M}])/iu.test(original),early=/(?<![\p{L}\p{M}])(?:early|ve?he?l[aiou]|vahel[aiou]|jaldi|વહેલ[\p{L}\p{M}]*|जल्दी)(?![\p{L}\p{M}])/iu.test(original);
     let part=null;for(const name of ['morning','noon','evening','night'])if(!part&&find(W[name]))part=name;
+    // "Crocin after lunch" has its hour in the meal. The words stay, because the order matters.
+    if(!part&&!repeats&&(DOSE.test(original)||PILL.test(original)))part=/(?:lunch|bapor[ \p{L}]*jam)/iu.test(original)?'noon':/(?:dinner|supper|ra+te? [ \p{L}]*jam)/iu.test(original)?'night':/(?:breakfast|nast[ao]|nasht[ae]|નાસ્ત|नाश्त)/iu.test(original)?'morning':null;
     if(tonight)part='night';
     if(!clock){
       let h=null,m=0,half=null;
@@ -679,6 +694,7 @@
           if(part==='morning')h%=12;else if(part==='noon')h=h>=10?h:h+12;else if(part==='evening')h=h%12+12;
           else if(part==='night')h=h>=6&&h<12?h+12:h===12?0:h;
           else if(waking&&!part&&h<12);
+          else if(h>=6&&/(?<![\p{L}\p{M}])(?:school|college|office|yoga|nishal|શાળા|સ્કૂલ|કૉલેજ|કોલેજ|ઓફિસ|યોગ|स्कूल|कॉलेज|ऑफ़?िस|योग)(?![\p{L}\p{M}])/iu.test(original)&&!/(?:thi|from|se|chhut|pachh?i|after|function|party|leave|nikal)/iu.test(original));
           else if(journey&&hit?.[2]);// A timetable says 18:45 when it means the evening.
           else h=h<=7||h<12&&/(?<![\p{L}\p{M}])(?:dinner|supper|party|movie|garba|ડિનર|પાર્ટી|ગરબા|डिनर|पार्टी|गरबा)(?![\p{L}\p{M}])/iu.test(original)?h+12:h; // Dinner at 8 is never in the morning.
           if(part==='night'&&h<5&&day)day=plus(day,1);
@@ -909,6 +925,25 @@
     if(monthly.test(text)&&(hit=new RegExp('^([^\\d₹]{2,40}?) '+money+'(?: (?:che|hai|છે|है|aapvana|leti hai|le che|leta hai))*$','iu').exec(bare))&&new RegExp('(?<![\\p{L}\\p{M}])'+HELPER+'(?![\\p{L}\\p{M}])','iu').test(hit[1])&&Number(hit[2])>=10)return {name:named(hit[1]),unit:'',usual:'1',rate:hit[2],monthly:true};
     return null;
   }
+  // Names of medicines taken for months, so that "take thyronorm twice a day" is heard as one.
+  const PILL=/(?<![\p{L}\p{M}])(?:dolo|crocin|calpol|paracetamol|antibiotics?|azithral|augmentin|pantop|rantac|glycomet|telma|amlong|ecosprin|thyronorm|eltroxin|atorva|rosuvas|aspirin|amlodipine|telmisartan|pantoprazole|eye drops)(?![\p{L}\p{M}])/iu,HOURS_A_DAY={2:['09:00','21:00'],3:['09:00','14:00','21:00'],4:['08:00','12:00','16:00','20:00']};
+  function dosesIn(text,now){
+    if(!DOSE.test(text)&&!PILL.test(text)||/(?<![\p{L}\p{M}])(?:buy|get|bring|order|refill|kharid\p{L}*|lavv?\p{L}*|stop|band|doctor|lidhi|lidhu|took|khadhi|missed|bhuli|class|meeting)(?![\p{L}\p{M}])/iu.test(text))return null;
+    const edge='(?<![\\p{L}\\p{M}\\d:.])',after='(?![\\p{L}\\p{M}\\d])',OC='(?:vagya?e?|vage|baje|o.?clock|વાગ્યે|વાગે|बजे)',HALF='(?:a\\.?m\\.?|p\\.?m\\.?)',DAILY=/(?:^| )(?:roj|daily|every ?day|dar ?roj|દરરોજ|રોજ|रोज़?|हर रोज़?)(?= |$)/giu,tidy=words=>words.replace(DAILY,' ').replace(/(?: |^)(?:at|and|ane|aur|ne|અને|ને|और|,)(?=(?: |,|$))/giu,' ').replace(/[,\s]+/g,' ').trim();
+    const make=(name,clocks)=>{const got=clocks.map(at=>parse(name+' at '+at+' daily',now));return name&&got.every((one,n)=>one.kind==='reminder'&&one.clock===clocks[n]&&one.repeats==='daily'&&!one.danger&&one.title===got[0].title)?got:null};
+    const often=new RegExp('(?:^| )(?:(?:divas ?ma|din me|din mein|દિવસમાં|दिन में) (\\d|be|do|tran|teen|char|chaar|બે|ત્રણ|ચાર|दो|तीन|चार) (?:var|vaar|vakhat|baar|bar|વાર|વખત|बार)|(twice|thrice|(?:two|three|four|[2-4]) times) (?:a|every|each|per) day)(?= |$)','iu').exec(text);
+    if(often&&!/\d ?(?:am|pm|vage|baje|વાગ|बजे)/iu.test(text)){const word=(often[1]||often[2]).toLowerCase(),n=/^(?:2|be|do|two|twice|બે|दो)/u.test(word)?2:/^(?:3|tran|teen|three|thrice|ત્રણ|तीन)/u.test(word)?3:/^(?:4|ch|four|ચાર|चार)/u.test(word)?4:0;return n?make(tidy(text.replace(often[0],' ')),HOURS_A_DAY[n]):null}
+    const one='(?:'+PART+' )?(?:at )?\\d{1,2}(?::[0-5]\\d)? ?(?:'+HALF+'|'+OC+')?(?: '+PART+'(?! \\d))?',row=new RegExp(edge+'('+one+'(?:(?: ?, ?| and | ane | ne | aur | અને | ને | और | )'+one+'){1,4})'+after,'iu').exec(text);
+    if(!row||!new RegExp(HALF+'|'+OC+'|'+PART,'iu').test(row[1]))return null;
+    const times=row[1].match(new RegExp(one,'giu')).map(word=>word.trim());if(times.length<2)return null;
+    const half=/(?:a|p)\.?m/iu,last=times.at(-1),unit=new RegExp(OC,'iu').exec(row[1])?.[0]||(half.test(row[1])?'':'vage');
+    // A bare number in the row has the hour's word from its neighbour, and "2, 5, 8 pm" shares the last half of the day.
+    const clocks=times.map(word=>{const said=half.test(word)||new RegExp(OC,'iu').test(word)?word:unit?word.replace(/(\d{1,2}(?::\d\d)?)/,'$1 '+unit):word+' '+(half.exec(last)?.[0]?half.exec(last)[0].replace(/[^apm]/gi,'')+'m'.slice(half.exec(last)[0].toLowerCase().includes('m')?1:0):''),got=parse('dava '+said,now);return got.clock});
+    // "8, 2, 8 vage" goes round the day: what is not later than the hour before it is the evening.
+    for(let n=1;n<clocks.length;n++)if(clocks[n]&&clocks[n-1]&&clocks[n]<=clocks[n-1]&&clocks[n]<'12:00'&&!half.test(times[n])&&!PARTS.test(times[n]))clocks[n]=pad(+clocks[n].slice(0,2)+12)+clocks[n].slice(2);
+    if(clocks.some(at=>!at)||new Set(clocks).size!==clocks.length)return null;
+    return make(tidy(text.slice(0,row.index)+' '+text.slice(row.index+row[0].length)),clocks);
+  }
   /** "Dialysis mangal guru shani savare 7" comes three times a week, and "insulin 8 vage savare ane 8 vage sanje" twice a day. Each time is a reminder of its own. */
   function eachTime(raw,now){
     const text=String(raw).trim().replace(/[.!।]+$/u,'').replace(/\s+/g,' ');if(text.length>120||/[?\n]/.test(text)||parse(raw,now).kind==='class')return null;
@@ -919,8 +954,13 @@
       if(rest&&new Set(days).size===days.length&&!days.includes(-1)){const all=days.map(day=>parse(rest+' every '+FULL[day],now));if(all.every(got=>got.clock&&got.repeats==='weekly'&&got.day&&!got.danger&&got.title===all[0].title&&['reminder','meeting'].includes(got.kind)))return all.map(got=>({...got,kind:'reminder'}))}
       return null;
     }
+    // "Salary on the 1st and 15th of every month" comes twice in a month.
+    const pair=/(?:^| )(?:(?:every|each|dar|har|દર|हर) (?:month|mahina|mahine|mahino|મહિને|મહિનાની|महीने)(?: (?:ni|na|ma|ke|ki|ની|ના|की))?,? (?:on )?(?:the )?)(\d{1,2})(?:st|nd|rd|th|mi)? ?(?:,|and|ane|aur|અને|और|&) ?(?:the )?(\d{1,2})(?:st|nd|rd|th|mi)?(?: (?:tarikhe?|tareekh|તારીખે?|तारीख)(?: (?:ko|को))?)?(?= |$)/iu.exec(text);
+    if(pair&&pair[1]!==pair[2]&&+pair[1]&&+pair[2]&&+pair[1]<=31&&+pair[2]<=31){const rest=(text.slice(0,pair.index)+' '+text.slice(pair.index+pair[0].length)).replace(/\s+/g,' ').trim(),both=[pair[1],pair[2]].map(date=>parse('dar mahine '+date+' tarikhe '+rest,now));if(rest&&both.every(got=>got.day&&!got.danger&&got.title===both[0].title&&got.kind===both[0].kind))return both}
     // "BP ni goli savare ane raate" is two reminders, each of them every day.
-    const twice=DOSE.test(text)&&!NOT_DOSE.test(text)&&new RegExp('(?:^| )('+PART+'(?:(?: ?, ?| and | ane | ne | aur | અને | ને | और | )'+PART+'){1,3})(?= |$)','iu').exec(text);
+    // "Tablet at 8am, 2pm and 8pm" and "metformin twice a day": every hour is a reminder of its own, and none of them may be lost.
+    const all_=dosesIn(text,now);if(all_)return all_;
+    const twice=(DOSE.test(text)||PILL.test(text))&&!NOT_DOSE.test(text)&&new RegExp('(?:^| )('+PART+'(?:(?: ?, ?| and | ane | ne | aur | અને | ને | और | )'+PART+'){1,3})(?= |$)','iu').exec(text);
     if(twice){const all=twice[1].match(new RegExp(PART,'giu')),name=(text.slice(0,twice.index)+' '+text.slice(twice.index+twice[0].length)).replace(/(?:^| )(?:roj|daily|every day|dar roj|દરરોજ|રોજ|रोज़?|हर रोज़?)(?= |$)/giu,' ').replace(/\s+/g,' ').trim(),got=name?all.map(part=>parse(name+' '+part,now)):[];
       if(got.length&&got.every(one=>one.kind==='reminder'&&one.clock&&!one.danger)&&new Set(got.map(one=>one.clock)).size===got.length)return got.map(one=>({...one,repeats:'daily'}))}
     const parts=text.split(/ (?:and|ane|aur|અને|और) | ?, ?/iu);if(parts.length<2||parts.length>4)return null;
@@ -1018,7 +1058,9 @@
   /** Other questions that what is already written can answer: when, how much, which. A question to put to someone else is a thing to do. */
   // "Chashma khovai gaya": where it was put may be written somewhere. A person, a phone or a card that is lost is another matter.
   const mislaid=text=>/^(?:(?:maru|maro|mari|mara|mera|meri|mere|my|ghar (?:ni|nu|no)|ghar ki|મારું|મારો|મારી|મારા|ઘરની|मेरा|मेरी|मेरे|घर की) )?(?:cha+vi(?:o|yo)?|chabhi|chaabi|keys?|chashma|glasses|specs|charger|remote|umbrella|chatri|bottle|lunch ?box|earphones?|airpods|watch|ghadiyal|book|chopdi|notebook|ચાવી|ચશ્મા|ચાર્જર|રિમોટ|છત્રી|ઘડિયાળ|ચોપડી|चाबी|चश्मा|चार्जर|रिमोट|छाता|घड़ी|किताब) (?:khovai (?:gay[aoiu]*|gai)|kho (?:gay[aie]*|gai)|(?:is |are )?lost|nathi mal(?:ti|ta|tu|to)|nahi mil rah[aie]|ખોવાઈ (?:ગય[\p{L}\p{M}]*|ગઈ)|નથી મળત[\p{L}\p{M}]+|खो (?:गया|गई|गयी|गए)|नहीं मिल रह[\p{L}\p{M}]+)(?: (?:che|chhe|hai|hain|છે|है|हैं))?[.!।]?$|^(?:i )?(?:lost|can(?:'|’)?t find) my (?:keys?|glasses|specs|charger|remote|umbrella|bottle|earphones?|airpods|watch|book|notebook)[.!]?$/iu.test(text.trim());
-  const asks=text=>!BANK?.read(text,'9999-12-31')&&(mislaid(text)||kept(text)||!/(?:^|[^\p{L}\p{M}])(?:ask|puch\p{L}*|poochh?\p{L}*|remind|yaad|પૂછ[\p{L}\p{M}]*|યાદ|पूछ[\p{L}\p{M}]*|याद)(?![\p{L}\p{M}])/iu.test(text)&&(/^(?:what time (?:is|are|does)|when (?:are|will|do|does|should)|what(?: is|'s|’s| was| are) my|how (?:much|many) (?:do|does|did|have|has|is|are|was|will))(?= )/iu.test(text)||/(?:^|[^\p{L}\p{M}])(?:kya?are|kyaare|kab|ket?l[aiou]|kitn[aei]|(?:shu|su|shun) (?:che|chhe|hatu|kahyu|kidhu)|kya (?:hai|hain|tha|thi)|ક્યારે|કેટલ[\p{L}\p{M}]+|શું (?:છે|હતું|કહ્યું|કીધું)|कब|कितन[\p{L}\p{M}]+|क्या (?:है|हैं|था|थी|कहा|बताया))(?![\p{L}\p{M}])/iu.test(text)));
+  // "Which is my blood group" and "what was said with Meet" ask, although they have no mark at the end.
+  const WHICH=/(?:^| )(?:kyu|kayu|kyo|kayo|kai|કયું|કયો|કઈ) (?:che|chhe|છે)$|(?: |^)(?:sathe|saathe|se|સાથે|से) (?:shu|su|kya|શું|क्या) (?:vaat|vat|baat|વાત|बात) (?:thai|thayi|hui|kari|ki|થઈ|કરી|हुई|की)(?: (?:hati|thi|che|hai|હતી|છે|थी|है))?\??$/iu;
+  const asks=text=>!BANK?.read(text,'9999-12-31')&&(mislaid(text)||kept(text)||WHICH.test(text)||!/(?:^|[^\p{L}\p{M}])(?:ask|puch\p{L}*|poochh?\p{L}*|remind|yaad|પૂછ[\p{L}\p{M}]*|યાદ|पूछ[\p{L}\p{M}]*|याद)(?![\p{L}\p{M}])/iu.test(text)&&(/^(?:what time (?:is|are|does)|when (?:are|will|do|does|should)|what(?: is|'s|’s| was| are) my|how (?:much|many) (?:do|does|did|have|has|is|are|was|will))(?= )/iu.test(text)||/(?:^|[^\p{L}\p{M}])(?:kya?are|kyaare|kab|ket?l[aiou]|kitn[aei]|(?:shu|su|shun) (?:che|chhe|hatu|kahyu|kidhu)|kya (?:hai|hain|tha|thi)|ક્યારે|કેટલ[\p{L}\p{M}]+|શું (?:છે|હતું|કહ્યું|કીધું)|कब|कितन[\p{L}\p{M}]+|क्या (?:है|हैं|था|थी|कहा|बताया))(?![\p{L}\p{M}])/iu.test(text)));
   /** "What do I have tomorrow" opens that day, and "how much did I spend" opens Money. Anything else is looked for. */
   function toward(text,now){
     const place=PLACE?.said(text);if(place&&!(place.do==='talk'&&(made=>made.day||made.clock||made.danger||made.urgent||made.trouble)(parse(text,now))))return place;
