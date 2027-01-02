@@ -2,7 +2,7 @@
    how long. Work still to be done, a phone that ran three hours and somebody else's walk are left alone. Nothing leaves the device. */
 (function(){
   'use strict';
-  const clean=raw=>String(raw).normalize('NFC').replace(/[૦-૯]/g,c=>c.charCodeAt(0)-0xAE6).replace(/[०-९]/g,c=>c.charCodeAt(0)-0x966).replace(/(\d),(?=\d{3})/g,'$1').toLowerCase().replace(/[’‘]/g,"'").replace(/[!।]+|\.(?!\d)|,/gu,' ').replace(/\s+/g,' ').trim();
+  const clean=raw=>String(raw).normalize('NFC').replace(/[૦-૯]/g,c=>c.charCodeAt(0)-0xAE6).replace(/[०-९]/g,c=>c.charCodeAt(0)-0x966).replace(/(\d),(?=\d{3})/g,'$1').toLowerCase().replace(/[’‘]/g,"'").replace(/[!।]+|\.(?!\d)|,/gu,' ').replace(/\s+/g,' ').trim().replace(/(\d+(?:\.\d+)?) (?:hajar|hazar|hazaar|thousand|k|હજાર|हज़?ार) (?=(?:steps?|pagl|pagal|dagl|kadam|પગલ|ડગલ|कदम|क़दम))/gu,(all,n)=>Math.round(n*1000)+' ');
   const edge='(?![\\p{L}\\p{M}\\p{N}])',start='(?<![\\p{L}\\p{M}\\p{N}])',on=words=>new RegExp(start+'(?:'+words+')'+edge,'u');
   const GAMES='cricket|football|badminton|kabaddi|kho ?kho|volleyball|tennis|table tennis|tt|basketball|hockey|garba|ગરબા|ક્રિકેટ|ફૂટબોલ|બેડમિન્ટન|કબડ્ડી|ખો ?ખો|વોલીબોલ|ટેનિસ|क्रिकेट|फुटबॉल|बैडमिंटन|कबड्डी|खो ?खो|वॉलीबॉल|टेनिस|गरबा|skipping|dordu|rope|દોરડું|रस्सी|trek|trekking|hiking|hike|stretching|zumba';
   // Each kind by its noun, or by a verb that already says it is over.

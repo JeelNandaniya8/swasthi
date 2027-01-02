@@ -34,6 +34,10 @@
     if(ABLE.test(line))return {about:'hello',lost:true};
     const number=/^(?:what is |call |who is )?(112|108|14416|1930|1906|181|1098)(?: (?:shu|su|shun|kya|no|nu|ka|kono|kiska|number|nambar|sheno|kis|cheej|શું|કોનો|નંબર|क्या|किसका|नंबर|che|chhe|hai|છે|है))*$/u.exec(line);
     if(number&&line!==number[1])return {about:'line',number:number[1]};
+    // "Bank kale khulli che?" Sundays and the second and fourth Saturday are known; a state's own holiday is not.
+    if(parse&&line.length<60&&/(?:^| )(?:banks?|benk|બેંક|બેન્ક|बैंक)(?= |$)/u.test(line)&&/(?:^| )(?:open|closed?|khul+[aiou]|khul+[iy]|khulshe|khulse|khulegi|khulega|khulli|chalu|bandh?|holiday|raja|chhutti|chutti|ખુલ્લી|ખુલ્લું|ખુલશે|ચાલુ|બંધ|રજા|खुला|खुली|खुले|खुलेगा|खुलेगी|खुलेंगे|बंद|छुट्टी)(?= |$)/u.test(line)&&/^(?:is|are|will|do)(?= )|(?:^| )(?:che|chhe|hai|hase|hashe|rehshe|rahega|rahegi|khulshe|khulse|khulega|khulegi|ke nahi|ke nai|ya nahi|છે|હશે|રહેશે|ખુલશે|કે નહીં|है|हैं|रहेगा|रहेगी|रहेंगे|खुलेगा|खुलेगी|खुलेंगे|या नहीं)(?: (?:aaje|aaj|kale|kal|kya|today|આજે|કાલે|आज|कल|क्या))?$/u.test(line)&&!/(?:account|khat[ua]|loan|job|exam|ketla|kitne|time|vage|baje|login|\bapp\b)/u.test(line)){
+      const got=parse('dentist '+line.replace(/(?:^| )(?:banks?|benk|બેંક|બેન્ક|बैंक|is|are|will|be|the|open|closed?|che|chhe|hai|छे|છે|है)(?= |$)/gu,' ').trim(),now);return {about:'bank',day:got?.day||today};
+    }
     const weekly=has(line,WEEK),monthly=has(line,MONTH),stretch=weekly?WEEK:MONTH;
     if((weekly||monthly)&&!/(?:last|gay[aeiou]|pichhl|ગય|पिछल|kary[ua]|kiya|did)/u.test(line)){
       const DUE='due|deadlines?|last date|bharvanu|bharvana|bills|ભરવાનું|भरना',look=[WHAT+'|how|kevu|kaisa|show|batav|batavo|anything|busy|coming|due|planned|kai|કેવું|બતાવ|कैसा'],fill=[THIS,NEXT,DO,DUE,WORK,'plan|plans|planned|look|like|happening|up|coming|busy|anything|not|kai|batav|batavo|show|programs?|schedule|baki|baaki|pending|jova|javanu|nu|કામ|બાકી|બાકી|બતાવ|बाकी|प्लान'].join('|');
@@ -45,7 +49,7 @@
       }
     }
     if(/^(?:what is coming up|what is ahead|aagal shu che|aage kya hai|આગળ શું છે|आगे क्या है)$/u.test(line))return {about:'week',from:today,to:shift(today,6),when:'These 7 days'};
-    if(only(line,[WHAT,COOK],[TODAY,MEALS,DO,COOK,TOMORROW,'suggest|batav|batavo|idea|something|tell|bolo|kaho|nai khabar|બતાવો|કહો|बताओ'].join('|'))||only(line,['suggest|idea|ideas|batav|batavo|batao|બતાવ|बताओ',MEALS],[TODAY,COOK,TOMORROW,'something|kai|kuch|vangi|કંઈ|कुछ'].join('|'))){
+    if(only(line,[WHAT,COOK],[TODAY,MEALS,DO,COOK,TOMORROW,'joie|joiye|jove|જોઈએ|चाहिए|suggest|batav|batavo|idea|something|tell|bolo|kaho|nai khabar|બતાવો|કહો|बताओ'].join('|'))||only(line,['suggest|idea|ideas|batav|batavo|batao|બતાવ|बताओ',MEALS],[TODAY,COOK,TOMORROW,'something|kai|kuch|vangi|કંઈ|कुछ'].join('|'))){
       const meal=/(?:savar|subah|morning|breakfast|nast|nasht|સવાર|નાસ્ત|सुबह|नाश्त)/u.test(line)?'morning':/(?:bapor|dopahar|noon|lunch|બપોર|दोपहर)/u.test(line)?'noon':/(?:sanj|sham|shaam|ra+t|evening|night|dinner|સાંજ|રાત|शाम|रात)/u.test(line)?'evening':null;
       const hour=Number(now.slice(11,13));return {about:'cook',kind:meal||(has(line,TOMORROW)?'any':hour<10?'morning':hour<15?'noon':'evening')};
     }
@@ -117,7 +121,7 @@
     return null;
   }
   /** Where the answer opens: the page, or nothing for what needs no page. */
-  const PLACE={learnt:['nights','Study time'],doses:['reminders','Reminders'],pick:null,week:['calendar','Calendar'],cook:['food','Food'],study:['exams','Exams'],felt:['checkins','Check-ins'],story:['stories','Stories'],fact:['body','Health'],wake:['reminders','Reminders'],listed:['bring','To bring'],did:['week','Your week'],person:['people','Your people'],habits:['habits','Habits'],self:null,line:null,weekday:['calendar','Calendar']},HERE=['self','line','weekday','pick'];
+  const PLACE={learnt:['nights','Study time'],doses:['reminders','Reminders'],pick:null,week:['calendar','Calendar'],cook:['food','Food'],study:['exams','Exams'],felt:['checkins','Check-ins'],story:['stories','Stories'],fact:['body','Health'],wake:['reminders','Reminders'],listed:['bring','To bring'],did:['week','Your week'],person:['people','Your people'],habits:['habits','Habits'],self:null,line:null,weekday:['calendar','Calendar']},HERE=['self','line','weekday','pick','bank'];
   const TELL={
     who:['I am Swasthi. I remember for you, and I care how you are.',['I am an app, not a person. The people who love you know you better than I do.'],[['/chat','Talk with Swasthi']]],
     data:['No one else who uses Swasthi can see what you write. Your family sees only what you choose to show.',['It is kept on Swasthi’s server, so you find it on every phone.','What you say in Chat goes to Google’s Gemini, because it writes the reply. Your journal and health numbers are not given to it on their own.','You can take it all with you, or delete it, whenever you like.'],[['/privacy','Read the promises']]],
@@ -137,6 +141,11 @@
     const {t,fill,number,date,away,long}=k,items=got.items||[],first=items[0],clock=time=>window.SaathiClock.say('2024-01-01T'+time+':00Z',{hour:'numeric',minute:'2-digit'},'UTC'),list=words=>new Intl.ListFormat((document.documentElement.lang||'en')+'-IN',{style:'long',type:'conjunction'}).format(words);
     if(ask.about==='self'){const [line,more,doors]=TELL[ask.kind];return {found:true,line:t(line),more:more.map(one=>t(one)),doors:doors.map(([to,label])=>[to,t(label)])}}
     if(ask.about==='line')return {found:true,line:ask.number+': '+t(LINES[ask.number])+'.',more:[],doors:[['tel:'+ask.number,fill('Call {name}',{name:ask.number})]]};
+    if(ask.about==='bank'){
+      const at=new Date(ask.day+'T00:00Z'),week=at.getUTCDay(),turn=Math.ceil(at.getUTCDate()/7),feast=(window.SwasthiFestivals?.on(ask.day)||[])[0],day=date(ask.day),lang=document.documentElement.lang||'en';
+      const shut=week===0?'{day}: banks are closed, as on every Sunday.':week===6&&(turn===2||turn===4)?(turn===2?'{day} is the second Saturday, so banks are closed.':'{day} is the fourth Saturday, so banks are closed.'):null;
+      return {found:true,line:shut?fill(shut,{day}):feast?fill('{name} is on {day}. Banks may be closed where you live.',{name:window.SwasthiFestivals.named(feast,lang),day}):fill('Banks should be open on {day}.',{day}),more:[...(shut?[]:[t('Each state has its own bank holidays, so ask your branch if the work is important.')]),t('ATM, UPI and net banking work on holidays too.')]};
+    }
     if(ask.about==='weekday'){const today=window.SaathiClock.date(),days=Math.round((Date.parse(ask.day)-Date.parse(today))/864e5);return {found:true,day:days>=0?ask.day:'',line:date(ask.day,ask.day.slice(0,4)!==today.slice(0,4))+'.',more:[days<0?fill('{count} days ago',{count:number(-days)}):away(days)]}}
     if(ask.about==='week'){
       const late=(got.late||[]).map(one=>one.title+': '+away(one.days)),when=t(ask.when);
