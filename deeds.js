@@ -61,7 +61,7 @@
       if(/\d|(?:^| )(?:ma|mein|માં|में)(?: |$)|માં(?: |$)/u.test(hit[1]))return null;
       const words=hit[1].split(' ').filter(item=>!SMALL.has(item)).map(item=>item.replace(/(?<=[\p{L}\p{M}]{2})(?:વાળા|વાળી)$/u,''));
       // "Kale" is yesterday for what did not happen and tomorrow for what will not.
-      return words.length&&words.length<5?{kind:'away',words,shift:!said||/^(?:today|aaje|aaj|aje|this|આજ|आज)/u.test(said[1])?0:/^(?:yesterday|gai|ગઈ)/u.test(said[1])?-1:/^(?:tomorrow|aavti|આવતી)/u.test(said[1])?1:past||-1}:null}
+      return words.length&&words.length<5&&!/(?:ungh|neend|nind|bhukh|light|current|pani|network|ઊંઘ|ઉંઘ|ભૂખ|લાઇટ|પાણી|नींद|भूख|बिजली|पानी)/u.test(words.join(' '))?{kind:'away',words,shift:!said||/^(?:today|aaje|aaj|aje|this|આજ|आज)/u.test(said[1])?0:/^(?:yesterday|gai|ગઈ)/u.test(said[1])?-1:/^(?:tomorrow|aavti|આવતી)/u.test(said[1])?1:past||-1}:null}
     return null;
   }
   // "Cancel my 5 pm meeting", "dentist friday par rakho". A plan changes, and what is already written changes with it.
