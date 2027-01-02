@@ -693,28 +693,16 @@ html[data-text-size="large"] body :is(input,textarea,select){max-width:100%}
   <button type="button" data-open="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18"/></svg><span data-i18n="planner">Planner</span></button>
 </nav>
 
-<script src="/i18n.js?v=7844c5afdf"></script>
+<script src="/i18n.js?v=4cd5f3d315"></script>
 <script src="/lazy-tools.js?v=2a1f5d3905"></script>
 <script src="/workspace-hub.js?v=0d26ea5252"></script>
 <script src="/away.js?v=5178ba4a37"></script>
 <script src="/festivals.js?v=48f244cc8c"></script>
-<script src="/everyday.js?v=dd154b533d"></script>
-<script src="/answers.js?v=dfff976238"></script>
-<script src="/mend.js?v=439ad4f18e"></script>
-<script src="/deeds.js?v=7580f2b7cd"></script>
 <script src="/phone.js?v=b415da2800"></script>
 <script src="/care-words.js?v=0722655fc4"></script>
 <script src="/market.js?v=fddf3a8ba4"></script>
-<script src="/wish-words.js?v=25a917056d"></script>
-<script src="/cycle-words.js?v=5987fc03a5"></script>
-<script src="/kin-words.js?v=fbf00ea52b"></script>
-<script src="/move-words.js?v=2a49c51a01"></script>
-<script src="/peg-words.js?v=eb6450311e"></script>
-<script src="/day-words.js?v=98f50fd142"></script>
 <script src="/places.js?v=43be179581"></script>
 <script src="/trouble.js?v=a4558288a5"></script>
-<script src="/bank-words.js?v=15629c75ad"></script>
-<script src="/capture.js?v=f8d8d30c80"></script>
 <script src="/sky.js?v=11ff6b3ecb"></script>
 <script src="/plans.js?v=13ace7bad1"></script>
 <script src="/recovery.js?v=09e0a4cc30"></script>
@@ -1110,6 +1098,7 @@ async function shareReferral(){
   catch(error){if(error.name!=='AbortError')toast(t('This phone could not share it.'),'error')}
 }
 
+const wordsReady=new Promise(done=>document.addEventListener('DOMContentLoaded',done,{once:true}));
 async function init(){
   $('completionSounds').checked=localStorage.getItem('saathi-sounds')==='on';
   $('retryWorkspace').disabled=true;
@@ -1120,7 +1109,7 @@ async function init(){
       state.startupSections=new Map(workspaceSections.filter(section=>['overview','today','reminders'].includes(section.key)).map(section=>[section.key,api(typeof section.url==='function'?section.url():section.url).then(data=>({data}),error=>({error}))]));
     }
     const me=await profile;if(!me.user){location.replace('/account?next='+encodeURIComponent('/dashboard'+(location.search||'')+location.hash));return}
-    state.csrf=me.csrf_token||'';state.paymentEnabled=me.payment_enabled===true;state.paymentTest=me.payment_test_mode===true;state.tools=me.tools||{};document.querySelectorAll('[data-care-routines],[data-care-share]').forEach(button=>{button.hidden=state.tools.medication===false});document.querySelectorAll('[data-classroom]').forEach(button=>{button.hidden=state.tools.classroom===false});setUser(me.user);SaathiRecovery.connect({user:me.user,api,notify:toast});SaathiWorkspace.connect({user:me.user,api,notify:toast});SaathiHub.connect({user:me.user,api,notify:toast,openView,openTask:async id=>{openView('tasks');await loadViewSections('tasks');const task=state.tasks.find(item=>item.id===id);if(task)editTask(task);else toast('Task not found.')},refreshToday:()=>{state.loadedSections?.delete('tasks');return loadWorkspaceSections(workspaceSections.filter(item=>item.key==='today'))}});window.SwasthiPhone?.connect({api,notify:toast});window.SaathiCapture.connect({api,notify:toast,saved:async(kind,view)=>{if(view)state.loadedSections?.delete(view);if(view==='dreams')state.loadedSections?.delete('money');await loadWorkspaceSections(workspaceSections.filter(item=>item.key==='today'))}});updateGreeting();
+    state.csrf=me.csrf_token||'';state.paymentEnabled=me.payment_enabled===true;state.paymentTest=me.payment_test_mode===true;state.tools=me.tools||{};document.querySelectorAll('[data-care-routines],[data-care-share]').forEach(button=>{button.hidden=state.tools.medication===false});document.querySelectorAll('[data-classroom]').forEach(button=>{button.hidden=state.tools.classroom===false});setUser(me.user);SaathiRecovery.connect({user:me.user,api,notify:toast});SaathiWorkspace.connect({user:me.user,api,notify:toast});SaathiHub.connect({user:me.user,api,notify:toast,openView,openTask:async id=>{openView('tasks');await loadViewSections('tasks');const task=state.tasks.find(item=>item.id===id);if(task)editTask(task);else toast('Task not found.')},refreshToday:()=>{state.loadedSections?.delete('tasks');return loadWorkspaceSections(workspaceSections.filter(item=>item.key==='today'))}});window.SwasthiPhone?.connect({api,notify:toast});wordsReady.then(()=>{window.SaathiCapture.connect({api,notify:toast,saved:async(kind,view)=>{if(view)state.loadedSections?.delete(view);if(view==='dreams')state.loadedSections?.delete('money');await loadWorkspaceSections(workspaceSections.filter(item=>item.key==='today'))}});window.SaathiCapture.waiting?.()}).catch(()=>{$('workspaceStatus').hidden=false;$('workspaceStatusText').textContent='Your workspace could not connect. Retry when your connection is ready.'});updateGreeting();
     const selectedTask=Number(new URLSearchParams(location.search).get('task'));if(selectedTask>0){await loadViewSections('tasks');const task=state.tasks.find(item=>item.id===selectedTask);if(task)editTask(task);history.replaceState(null,'','/dashboard#tasks')}
     $('workspaceStatus').hidden=true;state.workspaceReady=true;loadViewSections(state.currentView||'overview').then(()=>SaathiHub.arrive()).catch(error=>toast(error.message,'error')).finally(connectTools);
     SaathiDaily.connect({api,notify:toast,openView,confirm:confirmAction,tasks:()=>state.tasks,setLanguage:language=>{state.user.language=language;$('languageSelect').value=language;applyLanguage(language)},refreshTasks:()=>loadWorkspaceSections(workspaceSections.filter(item=>['tasks','today'].includes(item.key)))});
@@ -1145,6 +1134,19 @@ window.addEventListener('saathi-timezone',()=>{updateGreeting();state.loadedSect
 init();
 
 </script>
+<!-- What the writing box needs to understand words. Today is already on its way while these arrive. -->
+<script fetchpriority="low" src="/everyday.js?v=22fc1988b0"></script>
+<script fetchpriority="low" src="/answers.js?v=dfff976238"></script>
+<script fetchpriority="low" src="/mend.js?v=439ad4f18e"></script>
+<script fetchpriority="low" src="/deeds.js?v=7580f2b7cd"></script>
+<script fetchpriority="low" src="/wish-words.js?v=25a917056d"></script>
+<script fetchpriority="low" src="/cycle-words.js?v=5987fc03a5"></script>
+<script fetchpriority="low" src="/kin-words.js?v=fbf00ea52b"></script>
+<script fetchpriority="low" src="/move-words.js?v=2a49c51a01"></script>
+<script fetchpriority="low" src="/peg-words.js?v=eb6450311e"></script>
+<script fetchpriority="low" src="/day-words.js?v=98f50fd142"></script>
+<script fetchpriority="low" src="/bank-words.js?v=15629c75ad"></script>
+<script fetchpriority="low" src="/capture.js?v=f8d8d30c80"></script>
 </body>
 </html>
 
