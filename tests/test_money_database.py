@@ -64,6 +64,25 @@ def test_a_count_can_be_taken_back(db_app):
 
 
 @database
+def test_a_line_is_put_right_in_its_place(db_app):
+    _, client, _ = db_app
+    begin(client)
+    entry = enter(client, amount='300').json['id']
+    path = f'/api/money/entries/{entry}'
+    assert client.put(path, json={'amount': '30', 'note': ' Chai  ane nasto ', 'day': day(0)}).status_code == 200
+    now = client.get('/api/money').json
+    assert now['period']['left'] == '2970.00' and (now['entries'][0]['amount'], now['entries'][0]['note']) == ('30.00', 'Chai ane nasto')
+    # Yesterday is before the count began, so it no longer takes from it. Coming back to today, it does again.
+    client.put(path, json={'amount': '30', 'note': 'Chai', 'day': day(-1)})
+    assert client.get('/api/money').json['period']['left'] == '3000.00'
+    client.put(path, json={'amount': '30', 'note': 'Chai', 'day': day(0)})
+    assert client.get('/api/money').json['period']['left'] == '2970.00'
+    for wrong in ({'amount': '0', 'note': '', 'day': day(0)}, {'amount': '5', 'note': '', 'day': day(1)}, {'amount': '5', 'note': 'x' * 81, 'day': day(0)}):
+        assert client.put(path, json=wrong).status_code == 400
+    assert client.put('/api/money/entries/999999', json={'amount': '5', 'note': '', 'day': day(0)}).status_code == 404
+
+
+@database
 def test_a_day_with_money(db_app):
     _, client, db = db_app
     assert client.get('/api/money').json['period'] is None

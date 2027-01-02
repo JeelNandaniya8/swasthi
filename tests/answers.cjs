@@ -125,3 +125,5 @@ assert.deepEqual(ask('how many days till my exam').words,[]);
 // A month said by its name is the one that has been.
 check('december ma ketlo kharch thayo',{about:'spent',from:'2026-12-01',to:'2026-12-31',when:'month:2026-12',words:[]});check('january ma ketlo kharch thayo',{about:'spent',from:'2027-01-01',when:'This month'});check('ડિસેમ્બરમાં કેટલો ખર્ચ થયો',{about:'spent',from:'2026-12-01'});
 check('gai kale mane kevu lagyu',{about:'felt',from:'2026-12-31',to:'2026-12-31'});check('mara vajan ma ketlo farak padyo',{about:'reading',kind:'weight'});
+all({about:'day',from:'2027-01-02'},'mare kale savare shu che','savare shu che kale','કાલે સવારે શું છે','कल सुबह क्या है');all({about:'coming',kind:'supply',words:['dudh']},'ghar ma dudh che','dudh che ghar ma');all({about:'owed',words:['ravi']},'ravi na ketla paisa baki che','ravi pase thi ketla leva na che');check('રવિ પાસેથી કેટલા લેવાના છે',{about:'owed',words:['રવિ']});
+check('chhelle haircut kyare karavyu',{about:'last',words:['haircut']});check('kaal raat ketla kalak sutyo',{about:'slept'});check('aa mahina na ketla paisa baki che',{about:'left'});check('ghar ma kaam che',null);

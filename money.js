@@ -3,7 +3,7 @@
 (function(){
   'use strict';
   const {t,el,own,action,say,more,sentence,field,choices,sheet,watch,small,reload}=window.SaathiSky,$=id=>document.getElementById(id),DAY=864e5;
-  let data=null,open=false,settled=null,brought=null,month=0,mode='begin',clientId=null;
+  let data=null,open=false,settled=null,brought=null,month=0,mode='begin',clientId=null,mending=null;
   const lang=()=>document.documentElement.lang||'en';
   const money=value=>new Intl.NumberFormat(lang()+'-IN',{style:'currency',currency:'INR',minimumFractionDigits:Number(value)%1?2:0}).format(value);
   const day=value=>new Intl.DateTimeFormat(lang()+'-IN',{timeZone:'UTC',day:'numeric',month:'long'}).format(new Date(value));
@@ -91,8 +91,9 @@
     went();
     $('moneyEntriesSection').hidden=!data.entries.length;
     $('moneyEntries').replaceChildren(...data.entries.map(item=>{
-      const row=el('div',null,'sky-row'),name=item.note||t(item.kind==='came'?'Money came in':'Spent'),remove=action('Remove',()=>undo(item.id));remove.setAttribute('aria-label',t('Remove')+': '+name+', '+money(item.amount));
-      row.append(own(el('b',name)),own(el('span',(item.kind==='came'?'+':'')+money(item.amount)+', '+near(item.day))),remove);return row;
+      const row=el('div',null,'sky-row'),name=item.note||t(item.kind==='came'?'Money came in':'Spent'),remove=action('Remove',async()=>{if(!await confirmAction({title:t('Take this one away?'),message:name+', '+money(item.amount),confirmLabel:t('Remove')}))return;await undo(item.id)});remove.setAttribute('aria-label',t('Remove')+': '+name+', '+money(item.amount));
+      const both=el('div',null,'row-two'),mend=action('Change',()=>write(item.kind,item));mend.dataset.of=item.id;mend.setAttribute('aria-label',t('Change')+': '+name+', '+money(item.amount));
+      row.append(own(el('b',name)),own(el('span',(item.kind==='came'?'+':'')+money(item.amount)+', '+near(item.day))),both);both.append(mend,remove);return row;
     }));
   }
 
@@ -108,22 +109,24 @@
   const amount=field('input','moneyAmount',{type:'number',inputMode:'decimal',min:'0.01',max:'9999999999',step:'0.01',required:true}),until=field('input','moneyUntil',{type:'date',required:true}),note=field('input','moneyNote',{maxLength:80,autocomplete:'off'}),when=field('select','moneyWhen');
   function phrase(){
     if(!data)return;
-    note.placeholder=t(mode==='came'?'home':'chai');choices(when,['0','-1'],value=>t(value==='0'?'today':'yesterday'));
+    note.placeholder=t(mode==='came'?'home':'chai');choices(when,['0','-1','-2','-3','-4','-5','-6'],value=>value==='0'||value==='-1'?t(value==='0'?'today':'yesterday'):new Intl.DateTimeFormat(lang()+'-IN',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'}).format(new Date(shift(Number(value)))));
     for(const [node,label] of [[amount,'Amount in rupees'],[until,'Until when'],[note,mode==='came'?'Where it came from':'What it was for'],[when,'Which day']])node.setAttribute('aria-label',t(label));
     $('moneySheetTitle').textContent=t({begin:'Money for the days ahead',spent:'Something you spent',came:'Money that came in'}[mode]);
     $('moneyPromise').textContent=t(mode==='begin'?'Count everything you can use, with bill money in it. Swasthi cannot enter your bank and never moves money.':mode==='spent'?'If it was a bill, mark it paid in Bills instead, so it is not counted twice.':'It is shared equally by today and the days ahead.');
     sentence($('moneySentence'),{begin:'I have ₹{amount}, and it must last until {until}.',spent:'I spent ₹{amount} on {note} {when}.',came:'₹{amount} came from {note} {when}.'}[mode],{amount,until,note,when});
   }
-  function write(next){
-    mode=next;clientId=null;$('moneyError').textContent='';$('moneyForm').reset();phrase();
+  function write(next,item=null){
+    mode=next;clientId=null;mending=item;$('moneyError').textContent='';[...when.options].slice(7).forEach(one=>one.remove());$('moneyForm').reset();phrase();
     if(mode==='begin'){
       const at=new Date(data.today),end=Date.UTC(at.getUTCFullYear(),at.getUTCMonth()+(at.getUTCDate()>24?2:1),0);
       until.min=data.today;until.max=shift(366);until.value=data.period&&!data.period.over?data.period.ends_on:new Date(end).toISOString().slice(0,10);
       if(data.period&&Number(data.period.left)>0)amount.value=data.period.left;
     }
+    if(item){const back=String(-gap(item.day,data.today));if(![...when.options].some(one=>one.value===back))when.append(Object.assign(el('option'),{value:back}));phrase();amount.value=Number(item.amount);note.value=item.note;when.value=back==='-0'?'0':back}
     $('moneySheet').showModal();amount.focus();amount.select();
   }
   sheet({dialog:$('moneySheet'),form:$('moneyForm'),error:$('moneyError'),close:$('moneyClose'),back:$('moneyTitle'),save:async()=>{
+    if(mending){const id=mending.id;await api('/api/money/entries/'+id,{method:'PUT',body:JSON.stringify({amount:amount.value,note:note.value,day:shift(Number(when.value))})});mending=null;$('moneySheet').close();await reload('money');[...$('moneyEntries').querySelectorAll('button')].find(one=>one.dataset.of===String(id))?.focus();return}
     clientId??=crypto.randomUUID();const begin=mode==='begin';
     const saved=await api(begin?'/api/money/period':'/api/money/entries',{method:'POST',body:JSON.stringify(begin?{amount:amount.value,ends_on:until.value,client_id:clientId}:{kind:mode,amount:amount.value,note:note.value,day:shift(Number(when.value)),client_id:clientId})});
     settled=begin?null:saved.id??null;open=false;$('moneySheet').close();await reload('money');$('moneyTitle').focus();

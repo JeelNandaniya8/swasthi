@@ -191,20 +191,24 @@ def register(app, b):
                 conn.commit()
         return jsonify(ok=True)
 
+    def told(data):
+        amount, note = amount_of(data.get('amount')), data.get('note')
+        note = ' '.join(note.split()) if isinstance(note, str) else ''
+        if len(note) > 80:
+            raise ValueError('Keep the note under 80 characters.')
+        try:
+            return amount, note, date.fromisoformat(data.get('day'))
+        except (TypeError, ValueError):
+            raise ValueError('Check the money details.') from None
+
     @app.post('/api/money/entries')
     @private
     def enter(uid):
         data = body()
-        amount, client_id, note = amount_of(data.get('amount')), client_id_of(data), data.get('note')
-        note = ' '.join(note.split()) if isinstance(note, str) else ''
-        if len(note) > 80:
-            raise ValueError('Keep the note under 80 characters.')
+        amount, note, day = told(data)
+        client_id = client_id_of(data)
         if data.get('kind') not in ('spent', 'came'):
             raise ValueError('Check the money details.')
-        try:
-            day = date.fromisoformat(data.get('day'))
-        except (TypeError, ValueError):
-            raise ValueError('Check the money details.') from None
         with db() as (conn, cur):
             today = local_today(cur, uid)
             if not today - timedelta(days=31) <= day <= today:
@@ -212,6 +216,31 @@ def register(app, b):
             entry = write(cur, uid, client_id, data['kind'], amount, note, day)
             conn.commit()
         return jsonify(id=entry), 201
+
+    @app.put('/api/money/entries/<int:entry_id>')
+    @private
+    def correct(uid, entry_id):
+        """A wrong sum, name or day is put right in its place. Money that went out never becomes money that came in."""
+        amount, note, day = told(body())
+        with db() as (conn, cur):
+            today = local_today(cur, uid)
+            cur.execute('''SELECT e.happened_on,e.period_id,p.starts_on,p.ends_on FROM money_entries e LEFT JOIN money_periods p ON p.id=e.period_id
+                WHERE e.id=%s AND e.user_id=%s FOR UPDATE OF e''', (entry_id, uid))
+            was = cur.fetchone()
+            if not was:
+                return jsonify(error='This is no longer here.'), 404
+            period = was['period_id']
+            if day != was['happened_on']:
+                if not today - timedelta(days=31) <= day <= today:
+                    raise ValueError('Choose a day in the last month.')
+                # It stays in its own count while the new day is inside it, and otherwise belongs to the count of that day.
+                if not (period and was['starts_on'] <= day <= was['ends_on']):
+                    cur.execute('SELECT id,starts_on,ends_on FROM money_periods WHERE user_id=%s ORDER BY id DESC LIMIT 1', (uid,))
+                    now = cur.fetchone()
+                    period = now['id'] if now and now['starts_on'] <= day <= now['ends_on'] else None
+            cur.execute('UPDATE money_entries SET amount=%s,note=%s,happened_on=%s,period_id=%s WHERE id=%s AND user_id=%s', (amount, note, day, period, entry_id, uid))
+            conn.commit()
+        return jsonify(ok=True)
 
     @app.delete('/api/money/entries/<int:entry_id>')
     @private

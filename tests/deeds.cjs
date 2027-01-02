@@ -40,4 +40,8 @@ assert.deepEqual(did('Ravi e paisa pacha aapya').words,['ravi']);
 for(const text of ['bijli nu bill aavyu 1450','મેસનું બિલ આવ્યું 2500'])assert.notEqual(did(text)?.kind,'more',text);assert.deepEqual(did('maths nu chapter 3 puru'),{kind:'finished',words:['maths','chapter','3']});assert.equal(did('maths nu chapter 3 puru karvanu che'),null);
 assert.deepEqual(did('dikra no phone aavyo hato'),{kind:'talked',words:['dikra']});assert.deepEqual(did('goli khalas'),{kind:'out',words:['goli']});assert.equal(did('bank no phone aavyo'),null);assert.equal(did('pension aavi gai 12000'),null);
 {const C=require('../capture.js'),{did:d}=require('../deeds.js'),rd=line=>C.parse(line,'2027-01-05T10:00');assert.deepEqual(d('train no time 8 vage karo',rd),{kind:'move',words:['train'],clock:'08:00'});assert.deepEqual(d('delete savings bill',rd).words,['savings'])}
+// Any work that is over, looked for last and only by its own name.
+const soft=(words,...texts)=>{for(const text of texts)assert.deepEqual(did(text),{kind:'finished',words,soft:true},text)};
+soft(['gas','number'],'gas ka number laga diya','gas no number lagavi didho');soft(['yoga'],'yoga karyu','aaje yoga karyu');soft(['passport','renew'],'passport renew karavyo');soft(['report'],'i sent the report');soft(['રિપોર્ટ'],'રિપોર્ટ મોકલ્યો');soft(['रिपोर्ट'],'रिपोर्ट भेज दी');
+for(const text of ['aaje bov kaam karyu','dava lidhi','aa varshe ketla pustak vanchya','doctor e 10 divas pachi pachu bolavyu che','yoga nathi karyu','kale yoga karyu'])assert.equal(did(text)?.soft,undefined,text);
 console.log('PASS deeds: paid, talked, given back, bought, eaten and finished in English, Gujarati and Hindi');

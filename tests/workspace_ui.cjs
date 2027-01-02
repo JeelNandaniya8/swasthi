@@ -82,6 +82,10 @@ module.exports=async function reviewUI(page,width,base){
  await page.locator('#moneyAmount').fill('40');await page.locator('#moneyNote').fill('Bus');await page.locator('#moneyWhen').selectOption('-1');await page.locator('#moneySave').click();
  await page.waitForFunction(()=>document.activeElement?.id==='moneyTitle');delete entry.client_id;assert.deepEqual(entry,{kind:'spent',amount:'40',note:'Bus',day:'2027-01-04'});
  assert.ok(await page.locator('#moneyActs').getByRole('button',{name:'Undo'}).isVisible());await page.unroute('**/api/money/entries');
+ // A wrong sum is put right where it stands.
+ let mended=null;await page.route('**/api/money/entries/*',route=>{mended=[route.request().method(),route.request().postDataJSON()];return route.fulfill({contentType:'application/json',body:'{"ok":true}'})});
+ await page.locator('#moneyEntriesSection').evaluate(box=>{box.open=true});const fix=page.locator('#moneyEntries button[data-of]').first(),of_=await fix.getAttribute('data-of');await fix.click();assert.notEqual(await page.locator('#moneyAmount').inputValue(),'');await fits('money put right');
+ await page.locator('#moneyAmount').fill('30');await page.locator('#moneySave').click();await page.waitForFunction(id=>document.activeElement?.dataset.of===id,of_);assert.equal(mended[0],'PUT');assert.equal(mended[1].amount,'30');await page.unroute('**/api/money/entries/*');
  await page.locator('#moneyMore').click();await page.getByRole('button',{name:'Count again'}).click();assert.equal(await page.locator('#moneyAmount').inputValue(),'7400');assert.equal(await page.locator('#moneyUntil').inputValue(),'2027-01-31');await page.keyboard.press('Escape');
  // A statement: locked first, then seen as streams, kept without what is unticked, and taken back whole.
  const brought=[],json=(route,body,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(body)}),paid=(day,note,amount,kind='spent',here=false)=>({day,note,amount,kind,here});
