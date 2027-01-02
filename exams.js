@@ -152,5 +152,5 @@
   }});
   sheet({dialog:$('examMoveSheet'),form:$('examMoveForm'),error:$('examMoveError'),close:$('examMoveClose'),back:$('examsAdd'),save:async()=>{const plan=find(moving);if(when.value===plan.exam_date){$('examMoveSheet').close();return}await move(plan,when.value);$('examMoveSheet').close()}});
   watch($('examsSky'),$('examsStage'),()=>requestAnimationFrame(()=>{if(data)draw()}));
-  window.SaathiExams={render,show:id=>{if(find(Number(id)))pick(id)}};
+  window.SaathiExams={render,begin:(title,day)=>write(title,day),show:id=>{if(find(Number(id)))pick(id)}};
 })();

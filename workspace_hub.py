@@ -296,7 +296,9 @@ def register(app, b):
                 lambda c: pegs.soonest(c, uid, local_date))
         tasks = [b['task_to_dict'](row) for row in tasks]
         # On a day with nothing to do, the next thing is shown instead of an empty place.
-        coming = b['task_to_dict'](later[0]) if later and not tasks else None
+        # Work with a day comes before work that can wait for ever, unless that one was called urgent.
+        near = later and later[0]['due_at'] < midnight + timedelta(days=8) and not any(task['due_at'] or task['priority'] == 'high' for task in tasks)
+        coming = b['task_to_dict'](later[0]) if later and (near or not tasks) else None
         day = [{**row, 'at': row['at'].isoformat()} for row in moments]
         stars = [{'kind': row['kind'], 'id': row['id'], 'today': row['at'] >= midnight} for row in finished]
         bills = [{'id': row['id'], 'title': row['title'], 'days': (row['due_date'] - local_date).days} for row in bills]

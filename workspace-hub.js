@@ -117,14 +117,14 @@
     },'hub-task-complete');
     done.setAttribute('aria-label',t('Complete'));done.setAttribute('aria-describedby',title.id);done.replaceChildren();
     const copy=node('div',null,'hub-task-copy');copy.append(title);
-    if(task.due_at)copy.append(node('small',t(Date.parse(task.due_at)<Date.now()?'Overdue':'Due')+', '+shortTime(task.due_at),'hub-task-deadline'));
+    if(task.due_at)copy.append(node('small',t(Date.parse(task.due_at)<Date.now()?'Overdue':'Due')+', '+(clock().allDay(task.due_at)?clock().date(task.due_at)===clock().date()?t('Today'):clock().due(task.due_at,{weekday:'long',day:'numeric',month:'long',hour:'numeric'}):shortTime(task.due_at)),'hub-task-deadline'));
     row.append(done,copy);if(lead){const start=button('Start focus',()=>focus(task.id),'sky-primary');start.id='todayFocusStart';row.append(start)}
     return row;
   }
   function renderTasks(data){
     const box=document.getElementById('todayTasks');if(!box)return;box.removeAttribute('aria-label');box.setAttribute('aria-busy','false');
-    if(data.tasks.length){box.replaceChildren(...data.tasks.map((task,index)=>todayTask(task,!index)));return}
-    if(data.coming){box.replaceChildren(node('p',t('Nothing is due today. This comes next.'),'today-coming'),todayTask(data.coming,true));return}
+    if(data.tasks.length&&!data.coming){box.replaceChildren(...data.tasks.map((task,index)=>todayTask(task,!index)));return}
+    if(data.coming){box.replaceChildren(node('p',t('Nothing is due today. This comes next.'),'today-coming'),todayTask(data.coming,true),...data.tasks.slice(0,2).map(task=>todayTask(task,false)));return}
     const row=node('div',null,'hub-task lead'),title=node('p',t('Choose your next task.'),'hub-task-title'),add=button('Add task',()=>{state.openView('tasks');window.openWorkspaceEditor?.('taskEditor','taskTitle')},'sky-primary');
     title.id='todayFocusTitle';add.id='todayFocusStart';row.classList.replace('hub-task','today-empty');row.append(title,add);box.replaceChildren(row);
   }
@@ -203,7 +203,7 @@
     if(closing&&looking===null){renderClosing(box);return}
     const ahead=(data.day||[]).filter(item=>minutesOf(item.at)>=minute),next=ahead.slice(0,narrow.matches?2:3),lines=[];
     // On a phone the box for a new thought must be in sight, so the day is told in fewer lines.
-    next.forEach((item,index)=>lines.push(briefLine(index?'Then {title} at {time}.':'{title} at {time}.',item,{time:clockLabel(minutesOf(item.at))})));
+    next.forEach((item,index)=>lines.push(item.kind==='task'&&clock().allDay(item.at)?briefLine('{title}, today.',item):briefLine(index?'Then {title} at {time}.':'{title} at {time}.',item,{time:clockLabel(minutesOf(item.at))})));
     if(ahead.length>next.length){const more=ahead.length-next.length,line=briefLine(more===1?'And one more after that.':'And {count} more after that.',null,{count:more});lines.push(line)}
     const over=looking===null&&minute>=1170&&!next.length;
     if(over)lines.push(briefLine('The day is done.'),finishedLine());
@@ -224,8 +224,8 @@
     if(looking===null&&data.trip){const {id,place,days,back,left}=data.trip;lines.push(briefLine(days>1?'{title} is in {count} days.':days===1?'You leave for {title} tomorrow.':days===0?'You leave for {title} today.':back?'You are away: {title}.':'You come home today from {title}.',{kind:'trip',id,title:place},{count:days}));
       if(days>=0&&days<3&&left)lines.push(briefLine(left===1?'1 thing is still to be taken.':'{count} things are still to be taken.',null,{count:left}))}
     // A morning is easier to begin when its end is in sight.
-    const free=Math.max(...ahead.map(item=>minutesOf(item.at)+(item.minutes||0)));
-    if(looking===null&&minute>=300&&minute<720&&ahead.length&&free<1260)lines.push(briefLine('After {time}, the day is yours.',null,{time:clockLabel(free)}));
+    const free=Math.max(0,...ahead.filter(item=>item.kind!=='task'||!clock().allDay(item.at)).map(item=>minutesOf(item.at)+(item.minutes||0)));
+    if(looking===null&&minute>=300&&minute<720&&free>0&&free<1260)lines.push(briefLine('After {time}, the day is yours.',null,{time:clockLabel(free)}));
     if(looking===null&&evening(minute)&&unfinished().length)lines.push(button('Close the day',()=>{hush();closing=true;renderClosing(box,true)},'day-choice'));
     const listen=looking===null&&hearButton(box);
     // A full day can be many lines. The nearest stand first, and the rest wait behind one press. Reading aloud says them all.
@@ -385,6 +385,7 @@
     const hush=()=>{try{localStorage.setItem(HUSHED,JSON.stringify({...hushed,last:today,...(item.kind==='ache'?{}:{[key(item)]:today})}))}catch(_){}box.hidden=true};
     const names=window.SaathiSky.health.names,ways={
       heavy:['These days have been heavy. You do not have to carry them alone.','Call someone',()=>state.openView('people')],
+      exam:['{title} is in {count} days. Shall the syllabus be parted into small days?','Make a plan',async()=>{await reach('exams');window.SaathiExams?.begin(item.title,item.id)}],
       went:['How did {title} go?','Write a line',()=>meetingsAt(item.id)],
       ready:[item.about==='exam'?(item.count?'{title} is tomorrow. Is everything to carry in one place?':'{title} is today. Is everything to carry with you?'):(item.count?'{title} is tomorrow. What do you want to ask?':'{title} is today. What do you want to ask?'),item.about==='exam'?'Make a small list':'Write it down',()=>meetingsAt(item.id)],
       year:[item.count===1?'A year ago today, you wrote something in your journal.':'{count} years ago today, you wrote something in your journal.','Read it',async()=>{await reach('journal');if(item.id)await window.SaathiJournal?.show(item.id)}],

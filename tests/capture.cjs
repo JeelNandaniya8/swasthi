@@ -231,6 +231,7 @@ assert.ok(parse('mare 30 divas ma 10000 bachavva che',now).day);assert.equal(par
 for(const [text,kind] of [['ba ne dava aapi','page'],['ba ne dava aapvi che','task'],['aaje kaam nathi karvu','page'],['chavi table par muki','thing']])assert.equal(parse(text,now).kind,kind,text);
 for(const text of ['maru budget 5000 che aa mahine','5000 ma mahino kadhvano che','mari pase 5000 che aa mahina sudhi','આ મહિનાનું બજેટ 5000','इस महीने का बजट 5000 है'])assert.deepEqual([parse(text,now).kind,parse(text,now).amount,parse(text,now).day.slice(0,7)],['budget','5000',now.slice(0,7)],text);
 for(const text of ['mari pase 3000 che','budget meeting 5 vage','budget phone 5000'])assert.notEqual(parse(text,now).kind,'budget',text);
+for(const text of ['mari pase 6000 che 31 january sudhi','I have 6000 till 31 january','મારી પાસે 6000 છે 31 જાન્યુઆરી સુધી','मेरे पास 6000 हैं 31 जनवरी तक']){const got=parse(text,'2027-01-02T10:00');assert.deepEqual([got.kind,got.amount,got.day],['budget','6000','2027-01-31'],text)}assert.notEqual(parse('mari pase 2 book che kale sudhi','2027-01-02T10:00').kind,'budget');
 // The number after a medicine is its strength, and tiredness is not work to do.
 for(const text of ['dolo 650 lidhi','aaje thakelo chu','aaje gas no bottle lagavyo'])assert.equal(parse(text,now).kind,'page',text);assert.equal(parse('shirt 650 lidhu',now).kind,'spent');
 // What comes every day, with its price, and money sent to someone, which in Gujarati and Hindi differ by one small word.

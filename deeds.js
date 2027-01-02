@@ -167,9 +167,9 @@
     }
     if(deed.kind==='move'){
       // What was not said stays: a new day keeps the hour, and a new hour keeps the day.
-      const today=window.SaathiClock.date(),day=deed.day||item.day||today,clock=deed.clock||item.time||'20:00',at=(day,clock)=>window.SaathiClock.fromInput(day+'T'+clock);
+      const today=window.SaathiClock.date(),day=deed.day||item.day||today,clock=deed.clock||item.time||(item.of==='task'?'23:59':'20:00'),at=(day,clock)=>window.SaathiClock.fromInput(day+'T'+clock);
       if(item.of==='thing')return !deed.day?null:{now:send('/api/home/'+item.id,'PATCH',{next_on:deed.day}),undo:()=>send('/api/home/'+item.id,'PATCH',{next_on:item.day}),line:()=>fill('{title} is now on {day}.',{title:item.title,day:date(deed.day)}),more:()=>[]};
-      const path='/api/'+item.of+'s/'+item.id,as=(day,clock)=>item.of==='meeting'?{starts_at:at(day,clock)}:item.of==='task'?{due_at:day?at(day,clock):null}:{action:'update',next_run_at:at(day,clock)},when=window.SaathiClock.say(day+'T'+clock+'Z',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'},'UTC');
+      const path='/api/'+item.of+'s/'+item.id,as=(day,clock)=>item.of==='meeting'?{starts_at:at(day,clock)}:item.of==='task'?{due_at:day?at(day,clock||'23:59'):null}:{action:'update',next_run_at:at(day,clock)},when=item.of==='task'&&clock==='23:59'?date(day):window.SaathiClock.say(day+'T'+clock+'Z',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'},'UTC');
       return {now:send(path,'PATCH',as(day,clock)),undo:()=>send(path,'PATCH',as(item.day,item.time)),line:()=>fill('{title} is now on {day}.',{title:item.title,day:when}),more:()=>item.every==='weekly'?[t('Every week from then on.')]:[]};
     }
     if(deed.kind==='drank'){const many=Number(deed.amount),glasses=(text,value)=>fill(value===1?text[0]:text[1],{count:new Intl.NumberFormat(lang()+'-IN').format(value)});return {now:send('/api/water','POST',{glasses:many,name:item.title}),undo:()=>send('/api/water','POST',{glasses:-many}),line:()=>glasses(['One glass of water is written.','{count} glasses of water are written.'],many),more:got=>got.today>many?[glasses(['1 glass so far today.','{count} glasses so far today.'],got.today)]:[]}}

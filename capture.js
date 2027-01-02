@@ -106,11 +106,16 @@
   /** Money that must last, and its last day: the end of this week or of this month. */
   function budgetOf(raw,now){
     const text=String(raw).trim().replace(/[૦-૯]/g,c=>c.charCodeAt(0)-0xAE6).replace(/[०-९]/g,c=>c.charCodeAt(0)-0x966).replace(/(\d),(?=\d{2,3})/g,'$1').replace(/[.!।]+$/u,'').replace(/\s+/g,' ');
-    const sum='(?:₹ ?|rs\\.? ?)?(\\d{2,7})(?: ?(?:₹|rs|rupees?|rupiya|rupaye|રૂપિયા|रुपये|रुपए))?',be='(?: (?:is|che|chhe|hai|rakhvu che|rakhyu|rakhvanu che|છે|રાખવું છે|है))?',own='(?:(?:my|mara|maru|maro|mera|mere|મારું|મારા|मेरा) )?',
+    const sum='(?:₹ ?|rs\\.? ?)?(\\d{2,7})(?: ?(?:₹|rs|rupees?|rupiya|rupaye|રૂપિયા|रुपये|रुपए))?',be='(?: (?:is|che|chhe|hain|hai|हैं|rakhvu che|rakhyu|rakhvanu che|છે|રાખવું છે|है))?',own='(?:(?:my|mara|maru|maro|mera|mere|મારું|મારા|मेरा) )?',
       month='(?:(?:aa|is|this|aakho|pu?ro|pura|આ|આખો|इस|पूरा) )?(?:month|mahin[aoe]|mahine|week|athvadi[yu]\\p{L}*|hafte|hafta|મહિન[\\p{M}]*|અઠવાડિય[\\p{M}]*|महीन[\\p{M}]*|हफ़्त[\\p{M}]*|हफ्त[\\p{M}]*)',of="(?: ?(?:nu|no|ni|na|ka|ki|ke|'s|’s|નું|નો|ના|का|के))?",word='(?:budget|bajet|બજેટ|बजट)';
     let hit;for(const line of [own+'(?:'+month+of+' )?'+own+word+be+' '+sum+be+'(?: (?:for |ma )?'+month+of+')?'+be,own+month+of+' '+sum+of+' '+word+be,sum+of+' '+word+'(?: (?:for )?'+month+')?'+be,
       sum+' ?(?:ma|mein|માં|में) '+month+' (?:kadh(?:vano|vo|va)|chalav(?:vano|vo|va)|nikalna|chalana|કાઢવાનો|કાઢવો|ચલાવવાનો|ચલાવવો|निकालना|चलाना)'+be,'(?:mari pase|maari pase|mere paas|i have|મારી પાસે|मेरे पास) '+sum+be+' (?:for |till the end of |until the end of )?(?:the rest of |this )?(?:the )?'+month+of+'(?: (?:ant |end )?(?:sudhi|tak|mate|ke liye|સુધી|માટે|तक|के लिए))?'+be])if(hit=new RegExp('^'+line+'$','iu').exec(text))break;
-    if(!hit)return null;
+    // "Mari pase 6000 che 31 january sudhi": the last day is named outright.
+    if(!hit){
+      const till=new RegExp('^(?:(?:mari|maari|mara) pase|mere paas|i have|મારી પાસે|मेरे पास) '+sum+'(?: (?:left|bachya|baki))?'+be+' (?:(?:and )?(?:it )?(?:must |has to )?(?:last )?(?:till|until|up to) )?(.{2,24}?)(?: (?:sudhi|tak|સુધી|तक)(?: (?:chalav[^ ]*|chalana|ચલાવ[^ ]*|चलाना|kadhva|na|ના|mate))*'+be+')?$','iu').exec(text);
+      if(!till||!/ (?:sudhi|tak|till|until|up to|સુધી|तक)(?= |$)/iu.test(text))return null;
+      const last=parse('dentist '+till[2],now);return last.day&&last.title.toLowerCase()==='dentist'&&last.day>=now.slice(0,10)?{amount:till[1],ends:last.day}:null;
+    }
     const [y,m,d]=now.slice(0,10).split('-').map(Number),week=/week|athvad|haft|અઠવાડિય|हफ़्त|हफ्त/iu.test(text),at=new Date(Date.UTC(y,m-1,d)),end=week?new Date(Date.UTC(y,m-1,d+(7-at.getUTCDay())%7)):new Date(Date.UTC(y,m,0));
     return {amount:hit[1],ends:end.toISOString().slice(0,10)};
   }
@@ -1316,7 +1321,7 @@
   function request(kind,g,title,client_id){
     const at=()=>window.SaathiClock.fromInput(g.day+'T'+g.clock);
     return {
-      task:()=>['/api/tasks',{title,details:g.long?g.text:'',due_at:g.day?window.SaathiClock.fromInput(g.day+'T'+(g.clock||'20:00')):null,priority:'medium'}],
+      task:()=>['/api/tasks',{title,details:g.long?g.text:'',due_at:g.day?window.SaathiClock.fromInput(g.day+'T'+(g.clock||'23:59')):null,priority:'medium'}],
       habit:()=>['/api/habits',{name:title,frequency:g.repeats==='weekly'||g.repeats===7?'weekly':'daily'}],
       reminder:()=>['/api/reminders',{title,note:g.long?g.text.slice(0,500):'',next_run_at:at(),recurrence:['daily','weekly'].includes(g.repeats)?g.repeats:'once',email_enabled:false}],
       meeting:()=>['/api/meetings',{title,place:'',starts_at:at(),minutes:g.minutes||60,repeats:g.repeats==='weekly'?'weekly':'once',remind_minutes:60}],

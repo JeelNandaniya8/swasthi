@@ -309,7 +309,7 @@ def planned(cur, uid, words, of, today, zone, moving):
         cur.execute('SELECT id,title,due_at FROM tasks WHERE user_id=%s AND NOT completed ORDER BY due_at NULLS LAST,id LIMIT 300', (uid,))
         for row in cur.fetchall():
             local = row['due_at'] and row['due_at'].astimezone(zone)
-            found['task', row['id']] = {'id': row['id'], 'title': row['title'], 'of': 'task', 'day': local and local.date().isoformat(), 'time': local and local.strftime('%H:%M'), 'every': None}
+            found['task', row['id']] = {'id': row['id'], 'title': row['title'], 'of': 'task', 'day': local and local.date().isoformat(), 'time': local.strftime('%H:%M') if local and (local.hour, local.minute) != (23, 59) else None, 'every': None}
     items = list(found.values())
     if words:
         items = [items[place] for place in meant(cur, {place: item['title'] for place, item in enumerate(items)}, words)]

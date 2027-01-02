@@ -252,4 +252,21 @@ def test_a_day_with_nothing_due_shows_what_comes_next(db_app):
     assert data['tasks'] == [] and data['coming']['id'] == near['id'] not in (far['id'], other['id'])
     client.post('/api/tasks', json={'title': 'Any day'})
     data = client.get('/api/workspace/today').json
-    assert data['coming'] is None and data['tasks'][0]['title'] == 'Any day'
+    # What falls due this week leads, and what can wait stands after it.
+    assert data['coming']['id'] == near['id'] and data['tasks'][0]['title'] == 'Any day'
+    client.post('/api/tasks', json={'title': 'Now please', 'priority': 'high'})
+    data = client.get('/api/workspace/today').json
+    assert data['coming'] is None and data['tasks'][0]['title'] == 'Now please'
+
+
+def test_an_exam_written_as_work_is_offered_a_plan(db_app):
+    _, client, db = db_app
+    now = datetime.now(timezone.utc)
+    client.post('/api/tasks', json={'title': 'Maths ni exam', 'due_at': (now + timedelta(days=12)).isoformat()})
+    client.post('/api/tasks', json={'title': 'Exam form', 'due_at': (now + timedelta(days=6)).isoformat()})
+    client.post('/api/tasks', json={'title': 'Physics exam', 'due_at': (now + timedelta(days=1)).isoformat()})
+    seen = lambda: [item for item in client.get('/api/workspace/today').json['noticed'] if item['kind'] == 'exam']
+    got = seen()
+    assert len(got) == 1 and got[0]['title'] == 'Maths ni exam' and got[0]['count'] in (11, 12, 13)
+    insert(db, "INSERT INTO exam_plans(user_id,client_id,title,exam_date,timezone,daily_minutes,topics) VALUES(1,%s,'Maths',%s,'UTC',30,'[]')", (str(uuid.uuid4()), got[0]['id']))
+    assert seen() == []
