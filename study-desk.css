@@ -1055,6 +1055,10 @@ html[data-view="simple"] .workspace-polish.study-desk .back-to-today:not([hidden
 .care-path { top: var(--shore,70%); width: 170px; height: 190px; transform: translateX(-50%); background: linear-gradient(180deg,rgb(255 232 180/.8),rgb(255 232 180/.05)); clip-path: polygon(34% 0,66% 0,74% 30%,64% 46%,82% 70%,60% 100%,40% 100%,18% 70%,36% 46%,26% 30%); -webkit-mask-image: repeating-linear-gradient(180deg,#000 0 3px,transparent 6px 13px); mask-image: repeating-linear-gradient(180deg,#000 0 3px,transparent 6px 13px); transition: width 1.2s ease; }
 [data-mode="breathe"][data-breath="in"] .care-light { transform: scale(1.75); transition: transform 4s cubic-bezier(.4,0,.5,1); } [data-mode="breathe"][data-breath="out"] .care-light { transform: scale(.8); transition: transform 6s cubic-bezier(.4,0,.5,1); }
 [data-mode="breathe"][data-breath="in"] .care-path { width: 300px; transition-duration: 4s; } [data-mode="breathe"][data-breath="out"] .care-path { width: 120px; transition-duration: 6s; }
+/* A craving: the sea climbs and falls very slowly, and the light floats on it. */
+[data-scene="care"][data-mode="wave"]::after { transition: height 5s linear; }
+[data-mode="wave"] .care-light { top: calc(var(--shore,60%) - 34px); width: 92px; height: 92px; margin: -46px; transition: top 5s linear; animation: care-float 7s ease-in-out infinite alternate; } [data-mode="wave"] .care-path { transition: top 5s linear; }
+@keyframes care-float { from { transform: translateY(calc(var(--swell,4px)*-1)) rotate(-2deg); } to { transform: translateY(var(--swell,4px)) rotate(2deg); } }
 .care-count { display: inline-block; min-width: 1ch; color: #f6cf7a; font-variant-numeric: tabular-nums; }
 .care-star { fill: #ffe6b4; filter: drop-shadow(0 0 10px rgb(255 226 170/.9)); }
 .care-sounds { display: flex; flex-wrap: wrap; gap: 4px 24px; }
@@ -1062,7 +1066,7 @@ html[data-view="simple"] .workspace-polish.study-desk .back-to-today:not([hidden
 .workspace-polish.study-desk .care-more .sky-row:is([data-food-plan],[data-care-share]) { font-size: calc(19px*var(--text,1)); font-weight: 500; } .workspace-polish.study-desk .care-more>summary { min-height: 64px; color: #cfdfe7; font-size: calc(19px*var(--text,1)); font-weight: 400; } .care-limit { margin: 18px 0; color: #b9ced9; font-size: calc(17px*var(--text,1)); }
 @media (min-width:781px) and (max-width:1050px) { .life-areas { grid-template-columns: repeat(3,minmax(0,1fr)); } }
 @media (max-width:780px) { .sky-page[data-scene="care"] { --sea: 32%; } .care-light { width: 116px; height: 116px; margin: -58px; } .care-path { height: 100px; } .sky-page[data-scene="care"] .sky-stage { min-height: 330px; } }
-@media (prefers-reduced-motion:reduce) { .care-light,.care-path { transform: none !important; transition: none !important; } .care-path { transform: translateX(-50%) !important; } }
+@media (prefers-reduced-motion:reduce) { .care-light,.care-path { transform: none !important; transition: none !important; animation: none !important; } [data-scene="care"][data-mode="wave"]::after { transition: none; } .care-path { transform: translateX(-50%) !important; } }
 
 /* Home: a house at dusk. A window lights as its day comes near. */
 .sky-page[data-scene="home"] { background: linear-gradient(180deg,#0b2030 0%,#254356 44%,#6d6a6f 74%,#b98465); }
