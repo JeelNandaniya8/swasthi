@@ -561,6 +561,11 @@
     else if(ask.about!=='sum'&&view)acts.append(link(fill('Open {page}',{page:t(page)}),async()=>{hush();if(!window.openView){location.href='/dashboard#'+view;return}window.openView(view);if(ask.about==='day'||words.day){await window.SaathiTools.load('calendar');await window.SaathiMonth.show(words.day||got.day)}}),link(t('Look everywhere'),()=>{hush();window.SaathiHub.search(question)}));
     box.replaceChildren(asked,line,...(more.children.length?[more]:[]),...(words.note?[node('p',t(words.note),'answer-note')]:[]),acts);box.hidden=false;line.focus({preventScroll:true});line.scrollIntoView({block:'nearest',behavior:window.SaathiSky?.calm.matches?'auto':'smooth'});return true;
   }
+  /** Says one line, when this phone has a voice for the language. Never over another voice, unless it may wait for it. */
+  function tellAloud(text,after){
+    const voice=window.SaathiHub?.voice?.();if(!voice||!text)return false;
+    const said=new SpeechSynthesisUtterance(text);said.voice=voice;said.lang=voice.lang;said.rate=.92;if(!after)speechSynthesis.cancel();speaking=said;said.onend=said.onerror=()=>{if(speaking===said)speaking=null};speechSynthesis.speak(said);return true;
+  }
   addEventListener('pagehide',hush);
-  window.SaathiAnswers={asked,answer,hush};
+  window.SaathiAnswers={asked,answer,hush,say:tellAloud};
 })();

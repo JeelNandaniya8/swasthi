@@ -1198,8 +1198,8 @@
   const $=id=>document.getElementById(id),t=value=>window.SaathiI18n?.t(value)||value;
   const LINE='¶';
   const NAMES={learnt:'Study time',peg:'Who has what',move:'Movement',kin:'Family health',rest:'Day off',cycle:'Cycle',wish:'Someday',bring:'To bring',result:'Results',trip:'Journeys',chance:'Applications',gift:'Gift book',care:'Home',fact:'For the doctor',ache:'What hurts',class:'Classes',task:'Task',habit:'Habits',reminder:'Reminder',meeting:'Meeting',spent:'Spent',reading:'Health',thing:'Home',birthday:'Birthday',came:'Money came in',page:'Journal',bill:'Bill',debt:'Lent and borrowed',person:'Your people',note:'Note',good:'Good moments',story:'Story',dream:'Dreams',sleep:'Sleep',supply:'What runs out',comer:'Comes every day',goal:'Something to save for',budget:'Money to live on'},VIEWS={learnt:'nights',peg:'pegs',move:'moves',kin:'kin',rest:'calendar',cycle:'cycle',wish:'someday',bring:'bring',result:'results',trip:'trips',chance:'applications',gift:'gifts',care:'home',budget:'money',comer:'daily',goal:'dreams',fact:'body',ache:'body',supply:'supplies',class:'classes',birthday:'people',came:'money',page:'journal',sleep:'sleep',dream:'dreams',story:'stories',debt:'debts',task:'tasks',habit:'habits',reminder:'reminders',meeting:'meetings',spent:'money',reading:'body',thing:'home',bill:'bills',person:'people',good:'moments'};
-  let chosen=null,renamed=null,besides='',ids={},busy=false,options={},sorting=null,dreams=null,tree=null,asking=false,voiced=false,held=false,unfound=null,out=new Set();
-  const input=()=>$('captureText'),guess=()=>{const now=window.SaathiClock.input(new Date());return parse(input().value.replaceAll(LINE,' '),now)};
+  let chosen=null,renamed=null,besides='',ids={},busy=false,options={},sorting=null,dreams=null,tree=null,asking=false,voiced=false,heard=false,fixed=null,held=false,unfound=null,out=new Set();
+  const input=()=>$('captureText'),guess=()=>{const now=window.SaathiClock.input(new Date()),g=parse(input().value.replaceAll(LINE,' '),now);return fixed?.text===input().value?{...g,...fixed.g}:g};
   /** A question that one sentence can answer. "What do I have tomorrow" is one too. */
   const own=(g,at)=>['food','calendar','account'].includes(at?.view)&&!at.day?window.SwasthiEveryday?.asked(g.text,window.SaathiClock.input(new Date()),parse):null;
   const answerable=(g,path)=>g.bank||g.code||g.trouble||chosen!==null||g.danger||g.urgent?null:own(g,path)||(path&&!path.day&&path.view!=='money'&&path.do!=='talk'?null:path?.day>=window.SaathiClock.date()?{about:'day',from:path.day}:window.SaathiAnswers?.asked(g.text,window.SaathiClock.input(new Date()),parse)||null);
@@ -1365,15 +1365,18 @@
   }
   /* What was kept since this page opened, newest first. One line says it and one press takes it back. For ten minutes
      "no, 6" puts the newest right. */
+  const TELL=['reminder','meeting','task','bill','spent','came','debt','birthday','goal','bring','habit','supply','class','person'],YES=/^(?:(?:yes|yeah|yep|ok(?:ay)?|sure|haa*n?|haji|ji|barabar|sachu|thik|theek|sahi|save|keep it|હા|હાં|હાજી|જી|બરાબર|સાચું|ઠીક|સેવ|ઓકે|हाँ|हां|हा|जी|ठीक|सही|सेव|ओके)(?: (?:save|keep|kar|karo|kari|do|dyo|che|chhe|hai|it|please|ha|haan|rakho|સેવ|કરો|કરી|દો|છે|રાખો|હા|सेव|करो|कर|दो|है|रखो|हाँ))*)[.!।]*$/iu,NO=/^(?:no+|nope|naa?|nahi|nahin|na na|no no|ના|ના ના|નહીં|નહિ|नहीं|ना|नही)[.!।]*$/iu;
   const past=[],recent=()=>past[0]||null,mended=g=>{const last=recent();return chosen!==null||g.danger||g.urgent||sorting!==null||!last?null:window.SwasthiMend?.mend(input().value,Date.now()-last.at<6e5?last.one:null,window.SaathiClock.input(new Date()),parse)||null};
-  const told=({kind,g})=>{const own=['learnt','move','kin','reading','sleep','note','page','good','story','ache','fact','dream','budget'].includes(kind),name=own?'':called({...g,kind}),line=detail(kind,g);return name+(name&&line?', ':'')+line};
+  const told=({kind,g})=>{const own=['learnt','move','kin','reading','sleep','note','page','good','story','ache','fact','dream','budget','bring'].includes(kind),name=own?'':called({...g,kind}),line=detail(kind,g);return name+(name&&line?', ':'')+line};
   const TWICE=['reminder','meeting','bill','task','habit','birthday','thing'];
   function lately(things,undo){
     if(!undo.length)return paper();
     past.unshift({at:Date.now(),undo,one:things.length===1&&undo.length===1?{...things[0].g,kind:things[0].kind}:null,words:things.map(item=>item.kind==='cycle'?t('Cycle'):told(item)).join('; '),views:[...new Set(things.map(item=>VIEWS[item.kind]))],rings:things.filter(({kind,g})=>['reminder','meeting'].includes(kind)&&g.clock&&g.day).map(({kind,g})=>({title:called({...g,kind}),day:g.day,clock:g.clock,repeats:g.repeats,early:kind==='meeting'?15:0}))});past.splice(8);paper();
+    // Who spoke it may not read it, so what was kept is said back. What is private is never said aloud.
+    if(voiced){voiced=false;window.SaathiAnswers?.say([t('It is kept.'),...things.every(item=>TELL.includes(item.kind))?[past[0].words]:[]].join(' '))}
     // The same pill written twice would ring twice. It is kept first, and looked for afterwards, so nobody waits.
-    const newest=past[0],only=things.length===1&&undo.length===1&&things[0],name=only&&(only.g.named||called({...only.g,kind:only.kind}));
-    if(name&&TWICE.includes(only.kind))options.api('/api/answer?'+new URLSearchParams({about:'twins',kind:only.kind,title:name})).then(got=>{if(got?.n>0){newest.twin=true;paper()}}).catch(()=>{});
+    const aloud=voiced,newest=past[0],only=things.length===1&&undo.length===1&&things[0],name=only&&(only.g.named||called({...only.g,kind:only.kind}));
+    if(name&&TWICE.includes(only.kind))options.api('/api/answer?'+new URLSearchParams({about:'twins',kind:only.kind,title:name})).then(got=>{if(got?.n>0){newest.twin=true;paper();if(aloud)window.SaathiAnswers?.say(t('This was here already, so now it stands here twice.'),true)}}).catch(()=>{});
   }
   /** Something that was marked done. It says itself in the answer above, and here it can be taken back later. */
   const remember=(undo,views,words)=>{past.unshift({at:Date.now(),undo:[undo],one:null,words,views});past.splice(8);paper()};
@@ -1462,10 +1465,10 @@
     if(got.before)return put(url+'/'+id,'PUT',got.before);
     return got.known||!id?null:put(url+'/'+id,'DELETE');
   }
-  function clear(){chosen=renamed=dreams=tree=null;out.clear();ids={};$('captureForm').reset();show()}
+  function clear(){chosen=renamed=dreams=tree=fixed=null;heard=false;out.clear();ids={};$('captureForm').reset();show()}
   function connect(value){
     options=value;const form=$('captureForm');if(!form)return;
-    input().oninput=()=>{voiced=false;window.SaathiAnswers?.hush();chosen=renamed=tree=null;out.clear();if(!input().value.trim()&&sorting!==null){sorting=null;waiting()}show()};$('captureTitle').oninput=event=>{renamed=event.target.value};
+    input().oninput=()=>{voiced=heard=false;fixed=null;window.SaathiAnswers?.hush();chosen=renamed=tree=null;out.clear();if(!input().value.trim()&&sorting!==null){sorting=null;waiting()}show()};$('captureTitle').oninput=event=>{renamed=event.target.value};
     if($('capturePhoto'))$('capturePhoto').onclick=()=>void photo();
     $('captureHow').onclick=()=>void window.SaathiAnswers?.answer({about:'hello',lost:true},t('Show me how'),options.api,false);
     // A one-line box drops line breaks, and with them where one thing ends. They are kept as a small mark.
@@ -1516,11 +1519,34 @@
   }
   /** Speaking fills the same box. The browser does the listening; nothing is saved until the person presses Save. */
   function hear(){
-    const button=$('captureSpeak');if(!button||!button.hidden)return;
-    listen(button,$('captureHelp'),text=>{input().value=spoken(text).slice(0,input().maxLength);chosen=null;renamed=null;voiced=true;window.SaathiAnswers?.hush();show()},()=>{
+    const button=$('captureSpeak');if(!button||!button.hidden)return;let held_=null,said_='';
+    listen(button,$('captureHelp'),text=>{text=spoken(text);held_??=heard&&input().value?{text:input().value,fixed,chosen,renamed}:{};
+      // The next few words may belong to what was just read back: yes, no, a day, an hour.
+      const mine=held_.text&&text.length<61?reply(text,held_):null;voiced=true;window.SaathiAnswers?.hush();
+      if(mine){input().value=held_.text;chosen=held_.chosen;renamed=held_.renamed;fixed=mine.g?{text:held_.text,g:mine.g}:held_.fixed;said_=mine.yes?'yes':mine.no?'no':''}else{input().value=text.slice(0,input().maxLength);chosen=renamed=fixed=null;said_=''}
+      show()},()=>{
+      const answered=said_,alone=!answered&&(YES.test(input().value)||NO.test(input().value));held_=null;said_='';
+      // A yes or a no with nothing waiting for it is not a thing to keep.
+      if(alone){clear();voiced=false;return}
+      if(answered==='no'){clear();voiced=false;window.SaathiAnswers?.say(t('It was not kept.'));return void options.notify(t('It was not kept.'),'info')}
+      if(answered==='yes'&&!$('captureSave').disabled)return void $('captureForm').requestSubmit();
       // In simple view a spoken question is answered at once. Anything that would be kept still waits for Save.
-      if(window.SaathiSimpleView?.on()){const g=guess();if(g.trouble)return void follow(g.trouble);const way=toward(g.text,window.SaathiClock.input(new Date()));if(!mended(g)&&(way?.set||way?.name||way?.do||answerable(g,way))){$('captureForm').requestSubmit();return}}
-      ($('captureSave').disabled?input():$('captureSave')).focus()},message=>options.notify(message,'info'));
+      if(window.SaathiSimpleView?.on()){const g=guess();if(g.trouble)return void follow(g.trouble);const way=toward(g.text,window.SaathiClock.input(new Date()));if(!mended(g)&&(way?.set||way?.name||way?.do||answerable(g,way))){$('captureForm').requestSubmit();return}readBack(g)}
+      heard=true;($('captureSave').disabled?input():$('captureSave')).focus()},message=>options.notify(message,'info'));
+  }
+  /** What a few spoken words say about the line that is waiting to be kept, or null when they are a line of their own. */
+  function reply(words,was){
+    const line=words.trim();if(YES.test(line))return {yes:true};if(NO.test(line))return {no:true};
+    const now=window.SaathiClock.input(new Date()),box=input().value;if(api.several(was.text,now))return null;
+    const g={...parse(was.text.replaceAll(LINE,' '),now),...was.fixed?.g,...(was.chosen?{kind:was.chosen}:{})};if(g.danger||g.urgent||g.trouble||input().value!==box)return null;
+    const change=window.SwasthiMend?.mend(line,g,now,parse);if(!change)return null;if(change.back)return {no:true};
+    const {day,clock,amount}=change.g;return {g:{day,clock,amount}};
+  }
+  /** Simple view says what it understood before it is kept, so nobody has to read small words to be sure. */
+  function readBack(g){
+    if(g.danger||g.urgent||g.code||g.cycle)return;const see=id=>{const box=$(id);return box&&!box.closest('[hidden]')?(box.value||box.textContent||'').trim():''};
+    const asks_=see('captureWhenAsk'),list=parted();
+    window.SaathiAnswers?.say(asks_||[list?list.filter((_,index)=>!out.has(index)).map(item=>TELL.includes(item.kind)?told({kind:item.kind,g:item}):called(item)).join('; ')+'.':TELL.includes(chosen||g.kind)&&!$('captureTitle').closest('label').hidden?$('captureTitle').value+',':'',see('captureDetail')+'.',$('captureSave').disabled?'':t('To keep it, press Save, or press Speak and say “yes”.')].filter(Boolean).join(' ').replace(/([.।?!])\.+/gu,'$1'));
   }
   /** One ear for every place that can be spoken to. The button stays hidden where the browser cannot listen. */
   function listen(button,help,said_,done,tell){
