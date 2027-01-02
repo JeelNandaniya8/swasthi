@@ -396,6 +396,8 @@ assert.equal(parse('train ticket book karvi che 14 mi mate',now).day,'2027-01-14
 // The words of someone who runs a home.
 for(const [text,kind,name] of [['ghar kharch mate 15000 malya','came','Paisa'],['kachro levavala ne 100','spent','kachro levavala'],['kapda istri ma aapya 12','peg','12 clothes'],['कपड़े सिलने दिए हैं दर्जी को','peg','कपड़े'],['શર્ટ દરજીને આપ્યો છે','peg','શર્ટ'],['kirana store ma 3400 udhar che','debt','kirana store'],['aakho divas kaam karu chu koi kadar nathi','page'],['fridge ma batata, dungli, tameta che','note'],['dikra ni height 110 cm','note'],['dikra e exam ma 85% lavya','page'],['नींद पूरी नहीं होती','page']]){const got=parse(text,now);assert.equal(got.kind,kind,text);if(name)assert.equal(got.kind==='peg'?got.peg.name:got.title,name,text);assert.equal(got.text,text,text)}
 assert.equal(parse('kirana store ma 3400 udhar che',now).owed.way,'took');assert.equal(parse('kariyana nu list: lot, chokha, tel',now).bring.length,3);
+// A shop, a field, an auto.
+for(const [text,kind,name,amount] of [['dairy na 5400 aavya','came','Dairy','5400'],['auto ma 800 kamayo aaje','came','Auto','800'],['majuri 600 mali','came','Majuri','600'],['supplier ne 20000 aapya','spent','supplier','20000']]){const got=parse(text,now);assert.deepEqual([got.kind,got.title,got.amount],[kind,name,amount],text)}assert.equal(parse('beej levanu che',now).kind,'bring');
 console.log('PASS sharing from another app stays on the device');
 })().catch(error=>{console.error(error);process.exitCode=1});
 // What is seen in someone at home is theirs. What cannot wait still brings 112 first.
