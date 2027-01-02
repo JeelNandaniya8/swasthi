@@ -9,4 +9,5 @@ for(const [text,last,want] of [['no, 6',doctor,{day:'2027-01-06',clock:'18:00'}]
 // Something of its own is left to the box.
 for(const text of ['milk 60','dentist at 6','no sugar in tea','na pade to saru','call Riya tomorrow','6 eggs','aaje shu che?','no','buy gas','nathi khadhu','no 5 pm'.replace('no ','')])assert.ok(!mend(text,doctor,now,parse)?.back&&!mend(text,doctor,now,parse)?.g,text);
 for(const text of ['6 pm','no, 60'])assert.equal(mend(text,null,now,parse),null,text);assert.equal(mend('6 pm',chai,now,parse),null);assert.equal(mend('no, 60',doctor,now,parse),null);
+assert.equal(mend('no, 2 hajar',parse('chai 200',now),now,parse).g.amount,'2000');
 console.log('ok mend');

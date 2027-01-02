@@ -7,7 +7,7 @@
   let ready=null,offer=null,turn=0,input,box,options;
   const el=(tag,text,name)=>{const node=document.createElement(tag);if(text)node.textContent=text;if(name)node.className=name;return node};
   const press=(label,run)=>{const button=el('button',label,'sky-link');button.type='button';button.onclick=run;return button};
-  const load=()=>ready??=['/festivals.js?v=48f244cc8c','/everyday.js?v=6acf5471c0','/capture.js?v=359b087d55','/answers.js?v=ba1fd142f3','/deeds.js?v=7580f2b7cd'].reduce((before,src)=>before.then(()=>new Promise((done,failed)=>{const script=el('script');script.src=src;script.onload=done;script.onerror=()=>{script.remove();failed(Error('offline'))};document.head.append(script)})),Promise.resolve()).then(()=>window.SaathiCapture.connect({api:options.api,notify:options.notify,saved:()=>{}})).catch(()=>{ready=null});
+  const load=()=>ready??=['/festivals.js?v=48f244cc8c','/everyday.js?v=6acf5471c0','/capture.js?v=af3989055a','/answers.js?v=f8bfb3aec6','/deeds.js?v=7580f2b7cd'].reduce((before,src)=>before.then(()=>new Promise((done,failed)=>{const script=el('script');script.src=src;script.onload=done;script.onerror=()=>{script.remove();failed(Error('offline'))};document.head.append(script)})),Promise.resolve()).then(()=>window.SaathiCapture.connect({api:options.api,notify:options.notify,saved:()=>{}})).catch(()=>{ready=null});
   function hide(){offer=null;box.hidden=true;box.replaceChildren()}
   async function look(){
     const mine=++turn,words=input.value.trim();if(!words||words.length>200||/\n/.test(words))return hide();

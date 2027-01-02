@@ -103,3 +103,5 @@ for(const text of ['aaje bahu garmi che','mane ungh nathi aavti','umbrella lavva
 all({about:'number',words:['plumber']},'plumber no number','plumber ka number','plumber no number shu che');all({about:'weekday',day:'2027-01-02'},'kale shu vaar che','kale kayo vaar che');check('plumber no number 9876543210',null);
 all({about:'talked',words:[]},'mare kone phone karvo joie');check('do I have anything on Sunday',{about:'day',from:'2027-01-03'});
 for(const text of ['hu 8 kalak ungyo','slept 6 hours','mood saro che'])assert.equal(parse(text,now).kind,'page',text);
+
+for(const [text,value] of [['2 lakh na 5 taka ketla',10000],['45 hajar + 5 hajar ketla thay',50000],['5% of 2 lakh',10000]])check(text,{about:'sum',value});

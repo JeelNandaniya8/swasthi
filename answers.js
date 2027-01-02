@@ -70,7 +70,9 @@
     return {about:'sum',value:Number(Math.abs(value)>=1?value.toFixed(2):value.toPrecision(3)),unit:into[1]};
   }
   /** The clock, the day and a small sum. They need nobody's server, and someone without glasses can hear them. */
-  function ofNow(text){
+  function ofNow(text,sums){
+    // "2 lakh na 5 taka", "45 hajar + 5 hajar".
+    if(sums&&/\d/.test(text)&&/[+*×÷%-]|taka|percent|ટકા|प्रतिशत/iu.test(text))text=sums(String(text));
     const line=say(text).trim().replace(/[?।.]+$/u,'').replace(/\s+/g,' ');
     if(/^(?:what time is it(?: now)?|what(?:s| is|’s)? the time(?: now)?|time (?:shu|su|shun|ketlo|kya)(?: (?:thayo|hua|hai|che|chhe))*|ket?la (?:vagya|vaagya)(?: (?:che|chhe))?|kitne baje(?: hain?)?|kitna baja(?: hai)?|(?:અત્યારે )?કેટલા વાગ્યા(?: છે)?|(?:સમય|ટાઇમ) (?:શું|કેટલો)(?: (?:થયો|છે))*|कितने बजे(?: हैं| है)?|(?:समय|टाइम) क्या (?:है|हुआ)(?: है)?)$/iu.test(line))return {about:'now',kind:'time'};
     if(/^(?:(?:what(?:s| is|’s)?|which) (?:the )?(?:date|day|todays date|today’s date)(?: is it)?(?: today)?|what day is (?:it|today)|(?:aaj|aaje|aje|aaj ki) (?:kai|kayi|kya|kaun ?si|ket?li|kitni) (?:tarikh|taarikh|date)(?: (?:che|chhe|hai))?|(?:tarikh|taarikh) (?:kai|kayi|kya)(?: (?:che|chhe|hai))?(?: aaje| aaj)?|(?:aaj|aaje|aje) (?:kayo|kyo|kaun ?sa) (?:va+r|divas|din)(?: (?:che|chhe|hai))?|આજે (?:કઈ તારીખ|કયો (?:વાર|દિવસ))(?: છે)?|आज (?:क्या|कौन सी) तारीख(?: है)?|आज कौन सा दिन(?: है)?)$/iu.test(line))return {about:'now',kind:'date'};
@@ -78,7 +80,7 @@
     if(part){const value=Number(part[1])*Number(part[2].replace(/,/g,''))/100;return {about:'sum',value:Number(value.toFixed(4))}}
     const turned=measured(line);if(turned)return turned;
     // A date, a pressure and a telephone number also hold signs, so a lone "-" needs its spaces and a lone "/" needs its "=".
-    const sum=String(text).trim().replace(/[×xX]/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/(?<=\d),(?=\d)/g,'').replace(/=?\s*\??$/,'');
+    const sum=String(text).trim().replace(/[×xX]/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/(?<=\d),(?=\d)/g,'').replace(/=?\s*(?:(?:ketl[aiou]|kitn[aei]|કેટલા|कितना|कितने)(?: (?:thay|thaya|che|chhe|hai|hote hain|hua|થાય|થયા|છે|है|होता है|होते हैं|हुआ))?)?\s*\??$/iu,'');
     if(sum.length>60||!/^[\d\s.+\-*\/()]+$/.test(sum)||!/\d\s*[+*]\s*[\d(]|\d\s*\)?\s+-\s+[\d(]/.test(sum)&&!/[÷]|\/.*=\s*\??$/.test(text))return null;
     const bits=sum.match(/\d+(?:\.\d+)?|[-+*\/()]/g);if(bits.join('')!==sum.replace(/\s/g,''))return null;let n=0;
     const one=()=>{if(bits[n]==='-'){n++;return -one()}if(bits[n]==='('){n++;const inside=plus();if(bits[n++]!==')')throw 0;return inside}const value=Number(bits[n++]);if(Number.isNaN(value))throw 0;return value},times=()=>{let value=one();while(bits[n]==='*'||bits[n]==='/')value=bits[n++]==='*'?value*one():value/one();return value},plus=()=>{let value=times();while(bits[n]==='+'||bits[n]==='-')value=bits[n++]==='+'?value+times():value-times();return value};
@@ -158,7 +160,7 @@
   function asked(said,now,parse){
     let text=String(said).replace(/(?<![\p{L}])aa?j ?na (?:divas|din)(?: ?ma| ?me)?(?![\p{L}])/iu,'aaje').replace(/આજના દિવસ(?:માં|ે)?/u,'આજે').replace(/आज के दिन(?: में)?/u,'आज');
     const feast=(typeof module!=='undefined'?require('./festivals.js'):window.SwasthiFestivals)?.asked(text,now.slice(0,10));if(feast)return feast;
-    const now_=ofNow(text);if(now_)return now_;
+    const now_=ofNow(text,parse?.sums);if(now_)return now_;
     const own=(typeof module!=='undefined'?require('./everyday.js'):window.SwasthiEveryday)?.asked(said,now,parse);if(own)return own;
     text=text.replace(/ (che|chhe|hai|hain|છે|है|हैं) (?:ke (?:nahi|nai|nathi)|ya nahi|કે નહીં|કે નહિ|या नहीं)\s*[?.]?$/iu,' $1?');
     const score=ofMarks(text);if(score)return score;
