@@ -1081,6 +1081,13 @@
       busy=false;clear();input().focus();
     }catch(error){options.notify(t(error.message),'error')}finally{busy=false;show()}
   }
+  /** Things read from a paper. Each one that is in its place is told at once, so a second try never keeps it twice. */
+  async function keepAll(list,placed){
+    const undo=[],kept=[];
+    try{for(const [index,g] of list.entries()){const back=await keep(g.kind,g,called(g));if(back)undo.push(back);kept.push({kind:g.kind,g});placed(index)}}
+    finally{ids={};if(kept.length){lately(kept,undo);for(const kind of new Set(kept.map(item=>item.kind)))await options.saved(kind,VIEWS[kind])}}
+    options.notify(t(kept.length===1?'1 thing is in its place.':'{count} things are in their places.').replace('{count}',new Intl.NumberFormat(document.documentElement.lang||'en').format(kept.length)),'success');
+  }
   async function all(list){
     if(busy)return;const chosenOnes=list.filter((_,index)=>!out.has(index));if(!chosenOnes.length)return;busy=true;show();
     try{
@@ -1125,6 +1132,7 @@
   function connect(value){
     options=value;const form=$('captureForm');if(!form)return;
     input().oninput=()=>{voiced=false;window.SaathiAnswers?.hush();chosen=renamed=tree=null;out.clear();if(!input().value.trim()&&sorting!==null){sorting=null;waiting()}show()};$('captureTitle').oninput=event=>{renamed=event.target.value};
+    if($('capturePhoto'))$('capturePhoto').onclick=()=>void photo();
     $('captureHow').onclick=()=>void window.SaathiAnswers?.answer({about:'hello',lost:true},t('Show me how'),options.api,false);
     // A one-line box drops line breaks, and with them where one thing ends. They are kept as a small mark.
     input().addEventListener('paste',event=>{
@@ -1192,13 +1200,14 @@
     $('captureDoubt').hidden=false;$('captureLook').onclick=()=>{$('captureDoubt').hidden=true;real.show(words);window.openView('real')};input().addEventListener('input',()=>{$('captureDoubt').hidden=true},{once:true});
   }
   /** A statement shared from a payment app. It is taken from this phone once, and an old one is let go unread. */
+  async function photo(file){try{await window.SaathiTools.load('paper');window.SwasthiPaper.open(file)}catch(error){options.notify(t(error.message),'error')}}
   async function brought(){
     let asked=false;try{asked=sessionStorage.getItem('swasthi-file')==='1';sessionStorage.removeItem('swasthi-file')}catch(_){}
     try{
       const held=await window.caches?.match('/shared-file');if(!held)return asked?options.notify(t('Swasthi was still getting ready. Please share it once more.'),'info'):undefined;
-      const fresh=Date.now()-Number(held.headers.get('X-At'))<6e5,file=new File([await held.blob()],decodeURIComponent(held.headers.get('X-Name')||'file'));
+      const fresh=Date.now()-Number(held.headers.get('X-At'))<6e5,body=await held.blob(),file=new File([body],decodeURIComponent(held.headers.get('X-Name')||'file'),{type:body.type});
       for(const name of await caches.keys())await (await caches.open(name)).delete('/shared-file');
-      if(!fresh)return;window.openView('money');await window.SaathiTools.load('money');await window.SaathiTools.load('statement');window.SaathiStatement.open(file);
+      if(!fresh)return;if(/^image\//.test(file.type)){window.openView('overview');return void photo(file)}window.openView('money');await window.SaathiTools.load('money');await window.SaathiTools.load('statement');window.SaathiStatement.open(file);
     }catch(error){options.notify(t(error.message),'error')}
   }
   /** Puts shared words in the box. Nothing is saved until the person presses Save. */
@@ -1228,5 +1237,5 @@
     const list=several(words,now)||[g];if(!list.every(item=>SURE.includes(item.kind)&&ready(item.kind,item)&&(!['task','thing'].includes(item.kind)||item.day||item.place)&&(item.kind!=='reading'||words.length<60)))return null;
     return {items:list.map(item=>({title:['reading','sleep'].includes(item.kind)?item.text:called(item),line:item.kind==='reading'?'':detail(item.kind,item),view:VIEWS[item.kind],place:NAMES[item.kind]})),keep:async()=>{const undo=[];for(const item of list){const back=await keep(item.kind,item,called(item));if(back)undo.push(back)}return undo}};
   }
-  window.SaathiCapture={parse,connect,show,hear,waiting,offer};
+  window.SaathiCapture={parse,connect,show,hear,waiting,offer,keepAll,detail,NAMES};
 })();
