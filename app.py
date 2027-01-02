@@ -81,6 +81,7 @@ import home_keys
 import sleep
 import meetings
 import moves
+import nights
 import pegs
 import money
 import phone
@@ -522,7 +523,7 @@ def generate_otp():
 # --------------------------------------------------------------------
 # These answer with plain SELECTs. Without BEGIN and ROLLBACK each one saves two trips to a far database.
 READ_ONLY_PATHS = frozenset("/api/" + name for name in (
-    "phone/day answer workspace/today workspace/search workspace/preferences tasks bills money body calendar calendar.ics ahead week week/year home keys sleep supplies bring daily results trips applications gifts gifts/home classes food debts dreams someday cycles kin moves pegs moments moments/any stories meetings people family "
+    "phone/day answer workspace/today workspace/search workspace/preferences tasks bills money body calendar calendar.ics ahead week week/year home keys sleep supplies bring daily results trips applications gifts gifts/home classes food debts dreams someday cycles kin moves nights pegs moments moments/any stories meetings people family "
     "reminders habits journal check-ins memories revision mock-tests/history mindmaps/history conversations quick-notes me "
     "exam-plans chat-context push/config personal-context").split())
 
@@ -1089,7 +1090,7 @@ def join_waitlist():
 def account_page():
     if session.get("user_id") and require_user_id():
         destination = request.args.get("next", "/dashboard")
-        if not re.fullmatch(r"/computer|/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|calendar|week|money|body|home|keys|sleep|supplies|bring|daily|bills|people|urgent|real|classes|exams|results|trips|applications|gifts|food|debts|dreams|someday|cycle|kin|moves|pegs|moments|stories|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
+        if not re.fullmatch(r"/computer|/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|calendar|week|money|body|home|keys|sleep|supplies|bring|daily|bills|people|urgent|real|classes|exams|nights|results|trips|applications|gifts|food|debts|dreams|someday|cycle|kin|moves|pegs|moments|stories|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?|/chat(?:\?(?:note|conversation)=[1-9]\d*)?", destination):
             destination = "/dashboard"
         return redirect(destination)
     return send_from_directory(".", "account.html")
@@ -1164,6 +1165,7 @@ def public_styles():
 @app.get("/cycle-words.js")
 @app.get("/kin-words.js")
 @app.get("/move-words.js")
+@app.get("/night-words.js")
 @app.get("/peg-words.js")
 @app.get("/day-words.js")
 @app.get("/places.js")
@@ -1220,6 +1222,7 @@ def public_styles():
 @app.get("/cycle.js")
 @app.get("/kin.js")
 @app.get("/move.js")
+@app.get("/nights.js")
 @app.get("/pegs.js")
 @app.get("/bring.js")
 @app.get("/daily.js")
@@ -5246,6 +5249,7 @@ def export_data():
         ("someday", "SELECT id,kind,title,told_by,lived_on,created_at FROM someday WHERE user_id=%s ORDER BY id"),
         ("days_off", "SELECT id,from_on,until_on,words,created_at FROM days_off WHERE user_id=%s ORDER BY from_on,id"),
         ("pegs", "SELECT id,way,why,name,who,since,due_on,back_on,created_at FROM pegs WHERE user_id=%s ORDER BY id"),
+        ("study_times", "SELECT id,subject,minutes,day,created_at FROM study_times WHERE user_id=%s ORDER BY day,id"),
         ("moves", "SELECT id,kind,what,km,minutes,steps,day,created_at FROM moves WHERE user_id=%s ORDER BY day,id"),
         ("kin", "SELECT id,name,born_on,created_at FROM kin WHERE user_id=%s ORDER BY id"),
         ("kin_notes", "SELECT id,kin_id,kind,value,second,words,day,created_at FROM kin_notes WHERE user_id=%s ORDER BY id"),
@@ -6056,6 +6060,7 @@ someday.register(app, globals())
 cycles.register(app, globals())
 kin.register(app, globals())
 moves.register(app, globals())
+nights.register(app, globals())
 pegs.register(app, globals())
 daysoff.register(app, globals())
 bring.register(app, globals())

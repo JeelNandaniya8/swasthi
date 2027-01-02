@@ -368,7 +368,7 @@ def test_the_medicines_written_for_today_are_read_back(db_app):
 def test_how_much_was_studied(db_app):
     _, c, db = db_app
     today = datetime.now(ZONE).date().isoformat()
-    assert ask(c, 'learnt', **{'from': today, 'to': today}) == {'about': 'learnt', 'minutes': 0, 'items': []}
+    assert ask(c, 'learnt', **{'from': today, 'to': today}) == {'about': 'learnt', 'minutes': 0, 'subjects': [], 'items': []}
     with db() as conn, conn.cursor() as cur:
         for spent, state in ((1500, 'completed'), (600, 'cancelled')):
             cur.execute("""INSERT INTO focus_sessions(user_id,client_id,duration_seconds,elapsed_seconds,status,last_started_at,created_at)

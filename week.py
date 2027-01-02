@@ -21,6 +21,7 @@ THINGS = f'''SELECT 'task' AS kind,title,completed_at AS at,NULL::date AS day FR
     UNION ALL SELECT 'home',title,updated_at,done_on FROM home_things WHERE user_id=%(uid)s AND done_on BETWEEN %(start)s AND %(end)s
     UNION ALL SELECT 'practice',q.topic,a.created_at,NULL FROM mock_test_attempts a JOIN mock_tests q ON q.id=a.test_id WHERE a.user_id=%(uid)s AND a.created_at>=%(since)s AND a.created_at<%(until)s
     UNION ALL SELECT 'focus',COALESCE(t.title,''),f.created_at,NULL FROM focus_sessions f LEFT JOIN tasks t ON t.id=f.task_id WHERE f.user_id=%(uid)s AND f.status='completed' AND f.created_at>=%(since)s AND f.created_at<%(until)s
+    UNION ALL SELECT 'learnt',subject,created_at,day FROM study_times WHERE user_id=%(uid)s AND day BETWEEN %(start)s AND %(end)s
     UNION ALL SELECT 'move',{moves.NAMED},created_at,day FROM moves WHERE user_id=%(uid)s AND day BETWEEN %(start)s AND %(end)s
     UNION ALL SELECT 'journal','',created_at,entry_date FROM journal_entries WHERE user_id=%(uid)s AND entry_date BETWEEN %(start)s AND %(end)s
     UNION ALL SELECT 'good',words,created_at,day FROM moments WHERE user_id=%(uid)s AND day BETWEEN %(start)s AND %(end)s
@@ -31,7 +32,7 @@ YEAR = f'''SELECT kind,COALESCE(day,(at AT TIME ZONE %(zone)s)::date) AS day,COU
     CASE WHEN kind IN ('talk','good') THEN ARRAY_AGG(title ORDER BY at) END AS words FROM ({THINGS}) finished GROUP BY 1,2 ORDER BY 2,1'''
 YEARS = 9
 # From the pole star outwards: people, joy, habits, home, work.
-RINGS = {'talk': 0, 'story': 0, 'good': 1, 'journal': 1, 'habit': 2, 'move': 2, 'home': 3, 'bill': 3}
+RINGS = {'talk': 0, 'story': 0, 'good': 1, 'journal': 1, 'habit': 2, 'learnt': 2, 'move': 2, 'home': 3, 'bill': 3}
 
 
 def week_window(now, zone):
