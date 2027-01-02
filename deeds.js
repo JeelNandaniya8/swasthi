@@ -103,6 +103,7 @@
     if(/(?:^| )(?:kharab|khrab|band|bandh|chori|tuti|tooti|bagdi|bagadi|futi|khovai|gum|leak|late|cancel|ખરાબ|બંધ|ચોરી|તૂટી|બગડી|ખોવાઈ|ख़राब|खराब|बंद|चोरी|टूट|गुम)(?= (?:thai|thay|ho|gay|gai|થ|ગ|हो|ग))/u.test(text))return null;
     // A dream that came, a thing about to run out and milk that has run out are not work that was done.
     if(/(?:^| )(?:sapn[aou]|swapna|સપનું|सपना|thav?a+ aa?v[^ ]*|periods?|masik|maasik|hone wal[^ ]*|થવા આવ[^ ]*|होने वाल[^ ]*)(?= |$)/u.test(text))return null;
+    if(/^(?:aaje |mara |mare |mere )?(?:paisa|paise|money|pocket money|salary|pagar|energy|patience|himmat|taakat|battery|balance|પૈસા|પગાર|શક્તિ|હિંમત|બેટરી|पैसे|पैसा|सैलरी|ताक़त|ताकत|हिम्मत|बैटरी) (?:khatam|khatm|khalas|puru|puri|pura|over|gone|finished|ખતમ|ખલાસ|પૂરા|પૂરી|खत्म|ख़त्म)(?= |$)/u.test(text))return null;
     const out=ranOut(text);if(out)return out;
     // "Dikra no phone aavyo hato" is a talk that happened, whoever began it.
     const rang=/^(?:(?:aaje|aaj|today|આજે|आज) )?(.{2,40}?)(?: (?:no|nu|ka)|નો| નો| का) (?:phone|call|fon|ફોન|फ़ोन|फोन|कॉल) (?:aavyo|avyo|aavi gayo|aaya|aa gaya|આવ્યો|આવી ગયો|आया|आ गया)(?: (?:hato|tha|che|chhe|hai|હતો|છે|था|है))?$/u.exec(text)||/^(.{2,40}?) called(?: me)?(?: today)?$/u.exec(text);
