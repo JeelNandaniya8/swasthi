@@ -41,6 +41,8 @@ COMING = ('plan', 'bill', 'birthday', 'exam', 'meeting', 'class', 'supply')
 WIDEST = timedelta(days=366)
 SHOWN = 4
 # What has to be done by its day. A birthday or a meeting only happens.
+EXAM = re.compile(r'(?<!\w)(?:exams?|examination|paper|test|quiz|viva|midsem|mid sem|પરીક્ષા|પેપર|ટેસ્ટ|परीक्षा|पेपर|टेस्ट|एग्ज़ाम|एग्जाम)(?!\w)', re.I)
+BESIDE_EXAM = re.compile(r'fees?|form|ticket|result|blood|urine|sugar|report|lab|syllabus|ફી|ફોર્મ|રિઝલ્ટ|પરિણામ|લોહી|फ़?ीस|फॉर्म|फ़ॉर्म|रिज़ल्ट|ख़ून|खून', re.I)
 DATED = ('bill', 'task', 'exam', 'closing', 'home', 'reminder')
 
 
@@ -128,6 +130,10 @@ def coming(cur, uid, words, ask, now, zone):
     today = now.astimezone(zone).date()
     clock = now.astimezone(zone).strftime('%H:%M')
     items = [item for item in month.gather(cur, uid, today, today + WIDEST - timedelta(days=1), zone, today, True) if (item['kind'] == kind or kind == 'plan' and item['kind'] in ('meeting', 'reminder', 'task', 'home', 'bill', 'exam')) and (item['day'] > today.isoformat() or not item['time'] or item['time'] >= clock)]
+    if kind == 'exam' and not items:
+        # An exam written as a meeting or a task is an exam all the same. Its fee and its form are not.
+        items = [item for item in month.gather(cur, uid, today, today + WIDEST - timedelta(days=1), zone, today, True)
+                 if item['kind'] in ('meeting', 'reminder', 'task') and EXAM.search(item['title']) and not BESIDE_EXAM.search(item['title'])]
     if kind == 'supply':
         # Something that has already run out is still what was asked about.
         items = [{'title': one['name'], 'day': one['ends_on'], 'time': None} for one in supplies.load(cur, uid, today)]
@@ -144,6 +150,11 @@ def coming(cur, uid, words, ask, now, zone):
         cur.execute(f'SELECT title FROM UNNEST(%s::text[]) AS known(title) WHERE TRUE{title}', (titles, *values))
         known = {row['title'] for row in cur.fetchall()}
         items = [item for item in items if item['title'] in known]
+    if words and not items and kind == 'plan':
+        # A passport can end years from now, well past the year that is looked through above.
+        title, values = named('title', words)
+        cur.execute(f'SELECT title,next_on FROM home_things WHERE user_id=%s AND next_on>=%s{title} ORDER BY next_on,id LIMIT {SHOWN}', (uid, today, *values))
+        items = [{'title': row['title'], 'day': row['next_on'].isoformat(), 'time': None} for row in cur.fetchall()]
     # Each thing once, on the day it comes next.
     seen, first = set(), []
     for item in items:
@@ -582,8 +593,8 @@ def ahead(cur, uid, words, ask, now, zone):
         raise ValueError('Choose a valid date.')
     items = [item for item in month.gather(cur, uid, since, until, zone, today) if not item['quiet'] and item['kind'] != 'class']
     late = []
-    if ask.get('kind') == 'due':
-        items = [item for item in items if item['kind'] in DATED]
+    if ask.get('kind') in ('due', 'bill'):
+        items = [item for item in items if (item['kind'] in DATED if ask['kind'] == 'due' else item['kind'] == 'bill')]
     if since == today:
         late = [{'title': title, 'days': (on - today).days} for title, on in
                 [(row['title'], row['due_date']) for row in read_all(cur, [('SELECT title,due_date FROM bills WHERE user_id=%s AND active AND due_date<%s ORDER BY due_date LIMIT 3', (uid, today))])[0]]]
