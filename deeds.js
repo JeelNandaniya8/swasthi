@@ -127,7 +127,17 @@
       if(number&&rupees)return null;
       return {kind,words:kind==='talked'?plainly(words):kind==='finished'&&number?[...words,number].slice(0,6):words};
     }
-    return null;
+    return over(text);
+  }
+  // "Gas ka number laga diya", "yoga karyu", "doctor ko dikhaya": any work that is over. Looked for last, and only among work with that name.
+  const PASTS='kary[aou]|kar(?:a|a?v)[iy][aou]?|kar(?:wa|va)ya|kara liy[ae]|lag[ai]?v?y[aou]|lagav[iy][aou]?|laga|batav[iy][aou]?|dikha|dikhaya|va+nch[iy][aou]?|padh[aie]|padha|likh[aiy]|likha|lakh[iy][aou]?|moka?l[iy][aou]?|bhej[aie]|bheja|mangav[iy][aou]?|manga|bolav[iy][aou]?|bula|kapav[iy][aou]?|kata|kadhav[iy][aou]?|nikalwa|nondhav[iy][aou]?|book|jama|bhega|read|wrote|sent|booked|ordered|posted|renewed|cleaned|did|કર્ય[ુોા]ં?|કરાવ્ય[ુોા]ં?|કરાવી|લગાવ્ય[ુોા]ં?|લગાવી|બતાવ્ય[ુોા]ં?|બતાવી|વાંચ્ય[ુોા]ં?|વાંચી|લખ્ય[ુોા]ં?|લખી|મોકલ્ય[ુોા]ં?|મોકલી|મંગાવ્ય[ુોા]ં?|મંગાવી|કપાવ્ય[ુોા]ં?|કપાવી|करवाया|करवाई|करवा|कराया|करा|लगाया|लगाई|लगा|दिखाया|दिखा|पढ़ा|पढ़े|पढ़ी|लिखा|लिखी|लिख|भेजा|भेजी|भेज|मँगवाया|मंगवाया|मंगवा|कटवाए|कटवा|बनवाया|बनवा|किया|की',
+    TOOK='(?: (?:didh|lidh|nakhy|aavy)[aiou]| (?:diy|liy)[ae]| (?:di|li|kari|kar|aaya|che|chhe|hai|hata|hatu|tha|thi|દીધ[ુોાી]ં?|લીધ[ુોાી]ં?|નાખ્ય[ુોા]ં?|નાખી|છે|હતું|दिया|दी|दिए|लिया|ली|लिए|है|था|थी))*',
+    OVER=new RegExp('^(.{3,60}?) (?:'+PASTS+')'+TOOK+'$','u'),OVER_EN=/^(?:i |we |have |just )*(?:read|wrote|sent|booked|ordered|posted|renewed|took|did) (.{3,50})$/u,
+    VAGUE=/^(?:minutes?|kalak|hours?|thak|kaa?m|work|maja+|aa?raa?m|rest|vaa?t|baa?t|bov|bahu|bohot|khub|ghanu|thodu|thoda|kaik|kuch|kai|something|nothing|phone|message|call|time|yaad|yad|gusso|gussa|prem|pyar|maaf|madad|help|try|koshish|divas|day|aakho|aakhu|dava|dawa|dawai|goli|tablets?|medicines?|page|pages|paana|vastu|kharch|kharcho|nasto|lunch|dinner|breakfast|khana|nashta|mistake|bhul|fight|jhagdo|jagdo|કામ|મજા|આરામ|વાત|બહુ|ખૂબ|ઘણું|થોડું|કંઈક|ફોન|યાદ|ગુસ્સો|પ્રેમ|મદદ|દિવસ|દવા|ગોળી|પાના|પેજ|ખર્ચ|નાસ્તો|ભૂલ|ઝઘડો|काम|मज़ा|मजा|आराम|बात|बहुत|कुछ|थोड़ा|फ़ोन|फोन|याद|गुस्सा|प्यार|मदद|कोशिश|दिन|दवा|दवाई|गोली|पेज|पन्ने|खर्च|नाश्ता|खाना|गलती|झगड़ा)$/u;
+  function over(text){
+    const hit=OVER.exec(text)||OVER_EN.exec(text);if(!hit||/(?:^| )(?:ketl[aiou]|kitn[aei]|how|pachi|pachu|કેટલ[^ ]*|પછી|कितन[^ ]*|बाद)(?= |$)|₹|\b(?:rs|rupees?|rupiya|rupaye)\b|રૂપિયા|रुपये/u.test(text))return null;
+    const words=hit[1].split(' ').filter(item=>!SMALL.has(item)&&!/^\d/.test(item)&&!/^(?:ja|jai|aavi|kari|kar|i|we|ma|minutes?|mins?|kalak|hours?|મિનિટ|કલાક|मिनट|માં|में)$/.test(item)).map(item=>item.replace(/(?<=[\p{L}\p{M}]{2})(?:ને|નો|ની|નું|ના)$/u,''));
+    return words.length&&words.length<5&&words.some(item=>!VAGUE.test(item))?{kind:'finished',words,soft:true}:null;
   }
   /** "Light bill bhari didhu, ba sathe vaat thai" is two things. They are parted only when each is something that was done. */
   function didAll(raw){
