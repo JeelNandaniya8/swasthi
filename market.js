@@ -41,7 +41,11 @@
       if(hit=new RegExp('^(?:(?:mare|maare|mane|amare|aapde|mujhe|hume|hamko|ghar mate|મારે|અમારે|મને|मुझे|हमें|हमको) )?(?:'+SHOP+"(?: ?(?:ma ?thi|thi|ma|se|mein|માંથી|થી| से))? )?(?:thi )?(.+?) (lavv?(?:an?[iuoa]|[iua])|lava?va(?:nu|ni|na|no)|lev(?:an?[iuoa]|[iua])|l(?:ai|ay|e) ?(?:aa?v(?:vu|vanu|vani|vana|je|jo)|aana)|let[ai] aa?vj[eo]|la[av]?vj[eo]|kharid(?:vu|vi|va|vanu|vani|vana|na|ni|ne)|mangav(?:vu|vi|vanu|vani|vana)|laa?n[aei]|len[aei]|joi[ey]?[ae]?(?: che)?|joiye|joiae|joishe|chahiye|લાવવાન[ુીાો]ં?|લાવવ[ુીા]ં?|લેવાન[ુીાો]ં?|લેવ[ુીા]ં?|લઈ આવ(?:વું|વાનું|જે|જો)|લેતા આવજો|લાવજ[ેો]|ખરીદવાન[ુીા]ં?|ખરીદવ[ુીા]ં?|જોઈએ|જોઈશે|लान[ाेी]|लेन[ाेी]|ले आना|ख़रीदन[ाेी]|खरीदन[ाेी]|चाहिए)(?: (?:che|chhe|hai|hain|padse|padshe|baki|છે|પડશે|है|हैं))*$",'iu').exec(said))taken=/^(?:lev|len|લેવ|लेन|joi|chah|જોઈ|चाहि)/iu.test(hit[2]);
       else if(hit=new RegExp('^(?:please )?(?:(?:i|we) (?:need|have|want) to |need to |have to |remember to )?(?:buy|get|pick up|purchase|order|bring(?: home)?) (.+?)(?: (?:from|at) (?:the )?'+SHOP+')?$','iu').exec(said)){}
       else if(hit=/^(?:(?:we|i) )?(?:need|are out of|ran out of) (?:some )?(.+)$/iu.exec(said)){}
-      else return null;
+      else{
+        // "Milk, 2 bread, 6 eggs" with nothing else said is a list for the shop. A number after the name is a price, and that is spending.
+        const bare=/\p{L}[\p{M}]* \d/u.test(said.replace(/[,;]| (?:and|ane|ne|aur|અને|ને|और) /giu,'|').split('|').map(part=>part.trim().replace(/^\d+ ?(?:\p{L}+)?/u,'')).join('|'))?[]:split(said);
+        return bare.length>1&&bare.length<21&&bare.every(item=>item.name.split(' ').length<4&&known(item.name)&&shelf(item.name)!=='medicine')?bare:null;
+      }
     }
     let words=hit[1].replace(/^(?:ghar|home|ઘર|घर) ?(?:mate|ke liye|na mate|માટે|के लिए) /iu,'');if(split(words).length>1)words=words.replace(/^[\p{L}\p{M}]+ (?:mate|ke liye|માટે|के लिए) /iu,'');const items=split(words);if(!items.length||items.length>60||items.some(item=>!/\p{L}\p{M}*\p{L}/u.test(item.name)||/\d/.test(item.name)||item.name.split(' ').length>(listed?8:4)||!listed&&/^\d{3,}$/.test(item.amount)))return null;
     if(listed)return items;

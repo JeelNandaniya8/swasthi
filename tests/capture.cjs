@@ -400,3 +400,15 @@ for(const [text,day,title] of [['somvare nahi mangalvare meeting che','2027-01-1
 assert.notEqual(parse('the other day i met ravi',at).repeats,2);assert.equal(parse('school 7 vage',at).clock,'07:00');assert.equal(parse('take crocin 500 after lunch',at).clock,'14:00');assert.equal(parse('goli ek divas chhodi ne',at).repeats,2);assert.deepEqual(parse('roj sivay ravivar gym 6 vage',at).meets?.length,6)}
 for(const text of ['dar mahina ni 1 ane 15 tarikhe pagar','salary every month on 1st and 15th'])assert.deepEqual(several(text,now).map(got=>got.day),['2027-02-01','2027-01-15'],text);
 {const Said=require('../answers.js');assert.equal(Said.asked('maru lohi nu group kyu che',now,parse).kind,'blood');assert.deepEqual(Said.asked('kale Meet sathe shu vaat thai',now,parse).words,['meet']);assert.equal(asks('Meet sathe vaat karvi che'),false)}
+// Several days or sums said in one breath: every one of them is kept.
+{const rows=text=>(several(text,now)||[parse(text,now)]).map(got=>[got.kind,got.title,got.amount||got.day].join('|'));
+assert.deepEqual(rows('monday ma maths test ane wednesday ma science test'),['task|maths test|2027-01-11','task|science test|2027-01-06']);
+assert.deepEqual(rows('biji tarikhe PTM ane trijie picnic'),['task|PTM|2027-02-02','task|Picnic|2027-02-03']);
+assert.equal(rows('mane yaad karavje ke 15 tarikhe rent aapvanu che ane 20 mi e exam che')[1],'task|exam|2027-01-20');
+assert.deepEqual(rows('aaje sabji 120 ma lavi, dudh 64 nu, ane rickshaw na 50 aapya'),['spent|sabji|120','spent|dudh|64','spent|rickshaw|50']);
+assert.deepEqual(rows('papa ne 500 aapya ane mummy ne 300'),['debt|papa|500','debt|mummy|300']);
+assert.deepEqual(rows('bahar jamva gaya 850 thaya'),['spent|Bahar jamva|850']);assert.deepEqual(rows('library ma 200 rupiya fine aavyo'),['spent|Library fine|200']);
+assert.equal(parse('office ma boss e badhani same bolyo',now).kind,'page');assert.equal(several('અમે સોમવારે અને મંગળવારે બહાર',now),null)}
+assert.deepEqual(several('aaje doctor ne batavyu, 500 fee aapi ane dava 320 ni lavi',now).map(got=>got.kind+' '+got.amount),['page null','spent 500','spent 320']);
+assert.deepEqual(several('maths ma 45/50 ane science ma 38/50 aavya',now).map(got=>got.title),['Maths','Science']);
+assert.equal(parse('milk, 2 bread, 6 eggs',now).kind,'bring');assert.equal(parse('bought shoes for 1500 on amazon',now).amount,'1500');assert.deepEqual(several('milk 60, bread 40',now).map(got=>got.kind),['spent','spent']);

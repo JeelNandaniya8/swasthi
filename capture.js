@@ -398,6 +398,11 @@
     const loan_=['task','debt','came','page','spent'].includes(got.kind)&&!got.danger&&!got.urgent&&!got.trouble&&!got.clock&&!got.repeats?lender(got.text):null;
     if(loan_?.way==='came')return {...got,kind:'came',amount:loan_.amount,title:loan_.who,name:loan_.who,owed:null};
     if(loan_)return {...got,kind:'debt',amount:loan_.amount,title:loan_.who,name:loan_.who,owed:{way:loan_.way,note:got.owed?.note||''}};
+    // "Doctor ne batavyu" has happened already.
+    if(['task','meeting','reminder'].includes(got.kind)&&!got.clock&&!got.danger&&!got.urgent&&/ (?:ne|ને|को) (?:batavy[uoa]|batavi (?:didh[ui]|aavy\p{L}+)|dikhaya|dikha diya|બતાવ્યું|બતાવ્યા|दिखाया) ?[.!]?$/iu.test(got.text)){const told=got.text.replace(/^(?:aaje|aaj|today|આજે|आज) /iu,''),title=told[0].toLocaleUpperCase()+told.slice(1);return {...got,kind:'page',title,name:title}}
+    const shoes=/^(?:i )?bought ([\p{L} ]{2,40}?) (?:for|at) (?:₹ ?|rs\.? ?)?(\d{2,7})(?: (?:rs|rupees))?(?: (?:on|from|at) [\p{L} ]{2,30})?[.!]?$/iu.exec(got.text);if(shoes&&got.kind==='task'&&!got.danger){const title=shoes[1][0].toLocaleUpperCase()+shoes[1].slice(1);return {...got,kind:'spent',amount:shoes[2],title,name:title}}
+    const ate=/^(?:aaje |aaj |kale |gaikale )?([\p{L} ]{3,40}?) (?:gay[aoiu]|gai) (?:₹ ?|rs\.? ?)?(\d{2,6})(?: (?:rs|rupiya))? (?:thay[aou]|lagy[aou]|gay[aou])[.!]?$/iu.exec(got.text);
+    if(ate&&['task','page'].includes(got.kind)&&!got.danger&&!got.urgent){const title=ate[1][0].toLocaleUpperCase()+ate[1].slice(1);return {...got,kind:'spent',amount:ate[2],title,name:title}}
     // What weighs on a person is heard as it is said. It is never a job, and no bell rings for it.
     if(['task','reminder'].includes(got.kind)&&!got.danger&&!got.urgent&&/^(?:i |i just )?(?:can(?:'|’)?t|cannot|could ?n(?:'|’)?t|am not able to) (?:sleep|stop crying|focus|concentrate|cope|breathe easy)(?= |$)|^(?:i )?(?:feel like |want to )(?:crying|cry|nobody|no one|giving up|running away|screaming)(?= |$)|^(?:i feel (?:like |that )?)?(?:nobody|no one|no-one) (?:cares|loves|likes|understands|listens|talks|calls)(?= |$)|^i (?:have|have got|'ve got) (?:no|nobody|no one)(?: real| good)?(?: friends?| one| body| to talk.*)?$/iu.test(got.text)){const title=got.text[0].toLocaleUpperCase()+got.text.slice(1);return {...got,kind:'page',title,name:title,clock:null,repeats:null,day:null}}
     if(got.kind==='task'&&!got.danger&&!got.urgent&&!got.day&&!/[?\n¶]/.test(got.text)){
@@ -405,6 +410,10 @@
       const gave=/^(?:my )?([\p{L}][\p{L} .]{1,30}?) (?:gave|sent|lent|returned|paid) me (?:₹ ?|rs\.? ?)?(\d{1,7})(?: (?:rs|rupees|back|today))*[.!]?$/iu.exec(got.text),fine=/^(?:got |paid |had to pay )(?:a |an |the )?([\p{L} ]{0,30}?(?:fine|challan|penalty))(?: of)? (?:₹ ?|rs\.? ?)?(\d{1,7})(?: rs| rupees)?[.!]?$/iu.exec(got.text);
       if(gave&&!/ lent me /iu.test(got.text)&&!/^(?:he|she|they|who|someone)$/iu.test(gave[1])){const title=gave[1][0].toLocaleUpperCase()+gave[1].slice(1);return {...got,kind:'came',amount:gave[2],title,name:title}}
       const took=/^(?!i )([\p{L} .]{2,30}?) (?:has )?(?:took|taken|borrowed) (?:₹ ?|rs\.? ?)?(\d{1,7})(?: rs| rupees)? from me[.!]?$/iu.exec(got.text);if(took)return {...got,kind:'debt',amount:took[2],title:took[1],name:took[1],owed:{way:'lent',note:''}};
+      const due=/^([\p{L} ]{2,30}?) (?:₹ ?|rs\.? ?)?(\d{2,6})(?: (?:rs|rupiya|rupees))?(?: no| nu)? (fine|dand|challan) (?:aavyo|aavyu|lagyo|thayo|bharyo)[.!]?$/iu.exec(got.text);
+      if(due){const name=due[1].replace(/ (?:ma|no|ni)$/iu,'')+' '+due[3],title=name[0].toLocaleUpperCase()+name.slice(1);return {...got,kind:'spent',amount:due[2],title,name:title}}
+      // What someone said, and what one is in the middle of, is told. It is not a job.
+      if(/(?:^| )(?:bol(?:y[aou]|i)|lad(?:y[aou]|i)|chillay[aou]|gusse (?:thay[aou]|thai)|rad(?:y[aou]|i)|hasy[aou]) *[.!]?$|(?:^| )(?:taiyari|prayatna|koshish|mehnat) kar(?:u|ie|i) (?:chh?u|chh?iye)[.!]?$|(?:^| )(?:taiyari|koshish|mehnat) kar (?:raha|rahi) (?:hu|hoon|hun)[.!]?$/iu.test(got.text)){const title=got.text[0].toLocaleUpperCase()+got.text.slice(1);return {...got,kind:'page',title,name:title}}
       if(fine){const title=fine[1][0].toLocaleUpperCase()+fine[1].slice(1);return {...got,kind:'spent',amount:fine[2],title,name:title}}
       if(/^(?:i )?(?:got|scored|secured) \d{1,3}(?:\.\d+)? ?(?:%|percent|marks)?(?: marks)? in [\p{L} ]{2,30}[.!]?$/iu.test(got.text)){const title=got.text[0].toLocaleUpperCase()+got.text.slice(1);return {...got,kind:'page',title,name:title}}
       if(/^(?:watch|read|visit|see|learn|try|go to) .{2,60} (?:some ?day|one day)[.!]?$/iu.test(got.text)){const wish=read('i want to '+got.text,now);if(wish.kind==='wish')return {...wish,text:got.text}}
@@ -441,7 +450,10 @@
   // "Somvare nahi, mangalvare" takes back the first day, and "roj sivay ravivar" is Monday to Saturday.
   const DAYWORD='(?:kaa?le|kal|aaje|aaj|today|tomorrow|parso|parmdi\\p{L}*|'+DAYS.join('|')+'|કાલે|આજે|પરમદિવસે|कल|आज|परसों)',TAKEN=new RegExp('(?<![\\p{L}\\p{M}])(?:not )?(?:on )?(?:'+DAYWORD+'|\\d{1,2} ?(?:vage|vagye|baje|am|pm|વાગ્યે|વાગે|बजे)) ?(?:nahi|nahin|nai|nhi|નહીં|નહિ|नहीं),? (?:pan |but |balki |પણ )?(?=(?:on |at )?(?:'+DAYWORD+'|\\d{1,2}(?:[:.]\\d\\d)? ?(?:vage|vagye|baje|am|pm|વાગ્યે|વાગે|बजे))(?![\\p{L}\\p{M}]))','iu'),
     SUN='(?:ravivare?|sunday|રવિવારે?|रविवार)',SIX=new RegExp('(?<![\\p{L}\\p{M}])(?:(?:roj|daily|every ?day|har ?roj|har din|દરરોજ|રોજ|रोज़?|हर दिन)(?: \\p{L}+)? (?:sivay|except|sivay na|સિવાય|सिवाय) '+SUN+'|'+SUN+' (?:sivay|chhod ?(?:ke|kar|ne)|સિવાય|छोड़कर|के सिवाय?)(?: na| ના)? (?:badha divas|roj|daily|har ?roj|har din|રોજ|દરરોજ|रोज़?|हर दिन))(?![\\p{L}\\p{M}])','iu');
-  const plainDays=raw=>String(raw).replace(TAKEN,'').replace(SIX,'monday to saturday');
+  // "20 mi e", "biji tarikhe" and "monday ma" are a date and a day, said the way people say them.
+  const SAID_DATE=/(?<![\p{L}\p{M}\d])(?:(\d{1,2}) ?mi ?(?:e|ae|ne|tarikhe?)|(pahel|bij|trij|choth|pehl|dusr|tisr|chauth|પહેલ|બીજ|ત્રીજ|ચોથ|पहल|दूसर|तीसर|चौथ)(?:i|ી|ी) ?(?:e|ae|એ|tarikhe?|tare+kh(?: ko)?|તારીખે?|तारीख़?(?: को)?))(?![\p{L}\p{M}])/giu,
+    DAY_IN=new RegExp('(?<![\\p{L}\\p{M}])((?:'+DAYS.join('|')+')) (?:ma|na|no|ni|nu|ne|ko|માં|ના|ને|को)(?= [\\p{L}\\p{M}])','giu'),NTH_DATE=word=>/^(?:pah|peh|પહ|पह)/iu.test(word)?1:/^(?:bij|dus|બીજ|दूस)/iu.test(word)?2:/^(?:tr|ti|ત્ર|ती)/iu.test(word)?3:4;
+  const plainDays=raw=>String(raw).replace(TAKEN,'').replace(SIX,'monday to saturday').replace(SAID_DATE,(all,n,word)=>(n||NTH_DATE(word))+' tarikhe').replace(DAY_IN,'$1');
   function parse(said,now){
     const raw=plainDays(said);if(raw!==String(said))return {...parse(raw,now),text:String(said).replace(/\s+/g,' ').trim()};
     const {text,was}=sums(raw);if(!was.length)return settled(read(raw,now),now);
@@ -993,6 +1005,8 @@
     const each=Math.floor(total/(names.length+1)),rupees=value=>String(value/100),about=thing[0].toLocaleUpperCase()+thing.slice(1),on=parse('spent '+rupees(each)+' tea '+(day.trim()||'today'),now).day;if(each<100)return null;
     return [{...parse('spent '+rupees(total-each*names.length)+' tea',now),amount:rupees(total-each*names.length),title:about,name:about,day:on,text:about},...names.map(name=>{const who=name[0].toLocaleUpperCase()+name.slice(1);return {...parse('gave Ravi 200',now),amount:rupees(each),title:who,name:who,day:on,owed:{way:'lent',note:about},text:who}})];
   }
+  // "Sabji 120 ma lavi" and "rickshaw na 50 aapya" are a thing and its price. "Ravi ne 50 aapya" is a person, and stays whole.
+  const priced=part=>/ (?:ne|ને|को) /iu.test(part)||!/\d/.test(part)?part:part.replace(/^(?:and|ane|aur|અને|और) /iu,'').replace(/ (?:na|nu|no|ni|ના|નું|નો|ની|ka|ke|ki|का|के|की) (?=(?:₹|rs\.? ?)?\d)/iu,' ').replace(/(\d)(?: (?:rupiya|rupaye|rs|રૂપિયા|रुपये))?(?: (?:ma|na|nu|no|ni|માં|ના|નું|નો|ની|में|का|के|की))?(?: (?:lav[iy]\p{L}*|lidh\p{L}+|aapy\p{L}+|didh\p{L}+|thay\p{L}+|diye|liya|liye|લાવ[\p{L}\p{M}]*|લીધ[\p{M}]*|આપ્ય[\p{M}]*|થય[\p{M}]*|दिए|लिया|लिए|लाया|लाई))?$/iu,'$1');
   function several(raw,now){
     // "Rickshaw 40 ane chai 15 thayu": the last word belongs to both of them.
     raw=String(raw).replace(/^((?:[^\d,]{2,24} \d{1,5}(?: ane | and | aur | અને | और |, ?)){1,5}[^\d,]{2,24} \d{1,5}) (?:thay[aou]|gay[aou]|lagy[aou]|hue|hua|lage|થયા|થયું|ગયા|हुए|लगे)[.!]?$/iu,'$1');
@@ -1005,7 +1019,7 @@
     // "Shakbhaji 120 ane dudh 60": a day's small spending in one breath, with the day said once.
     // "Spent 450 on groceries and 120 on auto" names each sum with what took it.
     const bought=/^(?:i |we )?(?:spent|paid) /iu.test(String(raw).trim())?String(raw).trim().replace(/^(?:i |we )?(?:spent|paid) /iu,'').replace(/(\d) (?:on|for) (?:the |a |an )?/giu,'$1 '):String(raw);
-    const line=bought.trim(),when=/^(?:aaje|aaj|today|kale|kal|gaikale|yesterday|આજે|કાલે|ગઈકાલે|आज|कल) /iu.exec(line)?.[0]||'',paid=line.length<=300&&/\d/.test(line)?inRow(line.slice(when.length).replace(/[.!]$/,''))||line.slice(when.length).replace(/[.!]$/,'').split(/\s*(?:[\n;|]|(?<!\d),|,(?!\d)| (?:and|ane|aur|અને|और) )\s*/iu).filter(Boolean):[];
+    const line=bought.trim(),when=/^(?:aaje|aaj|today|kale|kal|gaikale|yesterday|આજે|કાલે|ગઈકાલે|आज|कल) /iu.exec(line)?.[0]||'',paid=line.length<=300&&/\d/.test(line)?inRow(line.slice(when.length).replace(/[.!]$/,''))||line.slice(when.length).replace(/[.!]$/,'').split(/\s*(?:[\n;|]|(?<!\d),|,(?!\d)| (?:and|ane|aur|અને|और) )\s*/iu).filter(Boolean).map(priced):[];
     if(paid.length>1&&paid.length<=12&&paid.every(part=>/^(?:[\p{L}\p{M}][\p{L}\p{M} ]{1,30} (?:₹|rs\.? ?)?[\d૦-૯०-९]{2,5}|(?:₹|rs\.? ?)?[\d૦-૯०-९]{2,5} [\p{L}\p{M}][\p{L}\p{M} ]{1,30})$/iu.test(part))){
       const all=paid.map(part=>parse(when+part,now));
       if(all.some(got=>got.kind==='spent')){const each=all.map((got,n)=>got.kind==='spent'?got:['task','page'].includes(got.kind)&&!got.clock&&!got.danger?parse('spent '+paid[n],now):null);if(each.every(got=>got?.kind==='spent'&&got.amount)){const day=all.find(got=>got.kind==='spent').day;return each.map(got=>({...got,day}))}}
@@ -1053,6 +1067,25 @@
     }
     return all;
   }
+  /** "Monday ma maths test ane wednesday ma science test": every piece has a day of its own, so none of them may be lost. */
+  function eachDay(raw,now){
+    const text=String(raw).trim().replace(/[.!।]+$/u,'').replace(/^(?:(?:please )?remind me (?:that|to)?|mane yaad karavj[eo](?: ke)?|yaad karavj[eo](?: ke)?|મને યાદ કરાવજ[ેો](?: કે)?|मुझे याद दिलाना(?: कि)?),? (?=\S)/iu,'');if(text.length>300||/[?\n]/.test(text))return null;
+    const parts=text.split(/\s*,\s*(?:(?:and|ane|aur|અને|और) )?| (?:and|ane|aur|અને|और) /iu);if(parts.length<2||parts.length>8)return null;
+    // "Maths ma 45/50 ane science ma 38/50": marks of two subjects are two results.
+    const marks=parts.map(part=>parse(part,now));if(marks.every(got=>got.kind==='result'))return marks;
+    // "Doctor ne batavyu, 500 fee aapi ane dava 320 ni lavi": what was done is told once, and each sum in it is kept as money.
+    if(/\d{2}/.test(text)&&marks.some(got=>got.kind==='page')&&marks.every(got=>!got.danger&&!got.urgent)){
+      const when=/^(?:aaje|aaj|today|kale|kal|gaikale|yesterday|આજે|ગઈકાલે|आज) /iu.exec(text)?.[0]||'',money=parts.map(part=>/\d/.test(part)&&/ (?:lav[iy]\p{L}*|lidh\p{L}+|aap(?:i|y\p{L}+)|didh\p{L}+|thay\p{L}+|bhar[iy]\p{L}*|diye|liya|liye)$/iu.test(part)?parse('spent '+when+priced(part.replace(/ (?:aapi|bhari|didhi|lidhi)$/iu,'')),now):null).map(got=>got?.kind==='bill'?{...got,kind:'spent'}:got);
+      if(money.some(Boolean)&&money.every((got,n)=>got?got.kind==='spent'&&got.amount:!/\d/.test(parts[n])&&marks[n].kind==='page')){const told=parts.filter((_,n)=>!money[n]).map((part,n)=>n?part:part.replace(new RegExp('^'+when),'')).join(', '),title=told[0].toLocaleUpperCase()+told.slice(1);return [{...marks[money.findIndex(got=>!got)],title,name:title,text:title},...money.filter(Boolean)]}
+    }
+    const all=parts.map(part=>{const got=parse(part,now);return got.kind==='trip'&&got.day?{...got,kind:'task',was:'trip'}:got});if(all.some(got=>/^(?:i|we|hu|hun|ame|mare|amare|ham|main|હું|અમે|મારે|અમારે|हम|मैं)$/iu.test(got.title)))return null;
+    return all.every((got,n)=>got.day&&(got.dated||got.was)&&!got.repeats&&!got.danger&&!got.urgent&&['task','meeting','reminder','bill','birthday'].includes(got.kind)&&/[\p{L}\p{M}]{2}/u.test(got.title)&&got.title!==parts[n]&&got.title.split(' ').length<8)&&new Set(all.map(got=>got.day)).size>1?all.map(got=>ready(got.kind,got)?got:{...got,kind:'task'}):null;
+  }
+  /** "Papa ne 500 aapya ane mummy ne 300": the verb is said once and belongs to both. */
+  function eachGiven(raw,now){
+    const hit=/^(?:(aaje|aaj|kale|આજે|કાલે|आज) )?((?:[\p{L}\p{M}]+ ){1,2}(?:ne|ને|को) (?:₹|rs\.? ?)?\d{2,6}) (aapya|aapyu|apya|didha|diye|આપ્યા|દીધા|दिए|दिये)((?:(?: (?:ane|and|aur|અને|और) |, ?)(?:[\p{L}\p{M}]+ ){1,2}(?:ne|ને|को) (?:₹|rs\.? ?)?\d{2,6}){1,5})(?: (?:aapya|apya|didha|diye|આપ્યા|દીધા|दिए))?[.!।]?$/iu.exec(String(raw).trim());if(!hit)return null;
+    const all=[hit[2],...hit[4].split(/ (?:ane|and|aur|અને|और) |, ?/iu).filter(Boolean)].map(part=>parse((hit[1]?hit[1]+' ':'')+part+' '+hit[3],now));return all.every(got=>got.kind===all[0].kind&&got.amount&&['debt','spent'].includes(got.kind))?all:null;
+  }
   /** "Passport kya che?" asks for something already kept. It is looked for, not saved. */
   const kept=text=>/^(?:where(?: is|'s| are| did| do| have)|when (?:is|did|was)|what did .+ say|what was .+ called)(?= |\?|$)/iu.test(text)||/(?:^|[^\p{L}\p{M}])(?:kya+n? (?:che|chhe|hatu|hati|park|muk\p{L}+|rakh\p{L}+|gayu|gayi)|(?:kaha+n?|kidhar) (?:hai|hain|rakh\p{L}+|gay\p{L}+|tha|thi)|ક્યાં (?:છે|હતું|હતી|મ[ૂુ]ક[\p{L}\p{M}]*|રાખ[\p{L}\p{M}]*|ગયું|ગઈ)|(?:कहाँ|कहां|किधर) (?:है|हैं|रख[\p{L}\p{M}]*|गया|गई|था|थी))(?![\p{L}\p{M}])/iu.test(text);
   /** Other questions that what is already written can answer: when, how much, which. A question to put to someone else is a thing to do. */
@@ -1077,7 +1110,7 @@
   /** What each choice would save, or null when a date or time is still needed. */
   function ready(kind,guess){return guess.code?false:kind==='result'?!!guess.marks:kind==='trip'?!!guess.trip:kind==='chance'?!!guess.chance:kind==='wish'?!!guess.wish:kind==='cycle'?!!guess.cycle:kind==='kin'?!!guess.near:kind==='move'?!!guess.road:kind==='learnt'?!!guess.lamp:kind==='peg'?!!guess.peg:kind==='rest'?!!guess.rest:kind==='bring'?!!guess.bring:kind==='gift'?!!guess.gift:kind==='care'?!!guess.care:kind==='fact'?!!guess.fact:kind==='ache'?!!guess.ache:kind==='good'?!!guess.glad:kind==='class'?!!(guess.meets&&guess.clock):kind==='dream'?!!guess.aside:kind==='sleep'?!!guess.night:kind==='supply'?!!guess.lasts:kind==='comer'?!!guess.comes:['goal','budget'].includes(kind)?!!guess.amount:kind==='birthday'?!!guess.birthday:kind==='page'?true:kind==='came'?!!guess.amount:kind==='story'?!!guess.told:kind==='debt'?!!(guess.owed&&guess.amount):kind==='bill'||kind==='person'||kind==='note'||kind==='task'||kind==='habit'||kind==='thing'?kind!=='bill'||!!guess.day:kind==='spent'?!!guess.amount:kind==='reading'?!!guess.reading:!!guess.clock}
 
-  const api={parse,several:(raw,now)=>{const {text,was}=sums(raw),all=several(text,now)||chores(text,now);return was.length&&all?worded(all,was):all},ready,spoken,treeFor,asks,toward};
+  const api={parse,several:(raw,now)=>{const {text,was}=sums(raw),all=eachGiven(text,now)||several(text,now)||chores(text,now)||eachDay(text,now);return was.length&&all?worded(all,was):all},ready,spoken,treeFor,asks,toward};
   parse.sums=text=>sums(text).text;
   if(typeof module!=='undefined'){module.exports=api;return}
   // Words shared from another app. They are taken out of the address before anything else can read it.
