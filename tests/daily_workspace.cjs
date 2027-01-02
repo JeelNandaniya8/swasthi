@@ -45,5 +45,11 @@ const pref={language:'en',goal:'explore',onboarding_done:true,timezone:'Asia/Kol
  const o=setup(async(path,options={})=>{if(options.method==='PATCH'){saved.push(JSON.parse(options.body));return {preferences:{...pref,onboarding_done:true}}}return {preferences:{...pref,onboarding_done:false}}});
  await o.controller.connect(o.options);const welcome=o.body.children.find(x=>x.tag==='dialog'),skip=welcome.querySelectorAll('button').find(x=>x.textContent==='Skip for now');await skip.onclick();
  assert.equal(saved.length,1);assert.equal(saved[0].onboarding_done,true);assert.equal(welcome.open,false);
+ // The first meeting: a language, what matters most, and one thing that is kept at once. A question is carried to the box on Today.
+ const sent=[],m=setup(async(path,options={})=>{if(options.method==='PATCH'){sent.push(JSON.parse(options.body));return {preferences:{...pref,...JSON.parse(options.body)}}}return {preferences:{...pref,onboarding_done:false}}});
+ let kept=0;m.window.SaathiCapture={begin:words=>/\?/.test(words)?null:{items:[{title:'Doctor',line:'Sunday at 5',place:'Meeting'}],keep:async()=>{kept++}}};let simple=null;m.window.SaathiSimpleView={apply:on=>{simple=on}};
+ await m.controller.connect(m.options);const meet=m.body.children.find(x=>x.tag==='dialog'),press=async word=>{await meet.querySelectorAll('button').find(x=>x.textContent.includes(word)).onclick()};
+ await press('Hello');await press('One thing at a time');assert.equal(simple,true);assert.deepEqual([sent[0].goal,sent[0].language,sent[0].onboarding_done],['explore','en',true]);
+ const told=meet.querySelector('input');told.value='Doctor tomorrow at 5';told.oninput();assert.match(meet.textContent,/Meeting: Sunday at 5/);await press('Keep it');assert.equal(kept,1);assert.match(meet.textContent,/It is kept/);await press('See my day');assert.equal(meet.open,false);assert.equal(m.opened.at(-1),'overview');
  console.log('PASS: lazy tools for a hard day, timezone boundaries, digest suppression and skippable onboarding');
 })().catch(error=>{console.error(error);process.exitCode=1});

@@ -12,7 +12,7 @@
     evening:'in the evening|evening|sanje|saanje|shaam|sham|સાંજે|शाम',
     night:'at night|tonight|night|ratre|raatre|raate|raat|rate(?= ?\\d{1,2}(?::\\d\\d| ?(?:vage|vagye|vagya|baje)))|રાત્રે|रात',
     oclock:'vagye|vage|baje|vagya|o.?clock|વાગ્યે|વાગે|बजे',
-    daily:'every ?day|daily|darroj|dar roj|har roj|roj|har roz|roz|har din|હર રોજ|हर दिन|દરરોજ|રોજ|हर रोज़|हर रोज|रोज़|रोज',
+    daily:'(?:every|each)(?= (?:single )?(?:morning|evening|night|afternoon|noon)(?![\\p{L}]))|(?:dar|har|દર|हर)(?= (?:sava+re?|sa+nje|sa+nj|ra+te|ra+tre|ra+t|bapore|subah|sha+m|dopahar|સવારે|સાંજે|રાત્રે|રાતે|બપોરે|सुबह|शाम|रात|दोपहर)(?![\\p{L}\\p{M}]))|every ?day|daily|darroj|dar roj|har roj|roj|har roz|roz|har din|હર રોજ|हर दिन|દરરોજ|રોજ|हर रोज़|हर रोज|रोज़|रोज',
     weekly:'every week|weekly|dar athvadiye|har hafte|દર અઠવાડિયે|हर हफ़्ते|हर हफ्ते',
     monthly:'every month|monthly|dar mahine|har mahine|દર મહિને|हर महीने',
     yearly:'every year|yearly|dar varshe|har saal|દર વર્ષે|हर साल',
@@ -380,6 +380,8 @@
   }
   /** A loan that came has to go back, fees already paid are money gone, and a cost still to come is only a note. */
   function settled(got){
+    // "I cry every night" is told to someone, and no bell should ring for it.
+    if(got.kind==='reminder'&&/(?:^| )(?:i cry|i(?:'m| am) crying|crying|hurts?|aches?|(?:radu|rovu|rdu|radvu) (?:aave|aavi|chu|chhu)|(?:roti|rota) (?:hu|hoon|rehti|rehta)|dukhe|dukhta|રડું|રડવું|દુખે|रोती|रोता|रोना आता|दुखता)(?= |$)/iu.test(got.text)&&!/(?:^| )(?:goli|dava|tablet|medicine|cream|balm|ગોળી|દવા|दवा|गोली)(?= |$)/iu.test(got.text)){const title=got.text[0].toLocaleUpperCase()+got.text.slice(1);return {...got,kind:'page',title,name:title,clock:null,repeats:null,day:null}}
     const found=['task','page'].includes(got.kind)&&/^(?:aaje |aaj |આજે |आज )?(\d{2,8}) ?(?:rs|rupiya|rupees|રૂપિયા|रुपये|रुपए)? ?(malya|mile|aavya|મળ્યા|આવ્યા|मिले|आए)$/iu.exec(got.text);if(found)got={...got,kind:'came',amount:found[1],title:/[\u0A80-\u0AFF]/.test(found[2])?'મળ્યા':/[\u0900-\u097F]/.test(found[2])?'मिले':'malya'};
     if(got.kind==='came'&&/^(?:malya|malyu|mila|mile|mali|મળ્યા|મળ્યું|मिले|मिला)$/iu.test(got.title)){const title=/[\u0A80-\u0AFF]/.test(got.title)?'પૈસા':/[\u0900-\u097F]/.test(got.title)?'पैसे':'Paisa';return {...got,title,name:title}}
     if(got.kind==='came'){const title=got.title.replace(/ (?:aa gay[aie]|आ गई|आ गयी|आ गया|में)$/iu,'');if(title!==got.title)return {...got,title,name:title}}
@@ -1187,11 +1189,11 @@
     }catch(error){options.notify(t(error.message),'error')}finally{busy=false;show()}
   }
   /** Things read from a paper. Each one that is in its place is told at once, so a second try never keeps it twice. */
-  async function keepAll(list,placed){
+  async function keepAll(list,placed,quiet){
     const undo=[],kept=[];
     try{for(const [index,g] of list.entries()){const back=await keep(g.kind,g,called(g));if(back)undo.push(back);kept.push({kind:g.kind,g});placed(index)}}
     finally{ids={};if(kept.length){lately(kept,undo);for(const kind of new Set(kept.map(item=>item.kind)))await options.saved(kind,VIEWS[kind])}}
-    options.notify(t(kept.length===1?'1 thing is in its place.':'{count} things are in their places.').replace('{count}',new Intl.NumberFormat(document.documentElement.lang||'en').format(kept.length)),'success');
+    if(!quiet)options.notify(t(kept.length===1?'1 thing is in its place.':'{count} things are in their places.').replace('{count}',new Intl.NumberFormat(document.documentElement.lang||'en').format(kept.length)),'success');
   }
   async function all(list){
     if(busy)return;const chosenOnes=list.filter((_,index)=>!out.has(index));if(!chosenOnes.length)return;busy=true;show();
@@ -1342,5 +1344,12 @@
     const list=several(words,now)||[g];if(!list.every(item=>SURE.includes(item.kind)&&ready(item.kind,item)&&(!['task','thing'].includes(item.kind)||item.day||item.place)&&(item.kind!=='reading'||words.length<60)))return null;
     return {items:list.map(item=>({title:['reading','sleep'].includes(item.kind)?item.text:called(item),line:item.kind==='reading'?'':detail(item.kind,item),view:VIEWS[item.kind],place:NAMES[item.kind]})),keep:async()=>{const undo=[];for(const item of list){const back=await keep(item.kind,item,called(item));if(back)undo.push(back)}return undo}};
   }
-  window.SaathiCapture={parse,connect,show,hear,waiting,offer,keepAll,detail,NAMES};
+  /** The very first thing someone tells. A question, or anything that needs care first, is left to the box itself. */
+  function begin(words){
+    const now=window.SaathiClock.input(new Date()),g=parse(words,now);if(!g.text||g.danger||g.urgent||g.trouble||g.code||g.bank)return null;
+    if(toward(words,now)||asks(words)||/[?]\s*$/.test(words)||window.SaathiAnswers?.asked(words,now,parse))return null;
+    const list=(several(words,now)||[g]).map(item=>ready(item.kind,item)?item:{...item,kind:'task'});if(!list.every(item=>ready(item.kind,item)))return null;
+    return {items:list.map(item=>({title:['learnt','move','kin','reading','sleep','note','page','good','story','ache','fact','dream','budget'].includes(item.kind)?item.text:called(item),line:detail(item.kind,item),place:t(NAMES[item.kind])})),keep:()=>keepAll(list,()=>{},true)};
+  }
+  window.SaathiCapture={parse,connect,show,hear,waiting,offer,begin,keepAll,detail,NAMES};
 })();

@@ -377,3 +377,6 @@ for(const text of ['hemoglobin 10.2','blood report hemoglobin 10.2','tsh 4.5','p
 check('kale hemoglobin test karavvano che',{kind:'task',day:'2027-01-06'});check('version 3.2 release karvu che',{day:null});check('exam 12/5',{day:'2027-05-12'});
 for(const text of ['wifi band che','vitamin d ochu che','mara vaal khare che','pet saaf nathi aavtu','dadi hospital ma che','train late che 2 kalak','vaal kapavya aaje'])check(text,{kind:'page'});
 for(const text of ['fan band karvano che','doctor ne batavvu che','homework haju baki che'])check(text,{kind:'task'});
+// "Every evening" rings every evening, and not only today.
+for(const [text,clock,title] of [['Walk every evening at 6','18:00','Walk'],['take tablet every night at 9','21:00','take tablet'],['brush teeth each night at 10','22:00','brush teeth'],['हर रात 9 बजे दवा','21:00','दवा']])check(text,{kind:'reminder',repeats:'daily',clock,title});
+for(const text of ['i cry every night','every night my back hurts','roj raate radvu aave che'])check(text,{kind:'page',clock:null,repeats:null});
