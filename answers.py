@@ -630,6 +630,17 @@ def listed(cur, uid, words, ask, now, zone):
 
 
 
+def doses(cur, uid, words, ask, now, zone):
+    """The medicine reminders a person wrote for today, read back as written. Nothing here says what was taken or missed."""
+    today = now.astimezone(zone).date()
+    title, values = named('title', words)
+    cur.execute(f'''SELECT title,at,recurrence FROM (SELECT title,next_run_at AT TIME ZONE %s AS at,recurrence FROM reminders WHERE user_id=%s AND kind='general' AND active
+            UNION ALL SELECT title,due_at AT TIME ZONE %s,'once' FROM tasks WHERE user_id=%s AND NOT completed AND due_at IS NOT NULL) AS things
+        WHERE title ~* %s{title} ORDER BY at::time,title LIMIT 60''', (str(zone), uid, str(zone), uid, DOSE, *values))
+    falls = lambda row: row['recurrence'] == 'daily' or row['recurrence'] == 'weekly' and row['at'].weekday() == today.weekday() or row['at'].date() == today
+    return {'items': [{'title': row['title'], 'time': row['at'].strftime('%H:%M')} for row in cur.fetchall() if falls(row)][:12]}
+
+
 def did(cur, uid, words, ask, now, zone):
     """When something was last done by what is written, and whether it still waits."""
     today = now.astimezone(zone).date()
@@ -694,7 +705,7 @@ def who_has(cur, uid, words, ask, now, zone):
     return {'items': lying(cur, uid, words, 'in' if ask.get('way') == 'in' else 'out')}
 
 
-ANSWERS = {'pegs': who_has, 'moved': moved, 'did': did, 'person': person, 'habits': habits, 'week': ahead, 'cook': cook, 'study': study, 'felt': felt, 'story': story, 'fact': fact, 'wake': wake, 'listed': listed, 'kin': at_home, 'rest': rest, 'now_do': now_do, 'cycle': cycle, 'someday': one_day, 'bring': to_bring, 'care': cared, 'gift': given, 'chance': chances, 'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
+ANSWERS = {'doses': doses, 'pegs': who_has, 'moved': moved, 'did': did, 'person': person, 'habits': habits, 'week': ahead, 'cook': cook, 'study': study, 'felt': felt, 'story': story, 'fact': fact, 'wake': wake, 'listed': listed, 'kin': at_home, 'rest': rest, 'now_do': now_do, 'cycle': cycle, 'someday': one_day, 'bring': to_bring, 'care': cared, 'gift': given, 'chance': chances, 'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
 
 
 def register(app, b):

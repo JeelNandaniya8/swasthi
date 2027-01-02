@@ -74,6 +74,14 @@
       const named=words.filter(word=>!/^(?:bills?|બિલ|बिल)$/u.test(word)),names=named.length?named:words;
       if(names.length&&names.length<4)return talk?{about:'talked',words:names}:{about:'did',...(has(line,'bills?|rent|bhadu|emi|fees?|premium|recharge|pay|paid|bhar\\p{L}*|બિલ|ભાડું|ફી|ભર[\\p{L}\\p{M}]*|बिल|किराया|फीस|भर[\\p{L}\\p{M}]*')&&{kind:'bill'}),words:names};
     }
+    // "Which medicine today?" and "when is my BP tablet?" read back the person's own reminders. What to take for an illness is never answered here.
+    const DRUG='dava|dawa|davao|dawai|dawaiyan|davai|goli|golio|goliyan|tablets?|medicines?|pills?|insulin|દવા|દવાઓ|ગોળી|ગોળીઓ|दवा|दवाई|दवाइयाँ|गोली|गोलियाँ';
+    // Which medicine suits an illness is a question for a chemist or a doctor, and Swasthi says so instead of keeping it as a task.
+    if(has(line,DRUG)&&has(line,WHAT+'|kaun|konsi|kaunsi|કયા|कौन')&&has(line,'for|mate|maate|ma|mein|ke liye|માટે|માં|में|के लिए')&&has(line,'fever|cold|cough|headache|migraine|pain|acidity|gas|vomiting|diarrhoea|diarrhea|loose motions?|allergy|sleep|tav|taav|sardi|khansi|khasi|udhras|maatha|matha|pet|dukhavo|dukhe|dard|bukhar|zukam|ulti|jhada|zada|ungh|neend|તાવ|શરદી|ઉધરસ|માથા|પેટ|દુખાવો|દુખાવા|ઊલટી|ઝાડા|ઊંઘ|बुखार|सर्दी|खांसी|खाँसी|सिर|पेट|दर्द|उल्टी|दस्त|नींद')&&!has(line,'lavvani|lavvanu|lavi|lidhi|lani|buy|bought|gave|price'))return {about:'pick'};
+    if((/^my (?:medicines?|tablets?|pills?)(?: (?:for )?today)?$/u.test(line)||has(line,DRUG)&&has(line,WHAT+'|when|kyare|kaya|kab|kaun|konsi|kaunsi|ketla vage|ketli|kitni|how many|time|list|batavo|batav|batao|ક્યારે|કયા|કેટલી|કેટલા|બતાવો|कब|कौन|कितनी|कितने|बताओ')&&has(line,TODAY+'|levani|levanu|levana|levi|leva|khavani|lene|leni|lena|khani|take|have|my|mari|meri|લેવાની|લેવાનું|લેવાના|લેવી|ખાવાની|મારી|लेनी|लेना|खानी|मेरी'))&&!has(line,'for|mate|maate|ke liye|if|jo|lavvani|lavvanu|lavani|lani|lana|buy|bring|bhav|price|cost|side|effects?|doctor|did|lidhi|lidhu|li|khalas|expire|expiry|kaale|kale|kal|yesterday|tomorrow|મા[ટ]ે|લાવવાની|લીધી|કાલે|के लिए|लानी|ली|कल')){
+      const words=line.replace(whole([IS,TODAY,DRUG,DO,WHAT,'when|kyare|kaya|kaun|kab|konsi|kaunsi|si|sa|se|ketla|ketli|kitni|kitne|vage|how|many|much|time|at|list|show|batavo|batav|batao|levani|levanu|levana|levi|leva|khavani|lene|leni|lena|khani|take|next|badhi|sab|all|ક્યારે|કયા|કેટલી|કેટલા|વાગ્યે|બતાવો|લેવાની|લેવાનું|લેવાના|લેવી|ખાવાની|મારી|कब|कौन|सी|सा|कितनी|कितने|बजे|बताओ|लेनी|लेना|खानी|मेरी'].join('|')),' ').split(/\s+/).filter(Boolean);
+      if(words.length<3)return {about:'doses',words};
+    }
     // "Who is Ramesh?" Everything that is written about one person, together.
     const who=/^(?:who is|whos) (?:my )?([\p{L}\p{M}]{2,20}(?: [\p{L}\p{M}]{2,20})?)$|^(?:aa |આ |यह |ye )?([\p{L}\p{M}]{2,20}(?: [\p{L}\p{M}]{2,20})?) (?:kon|kaun|કોણ|कौन) (?:che|chhe|hai|hatu|hato|છે|હતું|હતો|है|था)$/u.exec(line);
     if(who){const words=(who[1]||who[2]).split(' ').filter(word=>!whole(IS+'|this|he|she|it|that|calling|next|free|there|here|ghare|aaje|aavyu|te|e').test(word));if(words.length===(who[1]||who[2]).split(' ').length)return {about:'person',words}}
@@ -102,7 +110,7 @@
     return null;
   }
   /** Where the answer opens: the page, or nothing for what needs no page. */
-  const PLACE={week:['calendar','Calendar'],cook:['food','Food'],study:['exams','Exams'],felt:['checkins','Check-ins'],story:['stories','Stories'],fact:['body','Health'],wake:['reminders','Reminders'],listed:['bring','To bring'],did:['week','Your week'],person:['people','Your people'],habits:['habits','Habits'],self:null,line:null,weekday:['calendar','Calendar']},HERE=['self','line','weekday'];
+  const PLACE={doses:['reminders','Reminders'],pick:null,week:['calendar','Calendar'],cook:['food','Food'],study:['exams','Exams'],felt:['checkins','Check-ins'],story:['stories','Stories'],fact:['body','Health'],wake:['reminders','Reminders'],listed:['bring','To bring'],did:['week','Your week'],person:['people','Your people'],habits:['habits','Habits'],self:null,line:null,weekday:['calendar','Calendar']},HERE=['self','line','weekday','pick'];
   const TELL={
     who:['I am Swasthi. I remember for you, and I care how you are.',['I am an app, not a person. The people who love you know you better than I do.'],[['/chat','Talk with Swasthi']]],
     data:['No one else who uses Swasthi can see what you write. Your family sees only what you choose to show.',['It is kept on Swasthi’s server, so you find it on every phone.','What you say in Chat goes to Google’s Gemini, because it writes the reply. Your journal and health numbers are not given to it on their own.','You can take it all with you, or delete it, whenever you like.'],[['/privacy','Read the promises']]],
@@ -168,6 +176,12 @@
       const lines=Object.entries({talked:got.talked,coming:got.coming,owed:got.owed,gift:got.gift}).filter(([,one])=>one.items.length).map(([about,one])=>[about,k.told({about,kind:one.kind,words:ask.words},{about,...one})]),kin=got.kin?[fill('What is written of {name}’s health is on the Family health page.',{name:got.kin})]:[];
       const name=got.talked.items[0]?.title||got.kin||got.gift.items[0]?.title||got.owed.items[0]?.title;if(!name)return {found:false,line:'',more:[]};
       return {found:true,line:name+'.',more:[...lines.flatMap(([,one])=>[one.line]),...kin],call:lines.find(([about])=>about==='talked')?.[1].call};
+    }
+    if(ask.about==='pick')return {found:true,line:t('I cannot choose a medicine for you. A chemist or a doctor can.'),more:[t('Tell them your age, what else you take, and since when it hurts.')],doors:[['healer','Open Care']]};
+    if(ask.about==='doses'){
+      const rows=items.map(one=>(one.time?clock(one.time)+', ':'')+one.title);
+      // It reads back what the person wrote. It never says what ought to be taken, or that something was missed.
+      return first?{found:true,line:items.length===1?fill('You have written 1 medicine reminder for today: {title}.',{title:rows[0]}):fill('You have written {count} medicine reminders for today.',{count:number(items.length)}),more:[...(items.length>1?rows:[]),t('This is what you wrote. The doctor’s paper is always the one to follow.')]}:{found:true,line:t('No medicine reminder is written for today.'),more:[t('Read the doctor’s paper, then tell me the name and the hour.')],tries:[t('BP tablet every day at 9 am')]};
     }
     if(ask.about==='habits'){
       const left=items.filter(one=>!one.done),done=items.length-left.length;if(!first)return {found:true,line:t('No habit is written here yet.'),more:[]};

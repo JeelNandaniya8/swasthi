@@ -351,3 +351,15 @@ def test_did_i_who_is_this_and_what_is_left_today(db_app):
     got = ask(c, 'person', words='ramesh')
     assert got['talked']['items'][0]['title'] == 'Ramesh' and got['owed']['items'] == [] and got['kin'] is None
     assert ask(c, 'person', words='nobody')['talked']['items'] == []
+
+
+def test_the_medicines_written_for_today_are_read_back(db_app):
+    _, c, _ = db_app
+    now = datetime.now(ZONE)
+    at = lambda days, hour: (now + timedelta(days=days)).replace(hour=hour, minute=0, second=0, microsecond=0).isoformat()
+    assert ask(c, 'doses') == {'about': 'doses', 'items': []}
+    for title, when, every in (('BP ni goli', at(1, 21), 'daily'), ('Sugar tablet', at(1, 8), 'daily'), ('Vitamin goli', at(7, 10), 'weekly'), ('Injection ni dava', at(2, 10), 'weekly'), ('Call Ravi', at(1, 9), 'daily')):
+        assert c.post('/api/reminders', json={'title': title, 'note': '', 'next_run_at': when, 'recurrence': every, 'email_enabled': False}).status_code in (200, 201)
+    # What rings every day is today's too, even when the next ring is tomorrow.
+    assert [(one['title'], one['time']) for one in ask(c, 'doses')['items']] == [('Sugar tablet', '08:00'), ('Vitamin goli', '10:00'), ('BP ni goli', '21:00')]
+    assert [one['title'] for one in ask(c, 'doses', words='bp')['items']] == ['BP ni goli']
