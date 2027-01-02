@@ -429,3 +429,19 @@ def test_the_same_thing_written_twice_is_noticed(db_app):
     for name in ('task', 'meeting', 'habit', 'birthday', 'thing'):
         assert ask(c, 'twins', kind=name, title='Nothing')['n'] == 0
     assert c.get('/api/answer?about=twins&kind=users&title=x').status_code == 400
+
+
+def test_an_ordinary_day_still_tells_the_daily_tablet(db_app):
+    _, c, db = db_app
+    made(c, '/api/reminders', title='Sugar tablet', note='', next_run_at=(datetime.now(ZONE) + timedelta(days=1)).replace(hour=21, minute=0).isoformat(), recurrence='daily', email_enabled=False)
+    got = ask(c, 'day', **{'from': (datetime.now(ZONE).date() + timedelta(days=1)).isoformat()})
+    assert got['items'] == [] and got['daily'] == [{'title': 'Sugar tablet', 'time': '21:00'}]
+
+
+def test_the_milkman_is_found_by_the_milk(db_app):
+    _, c, db = db_app
+    made(c, '/api/daily', name='દૂધ વાળા', unit='litre', monthly=False, rest_days=[], usual='2', rate='0', since='today')
+    for word in ('dudhvala', 'દૂધવાળા', 'दूधवाले'):
+        got = ask(c, 'owed', words=word)
+        assert got['items'] == [] and [(one['title'], one['count'], one['total']) for one in got['comes']['items']] == [('દૂધ વાળા', '2', '0.00')], word
+    assert ask(c, 'owed', words='ramesh')['comes'] is None

@@ -105,7 +105,24 @@ def owed(cur, uid, words, ask, now, zone):
         GROUP BY LOWER(name),way ORDER BY 3 DESC,1''', (uid, *values))
     rows = cur.fetchall()
     total = lambda way: str(sum(row['amount'] for row in rows if row['way'] == way))
-    return {'lent': total('lent'), 'took': total('took'), 'items': [{'title': row['name'], 'way': row['way'], 'amount': str(row['amount'])} for row in rows[:6]]}
+    return {'lent': total('lent'), 'took': total('took'), 'items': [{'title': row['name'], 'way': row['way'], 'amount': str(row['amount'])} for row in rows[:6]],
+            'comes': None if rows or not words else counted(cur, uid, words, now, zone)}
+
+
+# The one who brings a thing is asked for by the thing: "dudhvala", દૂધવાળા, दूध वाले.
+BRINGER = re.compile(r'(?:wal[aei]|val[aei]|vada|વાળ[ાીોે]|वाल[ाीे]|man)$')
+
+
+def counted(cur, uid, words, now, zone):
+    """What is to be given to someone who comes every day: first the month that is over and not settled, then this one."""
+    bare = [word for word in (BRINGER.sub('', word) for word in words) if word] or words
+    today = now.astimezone(zone).date()
+    known = {one['id']: one for one in daily.load(cur, uid, today)}
+    found = meant(cur, {number: one['name'] for number, one in known.items()}, bare)
+    if not found:
+        return None
+    due = known[found[0]]['due']
+    return every_day(cur, uid, bare, {'from': due['month'] + '-01'} if due else {}, now, zone)
 
 
 def left(cur, uid, words, ask, now, zone):
@@ -171,7 +188,10 @@ def day(cur, uid, words, ask, now, zone):
         raise ValueError('Choose a valid date.')
     items = month.gather(cur, uid, wanted, wanted, zone, today)
     # What happens every day does not fill a day. It is left out, as on the calendar.
-    return {'day': wanted.isoformat(), 'items': [{'title': item['title'], 'time': item['time'], 'kind': item['kind']} for item in items if not (item['quiet'] and item['kind'] == 'reminder')][:12]}
+    told = [{'title': item['title'], 'time': item['time'], 'kind': item['kind'], 'quiet': item['quiet'] and item['kind'] == 'reminder'} for item in items]
+    # What happens every day does not fill a day, as on the calendar, but it is never passed over in silence.
+    return {'day': wanted.isoformat(), 'items': [{key: item[key] for key in ('title', 'time', 'kind')} for item in told if not item['quiet']][:12],
+            'daily': [{key: item[key] for key in ('title', 'time')} for item in told if item['quiet']][:8]}
 
 
 def past(cur, uid, words, ask, now, zone):

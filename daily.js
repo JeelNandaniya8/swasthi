@@ -45,15 +45,18 @@
     if(due&&(due.month===month||now))say(title,'{name}: {amount} for {month}.',{name:item.name,amount:own(el('span',rupees(due.total))),month:own(el('span',named(due.month)))});
     else if(item.paid)say(title,'{name}: {month} is settled.',{name:item.name,month:own(el('span',named(month)))});
     else if(item.monthly)say(title,item.away===0?'{name} has not missed a day.':item.away===1?'{name} missed 1 day.':'{name} missed {count} days.',{name:item.name,count:number(item.away)});
+    else if(!Number(item.rate)&&!Number(item.total))say(title,now?'{name}: {amount} so far.':'{name}: {amount}.',{name:item.name,amount:item.unit?much(item,item.count):own(el('span',number(item.count)))});
     else say(title,now?'{name}: {amount} so far.':'{name}: {amount}.',{name:item.name,amount:own(el('span',rupees(item.total)))});
     const shown=due&&(due.month===month||now)?due:item,lines=[];
     if(item.paid)lines.push(fill('{amount} was given on {day}.',{amount:rupees(item.paid.amount),day:date(item.paid.on)}));
-    if(item.monthly){if(shown===due)lines.push(due.away?fill(due.away===1?'1 day was missed.':'{count} days were missed.',{count:number(due.away)}):t('No day was missed.'));lines.push(fill('The pay is {amount} a month. Swasthi never cuts it. That is between you.',{amount:rupees(item.rate)}))}
-    else{lines.push(fill('{amount} in all.',{amount:much(item,shown.count)}));if(shown.away)lines.push(fill(shown.away===1?'It did not come on 1 day.':'It did not come on {count} days.',{count:number(shown.away)}))}
+    if(item.monthly){if(shown===due)lines.push(due.away?fill(due.away===1?'1 day was missed.':'{count} days were missed.',{count:number(due.away)}):t('No day was missed.'));if(Number(item.rate))lines.push(fill('The pay is {amount} a month. Swasthi never cuts it. That is between you.',{amount:rupees(item.rate)}))}
+    else{if(Number(item.rate)||Number(item.total))lines.push(fill('{amount} in all.',{amount:much(item,shown.count)}));if(shown.away)lines.push(fill(shown.away===1?'It did not come on 1 day.':'It did not come on {count} days.',{count:number(shown.away)}))}
     if(item.ended_on)lines.push(fill('It stopped on {day}.',{day:date(item.ended_on)}));
+    const free=!Number(item.rate)&&!Number(item.total);if(free&&!item.ended_on)lines.push(t('Write the price, and the month adds itself up.'));
     about.replaceChildren(own(el('span',lines.join(' '))));
     if(due)acts.append(action('Settle this month',()=>settle(item),'sky-primary'));
     if(day&&!item.paid&&!item.ended_on){const gone=!Number(day.amount)&&!day.rests;acts.append(gone?action('It came today after all',()=>mark(item,today,null),due?'sky-link':'sky-primary'):day.rests?action('It came today',()=>mark(item,today,item.monthly?'1':item.usual)):action('It did not come today',()=>mark(item,today,'0'),due?'sky-link':'sky-primary'));if(!item.monthly)acts.append(action('Another amount today',()=>touch(item,day)))}
+    if(free&&!item.ended_on)acts.append(action('Write the price',()=>write(item)));
     acts.append(...more('dailyMore',item.name,open,()=>{open=!open;render()},[action('Show the account to them',()=>account(item)),...(item.paid?[action('It is not settled yet',async()=>{await send('/'+item.id+'/paid','DELETE',{month});await again()})]:[]),action('Change it',()=>write(item)),action(item.ended_on?'It comes again':'It no longer comes',()=>stop(item)),action('Take it down',()=>remove(item))]));
   }
 
@@ -99,8 +102,8 @@
   way.onchange=()=>{phrase();way.focus()};
   function write(item,row){
     editing=item||null;clientId=crypto.randomUUID();$('dailyError').textContent='';phrase();way.value=item?item.monthly?'month':'one':row&&!row[6]?'month':'one';way.disabled=Boolean(item);phrase();
-    name.value=item?.name||row?.[which()]||'';usual.value=item?item.usual:row?.[6]||'1';unit.value=item?item.unit:row?.[3+which()]||'';rate.value=item?String(Number(item.rate)):'';since.value=item?'today':'month';restBoxes.forEach((box,n)=>{box.checked=Boolean(item?.rest_days.includes(n))});
-    $('dailySheetTitle').textContent=t(item?'What is different now?':'Hang a calendar for it');$('dailySheet').showModal();(row?rate:name).focus();
+    name.value=item?.name||row?.[which()]||'';usual.value=item?item.usual:row?.[6]||'1';unit.value=item?item.unit:row?.[3+which()]||'';rate.value=Number(item?.rate)?String(Number(item.rate)):'';since.value=item&&Number(item.rate)?'today':'month';restBoxes.forEach((box,n)=>{box.checked=Boolean(item?.rest_days.includes(n))});
+    $('dailySheetTitle').textContent=t(item?'What is different now?':'Hang a calendar for it');$('dailySheet').showModal();(row||item&&!Number(item.rate)?rate:name).focus();
   }
   function settle(item){settling=item;$('dailyPaidError').textContent='';$('dailyPaidTitle').textContent=item.name+', '+named(item.due.month);sentence($('dailyPaidSentence'),'I gave {amount} rupees.',{amount:paid});phrase();paid.value=String(Number(item.due.total));$('dailyPaidSheet').showModal();paid.focus();paid.select()}
   $('dailyAdd').onclick=()=>write(null);$('dailyBefore').onclick=()=>turn(-1);$('dailyAfter').onclick=()=>turn(1);
