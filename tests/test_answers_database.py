@@ -445,3 +445,15 @@ def test_the_milkman_is_found_by_the_milk(db_app):
         got = ask(c, 'owed', words=word)
         assert got['items'] == [] and [(one['title'], one['count'], one['total']) for one in got['comes']['items']] == [('દૂધ વાળા', '2', '0.00')], word
     assert ask(c, 'owed', words='ramesh')['comes'] is None
+
+
+def test_food_and_travel_are_asked_for_by_one_word(db_app):
+    _, c, db = db_app
+    today = datetime.now(ZONE).date().isoformat()
+    for note, amount in (('Lunch with team', '380'), ('chai', '20'), ('ટિફિન', '60'), ('Uber', '210'), ('Petrol', '500'), ('Steam iron', '900')):
+        made(c, '/api/money/entries', kind='spent', amount=amount, note=note, day=today)
+    span = {'from': today, 'to': today}
+    for word in ('food', 'khava', 'ખાવા', 'खाने'):
+        assert ask(c, 'spent', words=word, **span)['amount'] == '460.00', word
+    assert ask(c, 'spent', words='travel', **span)['amount'] == '710.00'
+    assert ask(c, 'spent', words='iron', **span)['amount'] == '900.00'

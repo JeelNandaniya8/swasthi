@@ -33,7 +33,7 @@ for(const [text,want] of [
   ['salary aavi 25000',{kind:'came',amount:'25000'}],['got 2000 from papa',{kind:'came',title:'Papa',amount:'2000'}],['salary slip collect karvi',{kind:'task'}],['got a call from the bank',{kind:'task'}],
   ['Papa no birthday 14 March',{kind:'birthday',birthday:{name:'Papa',day:'03-14'}}],['બા નો જન્મદિવસ 3 જૂન',{kind:'birthday',birthday:{name:'બા',day:'06-03'}}],['दादी का जन्मदिन 12 अगस्त को है',{birthday:{name:'दादी',day:'08-12'}}],["Ba's birthday is on 14 March",{birthday:{name:'Ba',day:'03-14'}}],
   ['buy gift for Ba birthday 14 March',{kind:'task',birthday:null}],['Riya birthday party 14 march 7pm',{kind:'reminder',birthday:null}],
-  ['aaj mood bahut kharab hai',{kind:'page'}],['aaje bahu thaki gayo chu',{kind:'page'}],['મને બહુ ચિંતા થાય છે',{kind:'page'}],['I am tired of waiting, call plumber',{kind:'task'}],['bahut kaam hai',{kind:'task'}],['aaj jeena nahi, marna chahta hu',{danger:true,kind:'page'}],
+  ['aaj mood bahut kharab hai',{kind:'page'}],['aaje bahu thaki gayo chu',{kind:'page'}],['મને બહુ ચિંતા થાય છે',{kind:'page'}],['I am tired of waiting, call plumber',{kind:'task'}],['bahut kaam hai',{kind:'page'}],['aaj jeena nahi, marna chahta hu',{danger:true,kind:'page'}],
   ['passport blue file ma che',{kind:'thing',title:'passport',place:'blue file ma'}],['water filter change every 3 months',{kind:'thing',title:'water filter change',day:'2027-04-05',months:3}]
 ])check(text,want);
 for(const [text,name,amount,way] of [['Riya ne 300 aapvana che','Riya','300','took'],['Riya pase thi 300 levana che','Riya','300','lent'],['રિયાને ૩૦૦ આપવાના છે','રિયા','300','took'],['रिया से 300 लेने हैं','रिया','300','lent'],['I owe Riya 300','Riya','300','took'],['Ravi owes me 1,200','Ravi','1200','lent']])check(text,{kind:'debt',title:name,amount,owed:{way,note:''}});
@@ -390,6 +390,9 @@ assert.equal(parse('meeting notes: budget 5 lakh approved',now).kind,'note');ass
 // English that looks back is a line of the journal. An errand that only mentions the past is still to be done.
 for(const text of ['boss shouted at me in front of everyone','my manager was rude to me today','i had a fight with ravi','everyone forgot my birthday','they rejected my leave','got promoted today','team lunch was fun','feeling burnt out','too much work these days','i hate my job'])assert.equal(parse(text,now).kind,'page',text);
 for(const text of ['ask boss why he blamed me','check if the package came','find who was absent','redo the test i failed'])assert.equal(parse(text,now).kind,'task',text);
+assert.equal(parse('birthday of boss 4 feb',now).birthday.name,'boss');assert.deepEqual(['parents visiting 15 to 18 jan','owe rohan 500','rohan paid me back 500','bought headphones 1500'].map(text=>parse(text,now)).map(got=>[got.kind,got.title]),[['task','parents coming home'],['debt','rohan'],['came','Rohan'],['spent','headphones']]);
+for(const text of ['aaj client ne mana kar diya','kaam khatam nahi hua','bahut kaam hai aaj'])assert.equal(parse(text,now).kind,'page',text);assert.deepEqual((got=>[got.kind,got.day])(parse('kal meeting thi',now)),['page','2027-01-04']);
+assert.equal(parse('train ticket book karvi che 14 mi mate',now).day,'2027-01-14');assert.equal(parse('mane udhar 2000 joie che',now).kind,'task');assert.equal(parse('kamar dard baithe baithe',now).kind,'ache');
 console.log('PASS sharing from another app stays on the device');
 })().catch(error=>{console.error(error);process.exitCode=1});
 // What is seen in someone at home is theirs. What cannot wait still brings 112 first.
