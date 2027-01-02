@@ -2342,6 +2342,7 @@ window.SaathiI18n.register({
   "Each state has its own bank holidays, so ask your branch if the work is important.": "દરેક રાજ્યની બેંક રજાઓ અલગ હોય છે. કામ જરૂરી હોય તો શાખામાં પૂછી લો.",
   "ATM, UPI and net banking work on holidays too.": "ATM, UPI અને નેટ બેંકિંગ રજાના દિવસે પણ ચાલે છે.",
   "No jar is written here yet, so there is nothing to count.": "અહીં હજી કોઈ બરણી લખી નથી, એટલે ગણવાનું કંઈ નથી.",
+  "Nothing is due today. This comes next.": "આજે કંઈ બાકી નથી. હવે પછી આ છે.",
   "Full moon": "પૂર્ણ ચંદ્ર",
   "New moon": "ચંદ્ર વગરની રાત",
   "One thing": "એક વાત",

@@ -240,3 +240,16 @@ def test_search_answers_everyday_questions(db_app):
     assert [title for _, title, _ in ask('when is the next dentist')] == ['Dentist soon', 'Dentist later', 'Dentist old']
     left = datetime.fromisoformat(soon[0]['at'].replace('Z', '+00:00')) - datetime.now(timezone.utc)
     assert len(soon) == 1 and timedelta(0) < left <= timedelta(days=7)
+
+
+def test_a_day_with_nothing_due_shows_what_comes_next(db_app):
+    _, client, db = db_app
+    assert client.get('/api/workspace/today').json['coming'] is None
+    now = datetime.now(timezone.utc)
+    far, near = [client.post('/api/tasks', json={'title': title, 'due_at': (now + timedelta(days=days)).isoformat()}).json['task'] for title, days in (('Far', 9), ('Near', 4))]
+    other = insert(db, "INSERT INTO tasks(user_id,title,due_at,created_at,updated_at) VALUES(2,'Not mine',%s,NOW(),NOW()) RETURNING id", (now + timedelta(days=3),))
+    data = client.get('/api/workspace/today').json
+    assert data['tasks'] == [] and data['coming']['id'] == near['id'] not in (far['id'], other['id'])
+    client.post('/api/tasks', json={'title': 'Any day'})
+    data = client.get('/api/workspace/today').json
+    assert data['coming'] is None and data['tasks'][0]['title'] == 'Any day'

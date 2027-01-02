@@ -124,6 +124,7 @@
   function renderTasks(data){
     const box=document.getElementById('todayTasks');if(!box)return;box.removeAttribute('aria-label');box.setAttribute('aria-busy','false');
     if(data.tasks.length){box.replaceChildren(...data.tasks.map((task,index)=>todayTask(task,!index)));return}
+    if(data.coming){box.replaceChildren(node('p',t('Nothing is due today. This comes next.'),'today-coming'),todayTask(data.coming,true));return}
     const row=node('div',null,'hub-task lead'),title=node('p',t('Choose your next task.'),'hub-task-title'),add=button('Add task',()=>{state.openView('tasks');window.openWorkspaceEditor?.('taskEditor','taskTitle')},'sky-primary');
     title.id='todayFocusTitle';add.id='todayFocusStart';row.classList.replace('hub-task','today-empty');row.append(title,add);box.replaceChildren(row);
   }

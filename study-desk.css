@@ -666,6 +666,7 @@ button.sky-row:hover b { text-decoration: underline; text-underline-offset: 5px;
 .workspace-polish.study-desk .today-next .lead { margin: 4px 0 14px; }
 .workspace-polish.study-desk #overview .today-next .lead .hub-task-title { font-size: clamp(28px,3.6vw,44px); font-weight: 600; letter-spacing: -.015em; line-height: 1.15; }
 .workspace-polish.study-desk .today-next .lead .hub-task-complete::before { width: 28px; height: 28px; border-color: var(--ink); }
+.today-coming { margin: 0 0 10px; opacity: .82; }
 .today-empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
 .today-quiet { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 32px; margin: 0 0 64px; }
 .today-quiet .sky-link { max-width: 100%; overflow-wrap: anywhere; }
