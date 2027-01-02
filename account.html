@@ -80,13 +80,13 @@ html[data-text-size="large"] body :is(.field,.hint,.privacy,.remember-row small,
 </section>
 </main>
 <script src="/phone.js?v=b415da2800"></script>
-<script src="/i18n.js?v=adefeb8771"></script>
+<script src="/i18n.js?v=17a546eb43"></script>
 <script>
 // Words shared from another app wait on this device until the person has logged in.
 try{const shared=/^#share(?:=(.+)|-again)$/.exec(location.hash);if(shared){sessionStorage.setItem('swasthi-shared',shared[1]?decodeURIComponent(shared[1]):'');history.replaceState(null,'',location.pathname+location.search)}}catch(_){}
 const params=new URLSearchParams(location.search),plan=['free','plus','family'].includes(params.get('plan'))?params.get('plan'):'free';
-const requested=params.get('next')||'/dashboard',fragment=/^#(?:overview|study|tasks|calendar|week|money|body|home|keys|sleep|supplies|bring|daily|bills|people|urgent|real|classes|exams|results|trips|applications|gifts|food|debts|dreams|someday|cycle|kin|moves|pegs|moments|stories|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer)$/.test(location.hash)?location.hash:'',target=/^\/dashboard(?:\?[^#]+)?$/.test(requested)?requested+fragment:requested;
-const destination=target==='/computer'?target:/^\/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|calendar|week|money|body|home|keys|sleep|supplies|bring|daily|bills|people|urgent|real|classes|exams|results|trips|applications|gifts|food|debts|dreams|someday|cycle|kin|moves|pegs|moments|stories|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?$|^\/chat(?:\?(?:note|conversation)=[1-9]\d*)?$/.test(target)?target:'/dashboard';let pendingEmail='',usernameAvailable=false,usernameTimer;
+const requested=params.get('next')||'/dashboard',fragment=/^#(?:overview|study|tasks|calendar|week|money|body|home|keys|sleep|supplies|bring|daily|bills|people|urgent|real|classes|exams|nights|results|trips|applications|gifts|food|debts|dreams|someday|cycle|kin|moves|pegs|moments|stories|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer)$/.test(location.hash)?location.hash:'',target=/^\/dashboard(?:\?[^#]+)?$/.test(requested)?requested+fragment:requested;
+const destination=target==='/computer'?target:/^\/dashboard(?:\?(?:task|memory|reminder|mindmap)=[1-9]\d*)?(?:#(?:overview|study|tasks|calendar|week|money|body|home|keys|sleep|supplies|bring|daily|bills|people|urgent|real|classes|exams|nights|results|trips|applications|gifts|food|debts|dreams|someday|cycle|kin|moves|pegs|moments|stories|meetings|reminders|habits|journal|checkins|memory|family|account|mocktests|mindmaps|healer))?$|^\/chat(?:\?(?:note|conversation)=[1-9]\d*)?$/.test(target)?target:'/dashboard';let pendingEmail='',usernameAvailable=false,usernameTimer;
 const refCode=params.get('ref')||sessionStorage.getItem('saathi_ref')||'';
 if(params.get('ref'))sessionStorage.setItem('saathi_ref',params.get('ref'));
 if(plan!=='free'){const chip=document.getElementById('planChip');chip.textContent=plan.charAt(0).toUpperCase()+plan.slice(1)+' plan';chip.hidden=false}

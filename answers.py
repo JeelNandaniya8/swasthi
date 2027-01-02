@@ -24,6 +24,7 @@ import someday
 import cycles
 import kin
 import moves
+import nights
 import pegs
 import daysoff
 import bring
@@ -351,6 +352,7 @@ def last(cur, uid, words, ask, now, zone):
             UNION ALL SELECT h.name,e.entry_date FROM habit_entries e JOIN habits h ON h.id=e.habit_id WHERE h.user_id=%(uid)s
             UNION ALL SELECT title,(starts_at AT TIME ZONE %(zone)s)::date FROM meetings WHERE user_id=%(uid)s AND repeats<>'weekly' AND starts_at<%(now)s
             UNION ALL SELECT TRIM(t.title||' '||e.words),e.day FROM home_events e JOIN home_things t ON t.id=e.thing_id WHERE e.user_id=%(uid)s AND e.kind IN ('done','fixed')
+            UNION ALL SELECT subject,day FROM study_times WHERE user_id=%(uid)s
             UNION ALL SELECT {moves.NAMED}||CASE WHEN kind='gym' AND what='' THEN ' (gym)' ELSE '' END,day FROM moves WHERE user_id=%(uid)s
             UNION ALL SELECT name,counted_on FROM supplies WHERE user_id=%(uid)s AND amount=filled
         ) AS things(title,day) WHERE day<=%(today)s{''.join(f' AND (title ILIKE %(like{n})s OR title ~* %(name{n})s)' for n in range(len(words)))}
@@ -576,16 +578,20 @@ def study(cur, uid, words, ask, now, zone):
 
 
 def learnt(cur, uid, words, ask, now, zone):
-    # Time kept by the focus timer, and the pieces of an exam plan that were finished.
+    """Time with books in a stretch of days, of one subject or of all, and the pieces of an exam plan that were finished."""
     since, until = day_of(ask.get('from')), day_of(ask.get('to'))
-    if not timedelta(0) <= until - since <= timedelta(days=31):
+    if not timedelta(0) <= until - since <= timedelta(days=366):
         raise ValueError('Choose a valid date.')
-    start, end = datetime.combine(since, time(), zone), datetime.combine(until + timedelta(days=1), time(), zone)
-    kept, pieces = read_all(cur, [
-        ("SELECT COALESCE(SUM(elapsed_seconds),0)::int/60 AS minutes FROM focus_sessions WHERE user_id=%s AND status IN ('completed','cancelled') AND created_at>=%s AND created_at<%s", (uid, start, end)),
-        ("""SELECT t.title FROM exam_plan_tasks e JOIN tasks t ON t.id=e.task_id WHERE t.user_id=%s AND t.completed AND t.completed_at>=%s AND t.completed_at<%s
-            ORDER BY t.completed_at DESC LIMIT 5""", (uid, start, end))])
-    return {'minutes': kept[0]['minutes'], 'items': [{'title': row['title']} for row in pieces]}
+    where = nights.span(uid, since, until, zone)
+    subject, values = named('subject', words)
+    subject = re.sub('%s', lambda _, n=iter(range(99)): f'%(w{next(n)})s', subject)
+    cur.execute(f'SELECT COALESCE(SUM(minutes),0)::int AS minutes FROM {nights.ALL} s WHERE TRUE{subject}', {**where, **{f'w{n}': value for n, value in enumerate(values)}})
+    minutes, pieces = cur.fetchone()['minutes'], []
+    if not words:
+        cur.execute("""SELECT t.title FROM exam_plan_tasks e JOIN tasks t ON t.id=e.task_id WHERE t.user_id=%(uid)s AND t.completed AND t.completed_at>=%(start)s AND t.completed_at<%(end)s
+            ORDER BY t.completed_at DESC LIMIT 5""", where)
+        pieces = cur.fetchall()
+    return {'minutes': minutes, 'subjects': [] if words else nights.by_subject(cur, where, 4), 'items': [{'title': row['title']} for row in pieces]}
 
 
 def felt(cur, uid, words, ask, now, zone):

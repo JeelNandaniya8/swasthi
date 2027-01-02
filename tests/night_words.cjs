@@ -1,0 +1,6 @@
+const assert=require('node:assert/strict'),{said}=require('../night-words.js'),today='2027-01-05';
+const s=text=>{const got=said(text,today,()=>null);return got&&[got.subject,got.minutes]};
+for(const [text,want] of [['aaje 2 kalak physics vanchyu',['Physics',120]],['physics 2 kalak vanchyu',['Physics',120]],['studied maths for 90 minutes',['Maths',90]],['aaje 4 kalak vanchyu',['',240]],['dodh kalak chemistry bhanyo',['Chemistry',90]],['organic chemistry nu revision karyu 45 min',['Organic chemistry',45]],['1 hour 30 min biology vanchi',['Biology',90]],['આજે ૩ કલાક વાંચ્યું',['',180]],['ગણિત દોઢ કલાક ભણી',['ગણિત',90]],['आज 2 घंटे पढ़ा',['',120]],['मैंने इतिहास 40 मिनट पढ़ा',['इतिहास',40]],['read for half an hour',['',30]],['dbms no abhyas karyo 2 kalak',['Dbms',120]]])assert.deepEqual(s(text),want,text);
+for(const text of ['2 kalak vanchvanu che','roj 2 kalak vanchyu','papa 2 kalak vanchyu','aaje kai nathi vanchyu','movie 2 kalak joyu','vanchyu','3 chapter vanchya','2 kalak vanchyu pan kai yaad nathi','ketla kalak vanchyu?','2 hours meeting'])assert.equal(s(text),null,text);
+assert.equal(said('kale 3 kalak vanchyu',today,()=>'2027-01-06').day,'2027-01-04');
+console.log('PASS study words: time spent with books is told from everything else');

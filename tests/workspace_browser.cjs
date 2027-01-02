@@ -15,7 +15,7 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    let inlineSaved=null,inlineJobs=[],cardCorrections=0,conversationCreateGate=null;
    let fixtureNote={id:3,title:'Search',content:'Search',updated_at:original.created_at,version:1};
    let chatPlanSaves=0,actionSaves=0,inlineGenerations=0,inlineSubmits=0,contextPrefs={tasks:false,reminders:false,classroom:false};
-   let dishes=[],supplies=[],needs=[],moons=[],hopes=[],kin=[],kinNotes=[],walked=[],hung=[],comers=[],results=[],trips=[],chances=[],presents=[],fridge=false,lived=[{id:1,kind:'broke',words:'',cost:null,km:null,day:'2027-01-03'}];
+   let dishes=[],supplies=[],needs=[],moons=[],hopes=[],kin=[],kinNotes=[],walked=[],lamps=[],hung=[],comers=[],results=[],trips=[],chances=[],presents=[],fridge=false,lived=[{id:1,kind:'broke',words:'',cost:null,km:null,day:'2027-01-03'}];
    let language='en',familyLit=false,focus=null,failMindmaps=!process.env.SAATHI_UI_REVIEW,searches=0,fixtureTasks=[{...task}],failClassroomExplain=false,classroomSyncs=0,classroomSelections=0,failClassroomSync=false,classroomError=null,classroomConnects=0;
    const chatPlan={kind:'plan',title:'DNA recall',text:'Two sessions',items:[{kind:'task',title:'DNA Day 1',text:'Recall\nDuration: 15 minutes',duration_minutes:15,at:'2026-10-17T12:30:00Z'},{kind:'task',title:'DNA Day 2',text:'Practice\nDuration: 15 minutes',duration_minutes:15,at:'2026-10-18T12:30:00Z'}]};
    const user=()=>({id:1,name:'Search',username:'fixture',email:'fixture@example.test',plan:'free',timezone:'Asia/Kolkata',language});
@@ -173,6 +173,13 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
       else if(method==='DELETE'){hung=hung.filter(item=>item.id!==id);data={peg:one}}
       else{Object.assign(one,body());data={peg:one}}
      }
+     else if(/^\/api\/nights(?:\/|$)/.test(pathname)){
+      const id=Number(pathname.split('/').at(-1));
+      if(method==='GET')data={today:lamps.at(-1)?.day||'2027-01-05',weeks:8,days:lamps.reduce((all,one)=>({...all,[one.day]:(all[one.day]||0)+Number(one.minutes)}),{}),entries:[...lamps].reverse(),subjects:lamps.filter(one=>one.subject).map(one=>({name:one.subject,minutes:one.minutes}))};
+      else if(method==='POST'){lamps.push({...body(),timed:false,id:lamps.length+1});data={entry:lamps.at(-1)}}
+      else if(method==='DELETE'){lamps=lamps.filter(one=>one.id!==id);data={ok:true}}
+      else{Object.assign(lamps.find(one=>one.id===id),body());data={entry:lamps.find(one=>one.id===id)}}
+     }
      else if(/^\/api\/moves(?:\/|$)/.test(pathname)){
       const id=Number(pathname.split('/').at(-1)),sum=key=>walked.reduce((all,one)=>all+Number(one[key]||0),0);
       if(method==='GET')data={today:'2027-01-05',entries:[...walked].reverse(),weeks:walked.length?[{week:'2027-01-04',km:String(sum('km')),minutes:sum('minutes'),steps:sum('steps'),days:1}]:[],year:{km:walked.some(one=>one.km||one.steps)?String(sum('km')):null,minutes:sum('minutes'),steps:sum('steps'),nearly:false,n:walked.length,days:1}};
@@ -246,7 +253,7 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    assert.equal(await page.evaluate(()=>document.activeElement.dataset.view),'account','The menu opens on the place you are in');assert.equal(await page.locator('.nav-head[aria-expanded="true"]').count(),1);
    assert.ok(await page.locator('#navNear [data-near="study"] small').textContent(),'What waits says why, in words');
    const places=await page.evaluate(()=>{const lists=[...document.querySelectorAll('.nav-group > div')],was=lists.map(list=>list.hidden);lists.forEach(list=>list.hidden=false);const seen=[...document.querySelectorAll('.nav-group [data-view]')].map(node=>{const box=node.getBoundingClientRect();return [node.dataset.view,box.width>0&&box.left>=0&&box.right<=document.querySelector('.sidebar').getBoundingClientRect().right+1,box.height>=44,parseFloat(getComputedStyle(node).fontSize)>=18]});lists.forEach((list,index)=>list.hidden=was[index]);return seen});
-   assert.equal(places.length,42);assert.deepEqual(places.filter(([,...good])=>good.includes(false)),[],'Each place can be read and pressed');
+   assert.equal(places.length,43);assert.deepEqual(places.filter(([,...good])=>good.includes(false)),[],'Each place can be read and pressed');
    assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('.nav .waiting')].map(node=>[node.dataset.view,node.getAttribute('aria-description')]).find(([view])=>view==='study')),['study','Something is waiting here'],'An exam in two days lights Study in the menu');
    await page.locator('#navFind').fill('udhar');assert.deepEqual(await page.locator('#navNear button').evaluateAll(all=>all.map(node=>node.dataset.near)),['debts'],'A place answers to the word people use for it');await page.locator('#navFind').fill('');
    await page.evaluate(()=>{const side=document.querySelector('.sidebar');side.scrollTop=side.scrollHeight});
@@ -521,6 +528,9 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    // A thing that was lent leaves its outline on the wall, and comes home with one press.
    await page.evaluate(()=>openView('pegs'));await page.locator('#pegsActs').getByRole('button',{name:'Write one',exact:true}).click();await page.locator('#pegsName').fill('<b>Umbrella</b>');await page.locator('#pegsWho').fill('Priya');await page.locator('#pegsForm [type=submit]').click();
    await page.locator('.wall-peg.out').click();assert.equal(await page.locator('#pegsTitle').textContent(),'<b>Umbrella</b>');assert.match(await page.locator('#pegsSay').textContent(),/^Priya has it since \d/);await page.getByRole('button',{name:'It is back',exact:true}).click();await page.locator('#pegsHome li').waitFor();assert.equal(await page.locator('.wall-peg').count(),0);assert.equal(await page.locator('#pegsTitle').textContent(),'Everything is in its place.');
+   // An hour with books lights the window of its day, is changed there, and can be put out again.
+   await page.evaluate(()=>openView('nights'));await page.locator('#nightsActs').getByRole('button',{name:'Write one',exact:true}).click();await page.locator('#nightsSubject').fill('<b>maths</b>');await page.locator('#nightsForm [type=submit]').click();assert.ok(await page.locator('#nightsError').textContent());await page.locator('#nightsHours').fill('2');await page.locator('#nightsForm [type=submit]').click();
+   await page.locator('.pane.on').click();assert.equal(await page.locator('#nightsDay b').textContent(),'<b>maths</b>');await page.locator('#nightsDay').getByRole('button',{name:'Change it',exact:true}).click();await page.locator('#nightsMinutes').fill('30');await page.locator('#nightsForm [type=submit]').click();await page.locator('#nightsSay').filter({hasText:'2 hours 30 min'}).waitFor();
    // A walk stands beside the road as a stone, is changed, and is taken away again.
    await page.evaluate(()=>openView('moves'));await page.locator('#movesActs').getByRole('button',{name:'Write one',exact:true}).click();await page.locator('#movesKind').selectOption('game');await page.locator('#movesWhat').fill('<b>kabaddi</b>');await page.locator('#movesForm [type=submit]').click();await page.locator('#movesMinutes').fill('75');await page.locator('#movesForm [type=submit]').click();
    await page.locator('.milestone').click();assert.equal(await page.locator('#movesTitle').textContent(),'<b>kabaddi</b>, 1 hour 15 min');await page.getByRole('button',{name:'Change it',exact:true}).click();await page.locator('#movesKind').selectOption('walk');await page.locator('#movesKm').fill('3');await page.locator('#movesMinutes').fill('');await page.locator('#movesForm [type=submit]').click();await page.locator('.milestone').filter({hasText:'3 km'}).waitFor();
