@@ -79,6 +79,8 @@
       field.type='text';field.maxLength=300;field.setAttribute('aria-label',words.field);field.setAttribute('enterkeyhint','done');field.autocomplete='off';seen.setAttribute('aria-live','polite');keep.disabled=true;
       const read=()=>{const got=field.value.trim()?window.SaathiCapture.begin(field.value):null;seen.textContent=got?telling(got.items):'';keep.disabled=!field.value.trim();return got};
       field.oninput=read;field.onkeydown=event=>{if(event.key==='Enter'&&!event.isComposing&&field.value.trim()){event.preventDefault();keep.onclick()}};
+      const speak=node('button',undefined,'capture-speak first-speak'),help=node('p','','first-help');speak.type='button';speak.hidden=true;speak.setAttribute('aria-pressed','false');const lamp=node('i');lamp.setAttribute('aria-hidden','true');speak.append(lamp,node('span',t('Speak')));
+      const hush=window.SaathiCapture.listen?.(speak,help,text=>{error.textContent='';field.value=window.SaathiCapture.spoken(text).slice(0,300);read()},()=>(keep.disabled?field:keep).focus(),message=>{error.textContent=message});if(hush)d.addEventListener('close',hush,{once:true});
       for(const line of words.tries[mood]){const el=node('button',line);el.type='button';el.onclick=()=>{field.value=line;read();keep.focus()};tries.append(el)}
       async function store(){
         const got=read();
@@ -86,7 +88,7 @@
         if(!got){const text=field.value.trim(),box=$('captureText');leave();state.openView('overview');if(box){box.value=text;box.dispatchEvent(new Event('input',{bubbles:true}));box.focus()}return}
         await got.keep();lit(got.items);
       }
-      scene(2,words.tell,[field,seen,tries],[keep,press(words.not,()=>{leave();state.openView('overview')},'sky-link')]);field.focus();
+      scene(2,words.tell,[field,speak,help,seen,tries],[keep,press(words.not,()=>{leave();state.openView('overview')},'sky-link')]);field.focus();
     }
     function lit(items){
       const words=copy(),star=node('p',undefined,'first-star');star.append(node('i'),node('b',items.map(item=>item.title).join(', ')));

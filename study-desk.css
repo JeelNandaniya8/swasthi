@@ -1763,3 +1763,7 @@ html[data-view="simple"] .workspace-polish.study-desk .plain-today .capture-phot
 .balance-kinds { margin: 18px 0 0; padding: 0; list-style: none; max-width: 30em; } .balance-kinds li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid rgb(243 226 196/.25); } .balance-kinds li.balance-wish { display: block; border: 0; color: #ffe3a3; }
 .study-desk #overview .capture-last .capture-bell { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgb(226 173 59/.35); }
 .study-desk #overview .capture-last .capture-bell span { flex-basis: 100%; }
+/* The first meeting can be spoken to. The same lamp as on Today, with room for a thumb. */
+.workspace-polish.study-desk .first-meeting .first-speak:not([hidden]) { position: static; min-height: 60px; margin: 12px 0 0; padding: 0; color: #fff; font-size: calc(20px*var(--text,1)); }
+.first-meeting .first-speak i { width: 34px; height: 34px; }
+.first-meeting .first-help { margin: 4px 0 0; color: #cfdfe7; font-size: calc(16px*var(--text,1)); line-height: 1.45; } .first-meeting .first-help:empty { display: none; }
