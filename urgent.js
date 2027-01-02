@@ -41,7 +41,7 @@
   /* One trouble, one way through it. The step to do now is lit, the done ones go quiet, the rest wait in order. */
   const WAYS=window.SwasthiTrouble?.WAYS||{};let way=null,at=0,keeping=false;
   function press(go,lead){
-    if(!go.href)return action(go.label,()=>go.way?choose(go.way):openView(go.view),'sky-secondary');
+    if(!go.href)return action(go.label,()=>{if(go.way)return choose(go.way);openView(go.view);if(go.wave)window.SaathiTools.load('healer').then(()=>window.SaathiCare?.wave())},'sky-secondary');
     const node=el('a',t(go.label),lead?'sky-primary':'sky-secondary');node.href=go.href;if(go.out){node.target='_blank';node.rel='noopener'}return node;
   }
   function choose(kind){way=WAYS[kind]?kind:null;at=0;keeping=false;draw();scrollTo({top:0});$(way?'wayTitle':'urgentTitle').focus({preventScroll:true})}

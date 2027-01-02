@@ -453,8 +453,20 @@
   // "20 mi e", "biji tarikhe" and "monday ma" are a date and a day, said the way people say them.
   const SAID_DATE=/(?<![\p{L}\p{M}\d])(?:(\d{1,2}) ?mi ?(?:e|ae|ne|tarikhe?)|(pahel|bij|trij|choth|pehl|dusr|tisr|chauth|પહેલ|બીજ|ત્રીજ|ચોથ|पहल|दूसर|तीसर|चौथ)(?:i|ી|ी) ?(?:e|ae|એ|tarikhe?|tare+kh(?: ko)?|તારીખે?|तारीख़?(?: को)?))(?![\p{L}\p{M}])/giu,
     DAY_IN=new RegExp('(?<![\\p{L}\\p{M}])((?:'+DAYS.join('|')+')) (?:ma|na|no|ni|nu|ne|ko|માં|ના|ને|को)(?= [\\p{L}\\p{M}])','giu'),NTH_DATE=word=>/^(?:pah|peh|પહ|पह)/iu.test(word)?1:/^(?:bij|dus|બીજ|दूस)/iu.test(word)?2:/^(?:tr|ti|ત્ર|ती)/iu.test(word)?3:4;
-  const plainDays=raw=>String(raw).replace(TAKEN,'').replace(SIX,'monday to saturday').replace(SAID_DATE,(all,n,word)=>(n||NTH_DATE(word))+' tarikhe').replace(DAY_IN,'$1');
+  // "Kal raat ka khana accha tha" is about the night that has gone. "Biji january" is a date, "aa shanivare" is this Saturday, and a sum may be said after the one it is owed to.
+  const ORD_MONTH=/(?<![\p{L}\p{M}\d])(pahel|bij|trij|choth|panchm|pehl|dusr|tisr|chauth|paanchv|પહેલ|બીજ|ત્રીજ|ચોથ|પાંચમ|पहल|दूसर|तीसर|चौथ|पाँचव|पांचव)(?:i|ી|ी|ीं|e)? (?=(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|જાન્યુ|ફેબ્રુ|માર્ચ|એપ્રિલ|મે |જૂન|જુલાઈ|ઓગસ્ટ|સપ્ટે|ઓક્ટો|નવે|ડિસે|जन|फ़?र|मार्च|अप्रै|मई|जून|जुला|अगस्त|सित|अक्टू|अक्तू|नव|दिस))/giu,
+    GONE=/^((?:aaje |aaj )?)(?:kaa?le?|કાલે?|कल)(?= (?:[^?]* )?(?:hat[uoia]|hatun|tha|હતું|હતો|હતી|હતા|હતાં|था|थे|थी|थीं)[.!।]?$| ra?a?t (?:ka|ki|ke|no|ni|nu) [^?]* (?:thi|the)[.!]?$)/iu,
+    settle=text=>text.replace(ORD_MONTH,(all,word)=>(/^(?:pan|paa|પાં|पा)/iu.test(word)?5:NTH_DATE(word))+' ').replace(new RegExp('^(?:aa|is|આ|इस) (?='+'(?:'+DAYS.join('|')+')(?= ))','iu'),'').replace(/(?<![\p{L}])(next (?:week|month)) thi (?=\S)/iu,'$1 ')
+      .replace(/^(?:hisab|udhar|udhari|હિસાબ|ઉધાર|हिसाब|उधार) (?:baki|baaki|બાકી|बाकी|बाक़ी)(?: (?:che|chhe|hai|છે|है))? ([\p{L}\p{M} ]{2,30}?) (?:n[oaiue] |ના |નો |का |के )?(\d[\d,]*)$/iu,'$1 na $2 baki che').replace(/(hapt[aoe]|emis?|installments?|હપ્તા) (\d{1,3})(?= (?:baki|baaki|left|remaining|બાકી))/iu,'$2 $1')
+      .replace(/^(?:kaa?le|કાલે) (?:ane|ne|અને|ને) (?:parso|parmdivse|પરમદિવસે)(?= .*(?:raja|chh?utti|રજા|છુટ્ટી))/iu,'kale thi parmdivse sudhi').replace(/^(?:कल|kal) (?:aur|और) (?:परसों|parso)(?= .*(?:chh?utti|छुट्टी))/iu,'kale thi parmdivse sudhi');
+  const plainDays=raw=>settle(String(raw)).replace(/(?<![\d:])(0\d:[0-5]\d)(?![\d:]| ?(?:am|pm|a\.m|p\.m))/giu,'$1 am').replace(TAKEN,'').replace(SIX,'monday to saturday').replace(SAID_DATE,(all,n,word)=>(n||NTH_DATE(word))+' tarikhe').replace(DAY_IN,'$1');
   function parse(said,now){
+    // What an account holds today is a line to remember, and nothing to do.
+    if(/^(?:mara |mari |my |bank |mere )?(?:bank )?(?:khaa?t[ae]|account|bank|ખાતા|ખાતામાં|बैंक|खाते)(?: (?:ma|me|mein|માં|में))? (?:₹ ?|rs\.? ?)?\d[\d,]*(?: (?:rs|rupiya|rupees|રૂપિયા|रुपये))?(?: (?:baki|baaki|left|bachya|બાકી|બચ્યા|बाकी|बचे))?(?: (?:che|chhe|hai|છે|है|हैं))[.!।]?$/iu.test(said)){const words=String(said).replace(/\s+/g,' ').trim(),title=words[0].toLocaleUpperCase()+words.slice(1);return {...parse('aaje thakelo chu',now),kind:'note',day:null,text:words,title,name:title}}
+    if(GONE.test(said)&&!/\d/.test(said)){
+      const words=String(said).replace(GONE,'').replace(/\s+/g,' ').trim(),got=words?parse(words,now):null;
+      if(got&&['task','reminder','meeting','note','page'].includes(got.kind)&&!/(?<!\p{L})\p{L}+v(?:anu|ani|ano|ana|u|i) hat/iu.test(words)){const title=words[0].toLocaleUpperCase()+words.slice(1);return {...got,kind:'page',title,name:title.slice(0,80),clock:null,repeats:null,dated:true,day:plus(String(now).slice(0,10),-1),text:String(said).replace(/\s+/g,' ').trim()}}
+    }
     const raw=plainDays(said);if(raw!==String(said))return {...parse(raw,now),text:String(said).replace(/\s+/g,' ').trim()};
     const {text,was}=sums(raw);if(!was.length)return settled(read(raw,now),now);
     const got=settled(read(text,now),now);return {...worded(got,was),text:String(raw).replace(/\s+/g,' ').trim()};
@@ -886,7 +898,7 @@
     if(kind==='spent')kept=kept.replace(/(?<=[\u0A80-\u0AFF]{2})માં(?=\s*$)/u,'');
     // What is left, without the small words that only joined the removed parts.
     const edge='(?:to|at|on|by|for|the|ne|ke|e|sudhi|sudhima|sudhi ma|tak|baki|સુધી|સુધીમાં|तक|due|and|that|about|me|mane|mne|maro|mare|che|chhe|hai|ko|se|મને|છે|है|मुझे|को)';
-    const trim=value=>{let title=value.replace(/\s+/g,' ').replace(/^[\s,.:;\-]+|[\s,.:;\-]+$/g,''),before;do{before=title;title=title.replace(new RegExp('^'+edge+'(?=\\s)[\\s,]*','iu'),'').replace(new RegExp('[\\s,]+'+edge+'$','iu'),'').replace(/^[\s,.:;\-]+|[\s,.:;\-]+$/g,'')}while(title!==before);return title};
+    const trim=value=>{let title=value.replace(/\s+/g,' ').replace(/^[\s,.:;\-]+|[\s,.:;\-]+$/g,''),before;do{before=title;title=title.replace(new RegExp('^'+edge+'(?=\\s)[\\s,]*','iu'),'').replace(new RegExp('[\\s,]+'+edge+'$','iu'),'').replace(/^[\s,.:;\-]+|[\s,.:;\-]+$/g,'')}while(title!==before);return title.replace(/^last (?=i )/iu,'').replace(/(^| )(ko|ne|को|ને) \2(?= )/iu,'$1$2')};
     // A whole sentence reads badly with its date cut out, so a long message is named by its first sentence.
     let title=(trim(kept)||original).slice(0,120);const long=original.length>60;
     // The word that only tied a removed day to the thing: "kal ni flight" is the flight, a passport that "expires" is the passport.
@@ -969,6 +981,12 @@
     // "Salary on the 1st and 15th of every month" comes twice in a month.
     const pair=/(?:^| )(?:(?:every|each|dar|har|દર|हर) (?:month|mahina|mahine|mahino|મહિને|મહિનાની|महीने)(?: (?:ni|na|ma|ke|ki|ની|ના|की))?,? (?:on )?(?:the )?)(\d{1,2})(?:st|nd|rd|th|mi)? ?(?:,|and|ane|aur|અને|और|&) ?(?:the )?(\d{1,2})(?:st|nd|rd|th|mi)?(?: (?:tarikhe?|tareekh|તારીખે?|तारीख)(?: (?:ko|को))?)?(?= |$)/iu.exec(text);
     if(pair&&pair[1]!==pair[2]&&+pair[1]&&+pair[2]&&+pair[1]<=31&&+pair[2]<=31){const rest=(text.slice(0,pair.index)+' '+text.slice(pair.index+pair[0].length)).replace(/\s+/g,' ').trim(),both=[pair[1],pair[2]].map(date=>parse('dar mahine '+date+' tarikhe '+rest,now));if(rest&&both.every(got=>got.day&&!got.danger&&got.title===both[0].title&&got.kind===both[0].kind))return both}
+    // "Drops every 4 hours", "remind me to drink water every 2 hours": an hour for each, shown before it is kept. Six hours and more go round the clock.
+    const gap=/(?:^| )(?:every|each|dar|har|દર|हर) (\d{1,2}) ?(?:hours?|hrs?|kalake?|ghant[ae]|કલાકે?|घंटे)(?= |$)|(?:tipa|tipan|drops?|goli|dava|ટીપાં?|ગોળી|દવા|दवा|गोली) (\d{1,2}) ?(?:kalake|કલાકે|ghante|घंटे)(?= |$)/iu.exec(text);
+    if(gap&&(DOSE.test(text)||PILL.test(text)||/(?<![\p{L}\p{M}])(?:tipa|tipan|drops?|pani|water|remind|yaad|ors|ટીપાં?|પાણી|યાદ|पानी|याद)(?![\p{L}\p{M}])/iu.test(text))&&!/(?<![\p{L}])(?:doctor|buy|lavv?\p{L}*|lidhi|lidhu|took|missed)(?![\p{L}])/iu.test(text)){
+      const step=Number(gap[1]||gap[2]),name=text.replace(/ ?(?:every|each|dar|har|દર|हर)? ?\d{1,2} ?(?:hours?|hrs?|kalake?|ghant[ae]|કલાકે?|घंटे)(?= |$)/iu,' ').replace(/\s+/g,' ').trim(),hours=step===12?[9,21]:step===8?[6,14,22]:step===6?[5,11,17,23]:step>1&&step<6?Array.from({length:15},(_,n)=>n+8).filter(hour=>(hour-8)%step===0):[];
+      if(name&&hours.length){const all=hours.map(hour=>parse(name+' at '+pad(hour)+':00 daily',now));if(all.every((got,n)=>got.kind==='reminder'&&got.clock===pad(hours[n])+':00'&&!got.danger&&!got.urgent&&got.title===all[0].title))return all.map(got=>({...got,repeats:'daily'}))}
+    }
     // "BP ni goli savare ane raate" is two reminders, each of them every day.
     // "Tablet at 8am, 2pm and 8pm" and "metformin twice a day": every hour is a reminder of its own, and none of them may be lost.
     const all_=dosesIn(text,now);if(all_)return all_;
@@ -1047,7 +1065,9 @@
   const DO_FIRST=/^(?:please |then |also |and )?(?:buy|get|bring|call|phone|ring|message|text|email|mail|send|pay|book|order|submit|finish|complete|clean|wash|cook|make|fix|repair|return|renew|collect|pick|drop|visit|meet|go|take|give|ask|tell|write|read|study|revise|practi[cs]e|learn|print|fill|apply|check|charge|water|feed|pack|iron|withdraw|deposit|recharge|download|upload|update|cancel|refill)(?= (?!well|better|soon|care(?: |$))\S)/iu;
   const DO_LAST=new RegExp('(?:^|[^\\p{L}\\p{M}])(?:(?:kar|le|lav|lai|lai jav|ja|aa?p|bhar|mo+ka?l|pu+chh?|va+nch|lakh|dho|kha?ri+d|ma[dl]|bolav|ban+a+v|batav|ra+kh|mu+k|sho+dh|shikh|jo|ka+dh|pi|kha|uth|su|bhan|patav|nakh|pahonchad|chukav|sudhar|goth?v|sa+mbhal)(?:a?v(?:u|un|o|i|a|a+nu|a+nun|a+na|a+ni|a+no))(?: chh?e)?|(?:kar|le|la|ja|de|bhar|bhej|pu+chh?|padh|likh|dho|mil|bula|bana|rakh|khari+d|khare+d|kha|pi|uth|so|dekh|nika+l|chuka|si+kh|dikha|lauta)n[aie](?: (?:hai|hain|he|h))?|ne (?:phone|call|message|msg)|(?!(?:દવા|હવા|નવ[\\p{M}]|કેવ|જેવ|એવ|યુવા|તેવ)[\\p{M}]*(?: છે)?$)[\\p{L}\\p{M}]+(?:વું|વુ|વો|વી|વા|વાનું|વાનુ|વાના|વાની|વાનો)(?: છે)?|ને (?:ફોન|કૉલ|કોલ|મેસેજ)|(?:कर|ले|ला|जा|दे|भर|भेज|पूछ|पढ़|लिख|धो|मिल|बुला|बना|रख|ख़?रीद|ख़?रीद|खा|पी|उठ|सो|देख|निकाल|चुका|सीख|दिखा|लौटा)(?:ना|नी|ने)(?: (?:है|हैं))?|को (?:फ़ोन|फोन|कॉल|मैसेज))[.!]?$','iu');
   /** "Kale bank javanu che, dudh lavvu ane Riya ne phone karvo" is three things to do. Every piece must say what is to be done, or it stays one. */
-  function chores(raw,now){
+  function chores(raw,now,given){
+    // "Submit the form, pay the fees and collect the ticket tomorrow": the day is said once, at the end, and belongs to all of them.
+    const late=given?null:/^(.{5,}) (today|tomorrow|aaje|kaa?le|આજે|કાલે|कल|आज)[.!।]?$/iu.exec(String(raw).trim());if(late&&!new RegExp('(?<![\\p{L}\\p{M}])'+DAYWORD+'(?![\\p{L}\\p{M}])','iu').test(late[1])){const all=chores(late[1],now,late[2]);if(all)return all}
     if(MARKET?.wanted(raw))return null;const text=String(raw).trim().replace(/^(?:mare|mane|mujhe|mujhko|maare|મારે|મને|मुझे|मुझको) (?=\S)/iu,'');if(text.length>500||/\?\s*$/.test(text))return null;
     const timed=part=>{const got=parse(part,now);return !!got.clock&&['reminder','meeting'].includes(got.kind)&&!got.unnamed&&/[\p{L}\p{M}]{2}/u.test(got.title)},does=part=>DO_FIRST.test(part)||DO_LAST.test(part)||timed(part),bits=text.split(/(\s*(?:[\n;]|(?<!\d),|,(?!\d))\s*(?:(?:and|then|ane|aur|pachh?i|અને|પછી|और|फिर) )?| (?:and then|ane pachh?i|and|then|ane|aur|pachh?i|phir|અને પછી|અને|પછી|और|फिर) )/iu);
     const parts=[];let held='';
@@ -1059,9 +1079,9 @@
       else held=held?held+gap+bit:bit;
     }
     if(held||parts.length<2||parts.length>12)return null;
-    const day=/^(aaje|aaj|today|tomorrow|kale|kaale|kal|parmdivse|આજે|કાલે|પરમદિવસે|आज|कल|परसों) /iu.exec(parts[0])?.[1],all=[];
+    const day=/^(aaje|aaj|today|tomorrow|kale|kaale|kal|parmdivse|આજે|કાલે|પરમદિવસે|आज|कल|परसों) /iu.exec(parts[0])?.[1]||given,all=[];
     for(const [n,part] of parts.entries()){
-      let got=parse(part,now);if(n&&day&&!got.day&&!got.repeats||n&&day&&got.clock&&!got.dated)got=parse(day+' '+part,now);
+      let got=parse(part,now);if((n||given)&&day&&!got.day&&!got.repeats||(n||given)&&day&&got.clock&&!got.dated)got=parse(day+' '+part,now);
       if(got.danger||got.urgent||got.code||got.repeats||!['task','reminder','meeting','bill','bring'].includes(got.kind)||got.title.split(' ').length>10)return null;
       if(!ready(got.kind,got))got={...got,kind:'task'};all.push(got);
     }
@@ -1203,6 +1223,7 @@
     const title=document.createElement('p'),first=document.createElement('p'),acts=document.createElement('div'),all=document.createElement('button'),[words,...goes]=found.steps[0];
     title.className='way-name';title.textContent=t(found.name);first.className='way-first';first.textContent=found.list?'':t(words);acts.className='way-acts';
     for(const go of (found.list?found.steps.slice(0,3).map(step=>step[1]):goes).filter(go=>go.href)){const link=document.createElement('a');link.href=go.href;link.textContent=t(go.label);if(go.out){link.target='_blank';link.rel='noopener'}acts.append(link)}
+    for(const go of goes)if(go.wave){const stay=document.createElement('button');stay.type='button';stay.textContent=t(go.label);stay.onclick=()=>{openView(go.view);window.SaathiTools.load('healer').then(()=>window.SaathiCare?.wave())};acts.append(stay)}
     all.type='button';all.className='sky-link';all.textContent=t(found.list?'See all of them':'Then what? See every step');all.onclick=()=>follow(kind);acts.append(all);box.replaceChildren(title,...(found.list?[]:[first]),acts);
   }
   async function follow(kind){await window.SaathiTools.load('urgent');window.SaathiUrgent.open(kind)}
