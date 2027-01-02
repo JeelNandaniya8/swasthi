@@ -252,7 +252,7 @@ def register(app, b):
             local_date = midnight.date()
             # Every task finished or bill paid in the last 30 local days is one star in the sky.
             month = midnight - timedelta(days=29)
-            (tasks, moments, finished, bills, counts, exam, recent), purse, circle, house, close, planned, noticed, lessons, lying, trip, chance, rest, vaccine, peg = together(cur,
+            (tasks, moments, finished, bills, counts, exam, recent, later), purse, circle, house, close, planned, noticed, lessons, lying, trip, chance, rest, vaccine, peg = together(cur,
                 lambda c: read_all(c, [
                     ('''SELECT * FROM tasks WHERE user_id=%s AND completed=FALSE AND (due_at IS NULL OR due_at<%s)
                         ORDER BY CASE WHEN due_at<%s THEN 0 WHEN due_at IS NOT NULL THEN 1 ELSE 2 END,
@@ -279,7 +279,8 @@ def register(app, b):
                     ('SELECT id,title,exam_date FROM exam_plans WHERE user_id=%s AND exam_date BETWEEN %s AND %s ORDER BY exam_date,id LIMIT 1', (uid, local_date, local_date + timedelta(days=30))),
                     ('''SELECT id,title FROM conversations c WHERE user_id=%s AND is_archived=FALSE
                         AND EXISTS(SELECT 1 FROM messages m WHERE m.conversation_id=c.id AND m.user_id=%s)
-                        ORDER BY updated_at DESC LIMIT 1''', (uid, uid))]),
+                        ORDER BY updated_at DESC LIMIT 1''', (uid, uid)),
+                    ('SELECT * FROM tasks WHERE user_id=%s AND completed=FALSE AND due_at>=%s ORDER BY due_at,id LIMIT 1', (uid, tomorrow))]),
                 lambda c: money.state(c, uid, local_date),
                 lambda c: family.summary(c, uid, zone),
                 lambda c: household.soonest(c, uid, local_date),
@@ -294,6 +295,8 @@ def register(app, b):
                 lambda c: kin.soonest(c, uid, local_date),
                 lambda c: pegs.soonest(c, uid, local_date))
         tasks = [b['task_to_dict'](row) for row in tasks]
+        # On a day with nothing to do, the next thing is shown instead of an empty place.
+        coming = b['task_to_dict'](later[0]) if later and not tasks else None
         day = [{**row, 'at': row['at'].isoformat()} for row in moments]
         stars = [{'kind': row['kind'], 'id': row['id'], 'today': row['at'] >= midnight} for row in finished]
         bills = [{'id': row['id'], 'title': row['title'], 'days': (row['due_date'] - local_date).days} for row in bills]
@@ -307,7 +310,7 @@ def register(app, b):
         open_tasks, due = counts[0]['open_tasks'], counts[0]['due']
         next_exam = dict(id=exam[0]['id'], title=exam[0]['title'], exam_date=exam[0]['exam_date'].isoformat(), days_left=(exam[0]['exam_date'] - local_date).days) if exam else None
         recent = recent[0] if recent else None
-        return jsonify(tasks=tasks, revision_due=due, recent_chat=recent,next_exam=next_exam,
+        return jsonify(tasks=tasks, coming=coming, revision_due=due, recent_chat=recent,next_exam=next_exam,
                        day=day, open_tasks=open_tasks, stars=stars, bills=bills, people=close, meeting=meeting, money=purse, home=house, family=circle, noticed=noticed, asleep=lying, trip=trip, chance=chance, rest=rest, kin=vaccine, peg=peg)
 
     def settle(cur, row, now):

@@ -15,6 +15,7 @@
     body:['Health','body|tabiyat|doctor|medical|medicine|medicines|dava|davao|bp|sugar|weight|vajan|report|reports|તબિયત|ડૉક્ટર|ડોક્ટર|દવા|દવાઓ|વજન|सेहत|डॉक्टर|दवा|दवाई|दवाइयाँ|वज़न|तबीयत'],
     pegs:['Who has what','lent things|borrowed things|who has what|aapeli vastu|lidheli vastu|vastuo|repair|laundry|dhobi|library|આપેલી વસ્તુ|લીધેલી વસ્તુ|રિપેર|ધોબી|उधार की चीज़ें|मरम्मत|धोबी'],
     nights:['Study time','study time|study hours|reading time|vanchvano samay|bhanvano samay|vanchan|વાંચવાનો સમય|વાંચન|पढ़ाई का समय|पढ़ाई'],
+    balance:['Balance','life balance|balance of my life|work life balance|jivan nu balance|jeevan nu balance|jindagi nu balance|santulan|mobile of my life|સંતુલન|જીવનનું સંતુલન|संतुलन|जीवन का संतुलन|zindagi ka balance'],
     moves:['Movement','movement|walk|walks|walking|running|exercise|kasrat|fitness|chalva|chalvanu|workout|ચાલવું|કસરત|વ્યાયામ|चलना|कसरत|व्यायाम'],
     sleep:['Sleep','ungh|oongh|neend|nind|ઊંઘ|ઉંઘ|नींद'],
     healer:['Care','calm|breathing|breathe|rest|aaram|shanti|shwas|sukhakari|સુખાકારી|આરામ|શાંતિ|શ્વાસ|आराम|शांति|साँस|ख़याल और सुकून'],

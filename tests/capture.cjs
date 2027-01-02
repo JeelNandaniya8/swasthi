@@ -412,3 +412,5 @@ assert.equal(parse('office ma boss e badhani same bolyo',now).kind,'page');asser
 assert.deepEqual(several('aaje doctor ne batavyu, 500 fee aapi ane dava 320 ni lavi',now).map(got=>got.kind+' '+got.amount),['page null','spent 500','spent 320']);
 assert.deepEqual(several('maths ma 45/50 ane science ma 38/50 aavya',now).map(got=>got.title),['Maths','Science']);
 assert.equal(parse('milk, 2 bread, 6 eggs',now).kind,'bring');assert.equal(parse('bought shoes for 1500 on amazon',now).amount,'1500');assert.deepEqual(several('milk 60, bread 40',now).map(got=>got.kind),['spent','spent']);
+assert.deepEqual(several('आज ऑटो में 60 और चाय में 20 लगे',now).map(got=>got.title+' '+got.amount),['ऑटो 60','चाय 20']);
+assert.equal(parse('ગણિતમાં 78 માર્ક્સ આવ્યા',now).kind,'page');assert.equal(parse('આંખના ડૉક્ટરની એપોઇન્ટમેન્ટ 15 જાન્યુઆરી સવારે 11',now).kind,'meeting');

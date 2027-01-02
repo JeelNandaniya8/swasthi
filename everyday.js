@@ -93,6 +93,8 @@
       const words=line.replace(whole([IS,TODAY,DRUG,DO,WHAT,'when|kyare|kaya|kaun|kab|konsi|kaunsi|si|sa|se|ketla|ketli|kitni|kitne|vage|how|many|much|time|at|list|show|batavo|batav|batao|levani|levanu|levana|levi|leva|khavani|lene|leni|lena|khani|take|next|badhi|sab|all|ક્યારે|કયા|કેટલી|કેટલા|વાગ્યે|બતાવો|લેવાની|લેવાનું|લેવાના|લેવી|ખાવાની|મારી|कब|कौन|सी|सा|कितनी|कितने|बजे|बताओ|लेनी|लेना|खानी|मेरी'].join('|')),' ').split(/\s+/).filter(Boolean);
       if(words.length<3)return {about:'doses',words};
     }
+    // "Mara jivan ma balance che?" is about a life. "Bank balance" is about money, and is not asked here.
+    if(!/bank|account|khat|paisa|money|₹|બેંક|ખાત|बैंक|खात/u.test(line)&&/^(?:(?:is|how is) (?:my|there) (?:life |work life |work-life )?(?:in )?balanced?(?: in my life)?|(?:how|where) (?:is|does) my life (?:leaning|lean|balanced|going)|what (?:am i|have i been) (?:neglecting|missing)(?: in (?:my )?life)?|(?:mar[iau]|mer[iae]|મારા|મારી|मेरे|मेरी) (?:jivan|jeevan|jindagi|zindagi|life|જીવન|જિંદગી|जीवन|ज़?िंदगी)(?: ?(?:ma|me|mein|nu|ka|માં|નું|में|का))? (?:balance|santulan|સંતુલન|બેલેન્સ|संतुलन|बैलेंस)(?: (?:kevu|kem|kaisa|ketlu|કેવું|कैसा))?(?: (?:che|chhe|hai|છે|है))?|(?:hu|main|હું|मैं) (?:shu |shema |kya |શું |क्या )(?:ochhu|ochu|kam|ઓછું|कम) (?:rahyo|rahi|karu|dhyan aapu|raha|રહ્યો|રહી|रहा|रही)(?: (?:chu|hu|hoon|છું|हूँ))?)$/u.test(line))return {about:'balance'};
     // "Who is Ramesh?" Everything that is written about one person, together.
     const who=/^(?:who is|whos) (?:my )?([\p{L}\p{M}]{2,20}(?: [\p{L}\p{M}]{2,20})?)$|^(?:aa |આ |यह |ye )?([\p{L}\p{M}]{2,20}(?: [\p{L}\p{M}]{2,20})?) (?:kon|kaun|કોણ|कौन) (?:che|chhe|hai|hatu|hato|છે|હતું|હતો|है|था)$/u.exec(line);
     const told=/^(?:(?:kaa?le|kal|aaje|aaj|last time|કાલે|આજે|कल|आज) )?([\p{L}\p{M}]{2,20}(?: [\p{L}\p{M}]{2,20})?) (?:sathe|saathe|se|સાથે|से) (?:chh?elle |છેલ્લે )?(?:shu|su|kya|શું|क्या) (?:vaat|vat|baat|વાત|बात) (?:thai|thayi|hui|kari|ki|થઈ|કરી|हुई|की)(?: (?:hati|thi|che|hai|હતી|છે|थी|है))?$|^what did (?:we|i) (?:talk|speak) (?:about )?(?:with|to) ([\p{L}\p{M}]{2,20})(?: about)?$/u.exec(line);
@@ -123,7 +125,7 @@
     return null;
   }
   /** Where the answer opens: the page, or nothing for what needs no page. */
-  const PLACE={learnt:['nights','Study time'],doses:['reminders','Reminders'],pick:null,week:['calendar','Calendar'],cook:['food','Food'],study:['exams','Exams'],felt:['checkins','Check-ins'],story:['stories','Stories'],fact:['body','Health'],wake:['reminders','Reminders'],listed:['bring','To bring'],did:['week','Your week'],person:['people','Your people'],habits:['habits','Habits'],self:null,line:null,weekday:['calendar','Calendar']},HERE=['self','line','weekday','pick','bank'];
+  const PLACE={balance:['balance','Balance'],learnt:['nights','Study time'],doses:['reminders','Reminders'],pick:null,week:['calendar','Calendar'],cook:['food','Food'],study:['exams','Exams'],felt:['checkins','Check-ins'],story:['stories','Stories'],fact:['body','Health'],wake:['reminders','Reminders'],listed:['bring','To bring'],did:['week','Your week'],person:['people','Your people'],habits:['habits','Habits'],self:null,line:null,weekday:['calendar','Calendar']},HERE=['self','line','weekday','pick','bank'];
   const TELL={
     who:['I am Swasthi. I remember for you, and I care how you are.',['I am an app, not a person. The people who love you know you better than I do.'],[['/chat','Talk with Swasthi']]],
     data:['No one else who uses Swasthi can see what you write. Your family sees only what you choose to show.',['It is kept on Swasthi’s server, so you find it on every phone.','What you say in Chat goes to Google’s Gemini, because it writes the reply. Your journal and health numbers are not given to it on their own.','You can take it all with you, or delete it, whenever you like.'],[['/privacy','Read the promises']]],
@@ -194,6 +196,11 @@
       const lines=Object.entries({talked:got.talked,coming:got.coming,owed:got.owed,gift:got.gift}).filter(([,one])=>one.items.length).map(([about,one])=>[about,k.told({about,kind:one.kind,words:ask.words},{about,...one})]),kin=got.kin?[fill('What is written of {name}’s health is on the Family health page.',{name:got.kin})]:[];
       const name=got.talked.items[0]?.title||got.kin||got.gift.items[0]?.title||got.owed.items[0]?.title;if(!name)return {found:false,line:'',more:[]};
       return {found:true,line:name+'.',more:[...lines.flatMap(([,one])=>[one.line]),...kin],call:lines.find(([about])=>about==='talked')?.[1].call};
+    }
+    if(ask.about==='balance'){
+      const P={work:'Work and study',home:'Home and money',body:'Body',people:'People',joy:'Joy',quiet:'Quiet'},line=one=>t(P[one.title])+': '+fill(one.days===1?'1 day':'{count} days',{count:number(one.days)});
+      if(items.reduce((sum,one)=>sum+one.days,0)<6)return {found:true,line:t('It is too early to say. In a few days you will see which way your life is leaning.'),more:[]};
+      return {found:true,line:fill('In four weeks the most days went to this: {name}.',{name:t(P[items[0].title])}),more:[...items.map(line),t('The parts need not be equal. Only you know if this is right for now.')]};
     }
     if(ask.about==='learnt'){
       const time=minutes=>minutes>=60?long(minutes):fill(minutes===1?'1 minute':'{count} minutes',{count:number(minutes)}),when=t(ask.when),subject=(ask.words||[]).join(' '),done=first?[fill('Finished: {titles}.',{titles:list(items.map(one=>one.title))})]:[];
