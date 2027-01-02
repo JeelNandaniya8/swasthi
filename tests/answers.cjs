@@ -92,6 +92,7 @@ for(const text of ['mari dava khalas thai gai','mari dava 8 vage che','mari dava
 // "Did I?" is told from what is written. A medicine has its own careful answer, and never a plain yes.
 all({about:'did',kind:'dose',words:[]},'aaje mari dava lidhi ke nahi','did I take my medicine today','મેં દવા લીધી કે નહીં','मैंने दवा ली क्या');all({about:'did',words:['rent'],kind:'bill'},'did I pay the rent','rent bharyu che ke nahi');
 all({about:'doses',words:[]},'mari dava kyare levani che','aaje kai dava levani che','what medicine do I take today','મારી દવા ક્યારે લેવાની છે','आज कौन सी दवा लेनी है');all({about:'doses',words:['bp']},'bp ni goli kyare levani che');
+all({about:'learnt',from:'2026-12-28',to:'2027-01-01',when:'This week'},'ketlu vanchyu aa week','how much did I study this week');all({about:'day',from:'2027-01-01'},'aaje kaya lecture che','have pachi no class kayo','15 minute pachi shu che');all({about:'marks',words:[]},'mara marks ketla che');
 // Swasthi never chooses a medicine.
 all({about:'pick'},'what medicine should I take for fever','tav mate kai dava levi','तेज बुखार में कौन सी दवा लें');
 check('light bill bharyu ke nahi',{about:'did',words:['light']});check('બિલ ભર્યું કે નહીં',{about:'did',words:['બિલ']});check('aaje gym gayo ke nahi',{about:'did',kind:undefined,words:['gym']});all({about:'talked',words:['ba']},'did I call Ba');check('mummy ne phone karyo ke nahi',{about:'talked',words:['mummy']});check('did I eat',{about:'ate',from:'2027-01-01'});

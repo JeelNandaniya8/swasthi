@@ -76,6 +76,12 @@
     }
     // "Which medicine today?" and "when is my BP tablet?" read back the person's own reminders. What to take for an illness is never answered here.
     const DRUG='dava|dawa|davao|dawai|dawaiyan|davai|goli|golio|goliyan|tablets?|medicines?|pills?|insulin|દવા|દવાઓ|ગોળી|ગોળીઓ|दवा|दवाई|दवाइयाँ|गोली|गोलियाँ';
+    // "How much did I study this week?" The focus clock and the finished pages of an exam plan know.
+    const LEARN='vanchyu|vanchyo|vanchi|bhanyo|bhanyu|bhani|padha|padhi|padhai|study|studied|વાંચ્યું|ભણ્યો|ભણી|पढ़ा|पढ़ी|पढ़ाई|पढा|पढी';
+    if(has(line,LEARN)&&has(line,WHAT+'|ketlu|ketla|ketli|kitna|kitni|kitne|how|did|kai|કેટલું|કેટલા|કંઈ|कितना|कितनी|कितने|कुछ')&&only(line.replace(whole('kalak|hours?|ghante|minutes?|કલાક|घंटे|time|long|much|have|done|hatu|hati|karyu|kari|ki|kiya|ke nahi|aakhu|so far|sudhi|કર્યું|की|किया|હતું|ketlu|ketla|ketli|kitna|kitni|kitne|how|did|kai|કેટલું|કેટલા|કંઈ|कितना|कितनी|कितने|कुछ|kaa?le|kal|gaikale|yesterday|ગઈકાલે|કાલે|कल'),' ').replace(/\s+/g,' ').trim(),[LEARN],[WHAT,TODAY,THIS,WEEK].join('|'))){
+      const past=has(line,'kaa?le|kal|gaikale|yesterday|ગઈકાલે|કાલે|कल'),week=has(line,WEEK),day=new Date(today+'T00:00Z').getUTCDay();
+      return {about:'learnt',from:week?shift(today,-((day+6)%7)):past?shift(today,-1):today,to:past?shift(today,-1):today,when:week?'This week':past?'Yesterday':'Today'};
+    }
     // Which medicine suits an illness is a question for a chemist or a doctor, and Swasthi says so instead of keeping it as a task.
     if(has(line,DRUG)&&has(line,WHAT+'|kaun|konsi|kaunsi|કયા|कौन')&&has(line,'for|mate|maate|ma|mein|ke liye|માટે|માં|में|के लिए')&&has(line,'fever|cold|cough|headache|migraine|pain|acidity|gas|vomiting|diarrhoea|diarrhea|loose motions?|allergy|sleep|tav|taav|sardi|khansi|khasi|udhras|maatha|matha|pet|dukhavo|dukhe|dard|bukhar|zukam|ulti|jhada|zada|ungh|neend|તાવ|શરદી|ઉધરસ|માથા|પેટ|દુખાવો|દુખાવા|ઊલટી|ઝાડા|ઊંઘ|बुखार|सर्दी|खांसी|खाँसी|सिर|पेट|दर्द|उल्टी|दस्त|नींद')&&!has(line,'lavvani|lavvanu|lavi|lidhi|lani|buy|bought|gave|price'))return {about:'pick'};
     if((/^my (?:medicines?|tablets?|pills?)(?: (?:for )?today)?$/u.test(line)||has(line,DRUG)&&has(line,WHAT+'|when|kyare|kaya|kab|kaun|konsi|kaunsi|ketla vage|ketli|kitni|how many|time|list|batavo|batav|batao|ક્યારે|કયા|કેટલી|કેટલા|બતાવો|कब|कौन|कितनी|कितने|बताओ')&&has(line,TODAY+'|levani|levanu|levana|levi|leva|khavani|lene|leni|lena|khani|take|have|my|mari|meri|લેવાની|લેવાનું|લેવાના|લેવી|ખાવાની|મારી|लेनी|लेना|खानी|मेरी'))&&!has(line,'for|mate|maate|ke liye|if|jo|lavvani|lavvanu|lavani|lani|lana|buy|bring|bhav|price|cost|side|effects?|doctor|did|lidhi|lidhu|li|khalas|expire|expiry|kaale|kale|kal|yesterday|tomorrow|મા[ટ]ે|લાવવાની|લીધી|કાલે|के लिए|लानी|ली|कल')){
@@ -110,7 +116,7 @@
     return null;
   }
   /** Where the answer opens: the page, or nothing for what needs no page. */
-  const PLACE={doses:['reminders','Reminders'],pick:null,week:['calendar','Calendar'],cook:['food','Food'],study:['exams','Exams'],felt:['checkins','Check-ins'],story:['stories','Stories'],fact:['body','Health'],wake:['reminders','Reminders'],listed:['bring','To bring'],did:['week','Your week'],person:['people','Your people'],habits:['habits','Habits'],self:null,line:null,weekday:['calendar','Calendar']},HERE=['self','line','weekday','pick'];
+  const PLACE={learnt:['week','Your week'],doses:['reminders','Reminders'],pick:null,week:['calendar','Calendar'],cook:['food','Food'],study:['exams','Exams'],felt:['checkins','Check-ins'],story:['stories','Stories'],fact:['body','Health'],wake:['reminders','Reminders'],listed:['bring','To bring'],did:['week','Your week'],person:['people','Your people'],habits:['habits','Habits'],self:null,line:null,weekday:['calendar','Calendar']},HERE=['self','line','weekday','pick'];
   const TELL={
     who:['I am Swasthi. I remember for you, and I care how you are.',['I am an app, not a person. The people who love you know you better than I do.'],[['/chat','Talk with Swasthi']]],
     data:['No one else who uses Swasthi can see what you write. Your family sees only what you choose to show.',['It is kept on Swasthi’s server, so you find it on every phone.','What you say in Chat goes to Google’s Gemini, because it writes the reply. Your journal and health numbers are not given to it on their own.','You can take it all with you, or delete it, whenever you like.'],[['/privacy','Read the promises']]],
@@ -176,6 +182,11 @@
       const lines=Object.entries({talked:got.talked,coming:got.coming,owed:got.owed,gift:got.gift}).filter(([,one])=>one.items.length).map(([about,one])=>[about,k.told({about,kind:one.kind,words:ask.words},{about,...one})]),kin=got.kin?[fill('What is written of {name}’s health is on the Family health page.',{name:got.kin})]:[];
       const name=got.talked.items[0]?.title||got.kin||got.gift.items[0]?.title||got.owed.items[0]?.title;if(!name)return {found:false,line:'',more:[]};
       return {found:true,line:name+'.',more:[...lines.flatMap(([,one])=>[one.line]),...kin],call:lines.find(([about])=>about==='talked')?.[1].call};
+    }
+    if(ask.about==='learnt'){
+      const hours=got.minutes>=60?long(got.minutes):fill(got.minutes===1?'1 minute':'{count} minutes',{count:number(got.minutes)}),when=t(ask.when);
+      if(!got.minutes&&!first)return {found:true,line:fill('{when}: nothing is counted yet.',{when}),more:[t('Only the focus timer is counted here, never your worth. Ten minutes now is a good beginning.')],doors:[['tasks','Open Planner']]};
+      return {found:true,line:got.minutes?fill('{when}: {time} with your work.',{when,time:hours}):fill('{when}: {titles} done.',{when,titles:list(items.map(one=>one.title))}),more:got.minutes&&first?[fill('Finished: {titles}.',{titles:list(items.map(one=>one.title))})]:[]};
     }
     if(ask.about==='pick')return {found:true,line:t('I cannot choose a medicine for you. A chemist or a doctor can.'),more:[t('Tell them your age, what else you take, and since when it hurts.')],doors:[['healer','Open Care']]};
     if(ask.about==='doses'){
