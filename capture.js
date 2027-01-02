@@ -379,7 +379,42 @@
     return value&&typeof value==='object'?Object.fromEntries(Object.entries(value).map(([key,one])=>[key,worded(one,was)])):value;
   }
   /** A loan that came has to go back, fees already paid are money gone, and a cost still to come is only a note. */
-  function settled(got){
+  // Who gave and who took is in the small words: "Ravi e mane", "Ravi e mari pase thi". Turned round, a debt would be a wrong said about a friend.
+  function lender(text){
+    const line=String(text).replace(/\s+/g,' ').trim().replace(/[.!।]+$/u,'').replace(/^(?:aaje|aaj|kale|kal|today|yesterday|આજે|કાલે|आज|कल) /iu,''),sum=line.match(/(?<![\p{L}\d.])\d[\d,]*(?:\.\d{1,2})?(?![\d.]|[\p{L}])/gu);
+    if(!sum||sum.length!==1||line.length>90||/[?\n¶]/.test(line))return null;
+    const amount=sum[0].replace(/,/g,''),end='(?= |$)',give=(who,way)=>{who=who.trim();return !who||who.split(' ').length>3||/^(?:me|mai|main|maine|mene|hu|i|we|he|she|they|you|who|koi|kon|someone|bank|મેં|હું|કોઈ|કોણ|मैं|मैंने|हम|कोई|किसी)$/iu.test(who)||/\d/.test(who)?null:{who:who[0].toLocaleUpperCase()+who.slice(1),way,amount}};
+    let hit;
+    if(hit=/^(.{2,30}?)(?: (?:e|ae)| ?એ| ने) (.+)$/iu.exec(line)||/^(.{2,30}?) ne (?=.*(?:diy[aei]|liy[aei]|di|li)(?: (?:hai|hain|the))?$)(.+)$/iu.exec(line)){
+      const rest=' '+hit[2],loan=/ (?:udh?a+r|udhaar|karj|ઉધાર|उधार|कर्ज़?)(?= )/iu.test(rest),took=new RegExp(' (?:lidh[aeiou]+|liy[aei]|li|લીધ[\\p{M}]+|लिए|लिये|लिया|ली)(?: (?:che|chhe|hata|hai|hain|the|છે|હતા|है|हैं|थे))?$','iu').test(rest),gave=new RegExp(' (?:aa?py[aou]|didh[aeiou]+|diy[aei]|di|આપ્ય[\\p{M}]+|દીધ[\\p{M}]+|दिए|दिये|दिया|दी)(?: (?:che|chhe|hata|hai|hain|the|છે|હતા|है|हैं|थे))?$','iu').test(rest);
+      if(took&&(loan||/ (?:(?:mari|mara|mere) (?:pa+se ?(?:thi|se)?|pa+s se|se)|mujh ?se|મારી પાસેથી|मुझसे|मेरे से|मेरे पास से)(?= )/iu.test(rest)))return give(hit[1],'lent');
+      if(gave&&/ (?:mane|mne|mujhe?|મને|मुझे)(?= )/iu.test(rest)&&(loan||/^ (?:mane|mne|mujhe?|મને|मुझे) (?:₹ ?|rs\.? ?)?[\d,.]+(?: (?:rs|rupiya|rupees|રૂપિયા|रुपये|रुपए))? [^ ]+(?: [^ ]+)?$/iu.test(rest)))return give(hit[1],loan?'took':'came');
+    }
+    if(hit=/^(.{2,30}?) (?:pa+se|પાસે|के पास) (?:₹ ?|rs\.? ?)?[\d,.]+(?: (?:rs|rupiya|rupees|રૂપિયા|रुपये))? (?:baki|baaki|બાકી|बाकी)(?: (?:che|chhe|hai|છે|है|हैं))?$/iu.exec(line)||/^(.{2,30}?) (?:mane|mne|mujhe|મને|मुझे) (?:₹ ?|rs\.? ?)?[\d,.]+(?: (?:rs|rupiya|rupees|રૂપિયા|रुपये))? (?:(?:pa+chh?a|wapas|પાછા|वापस) )?(?:aa?ps?h?e|aapshe|dega|degi|denge|આપશે|देगा|देगी|देंगे)$/iu.exec(line)||/^(.{2,30}?) (?:(?:still )?has to|will|should|needs to|must) (?:give|pay|return)(?: back)? me [^ ]+(?: (?:rs|rupees|back))*$/iu.exec(line))return give(hit[1],'lent');
+    if(hit=/^(?:i )?(?:need to|have to|must|should|will) (?:return|pay back|give back|repay) (?:₹ ?|rs\.? ?)?[\d,.]+(?: (?:rs|rupees))?(?: back)? to (.{2,30}?)$/iu.exec(line))return give(hit[1],'took');
+    return null;
+  }
+  function settled(got,now){
+    const loan_=['task','debt','came','page','spent'].includes(got.kind)&&!got.danger&&!got.urgent&&!got.trouble&&!got.clock&&!got.repeats?lender(got.text):null;
+    if(loan_?.way==='came')return {...got,kind:'came',amount:loan_.amount,title:loan_.who,name:loan_.who,owed:null};
+    if(loan_)return {...got,kind:'debt',amount:loan_.amount,title:loan_.who,name:loan_.who,owed:{way:loan_.way,note:got.owed?.note||''}};
+    // What weighs on a person is heard as it is said. It is never a job, and no bell rings for it.
+    if(['task','reminder'].includes(got.kind)&&!got.danger&&!got.urgent&&/^(?:i |i just )?(?:can(?:'|’)?t|cannot|could ?n(?:'|’)?t|am not able to) (?:sleep|stop crying|focus|concentrate|cope|breathe easy)(?= |$)|^(?:i )?(?:feel like |want to )(?:crying|cry|nobody|no one|giving up|running away|screaming)(?= |$)|^(?:i feel (?:like |that )?)?(?:nobody|no one|no-one) (?:cares|loves|likes|understands|listens|talks|calls)(?= |$)|^i (?:have|have got|'ve got) (?:no|nobody|no one)(?: real| good)?(?: friends?| one| body| to talk.*)?$/iu.test(got.text)){const title=got.text[0].toLocaleUpperCase()+got.text.slice(1);return {...got,kind:'page',title,name:title,clock:null,repeats:null,day:null}}
+    if(got.kind==='task'&&!got.danger&&!got.urgent&&!got.day&&!/[?\n¶]/.test(got.text)){
+      // "Mummy gave me 2000", "got a parking fine 500", "watch Lagaan someday", "took blood pressure medicine".
+      const gave=/^(?:my )?([\p{L}][\p{L} .]{1,30}?) (?:gave|sent|lent|returned|paid) me (?:₹ ?|rs\.? ?)?(\d{1,7})(?: (?:rs|rupees|back|today))*[.!]?$/iu.exec(got.text),fine=/^(?:got |paid |had to pay )(?:a |an |the )?([\p{L} ]{0,30}?(?:fine|challan|penalty))(?: of)? (?:₹ ?|rs\.? ?)?(\d{1,7})(?: rs| rupees)?[.!]?$/iu.exec(got.text);
+      if(gave&&!/ lent me /iu.test(got.text)&&!/^(?:he|she|they|who|someone)$/iu.test(gave[1])){const title=gave[1][0].toLocaleUpperCase()+gave[1].slice(1);return {...got,kind:'came',amount:gave[2],title,name:title}}
+      const took=/^(?!i )([\p{L} .]{2,30}?) (?:has )?(?:took|taken|borrowed) (?:₹ ?|rs\.? ?)?(\d{1,7})(?: rs| rupees)? from me[.!]?$/iu.exec(got.text);if(took)return {...got,kind:'debt',amount:took[2],title:took[1],name:took[1],owed:{way:'lent',note:''}};
+      if(fine){const title=fine[1][0].toLocaleUpperCase()+fine[1].slice(1);return {...got,kind:'spent',amount:fine[2],title,name:title}}
+      if(/^(?:i )?(?:got|scored|secured) \d{1,3}(?:\.\d+)? ?(?:%|percent|marks)?(?: marks)? in [\p{L} ]{2,30}[.!]?$/iu.test(got.text)){const title=got.text[0].toLocaleUpperCase()+got.text.slice(1);return {...got,kind:'page',title,name:title}}
+      if(/^(?:watch|read|visit|see|learn|try|go to) .{2,60} (?:some ?day|one day)[.!]?$/iu.test(got.text)){const wish=read('i want to '+got.text,now);if(wish.kind==='wish')return {...wish,text:got.text}}
+      if(/^(?:i )?(?:took|have taken|had) (?:my |the )?(?:[\p{L}]+ ){0,4}(?:medicines?|tablets?|pills?|syrup|insulin)(?: today| now)?[.!]?$/iu.test(got.text)){const title=got.text[0].toLocaleUpperCase()+got.text.slice(1);return {...got,kind:'page',title,name:title}}
+    }
+    if(got.kind==='bill'&&/^(?:cancel|stop|unsubscribe)(?= )/iu.test(got.text))return {...got,kind:'task',amount:null};
+    if(got.kind==='debt'&&got.owed?.way==='took'&&/^(?!i ).{1,30} (?:has )?(?:borrowed|took|taken) .*\d.* from me(?= |$)/iu.test(got.text))return {...got,owed:{...got.owed,way:'lent'}};
+    if(got.kind==='debt'&&got.owed?.way==='lent'&&/^(?!i ).{1,30} (?:has )?(?:lent|loaned) me (?=.*\d)/iu.test(got.text))return {...got,owed:{...got.owed,way:'took'}};
+    if(got.kind==='debt'&&/^(?:maine|mene|me|mai|main|मैंने|मैने|મેં)$/iu.test(got.title)){const title=/[\u0A80-\u0AFF]/.test(got.title)?'ઉધાર':/[\u0900-\u097F]/.test(got.title)?'उधार':'Udhar';return {...got,title,name:title}}
+    if(got.kind==='debt'&&/ ने$/u.test(got.title)){const title=got.title.slice(0,-3).trim();return {...got,title,name:title}}
     // "I cry every night" is told to someone, and no bell should ring for it.
     if(got.kind==='reminder'&&/(?:^| )(?:i cry|i(?:'m| am) crying|crying|hurts?|aches?|(?:radu|rovu|rdu|radvu) (?:aave|aavi|chu|chhu)|(?:roti|rota) (?:hu|hoon|rehti|rehta)|dukhe|dukhta|રડું|રડવું|દુખે|रोती|रोता|रोना आता|दुखता)(?= |$)/iu.test(got.text)&&!/(?:^| )(?:goli|dava|tablet|medicine|cream|balm|ગોળી|દવા|दवा|गोली)(?= |$)/iu.test(got.text)){const title=got.text[0].toLocaleUpperCase()+got.text.slice(1);return {...got,kind:'page',title,name:title,clock:null,repeats:null,day:null}}
     const found=['task','page'].includes(got.kind)&&/^(?:aaje |aaj |આજે |आज )?(\d{2,8}) ?(?:rs|rupiya|rupees|રૂપિયા|रुपये|रुपए)? ?(malya|mile|aavya|મળ્યા|આવ્યા|मिले|आए)$/iu.exec(got.text);if(found)got={...got,kind:'came',amount:found[1],title:/[\u0A80-\u0AFF]/.test(found[2])?'મળ્યા':/[\u0900-\u097F]/.test(found[2])?'मिले':'malya'};
@@ -404,8 +439,8 @@
     return got;
   }
   function parse(raw,now){
-    const {text,was}=sums(raw);if(!was.length)return settled(read(raw,now));
-    const got=settled(read(text,now));return {...worded(got,was),text:String(raw).replace(/\s+/g,' ').trim()};
+    const {text,was}=sums(raw);if(!was.length)return settled(read(raw,now),now);
+    const got=settled(read(text,now),now);return {...worded(got,was),text:String(raw).replace(/\s+/g,' ').trim()};
   }
   function read(raw,now){
     const tended=careOf(raw,now);if(tended)return {...parse('spent 10 tea',now),kind:'care',text:String(raw).replace(/\s+/g,' ').trim(),amount:tended.cost,title:tended.name,name:tended.name,day:tended.day,clock:null,care:tended};
