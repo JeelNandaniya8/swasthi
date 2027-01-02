@@ -201,6 +201,11 @@
   const OUT=/^(?:(?:ghar|rasoda|kitchen|ઘર|રસોડા|घर|रसोई) ?(?:ma|me|mein|માં|में) )?(?:shu|su|kai|kya|શું|कया|क्या) (?:shu |su |kya |શું )?(?:khut\p{L}*|khatam|khalas|puru|khatm|ખૂટ[\p{M}\p{L}]*|ખલાસ|ખતમ|પૂરું|खत्म|ख़त्म)(?: (?:thay[uo]?|thavanu|thava|thase|aavyu|hone|hua|ho raha|ho gaya|wala|vala|થયું|થવાનું|होने|हुआ|हो गया|वाला))*(?: (?:che|chhe|hai|છે|है))?$|^what(?:'s| is| will)? (?:about to )?(?:run(?:ning|s)?|finish(?:ed|ing)?) (?:out|low)?(?: soon)?(?: at home)?$/iu;
   function asked(said,now,parse){
     let text=String(said).replace(/(?<![\p{L}])aa?j ?na (?:divas|din)(?: ?ma| ?me)?(?![\p{L}])/iu,'aaje').replace(/આજના દિવસ(?:માં|ે)?/u,'આજે').replace(/आज के दिन(?: में)?/u,'आज');
+    // "Maru pension aavyu?" looks at what came in this month. "Chhelle sugar kyare mapi hati" is the last reading, with its day.
+    const pay=/^(?:(?:has |did )?(?:my|maru|maro|mari|mera|meri|મારું|મારો|મારી|मेरा|मेरी) )?(pension|pagar|salary|stipend|પેન્શન|પગાર|पेंशन|सैलरी|वेतन|तनख़?्वाह) (?:come|came|credited|aa?v[iy][aou]?|aaya|aayi|aa gay[ai]|aavi gay[aou]|aavi gai|આવ્યું|આવ્યો|આવી|આવી ગયું|આવી ગયો|आया|आई|आ गई|आ गया)(?: (?:che|hai|છે|है|this month))?((?: (?:ke|kya|or|કે|या) (?:nahi|nahin|nai|not|નહીં|નહિ|नहीं))?)(\?|$)/iu.exec(text.trim());
+    if(pay&&(pay[2]||pay[3]==='?'))return {about:'came',from:now.slice(0,8)+'01',to:now.slice(0,10),when:'This month',words:[pay[1].toLocaleLowerCase()]};
+    const gone=/^(?:when (?:did i|was) )?(?:my |mari |maru |મારું |मेरा |मेरी )?(?:last(?: time)?|chh?ell?[aeiou]|aakhri(?: baar)?|pichhli baar|છેલ્લ[\p{M}]+|आख़?िरी बार|पिछली बार) (.{2,40}?) (?:kyare|kyarey|kab|when|ક્યારે|कब)(?= |\?|$)/iu.exec(text.trim());
+    if(gone){const kind=Object.keys(READINGS).find(name=>gone[1].split(' ').some(word=>READINGS[name].test(word.toLocaleLowerCase())));if(kind&&gone[1].split(' ').length<4)return {about:'reading',kind}}
     // "Kaya bill baki che", "which bills are pending", "Ravi e mane ketla aapvana che": one question, asked another way.
     if(/^(?:(?:mare |mara )?(?:kaya|kya|konsa|kaun ?se|kaunse|which|કયા|ક્યા|कौन ?से)(?: (?:kaya|kya|કયા))? (?:bills?|બિલ|बिल)(?: (?:bharvana|bharva|bharne|ભરવાના|भरने))?(?: (?:are|is))? ?(?:baki|baaki|pending|unpaid|left|due|બાકી|बाकी|बाक़ी)?(?: (?:che|chhe|hai|hain|છે|है|हैं))?|bills? (?:baki|baaki) (?:che|hai)|(?:pending|unpaid|due) bills?)[?.]?$/iu.test(text.trim()))return {about:'coming',kind:'bill',words:[]};
     const owing=/^(.{2,24}?)(?: ?(?:e|એ)| ne| ने) (?:mane|mujhe|મને|मुझे) (?:ketl[aiou]|kitne|કેટલા|कितने) (?:paisa |rupiya |પૈસા |पैसे )?(?:aapvana|apvana|dene|આપવાના|देने) ?(?:baki )?(?:che|chhe|hai|hain|છે|है|हैं)?[?.]?$/iu.exec(text.trim());if(owing)return {about:'owed',words:[owing[1].toLocaleLowerCase()]};
@@ -255,6 +260,9 @@
     const words=say(text).match(/[\p{L}\p{M}\p{N}]+/gu)||[];if(words.length<2||words.length>14||/^how to /iu.test(text))return null;
     const has=(...names)=>names.some(name=>words.some(word=>W[name].test(word)));
     const rest=(...names)=>words.filter(word=>!SMALL.has(word)&&!names.some(name=>W[name].test(word))&&!Object.values(SPAN).some(re=>re.test(word))&&!BEFORE.test(word)&&!/^\d+$/.test(word)&&!/^(?:taarikh|tarikh|તારીખ|तारीख़?)$/u.test(word)).map(word=>word.replace(/(?<=[\p{L}\p{M}]{2})(?:ને|નો|ની|નું|ના|માં|એ)$/u,'')).filter(Boolean).slice(0,4);
+    // "Dudh ketlu aavyu" and "how much milk came" ask for the same account.
+    const brought=/^(?:aa mahine |this month |આ મહિને |इस महीने )?(milk|dudh|doodh|દૂધ|दूध|chh?apu|newspaper|paper|છાપું|अख़?बार|tiffin|ટિફિન|टिफ़?िन)(?: ?(?:nu|na|no|ka|નું|ના|નો|का))?(?: (?:aa mahine|this month|આ મહિને|इस महीने))? (?:ket?l[aiou]|kitn[aei]|કેટલ[\p{M}]+|कितन[\p{M}]+)(?: (?:paisa|rupiya|liter|litre|પૈસા|રૂપિયા|લિટર|पैसे|रुपये|लीटर))? (?:aa?vy[aou]|thay[aou]|aaya|aaye|hua|hue|આવ્ય[\p{M}]+|થય[\p{M}]+|आया|आए|हुआ|हुए)(?: (?:aa mahine|this month|આ મહિને|इस महीने|che|hai|છે|है))*[?.]?$/iu.exec(text.trim())||/^how much (milk) (?:came|did we get|have we had)(?: this month)?[?.]?$/iu.exec(text.trim());
+    if(brought)return {about:'daily',words:[brought[1].toLocaleLowerCase()]};
     // "Dudh no hisab", "how much is the milk this month", "bai ketla divas nathi aavi".
     const ACCOUNT=/^(?:hisaa?b|hisab|account|હિસાબ|हिसाब)$/u,CAME=/^(?:aa?v[iy]\p{L}*|aay[aei]|came|come|missed?|absent|raja|chh?utt?i|nathi|nahi|nahin|not|didn.?t|આવ[\p{L}\p{M}]*|નથી|રજા|आय[\p{L}\p{M}]*|आई|नहीं|छुट्टी)$/u;
     if(words.some(word=>ACCOUNT.test(word))||/(?:^|\s)(?:how many days|ket?la (?:divas|divso)|kitne din|કેટલા દિવસ|कितने दिन)(?! ?(?:thi|se|થી|से)(?:\s|$))/iu.test(text)&&/(?:^|\s)(?:aa?v(?:i|y[aou])|aay[aei]|came|come|missed|absent|raja|chh?utt?i|આવી|આવ્યો|આવ્યા|આવ્યું|રજા|आया|आई|आए|छुट्टी)(?=\s|[?.]|$)/iu.test(text)&&!has('exam','bill','money','sleep')){
@@ -415,8 +423,8 @@
     if(got.about==='daily'){
       if(!first)return {found:!word,line:t('Nobody is counted as coming every day yet.'),more:[]};
       const month=date(got.month+'-01').replace(/^.*$/,()=>window.SaathiClock.say(got.month+'-01T00:00Z',{month:'long'},'UTC')),away=item=>item.away?fill(item.away===1?'1 day missed.':'{count} days missed.',{count:number(item.away)}):t('No day was missed.');
-      const line=item=>item.monthly?item.title+': '+away(item):fill('{title}, {month}: {amount}.',{title:item.title,month,amount:rupees(item.total)});
-      return {found:true,line:line(first),more:[...(items.length===1?[first.monthly?fill('The pay for {month} is {amount}.',{month,amount:rupees(first.total)}):[number(first.count),first.unit].filter(Boolean).join(' ')+'. '+away(first)]:items.slice(1).map(line))]};
+      const line=item=>item.monthly?item.title+': '+away(item):fill('{title}, {month}: {amount}.',{title:item.title,month,amount:Number(item.total)?rupees(item.total):[number(item.count),item.unit].filter(Boolean).join(' ')});
+      return {found:true,line:line(first),more:[...(items.length===1?[!Number(first.total)?away(first):first.monthly?fill('The pay for {month} is {amount}.',{month,amount:rupees(first.total)}):[number(first.count),first.unit].filter(Boolean).join(' ')+'. '+away(first)]:items.slice(1).map(line))]};
     }
     if(got.about==='care'){
       if(got.kind==='broken')return first?{found:true,line:fill('{title}: not working since {day}.',{title:first.title,day:date(first.day)}),more:items.slice(1).map(item=>fill('{title}: not working since {day}.',{title:item.title,day:date(item.day)}))}:{found:true,line:t('Everything you wrote about is working.'),more:[]};
@@ -491,6 +499,7 @@
       const line=item=>fill('{amount} is put aside for {name}.',{amount:rupees(item.saved),name:item.title}),rest=item=>Number(item.left)>0?fill('{amount} more to go.',{amount:rupees(item.left)}):t('It is all there.');
       return {found:true,line:line(first),more:[rest(first),...items.slice(1).map(item=>line(item)+' '+rest(item))]};
     }
+    if(got.about==='owed'&&!first&&got.comes)return told({...ask,about:'daily'},{...got.comes,about:'daily'});
     if(got.about==='owed'){
       const line=item=>fill(item.way==='lent'?'{amount} more will come from {name}.':'{amount} more will go to {name}.',{amount:rupees(item.amount),name:item.title});
       if(!first)return {found:!word,line:t('Nothing is lent and nothing is borrowed.'),more:[]};
@@ -534,8 +543,9 @@
       return {found:true,line:fill('{day}: this is what you wrote.',{day}),more,quiet:got.pages};
     }
     if(got.about==='day'){
-      const day=date(got.day);if(!first)return {found:true,line:fill('{day}: nothing is planned. The day is yours.',{day}),more:[]};
-      return {found:true,line:fill(items.length===1?'{day}: 1 thing is planned.':'{day}: {count} things are planned.',{day,count:number(items.length)}),more:items.map(item=>(item.time?window.SaathiClock.say(got.day+'T'+item.time+'Z',{hour:'numeric',minute:'2-digit'},'UTC')+', ':'')+item.title)};
+      const day=date(got.day),hour=item=>(item.time?window.SaathiClock.say(got.day+'T'+item.time+'Z',{hour:'numeric',minute:'2-digit'},'UTC')+', ':'')+item.title,daily=got.daily?.length?[fill('As every day: {list}.',{list:got.daily.map(hour).join('; ')})]:[];
+      if(!first)return {found:true,line:fill(daily.length?'{day}: nothing else is planned.':'{day}: nothing is planned. The day is yours.',{day}),more:daily};
+      return {found:true,line:fill(items.length===1?'{day}: 1 thing is planned.':'{day}: {count} things are planned.',{day,count:number(items.length)}),more:[...items.map(hour),...daily]};
     }
     return got.many?{found:true,line:fill(got.many===1?'1 thing is waiting.':'{count} things are waiting.',{count:number(got.many)}),more:items.map(item=>item.title+(item.at?', '+window.SaathiClock.say(item.at,{weekday:'long',day:'numeric',month:'long'}):''))}:{found:true,line:t('Nothing is waiting. You can rest.'),more:[]};
   }
@@ -554,7 +564,7 @@
     // A Hindi sentence ends with its own mark.
     if(document.documentElement.lang==='hi'){const end=line=>String(line).replace(/(?<=[\u0900-\u097F])\.(?=\s|$)/gu,'।');words.line=end(words.line);words.more=words.more.map(end)}
     const node=(tag,text,name)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(name)el.className=name;return el},link=(label,run)=>{const el=node('button',label,'sky-link');el.type='button';el.onclick=run;return el};
-    const asked=node('p',question,'answer-asked'),line=node('p',words.line,'answer-line'),acts=node('div',null,'answer-acts'),more=node('ul',null,'answer-more'),[view,page]=PLACE[ask.about==='coming'?ask.kind:ask.about]||window.SwasthiEveryday?.PLACE[ask.about]||[];
+    const asked=node('p',question,'answer-asked'),line=node('p',words.line,'answer-line'),acts=node('div',null,'answer-acts'),more=node('ul',null,'answer-more'),[view,page]=PLACE[ask.about==='coming'?ask.kind:got.comes&&!got.items?.length?'daily':ask.about]||window.SwasthiEveryday?.PLACE[ask.about]||[];
     for(const el of [asked,line,more])el.setAttribute('data-user-content','');line.tabIndex=-1;more.append(...[...words.more,...words.quiet||[]].map(item=>node('li',item)));
     // An example is not only read: a touch puts it in the box, where it can be changed before it is kept.
     const tries=(words.tries||[]).map(line=>{const row=node('li'),put=link('“'+line+'”',()=>{const box=document.getElementById('captureText');hush();box.value=line;box.dispatchEvent(new Event('input',{bubbles:true}));box.focus()});put.classList.add('answer-try');row.append(put);return row});ask.lost?more.prepend(...tries):more.append(...tries);
