@@ -11,6 +11,7 @@ from together import read_all
 
 LATE = 3
 FULL = 5
+HEAP = 6
 WAITED = timedelta(days=30)
 SHORT = timedelta(hours=5)
 A_YEAR_OF = 20
@@ -38,7 +39,7 @@ def small_things(cur, uid, now, zone):
     # A night belongs to the evening it began in, from six to six.
     last_evening = datetime.combine((local - timedelta(hours=6)).date(), time(18), zone)
     gone_month = (today.replace(day=1) - timedelta(days=1)).replace(day=1)
-    moods, nights, tomorrow, measures, waiting, before, held, ahead, kept, keys, short, ending, theirs, hurting, lived, unsettled = read_all(cur, [
+    moods, nights, tomorrow, measures, waiting, before, held, ahead, kept, keys, short, ending, theirs, hurting, lived, unsettled, heap = read_all(cur, [
         ('SELECT mood FROM check_ins WHERE user_id=%s AND created_at>=%s ORDER BY created_at DESC,id DESC LIMIT 3', (uid, now - timedelta(days=8))),
         ('''SELECT COUNT(DISTINCT (completed_at AT TIME ZONE %s)::date) AS n FROM tasks WHERE user_id=%s AND completed AND completed_at>=%s
             AND (completed_at AT TIME ZONE %s)::time<TIME '04:00' ''', (zone.key, uid, now - timedelta(days=7), zone.key)),
@@ -77,7 +78,8 @@ def small_things(cur, uid, now, zone):
             +(SELECT COUNT(*) FROM moments WHERE user_id=%s AND day>=%s) AS n''', (uid, now - timedelta(days=365), uid, today - timedelta(days=365), uid, today - timedelta(days=365)))
         if today.month == 1 and today.day <= 10 else ('SELECT 0 AS n', ()),
         # A month of milk or help that is over and not yet settled, said in the first ten days.
-        (UNSETTLED, (uid, today.replace(day=1), gone_month, gone_month)) if today.day <= 10 else ('SELECT 0 AS id,NULL::text AS name WHERE FALSE', ())])
+        (UNSETTLED, (uid, today.replace(day=1), gone_month, gone_month)) if today.day <= 10 else ('SELECT 0 AS id,NULL::text AS name WHERE FALSE', ()),
+        ('SELECT COUNT(*) AS n FROM tasks WHERE user_id=%s AND NOT completed AND (due_at IS NULL OR due_at<%s)', (uid, start - timedelta(days=1)))])
     found = []
     if len(moods) == 3 and all(row['mood'] <= 2 for row in moods):
         found.append({'kind': 'heavy', 'light': True} if kept[0]['any'] else {'kind': 'heavy'})
@@ -106,6 +108,8 @@ def small_things(cur, uid, now, zone):
     elif nights[0]['n'] >= LATE:
         found.append({'kind': 'late', 'count': nights[0]['n']})
     found += missed_measure(measures, now)
+    if heap[0]['n'] >= HEAP:
+        found.append({'kind': 'heap', 'count': heap[0]['n']})
     if keys:
         found.append({'kind': 'keys', 'key': keys[0]['kind']})
     if waiting:

@@ -384,6 +384,7 @@
       theirs:[item.count<0?'{title} should have run out by now for {name}.':item.count===0?'{title} runs out today for {name}.':item.count===1?'{title} runs out tomorrow for {name}.':'{title} runs out in {count} days for {name}.','See their home',async()=>{await reach('family');window.SaathiFamily?.show(item.contact)}],
       turned:['A new year has begun. The last one left a lot of light.','See the whole year',()=>year()],
       full:['Tomorrow already holds {count} things. One of them may be able to wait.','Look at tomorrow',()=>state.openView('tasks')],
+      heap:['{count} things have no day yet, or their day has passed. Shall I lay them over your week?','Lay out my week',()=>window.SaathiHub.layWeek()],
       late:['{count} nights this week ran past midnight. Tonight can end a little earlier.','Rest for a minute',()=>state.openView('healer')],
       short:['Three short nights in a row. Tonight can begin a little earlier.','See your nights',()=>state.openView('sleep')],
       measure:['You usually write down your {what}. The last time was {count} days ago.','Write it',()=>state.openView('body')],
@@ -417,6 +418,6 @@
   }
   function connect(options){Object.assign(state,options);document.querySelectorAll('[data-workspace-search]').forEach(el=>el.onclick=search);document.querySelectorAll('[data-focus-session]').forEach(el=>el.onclick=()=>focus());document.querySelectorAll('[data-life-reminder]').forEach(el=>el.onclick=()=>{state.openView('reminders');window.openWorkspaceEditor?.('reminderEditor','reminderTitle');const title=document.getElementById('reminderTitle');if(title)title.placeholder=t(el.dataset.lifeReminder)});}
   document.addEventListener('keydown',event=>{if(!document.getElementById('chatInput')&&(event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){event.preventDefault();search()}});
-  window.SaathiHub={voice:dayVoice,year,connect,arrive,search,focus,renderToday,relabel,shortTime,viewChanged,plainNight:renderPlainNight};
+  window.SaathiHub={voice:dayVoice,year,layWeek:async()=>{try{await window.SaathiTools.load('arrange');await window.SwasthiWeek.show()}catch(error){state.notify(t(error.message),'error')}},connect,arrive,search,focus,renderToday,relabel,shortTime,viewChanged,plainNight:renderPlainNight};
 })();
 

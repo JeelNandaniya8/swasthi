@@ -83,6 +83,7 @@ import meetings
 import money
 import phone
 import desk
+import arrange
 import photo
 import statement
 import month
@@ -1193,6 +1194,7 @@ def public_styles():
 @app.get("/get.js")
 @app.get("/get.css")
 @app.get("/paper.js")
+@app.get("/arrange.js")
 @app.get("/statement.js")
 @app.get("/body.js")
 @app.get("/month.js")
@@ -6030,6 +6032,7 @@ people.register(app, globals())
 meetings.register(app, globals())
 money.register(app, globals())
 photo.register(app, globals())
+arrange.register(app, globals())
 statement.register(app, globals())
 phone.register(app, globals())
 desk.register(app, globals())

@@ -49,6 +49,8 @@
     const list=bands(groups,taskItem,'Still open');
     if(done.length)list.push(band('done',t('Done'),String(done.length),done.slice(0,50).map(taskItem),true));if(done.length)list.at(-1).firstChild.append(...lights(done.length));if(state.taskFilter==='done'&&done.length)list.at(-1).open=true;
     box.replaceChildren(...list);box.parentElement.classList.toggle('bare',!list.length);taskWords();
+    // A planner with things that have no day, or whose day has passed, can be laid over the week.
+    const lay=$('weekLayOpen');lay.hidden=groups.past.length+groups.none.length<2;lay.onclick=()=>window.SaathiHub.layWeek();
   }
   const repeats=value=>t({once:'once',daily:'every day',weekly:'every week'}[value]||value);
   function reminderItem(reminder){
