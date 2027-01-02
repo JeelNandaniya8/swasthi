@@ -85,7 +85,7 @@ def gather(cur, uid, first, last, zone, today, marked=False):
     for row in due_bills:
         due = row['due_date']
         while due and due <= last:
-            add('bill', due, row['title'], 'bills', row=row)
+            add('bill', due, row['title'], 'bills', row=row, every=row['repeats'])
             due = bills.next_due(due, row['due_day'], row['repeats'])
     for row in birthdays:
         add('birthday', people.next_birthday(row['birthday'], first), row['name'], 'people', row=row)

@@ -300,7 +300,7 @@ def coming_daily(cur, uid, words, today):
 
 def planned(cur, uid, words, of, today, zone, moving):
     """What is still to come and can be called off or put on another day: each thing once, on the day it comes next."""
-    wanted = ('meeting',) if of == 'meeting' else ('meeting', 'reminder', 'home') if moving else ('meeting', 'reminder')
+    wanted = ('meeting',) if of == 'meeting' else ('meeting', 'reminder', 'home') if moving else ('meeting', 'reminder', 'bill')
     found = {}
     for item in month.gather(cur, uid, today, today + WIDEST - timedelta(days=1), zone, today, True):
         if item['kind'] in wanted:
@@ -774,7 +774,30 @@ def who_has(cur, uid, words, ask, now, zone):
     return {'items': lying(cur, uid, words, 'in' if ask.get('way') == 'in' else 'out')}
 
 
-ANSWERS = {'said': said, 'balance': leaning, 'runs': runs_out, 'compare': compare, 'learnt': learnt, 'doses': doses, 'pegs': who_has, 'moved': moved, 'did': did, 'person': person, 'habits': habits, 'week': ahead, 'cook': cook, 'study': study, 'felt': felt, 'story': story, 'fact': fact, 'wake': wake, 'listed': listed, 'kin': at_home, 'rest': rest, 'now_do': now_do, 'cycle': cycle, 'someday': one_day, 'bring': to_bring, 'care': cared, 'gift': given, 'chance': chances, 'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
+# What makes two things the same: the name, and the day or the hour they are for.
+TWINS = {
+    'reminder': ('reminders', 'title', 'active', 'a.next_run_at=b.next_run_at AND a.recurrence=b.recurrence'),
+    'meeting': ('meetings', 'title', 'TRUE', 'a.starts_at=b.starts_at'),
+    'bill': ('bills', 'title', 'active', "(a.due_date=b.due_date OR a.repeats=b.repeats AND a.repeats<>'once')"),
+    'task': ('tasks', 'title', 'NOT completed', 'a.due_at IS NOT DISTINCT FROM b.due_at'),
+    'habit': ('habits', 'name', 'active', 'TRUE'),
+    'birthday': ('people', 'name', 'birthday IS NOT NULL', 'a.birthday=b.birthday'),
+    'thing': ('home_things', 'title', 'TRUE', 'a.next_on IS NOT DISTINCT FROM b.next_on'),
+}
+
+
+def twins(cur, uid, words, ask, now, zone):
+    """Whether what was just kept stood here already. Someone who is not sure writes the same pill down twice."""
+    title = (ask.get('title') or '').strip()
+    if ask.get('kind') not in TWINS or not title or len(title) > 200:
+        raise ValueError('Ask it in another way.')
+    table, name, live, same = TWINS[ask['kind']]
+    cur.execute(f'''WITH known AS (SELECT * FROM {table} WHERE user_id=%s AND {live} AND LOWER(BTRIM({name}))=LOWER(%s)),
+        a AS (SELECT * FROM known ORDER BY id DESC LIMIT 1) SELECT COUNT(*) AS n FROM known b, a WHERE b.id<>a.id AND {same}''', (uid, title))
+    return {'n': cur.fetchone()['n']}
+
+
+ANSWERS = {'twins': twins, 'said': said, 'balance': leaning, 'runs': runs_out, 'compare': compare, 'learnt': learnt, 'doses': doses, 'pegs': who_has, 'moved': moved, 'did': did, 'person': person, 'habits': habits, 'week': ahead, 'cook': cook, 'study': study, 'felt': felt, 'story': story, 'fact': fact, 'wake': wake, 'listed': listed, 'kin': at_home, 'rest': rest, 'now_do': now_do, 'cycle': cycle, 'someday': one_day, 'bring': to_bring, 'care': cared, 'gift': given, 'chance': chances, 'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
 
 
 def register(app, b):

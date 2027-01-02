@@ -71,7 +71,7 @@
   function plans(text,read){
     if(!read||/(?:^| )(?:subscription|order|booking|ticket|tickets|plan|connection|card|sim|account|policy)(?= |$)/u.test(text))return null;
     const named=title=>title.toLocaleLowerCase().split(/\s+/).filter(item=>item&&!SMALL.has(item)&&!/^(?:vali|valo|vala|wali|wala|waali|ની|નું|નો|ને|की|का|को|से)$/u.test(item)&&/[\p{L}\p{N}]/u.test(item)).map(item=>item.replace(/(?<=[\p{L}\p{M}]{2})(?:ને|નો|ની|નું|ના)$/u,''));
-    for(const one of OFF){const hit=one.exec(text);if(!hit)continue;const g=read(hit[1]),words=named(g.title||''),names=words.filter(item=>!MEET.test(item)),of=names.length<words.length&&!names.length?'meeting':'';
+    for(const one of OFF){const hit=one.exec(text);if(!hit)continue;const g=read(hit[1]),said_=named(g.title||''),words=said_.length>1?said_.filter(item=>!/^(?:bills?|બિલ|बिल)$/u.test(item)):said_,names=words.filter(item=>!MEET.test(item)),of=names.length<words.length&&!names.length?'meeting':'';
       // A day or an hour that was said belongs to the thing meant.
       return (names.length||of)&&names.length<6?{kind:'off',words:names,...(of?{of}:{}),...(g.day&&g.dated?{day:g.day}:{}),...(g.clock?{clock:g.clock}:{})}:null}
     for(const one of MOVE){const hit=one.exec(text);if(!hit)continue;const g=read(hit[2]?hit[1]+' '+hit[2]:hit[1]);if(!g.day&&!g.clock||g.amount)return null;const words=named(g.title||''),names=words.filter(item=>!MEET.test(item)),of=names.length<words.length&&!names.length?'meeting':'';
@@ -88,6 +88,8 @@
     // "Udhar chukavyu Ravi ne 500" says it from the other end, and "meeting postpone thai gai somvar par" says the day last.
     text=text.replace(/^(?:udhar|udhari|karj|ઉધાર|उधार) (?:chuk[^ ]*|ચૂક[^ ]*|चुका[^ ]*)(?: (?:didh[^ ]*|diya|દીધું|दिया))? (.{2,24}?) (?:ne|ko|ને|को) (\d{2,7})$/u,'$1 ne $2 pacha aapya').replace(/^(.{2,24}?) (?:ne|ko|ને|को) (\d{2,7}) (?:chuk(?:v|av)y[^ ]*|ચૂકવ્યા|चुकाए)$/u,'$1 ne $2 pacha aapya')
       .replace(/^(.{2,40}?) (?:postpone|postponed|પોસ્ટપોન|पोस्टपोन) (?:thai gai|thai gayi|thayi|ho gai|ho gayi|થઈ ગઈ|હો ગઈ|हो गई|हो गयी) (.{2,20}?) (?:par|pe|પર|पर)$/u,'$1 $2 par rakho');
+    // "Train no time 8 vage karo".
+    text=text.replace(/^(.{2,40}?) (?:(?:no|nu|ka|નો|નું|का) )?(?:time|samay|સમય|ટાઇમ|समय|टाइम) (.{1,20}? (?:vage|vagye|baje|am|pm|વાગ્યે|વાગે|बजे)) (?:karo|kari do|kari nakho|rakho|kar do|કરો|કરી દો|રાખો|करो|कर दो|रखो)$/u,'$1 $2 rakho');
     // A book that was given back has a peg of its own, and no sum of money.
     const home=text&&(typeof module!=='undefined'?require('./peg-words.js'):window.SwasthiPegs)?.returned(raw);if(home)return {kind:'back',words:home};
     const bed=text&&(NIGHT.test(text)?'night':UP.test(text)?'morning':'');if(bed)return {kind:bed,words:[]};
@@ -219,14 +221,18 @@
   /** Finds what was meant and marks it. Returns false when nothing by that name is kept, so the words can be saved as they are. */
   async function tell(deed,said,tools){
     if(['night','morning'].includes(deed.kind))return bed(deed,said,tools);
-    const {api,notify,changed}=tools,draw=drawer(said,tools),all=await look(deed,api),near=!['off','move'].includes(deed.kind)?all:fits(deed,all),found=near.filter(item=>item.already||deed.kind==='off'||steps(deed,item));if(!found.length&&all.length&&['off','move'].includes(deed.kind))return false;if(!found.length){if(all.length)notify(t('That is more than what was left.'),'info');return all.length?'more':false}
+    const {api,notify,changed}=tools,draw=drawer(said,tools),seen_=new Set(),whole=await look(deed,api).then(async items=>{
+      // "I called dad" and "returned the library book" can also be a task that was written down.
+      if(items.length||!deed.words.length||deed.amount||!['back','talked'].includes(deed.kind))return items;const tasks=(await look({kind:'finished',words:deed.words},api).catch(()=>[])).filter(item=>deed.kind==='back'||/call|phone|talk|vaat|baat|ફોન|કૉલ|કોલ|વાત|फ़?ोन|कॉल|बात/iu.test(item.title));if(tasks.length)deed={...deed,kind:'finished'};return tasks}),
+      // Two that are the same in name and hour are one to the person, so they are not asked about.
+      all=whole.filter(item=>{const mark=[item.of,item.title.trim().toLocaleLowerCase(),item.day,item.time,item.amount,item.way].join('|');return !seen_.has(mark)&&seen_.add(mark)}),near=!['off','move'].includes(deed.kind)?all:fits(deed,all),found=near.filter(item=>item.already||deed.kind==='off'||steps(deed,item));if(!found.length&&all.length&&['off','move'].includes(deed.kind))return false;if(!found.length){if(all.length)notify(t('That is more than what was left.'),'info');return all.length?'more':false}
     window.SaathiAnswers.hush();
     const door=item=>{const [view,page]=place(deed,item);return {view,open:[fill('Open {page}',{page:t(page)}),()=>{window.SaathiAnswers.hush();if(window.openView)window.openView(view);else location.href='/dashboard#'+view}]}};
     const go=({path,method,body})=>api(path,{method,body:JSON.stringify(body)});
     const mark=async item=>{
       const {view,open}=door(item);
       // Taking something off cannot be taken back, so it is asked once, by name and hour.
-      if(deed.kind==='off')return draw(fill('Take {title} off?',{title:item.title}),[whenOf(item),item.every==='weekly'?t('It comes every week. All of them will go.'):item.every==='daily'?t('It comes every day. All of them will go.'):''].filter(Boolean),[[t('Yes, take it off'),async()=>{await api('/api/'+item.of+'s/'+item.id,{method:'DELETE'});draw(fill('{title} is off.',{title:item.title}),[],[open]);await changed(view)}],[t('Let it stay'),()=>window.SaathiAnswers.hush()]]);
+      if(deed.kind==='off')return draw(fill('Take {title} off?',{title:item.title}),[whenOf(item),item.every==='weekly'?t('It comes every week. All of them will go.'):item.every==='daily'?t('It comes every day. All of them will go.'):item.every==='monthly'?t('It comes every month. All of them will go.'):''].filter(Boolean),[[t('Yes, take it off'),async()=>{await api('/api/'+item.of+'s/'+item.id,{method:'DELETE'});draw(fill('{title} is off.',{title:item.title}),[],[open]);await changed(view)}],[t('Let it stay'),()=>window.SaathiAnswers.hush()]]);
       if(item.already)return draw(fill(ALREADY[deed.kind],{title:item.title}),[],[open]);
       const step=steps(deed,item),got=await go(step.now);
       tools.remember?.(()=>go(step.undo(got)),[view],step.line());draw(step.line(),step.more(got),[[t('Undo'),async()=>{await go(step.undo(got));tools.forget?.();draw(t('It is as it was before.'),[],[open]);await changed(view)}],open]);await changed(view);
