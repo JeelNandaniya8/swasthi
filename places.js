@@ -13,6 +13,7 @@
     reminders:['Reminders','reminder|alarm|alarms|yaad|રીમાઇન્ડર|રીમાઇન્ડર્સ|રિમાઇન્ડર|એલાર્મ|रिमाइंडर|अलार्म'],
     habits:['Habits','habit|aadat|aadato|tev|water|pani|આદત|આદતો|ટેવ|પાણી|आदत|आदतें|पानी'],
     body:['Health','body|tabiyat|doctor|medical|medicine|medicines|dava|davao|bp|sugar|weight|vajan|report|reports|તબિયત|ડૉક્ટર|ડોક્ટર|દવા|દવાઓ|વજન|सेहत|डॉक्टर|दवा|दवाई|दवाइयाँ|वज़न|तबीयत'],
+    pegs:['Who has what','lent things|borrowed things|who has what|aapeli vastu|lidheli vastu|vastuo|repair|laundry|dhobi|library|આપેલી વસ્તુ|લીધેલી વસ્તુ|રિપેર|ધોબી|उधार की चीज़ें|मरम्मत|धोबी'],
     moves:['Movement','movement|walk|walks|walking|running|exercise|kasrat|fitness|chalva|chalvanu|workout|ચાલવું|કસરત|વ્યાયામ|चलना|कसरत|व्यायाम'],
     sleep:['Sleep','ungh|oongh|neend|nind|ઊંઘ|ઉંઘ|नींद'],
     healer:['Care','calm|breathing|breathe|rest|aaram|shanti|shwas|sukhakari|સુખાકારી|આરામ|શાંતિ|શ્વાસ|आराम|शांति|साँस|ख़याल और सुकून'],

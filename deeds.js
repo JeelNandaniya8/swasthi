@@ -85,6 +85,8 @@
     // "Office no message aavyo ke meeting 4 vage che" tells of something to come.
     if((typeof module!=='undefined'?require('./day-words.js'):window.SwasthiDays)?.inner(raw))return null;
     const text=digits(String(raw)).toLocaleLowerCase().replace(/(\d),(?=\d{2,3})/g,'$1').replace(/[₹"“”]/g,' ₹ ').replace(/[.,!।;:]+(?= |$)/gu,' ').replace(/[’']s(?![\p{L}])/gu,'').replace(/\s+/g,' ').trim();
+    // A book that was given back has a peg of its own, and no sum of money.
+    const home=text&&(typeof module!=='undefined'?require('./peg-words.js'):window.SwasthiPegs)?.returned(raw);if(home)return {kind:'back',words:home};
     const bed=text&&(NIGHT.test(text)?'night':UP.test(text)?'morning':'');if(bed)return {kind:bed,words:[]};
     const sip=text&&drank(text);if(sip)return sip;
     const plan=text&&text.length<=100&&plans(text,read);if(plan)return plan;
@@ -135,7 +137,7 @@
   const t=value=>window.SaathiI18n?.t(value)||value,fill=(text,values)=>Object.entries(values).reduce((line,[key,value])=>line.replaceAll('{'+key+'}',value),t(text));
   const lang=()=>document.documentElement.lang||'en',rupees=value=>new Intl.NumberFormat(lang()+'-IN',{style:'currency',currency:'INR',minimumFractionDigits:Number(value)%1?2:0}).format(value);
   const date=day=>window.SaathiClock.say(day+'T00:00Z',{weekday:'long',day:'numeric',month:'long'},'UTC');
-  const PAGE={lived:['someday','Someday'],paid:['bills','Bills'],talked:['people','Your people'],more:['supplies','What runs out'],out:['supplies','What runs out'],ate:['food','Food'],back:['debts','Lent and borrowed'],finished:['tasks','Planner'],off:['calendar','Calendar'],move:['calendar','Calendar'],eased:['body','Health'],drank:['habits','Habits'],away:['daily','Comes every day']},OF={wish:['someday','Someday'],bring:['bring','To bring'],daily:['daily','Comes every day'],meeting:['meetings','Meetings'],reminder:['reminders','Reminders'],task:['tasks','Planner'],thing:['home','Home'],habit:['habits','Habits']},place=(deed,item)=>OF[item?.of]||PAGE[deed.kind];
+  const PAGE={lived:['someday','Someday'],paid:['bills','Bills'],talked:['people','Your people'],more:['supplies','What runs out'],out:['supplies','What runs out'],ate:['food','Food'],back:['debts','Lent and borrowed'],finished:['tasks','Planner'],off:['calendar','Calendar'],move:['calendar','Calendar'],eased:['body','Health'],drank:['habits','Habits'],away:['daily','Comes every day']},OF={peg:['pegs','Who has what'],wish:['someday','Someday'],bring:['bring','To bring'],daily:['daily','Comes every day'],meeting:['meetings','Meetings'],reminder:['reminders','Reminders'],task:['tasks','Planner'],thing:['home','Home'],habit:['habits','Habits']},place=(deed,item)=>OF[item?.of]||PAGE[deed.kind];
   const ALREADY={out:'{title} is already marked as run out.',paid:'{title} is already marked as paid.',talked:'Your talk with {title} is already written for today.',ate:'{title} is already written for today.',finished:'{title} was already done today.',lived:'{title} was already done today.'};
   const lasted=days=>t(days===1?'It was there for 1 day.':'It was there for {count} days.').replace('{count}',new Intl.NumberFormat(lang()+'-IN').format(days));
   const node=(tag,text,name)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(name)el.className=name;return el};
@@ -172,6 +174,7 @@
     }
     if(deed.kind==='out')return {now:send('/api/supplies/'+item.id+'/gone','POST',{}),undo:()=>send('/api/supplies/'+item.id,'PUT',{name:item.title,unit:item.unit,amount:item.left,filled:item.filled,bought:item.bought,used:item.used,every_days:item.every_days,remind_days:item.remind_days}),
       line:()=>fill('{title} is marked as run out.',{title:item.title}),more:()=>[fill('When you bring more, say “bought {title}”.',{title:item.title})]};
+    if(item.of==='peg')return {now:send('/api/pegs/'+item.id+'/back','POST',{back:true}),undo:()=>send('/api/pegs/'+item.id+'/back','POST',{back:false}),line:()=>item.way==='out'?fill('{title} is home again.',{title:item.title}):fill(item.who?'{title} has gone back to {who}.':'{title} has gone back.',{title:item.title,who:item.who}),more:()=>[]};
     if(deed.kind==='back'){
       const rest=Math.round((Number(item.amount)-Number(item.returned))*100)/100,sum=Number(deed.amount||rest),total=(Math.round((Number(item.returned)+sum)*100)/100).toFixed(2);if(sum>rest)return null;
       return {now:send('/api/debts/'+item.id+'/returned','PUT',{total,seen:item.returned,closed:null}),undo:got=>send('/api/debts/'+item.id+'/returned','PUT',{total:item.returned,seen:got.debt.returned,closed:got.debt.closed}),

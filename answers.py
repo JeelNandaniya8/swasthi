@@ -24,6 +24,7 @@ import someday
 import cycles
 import kin
 import moves
+import pegs
 import daysoff
 import bring
 import water
@@ -250,6 +251,9 @@ def done(cur, uid, words, ask, now, zone):
         name, values = named('name', words)
         cur.execute(f'SELECT id,name,way,amount,returned FROM debts WHERE user_id=%s AND closed IS NULL AND amount>returned{name} ORDER BY since,id LIMIT 6', (uid, *values))
         rows = [{'id': row['id'], 'title': row['name'], 'way': row['way'], 'amount': str(row['amount']), 'returned': str(row['returned'])} for row in cur.fetchall()]
+        # A thing comes back too. A sum of money was said only of money.
+        if not ask.get('amount'):
+            rows = [{'id': one['id'], 'title': one['name'], 'who': one['who'], 'way': one['way'], 'of': 'peg'} for one in lying(cur, uid, words)] + rows
     elif kind == 'eased':
         said, values = named('words', words)
         cur.execute(f'SELECT id,words FROM body_aches WHERE user_id=%s AND ended_on IS NULL{said} ORDER BY began_on DESC,id DESC LIMIT 6', (uid, *values))
@@ -374,7 +378,7 @@ def where(cur, uid, words, ask, now, zone):
         raise ValueError('Ask it in another way.')
     title, values = named('title', words)
     cur.execute(f"SELECT id,title,place FROM home_things WHERE user_id=%s AND place<>''{title} ORDER BY id DESC LIMIT %s", (uid, *values, SHOWN))
-    return {'items': [{'title': row['title'], 'place': row['place']} for row in cur.fetchall()]}
+    return {'items': [{'title': row['title'], 'place': row['place']} for row in cur.fetchall()], 'away': lying(cur, uid, words)}
 
 
 def times(cur, uid, words, ask, now, zone):
@@ -680,7 +684,17 @@ def moved(cur, uid, words, ask, now, zone):
     return {'kind': kind, **moves.total(cur, uid, first, last_, kind)}
 
 
-ANSWERS = {'moved': moved, 'did': did, 'person': person, 'habits': habits, 'week': ahead, 'cook': cook, 'study': study, 'felt': felt, 'story': story, 'fact': fact, 'wake': wake, 'listed': listed, 'kin': at_home, 'rest': rest, 'now_do': now_do, 'cycle': cycle, 'someday': one_day, 'bring': to_bring, 'care': cared, 'gift': given, 'chance': chances, 'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
+def lying(cur, uid, words, way=None):
+    """What is away, found by its own name or by who has it."""
+    here = {one['id']: one for one in pegs.away(cur, uid) if way in (None, one['way'])}
+    return [here[number] for number in (meant(cur, {number: one['name'] + ' ' + one['who'] for number, one in here.items()}, words) if words else here)][:SHOWN]
+
+
+def who_has(cur, uid, words, ask, now, zone):
+    return {'items': lying(cur, uid, words, 'in' if ask.get('way') == 'in' else 'out')}
+
+
+ANSWERS = {'pegs': who_has, 'moved': moved, 'did': did, 'person': person, 'habits': habits, 'week': ahead, 'cook': cook, 'study': study, 'felt': felt, 'story': story, 'fact': fact, 'wake': wake, 'listed': listed, 'kin': at_home, 'rest': rest, 'now_do': now_do, 'cycle': cycle, 'someday': one_day, 'bring': to_bring, 'care': cared, 'gift': given, 'chance': chances, 'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
 
 
 def register(app, b):
