@@ -15,7 +15,7 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    let inlineSaved=null,inlineJobs=[],cardCorrections=0,conversationCreateGate=null;
    let fixtureNote={id:3,title:'Search',content:'Search',updated_at:original.created_at,version:1};
    let chatPlanSaves=0,actionSaves=0,inlineGenerations=0,inlineSubmits=0,contextPrefs={tasks:false,reminders:false,classroom:false};
-   let dishes=[],supplies=[],needs=[],moons=[],hopes=[],kin=[],kinNotes=[],comers=[],results=[],trips=[],chances=[],presents=[],fridge=false,lived=[{id:1,kind:'broke',words:'',cost:null,km:null,day:'2027-01-03'}];
+   let dishes=[],supplies=[],needs=[],moons=[],hopes=[],kin=[],kinNotes=[],walked=[],comers=[],results=[],trips=[],chances=[],presents=[],fridge=false,lived=[{id:1,kind:'broke',words:'',cost:null,km:null,day:'2027-01-03'}];
    let language='en',familyLit=false,focus=null,failMindmaps=!process.env.SAATHI_UI_REVIEW,searches=0,fixtureTasks=[{...task}],failClassroomExplain=false,classroomSyncs=0,classroomSelections=0,failClassroomSync=false,classroomError=null,classroomConnects=0;
    const chatPlan={kind:'plan',title:'DNA recall',text:'Two sessions',items:[{kind:'task',title:'DNA Day 1',text:'Recall\nDuration: 15 minutes',duration_minutes:15,at:'2026-10-17T12:30:00Z'},{kind:'task',title:'DNA Day 2',text:'Practice\nDuration: 15 minutes',duration_minutes:15,at:'2026-10-18T12:30:00Z'}]};
    const user=()=>({id:1,name:'Search',username:'fixture',email:'fixture@example.test',plan:'free',timezone:'Asia/Kolkata',language});
@@ -165,6 +165,13 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
       else if(pathname==='/api/cycles'){const {client_id,...sent}=body();assert.ok(client_id);const made={ended_on:null,note:'',...sent,id:moons.length+1};moons.push(made);data={cycle:made}}
       else if(pathname==='/api/cycles/ended'){const before={...moons[0]};moons[0].ended_on=body().day;data={cycle:moons[0],before}}
       else if(method==='PUT'){Object.assign(one,body());data={cycle:one}}else{moons=moons.filter(item=>item!==one);data={cycle:one}}}
+     else if(/^\/api\/moves(?:\/|$)/.test(pathname)){
+      const id=Number(pathname.split('/').at(-1)),sum=key=>walked.reduce((all,one)=>all+Number(one[key]||0),0);
+      if(method==='GET')data={today:'2027-01-05',entries:[...walked].reverse(),weeks:walked.length?[{week:'2027-01-04',km:String(sum('km')),minutes:sum('minutes'),steps:sum('steps'),days:1}]:[],year:{km:walked.some(one=>one.km||one.steps)?String(sum('km')):null,minutes:sum('minutes'),steps:sum('steps'),nearly:false,n:walked.length,days:1}};
+      else if(method==='POST'){walked.push({...body(),id:walked.length+1});data={entry:walked.at(-1)}}
+      else if(method==='DELETE'){walked=walked.filter(one=>one.id!==id);data={ok:true}}
+      else{Object.assign(walked.find(one=>one.id===id),body());data={entry:walked.find(one=>one.id===id)}}
+     }
      else if(/^\/api\/kin(?:\/|$)/.test(pathname)){
       const id=Number(pathname.split('/').at(-1)),mine=one=>kinNotes.filter(note=>note.kin===one.id).reverse(),given=one=>mine(one).find(note=>note.kind==='rasi'),steps=one=>one.born_on?[{step:'birth',day:one.born_on,given:given(one)?.day||null},{step:'6w',day:'2099-01-01',given:null}]:[];
       if(method==='GET')data={today:'2027-01-05',people:kin.map(one=>({...one,notes:mine(one),rasi:steps(one),next:steps(one).find(step=>!step.given)||null}))};
@@ -231,7 +238,7 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    assert.equal(await page.evaluate(()=>document.activeElement.dataset.view),'account','The menu opens on the place you are in');assert.equal(await page.locator('.nav-head[aria-expanded="true"]').count(),1);
    assert.ok(await page.locator('#navNear [data-near="study"] small').textContent(),'What waits says why, in words');
    const places=await page.evaluate(()=>{const lists=[...document.querySelectorAll('.nav-group > div')],was=lists.map(list=>list.hidden);lists.forEach(list=>list.hidden=false);const seen=[...document.querySelectorAll('.nav-group [data-view]')].map(node=>{const box=node.getBoundingClientRect();return [node.dataset.view,box.width>0&&box.left>=0&&box.right<=document.querySelector('.sidebar').getBoundingClientRect().right+1,box.height>=44,parseFloat(getComputedStyle(node).fontSize)>=18]});lists.forEach((list,index)=>list.hidden=was[index]);return seen});
-   assert.equal(places.length,40);assert.deepEqual(places.filter(([,...good])=>good.includes(false)),[],'Each place can be read and pressed');
+   assert.equal(places.length,41);assert.deepEqual(places.filter(([,...good])=>good.includes(false)),[],'Each place can be read and pressed');
    assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('.nav .waiting')].map(node=>[node.dataset.view,node.getAttribute('aria-description')]).find(([view])=>view==='study')),['study','Something is waiting here'],'An exam in two days lights Study in the menu');
    await page.locator('#navFind').fill('udhar');assert.deepEqual(await page.locator('#navNear button').evaluateAll(all=>all.map(node=>node.dataset.near)),['debts'],'A place answers to the word people use for it');await page.locator('#navFind').fill('');
    await page.evaluate(()=>{const side=document.querySelector('.sidebar');side.scrollTop=side.scrollHeight});
@@ -503,6 +510,9 @@ const task={id:1,title:'Search',details:'Saved user writing',priority:'high',com
    for(const [words,save] of [['timer 10 minute','Light it'],['explain gravity','Ask']]){await page.locator('#captureText').evaluate((box,line)=>{openView('overview');box.value=line;box.dispatchEvent(new Event('input',{bubbles:true}))},words);assert.equal(await page.locator('#captureSave').textContent(),save,words)}
    await page.locator('#captureText').fill('OTP mangyo koi e');assert.match(await page.locator('#captureWay').textContent(),/Say no code/);await page.locator('#captureText').fill('');
    // Family health: someone is added, a number becomes a patch, a patch opens and goes, and a child's vaccines are marked.
+   // A walk stands beside the road as a stone, is changed, and is taken away again.
+   await page.evaluate(()=>openView('moves'));await page.locator('#movesActs').getByRole('button',{name:'Write one',exact:true}).click();await page.locator('#movesKind').selectOption('game');await page.locator('#movesWhat').fill('<b>kabaddi</b>');await page.locator('#movesForm [type=submit]').click();await page.locator('#movesMinutes').fill('75');await page.locator('#movesForm [type=submit]').click();
+   await page.locator('.milestone').click();assert.equal(await page.locator('#movesTitle').textContent(),'<b>kabaddi</b>, 1 hour 15 min');await page.getByRole('button',{name:'Change it',exact:true}).click();await page.locator('#movesKind').selectOption('walk');await page.locator('#movesKm').fill('3');await page.locator('#movesMinutes').fill('');await page.locator('#movesForm [type=submit]').click();await page.locator('.milestone').filter({hasText:'3 km'}).waitFor();
    await page.evaluate(()=>openView('kin'));await page.locator('#kinActs').getByRole('button',{name:'Add someone',exact:true}).click();await page.locator('#kinName').fill('<b>Dadi</b>');await page.locator('#kinBorn').fill('2026-12-01');await page.locator('#kinWhoForm [type=submit]').click();
    await page.waitForFunction(()=>document.getElementById('kinTitle').textContent==='<b>Dadi</b>');await page.getByRole('button',{name:'Write what you saw',exact:true}).click();await page.locator('#kinKind').selectOption('pressure');await page.locator('#kinValue').fill('150');await page.locator('#kinSecond').fill('95');await page.locator('#kinForm [type=submit]').click();
    await page.locator('.kin-patch').click();assert.equal(await page.locator('#kinTitle').textContent(),'150/95');await page.locator('#kinActs').getByRole('button',{name:'Remove',exact:true}).click();await page.locator('#kinActs').getByRole('button',{name:'Undo',exact:true}).click();await page.waitForFunction(()=>document.querySelectorAll('.kin-patch').length===1);

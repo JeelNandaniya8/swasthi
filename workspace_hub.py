@@ -11,6 +11,7 @@ import alerts
 import classes
 import daysoff
 import kin
+import moves
 import family
 import household
 import meetings
@@ -141,6 +142,7 @@ SOURCES = (
     ('thing', 'home_things', 'id', 'title', 'place', 'place', 'next_on::text', 'NULL', 'TRUE'),
     ('bring', '(SELECT *,created_at AS updated_at FROM bring_items) n', 'id', 'name', 'amount', "''", 'NULL', 'NULL', 'brought_at IS NULL'),
     ('kin', 'kin', 'id', 'name', "''", "''", 'NULL', 'NULL', 'TRUE'),
+    ('move', f'(SELECT *,{moves.NAMED} AS name,created_at AS updated_at FROM moves) mv', 'id', 'name', 'what', "''", 'day::text', 'NULL', 'TRUE'),
     ('wish', 'someday', 'id', 'title', 'told_by', 'told_by', 'lived_on::text', 'NULL', 'TRUE'),
     ('supply', 'supplies', 'id', 'name', 'unit', "''", supplies.ENDS + '::text', 'NULL', 'TRUE'),
     ('gift', "(SELECT DISTINCT ON (user_id,LOWER(name)) * FROM gifts ORDER BY user_id,LOWER(name),day DESC,id DESC) g", 'id', 'name', 'occasion', 'occasion', 'NULL', 'amount::text', 'TRUE'),

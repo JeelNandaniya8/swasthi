@@ -6,13 +6,14 @@ from zoneinfo import ZoneInfo
 from flask import jsonify, request
 
 import alerts
+import moves
 
 EARLIER = 52
 SHOWN = 200
 NOON = 720
 
 # Each row is (kind, the words that name it, the moment, or the day when only a day is known).
-THINGS = '''SELECT 'task' AS kind,title,completed_at AS at,NULL::date AS day FROM tasks WHERE user_id=%(uid)s AND completed AND completed_at>=%(since)s AND completed_at<%(until)s
+THINGS = f'''SELECT 'task' AS kind,title,completed_at AS at,NULL::date AS day FROM tasks WHERE user_id=%(uid)s AND completed AND completed_at>=%(since)s AND completed_at<%(until)s
     UNION ALL SELECT 'bill',b.title,p.paid_at,NULL FROM bill_payments p JOIN bills b ON b.id=p.bill_id WHERE p.user_id=%(uid)s AND p.paid_at>=%(since)s AND p.paid_at<%(until)s
     UNION ALL SELECT 'talk',p.name,t.created_at,t.talked_on FROM person_talks t JOIN people p ON p.id=t.person_id WHERE t.user_id=%(uid)s AND t.talked_on BETWEEN %(start)s AND %(end)s
     UNION ALL SELECT 'habit',h.name,e.created_at,e.entry_date FROM habit_entries e JOIN habits h ON h.id=e.habit_id WHERE e.user_id=%(uid)s AND e.entry_date BETWEEN %(start)s AND %(end)s
@@ -20,6 +21,7 @@ THINGS = '''SELECT 'task' AS kind,title,completed_at AS at,NULL::date AS day FRO
     UNION ALL SELECT 'home',title,updated_at,done_on FROM home_things WHERE user_id=%(uid)s AND done_on BETWEEN %(start)s AND %(end)s
     UNION ALL SELECT 'practice',q.topic,a.created_at,NULL FROM mock_test_attempts a JOIN mock_tests q ON q.id=a.test_id WHERE a.user_id=%(uid)s AND a.created_at>=%(since)s AND a.created_at<%(until)s
     UNION ALL SELECT 'focus',COALESCE(t.title,''),f.created_at,NULL FROM focus_sessions f LEFT JOIN tasks t ON t.id=f.task_id WHERE f.user_id=%(uid)s AND f.status='completed' AND f.created_at>=%(since)s AND f.created_at<%(until)s
+    UNION ALL SELECT 'move',{moves.NAMED},created_at,day FROM moves WHERE user_id=%(uid)s AND day BETWEEN %(start)s AND %(end)s
     UNION ALL SELECT 'journal','',created_at,entry_date FROM journal_entries WHERE user_id=%(uid)s AND entry_date BETWEEN %(start)s AND %(end)s
     UNION ALL SELECT 'good',words,created_at,day FROM moments WHERE user_id=%(uid)s AND day BETWEEN %(start)s AND %(end)s
     UNION ALL SELECT 'story',COALESCE(p.name,s.who),s.created_at,s.day FROM stories s LEFT JOIN people p ON p.id=s.person_id WHERE s.user_id=%(uid)s AND s.day BETWEEN %(start)s AND %(end)s'''
@@ -29,7 +31,7 @@ YEAR = f'''SELECT kind,COALESCE(day,(at AT TIME ZONE %(zone)s)::date) AS day,COU
     CASE WHEN kind IN ('talk','good') THEN ARRAY_AGG(title ORDER BY at) END AS words FROM ({THINGS}) finished GROUP BY 1,2 ORDER BY 2,1'''
 YEARS = 9
 # From the pole star outwards: people, joy, habits, home, work.
-RINGS = {'talk': 0, 'story': 0, 'good': 1, 'journal': 1, 'habit': 2, 'home': 3, 'bill': 3}
+RINGS = {'talk': 0, 'story': 0, 'good': 1, 'journal': 1, 'habit': 2, 'move': 2, 'home': 3, 'bill': 3}
 
 
 def week_window(now, zone):
