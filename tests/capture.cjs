@@ -385,3 +385,4 @@ for(const text of ['khand khalas','chai patti khalas','chaha ni patti puri thai'
 for(const text of ['exam puri thai','phone ni battery khalas','paisa khalas thai gaya','bag is empty'])assert.notEqual(parse(text,'2027-01-05T10:00').kind,'bring',text);
 assert.equal(parse('ghare javu che diwali ma','2027-01-05T10:00').day,'2027-10-29');assert.equal(parse('diwali ma bov maja aavi','2027-01-05T10:00').day,null);
 {const got=parse('leave apply karvi che 12 ane 13 jan','2027-01-05T10:00');assert.equal(got.day,'2027-01-12');assert.match(got.title,/12 ane 13 jan/)}
+for(const [text,kind] of [['kirana 1250 upi thi','spent'],['amazon thi shoes mangavya','page'],['hostel ma jamvanu saru nathi','page'],['gym chalu karyu aaje thi','page'],['aaje 10 hajar steps thaya','move'],['homework baki che','task'],['upi pin badalvo che','task']])assert.equal(parse(text,'2027-01-05T10:00').kind,kind,text);
