@@ -81,6 +81,7 @@ all({about:'came',words:['pension']},'pension aavyu?','maru pension aavyu ke nah
 all({about:'reading',kind:'sugar'},'chhelle sugar kyare mapi hati','છેલ્લે સુગર ક્યારે માપી હતી');check('last time bp check kyare karyu',{about:'reading',kind:'pressure'});check('આજે વાતાવરણ કેવું છે',{about:'self',kind:'sky'});
 all({about:'day',from:'2027-01-02'},'kale no plan shu che','કાલનો પ્લાન શું છે');check('koni birthday aave che',{about:'coming',kind:'birthday',words:[]});
 check('what did i write about papa',{about:'said',words:['papa']});check('show my spending on travel',{about:'spent',when:'This month',words:['travel']});
+all({about:'bring'},'किराने में क्या लाना है','kariyana ma shu lavvanu che');all({about:'cook'},'shaak ma shu banavu','सब्ज़ी में क्या बनाऊं');
 console.log('PASS questions: money, lending, people, days, health and sleep in English, Gujarati and Hindi');
 for(const [text,kind,name] of [['dadi nu sugar ketlu hatu?','sugar','Dadi'],['papa nu blood group shu che','blood','Papa'],['baby ni rasi kyare che?','rasi','Baby'],['dadi ni tabiyat kevi che?','all','Dadi'],['baby no janam kyare thayo','age','Baby']])assert.deepEqual(ask(text),{about:'kin',kind,words:[name]},text);
 // The small questions of a day, in all the ways they are said.

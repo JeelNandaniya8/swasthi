@@ -511,6 +511,7 @@ def every_day(cur, uid, words, ask, now, zone):
     if not today - timedelta(days=366) <= wanted <= today:
         raise ValueError('Choose a valid date.')
     known = {one['id']: one for one in daily.load(cur, uid, today, wanted) if one['days']}
+    words = [word for word in (BRINGER.sub('', word) for word in words) if word] or words
     rows = [known[number] for number in (meant(cur, {number: one['name'] for number, one in known.items()}, words) if words else known)]
     return {'month': wanted.isoformat()[:7], 'items': [{'title': one['name'], **{key: one[key] for key in ('id', 'unit', 'monthly', 'count', 'came', 'away', 'total')}} for one in rows[:SHOWN]]}
 

@@ -49,7 +49,7 @@
       }
     }
     if(/^(?:what is coming up|what is ahead|aagal shu che|aage kya hai|આગળ શું છે|आगे क्या है)$/u.test(line))return {about:'week',from:today,to:shift(today,6),when:'These 7 days'};
-    if(only(line,[WHAT,COOK],[TODAY,MEALS,DO,COOK,TOMORROW,'joie|joiye|jove|જોઈએ|चाहिए|suggest|batav|batavo|idea|something|tell|bolo|kaho|nai khabar|બતાવો|કહો|बताओ'].join('|'))||only(line,['suggest|idea|ideas|batav|batavo|batao|બતાવ|बताओ',MEALS],[TODAY,COOK,TOMORROW,'something|kai|kuch|vangi|કંઈ|कुछ'].join('|'))){
+    if(only(line,[WHAT,COOK],[TODAY,MEALS,DO,COOK,TOMORROW,'shaak|shak|sabji|sabzi|શાક|सब्ज़ी|सब्जी|ma|me|mein|માં|में|joie|joiye|jove|જોઈએ|चाहिए|suggest|batav|batavo|idea|something|tell|bolo|kaho|nai khabar|બતાવો|કહો|बताओ'].join('|'))||only(line,['suggest|idea|ideas|batav|batavo|batao|બતાવ|बताओ',MEALS],[TODAY,COOK,TOMORROW,'something|kai|kuch|vangi|કંઈ|कुछ'].join('|'))){
       const meal=/(?:savar|subah|morning|breakfast|nast|nasht|સવાર|નાસ્ત|सुबह|नाश्त)/u.test(line)?'morning':/(?:bapor|dopahar|noon|lunch|બપોર|दोपहर)/u.test(line)?'noon':/(?:sanj|sham|shaam|ra+t|evening|night|dinner|સાંજ|રાત|शाम|रात)/u.test(line)?'evening':null;
       const hour=Number(now.slice(11,13));return {about:'cook',kind:meal||(has(line,TOMORROW)?'any':hour<10?'morning':hour<15?'noon':'evening')};
     }
