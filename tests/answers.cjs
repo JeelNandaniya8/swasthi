@@ -112,3 +112,4 @@ check('vaal kyare kapavya hata',{about:'last',words:['vaal']});check('aa mahine 
 for(const text of ['gaya mahina karta vadhare kharch thayo','did i spend more than last month'])check(text,{about:'compare',words:[]});
 check('mane kaik saru kahe',{about:'glad'});check('su bhuli gayo chu',{about:'waiting'});check('sugar vadhe che ke ghate che',{about:'reading',kind:'sugar'});
 assert.equal(asked('kal kaun sa exam hai',now,parse).about,'day');assert.deepEqual(asked('petrol ma aa mahine ketla gaya',now,parse).words,['petrol']);
+assert.equal(ask('library ni book kyare aapvani che')?.about,'coming');

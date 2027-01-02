@@ -430,6 +430,9 @@
     // "Goli khalas thava aavi" will soon be wanted from the shop. Two amounts in one breath are two things on the list.
     const ending=/^(?:mari |maro |maru |amari |my |ghar ?ma |મારી |મારું |ઘરમાં |मेरी |घर में )?(\p{L}[\p{L}\p{M} ]{1,30}?) (?:(?:khalas|khatam|puri|puru|puro|khali|ખલાસ|ખતમ|પૂરી|પૂરું|खत्म|ख़त्म) (?:thava aa?v[^ ]*|thavani|thavanu|hone wal[^ ]*|થવા આવ[^ ]*|થવાની|થવાનું|होने वाल[^ ]*|होने को|thai gay?[aiou]|thai gai|ho gay[aei]|થઈ ગય[\p{M}]+|થઈ ગઈ|हो गया|हो गई|हो गए)(?: (?:che|chhe|hai|છે|है))?|(?:is |are )(?:almost|nearly|about to be) (?:over|finished|gone|out))$/iu.exec(String(raw).trim());
     if(ending&&!/(?:^| )(?:time|balance|data|battery|validity|recharge|plan|exam|class|year|month|job|syllabus|chapter|course|raja|chh?utti|સમય|રજા|समय|छुट्टी)(?= |$)/iu.test(ending[1])){const got=parse(ending[1]+' lavvani che',now);if(got.kind==='bring')return {...got,text:String(raw).trim()}}
+    // "Khand khalas", "chai patti puri thai", "milk is over": wanted from the shop, when it is a thing shops are known to sell.
+    const ranOut=/^(?:(?:mari|maro|maru|amari|my|the|aaje|aaj|ghar ?ma|ghar me|મારી|મારું|ઘરમાં|આજે|मेरी|घर में|आज) )?(\p{L}[\p{L}\p{M} ]{1,30}?) (?:(?:khalas|khallas|khatam|puri|puru|puro|pura|khuti|ખલાસ|ખતમ|ખૂટી|પૂરી|પૂરું|પૂરો|खत्म|ख़त्म)(?: (?:thai|thayu|thayo|thaya|gai|gayu|gayo|gaya|ho|હો|થઈ|થયું|થયો|ગઈ|ગયું|हो|हुआ|हुई)(?: (?:gay?[aiou]|ગય[\p{M}]*|ગઈ|गया|गई|गए))?)?|(?:is|are) (?:over|finished|gone|empty)|finished|ran out|has run out)(?: (?:che|chhe|hai|છે|है))?[.!।]?$/iu.exec(String(raw).trim());
+    if(ranOut&&ranOut[1].split(' ').length<5&&MARKET?.shelf(ranOut[1].replace(/(?<=\p{L}) (?:ni|no|nu|na|ki|ka|ke) /giu,' '))){const got=parse(ranOut[1]+' lavvani che',now);if(got.kind==='bring')return {...got,text:String(raw).trim()}}
     const AMOUNT='\\d+(?:\\.\\d+)? ?(?:kilo|kg|gm|gram|lit(?:re|er)s?|packets?|dozen|કિલો|ગ્રામ|લિટર|પેકેટ|ડઝન|किलो|ग्राम|लीटर|पैकेट|दर्जन) ',pair=new RegExp('^'+AMOUNT+'[^\\d,]+? (?='+AMOUNT+')','iu');
     if(pair.test(raw)&&/(?:lavv|lava|laav|lana|lane|levan|buy|bring|લાવ|લેવાન|लान)[^ ]*(?: (?:che|chhe|hai|છે|है))?$/iu.test(String(raw).trim())){const got=parse(String(raw).replace(new RegExp('(?<=[\\p{L}\\p{M}]) (?='+AMOUNT+')','giu'),', '),now);if(got.kind==='bring')return got}
     const line_=DAYOFF?.small(raw,String(now).slice(0,10));if(line_){
@@ -584,7 +587,9 @@
     if(!day&&!/(?<![\p{L}])(?:cgpa|sgpa|gpa|weight|vajan|height|temperature|taav|tav|fever|ha?emoglobin|hemo|hb|hba1c|creatinine|tsh|t3|t4|ldl|hdl|vldl|triglycerides?|cholesterol|uric acid|urea|bilirubin|sgpt|sgot|calcium|sodium|potassium|albumin|esr|crp|wbc|rbc|platelets?|psa|inr|ferritin|b ?12|vitamin|હિમોગ્લોબિન|ક્રિએટિનિન|हीमोग्लोबिन|क्रिएटिनिन|version|chapter|exercise|section|rating|magnitude)(?![\p{L}])/iu.test(original)&&(hit=find('(?<![-+])(\\d{1,2})[/.](\\d{1,2})(?:[/.](\\d{4}|\\d{2}))?(?! ?(?:kgs?|kilos?|kms?|cms?|mm|ft|feet|inch(?:es)?|lit(?:re|er)s?|l|ml|gms?|hours?|hrs?|kalak|am|pm|a\\.m|p\\.m|vage|vagye|baje|%|percent|cgpa|gpa|degrees?|lakhs?|crores?|કિલો|કલાક|વાગ્યે|किलो|घंटे|बजे)(?![\\p{L}]))')))day=named(+hit[1],+hit[2],hit[3]);
     // "Fees 5 Jan 2000" says how much, not which year.
     const YEAR=has('bill')?'(20[2-9]\\d)':'(\\d{4})';for(let m=0;!day&&m<12;m++){
-      if(hit=find('(\\d{1,2})(?:st|nd|rd|th)?(?: of)? (?:'+MONTHS[m]+')(?:,? '+YEAR+')?'+FROM))day=named(+hit[1],m+1,hit[2]);
+      // "12 ane 13 jan" begins on the twelfth, and both numbers stay in the words.
+      if(hit=find('(\\d{1,2}) ?(?:ane|ne|and|&|aur|to|thi|se|-|અને|ને|થી|और|से) ?\\d{1,2} (?:'+MONTHS[m]+')'+FROM,false))day=named(+hit[1],m+1);
+      else if(hit=find('(\\d{1,2})(?:st|nd|rd|th)?(?: of)? (?:'+MONTHS[m]+')(?:,? '+YEAR+')?'+FROM))day=named(+hit[1],m+1,hit[2]);
       else if(hit=find('(?:'+MONTHS[m]+') (\\d{1,2})(?:st|nd|rd|th)?(?:,? '+YEAR+')?'+FROM))day=named(+hit[1],m+1,hit[2]);
     }
     // "Passport march 2028 ma expire thase": a month with its year, and no day.
@@ -644,7 +649,7 @@
       }else if(part||waking&&early)clock={morning:waking||early?'06:00':'09:00',noon:'14:00',evening:'18:00',night:'21:00'}[part||'morning'];
     }
     // "Diwali pehla" and "by Holi" are days everyone at home knows without a number.
-    if(!day&&!asked&&!kindWord){const feast=FEAST?.around(text,today);if(feast&&find('('+feast.words.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')'))day=feast.day}
+    if(!day&&!asked&&!kindWord){const feast=FEAST?.around(text,today,/(?:^| )(?:\p{L}+(?:vu|vanu|vani|vana|vo|av|na|ni|ne)|[\p{L}\p{M}]+(?:વું|વાનું|વાની|વાના|ना|नी|ने)) (?:che|chhe|hai|છે|है)(?= |$)|(?:^| )(?:want to|going to|have to|need to|plan to|will)(?= )/iu.test(original));if(feast&&find('('+feast.words.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')'))day=feast.day}
     if(months&&!day)day=monthsOn(months)
     const dated=!!day;if(clock&&!day)day=today+'T'+clock>now?today:plus(today,1);
     let amount=null;
@@ -1010,7 +1015,7 @@
   const answerable=(g,path)=>g.bank||g.code||g.trouble||chosen!==null||g.danger||g.urgent?null:own(g,path)||(path&&!path.day&&path.view!=='money'&&path.do!=='talk'?null:path?.day>=window.SaathiClock.date()?{about:'day',from:path.day}:window.SaathiAnswers?.asked(g.text,window.SaathiClock.input(new Date()),parse)||null);
   /** "Light bill bhari didhu" says that something is done. Words that fitted nothing here are saved as they are. */
   // With a price in it, what was bought is money gone.
-  const finished=g=>['learnt','peg','move','kin','rest','cycle','wish','bring','chance','gift','care'].includes(g.kind)||g.bank||g.code||g.trouble||chosen!==null||g.danger||g.urgent||sorting!==null||unfound===g.text?null:window.SaathiDeeds?.didAll(input().value)||(deed=>['spent','came','bill'].includes(g.kind)&&['more','ate'].includes(deed?.kind)?null:deed)(window.SaathiDeeds?.did(g.text))||null;
+  const finished=g=>['learnt','peg','move','kin','rest','cycle','wish','chance','gift','care'].includes(g.kind)||g.kind==='bring'&&window.SaathiDeeds?.did(g.text)?.kind!=='out'||g.bank||g.code||g.trouble||chosen!==null||g.danger||g.urgent||sorting!==null||unfound===g.text?null:window.SaathiDeeds?.didAll(input().value)||(deed=>['spent','came','bill'].includes(g.kind)&&['more','ate'].includes(deed?.kind)?null:deed)(window.SaathiDeeds?.did(g.text))||null;
   const when=(day,clock)=>window.SaathiClock.say(day+'T'+(clock||'00:00')+'Z',{...(day.slice(0,4)===window.SaathiClock.date().slice(0,4)?{weekday:'long'}:{year:'numeric'}),day:'numeric',month:'long',...(clock?{hour:'numeric',minute:'2-digit'}:{})},'UTC');
   function detail(kind,g){
     if(g.code)return t('This is a secret code. Give it to nobody, not even someone who says they are from the bank. Swasthi does not keep it.');
@@ -1260,7 +1265,9 @@
             // What could not be placed stays in the box, as it was written.
             chosen=renamed=null;input().value=left.join(', ');unfound=left.length>1?guess().text:null;options.notify(t('Some words did not fit anything here. They are still in the box.'),'info');return;
           }
-          const found=await window.SaathiDeeds.tell(deed,g.text,tools);busy=false;if(found===true){voiced=false;clear()}else if(found)unfound=g.text;else{unfound=g.text;options.notify(t('Nothing by that name is here. You can save the words as they are.'),'info')}}
+          const found=await window.SaathiDeeds.tell(deed,g.text,tools);busy=false;if(found===true){voiced=false;clear()}else if(found)unfound=g.text;else{unfound=g.text;
+            // No jar at home by that name: what ran out goes on the list for the shop.
+            if(g.kind==='bring')return void setTimeout(()=>$('captureForm').requestSubmit());options.notify(t('Nothing by that name is here. You can save the words as they are.'),'info')}}
         catch(error){if(navigator.onLine===false)unfound=g.text;options.notify(t(error.message),'error')}finally{busy=false;show()}return;
       }
       if(chosen===null&&!g.danger&&asks(g.text)){window.SaathiHub.search(g.text);return}const list=parted();if(list)return all(list);if(busy||!g.text||!ready(kind,g)||kind==='dream'&&!(dreams&&meant(g)))return;

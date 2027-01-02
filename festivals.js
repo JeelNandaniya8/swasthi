@@ -101,11 +101,13 @@
     return rest.length?null:{about:'festival',id:item.id,...(/dhul|ધુળ|धुल/iu.test(line)?{colour:true}:{})};
   }
   /** "Diwali pehla" is the day before it, and "Diwali sudhi" ends with it. Returns the day and the words that said so. */
-  function around(text,today){
+  function around(text,today,meant){
     const item=held(text);if(!item)return null;const day=next(item,today);if(!day)return null;const name=item.said;let hit;
     const minus=value=>new Date(Date.parse(value+'T00:00:00Z')-864e5).toISOString().slice(0,10);
     if(hit=new RegExp('(?<![\\p{L}\\p{M}])(?:before '+name+'|'+name+'(?: ?(?:na|ni|ke|se|થી|ના|ની)| के| से)? ?(?:pahela|pehla|pehle|pahla|પહેલાં|પહેલા|पहले))(?![\\p{L}\\p{M}])','iu').exec(text))return {day:minus(day),words:hit[0]};
     if(hit=new RegExp('(?<![\\p{L}\\p{M}])(?:(?:by|until|till|on) '+name+'|'+name+' ?(?:sudhi(?: ?ma)?|tak|સુધી(?:માં)?|तक|(?:na |ne |ke |ના |के )?(?:divase|divas|din|દિવસે|दिन)|par|પર|पर|e(?= )|એ(?= )))(?![\\p{L}\\p{M}])','iu').exec(text))return {day,words:hit[0]};
+    // "Diwali ma ghare javu che" is a plan; "Diwali ma maja aavi" is a memory and takes no day.
+    if(meant&&(hit=new RegExp('(?<![\\p{L}\\p{M}])(?:(?:in|for|at|this) '+name+'|'+name+' ?(?:ma|mein|me|માં|में))(?![\\p{L}\\p{M}])','iu').exec(text)))return {day,words:hit[0]};
     return null;
   }
   const api={DAYS,every,moonOn,tithi,tithiName,asked,around,next,on,ahead,named};

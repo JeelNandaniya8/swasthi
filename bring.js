@@ -41,6 +41,7 @@
   }
   function part(label,rows,user){const box=el('section',null,'bring-part'),list=el('ul');const head=el('h2',label);if(user)own(head);list.append(...rows);box.append(head,list);return box}
   /** By the shop it comes from, so that nobody walks the market twice. */
+  const STAPLES=['Milk','Vegetables','Bread','Rice','Flour','Cooking oil','Tea','Soap'];
   const shelves=(items,mine)=>M.ORDER.map(key=>[key,items.filter(item=>(M.shelf(item.name)||'other')===key)]).filter(([,list])=>list.length).map(([key,list])=>part(t(SHELF[key]),list.map(item=>row(item,!!item.done,mine))));
   function bag(part){
     // The light stands as high in the cloth as what has been brought.
@@ -51,8 +52,9 @@
     const many=data.items.length,title=$('bringTitle'),line=$('bringSay'),chips=$('bringUsual'),acts=$('bringActs');
     title.textContent=many?fill(many===1?'1 thing to bring':'{count} things to bring',{count:number(many)}):t(data.brought.length?'Everything is here':'What does the home need?');
     line.textContent=t(many?'Touch each one as it goes into the bag.':data.brought.length?'The bag is full. Write here whenever something else comes to mind.':'Write it the way you would tell someone: milk, 5 kg rice, soap. Swasthi sorts it by shop.');
-    const quick=[...data.low.map(item=>[item.name,item.days<=0?t('Run out'):item.days===1?t('1 day'):fill('{count} days',{count:number(item.days)})]),...data.usual.filter(name=>!data.low.some(item=>item.name.toLocaleLowerCase()===name.toLocaleLowerCase())).map(name=>[name,''])];
-    chips.replaceChildren(...quick.slice(0,10).map(([name,left])=>{const chip=action('',()=>add([{name,amount:''}]),'food-chip');own(chip);chip.replaceChildren(name);if(left)chip.append(el('small',' '+left));return chip}));chips.hidden=!quick.length;$('bringUsualSay').hidden=!quick.length;
+    // Nothing is known of this home yet, so what most homes bring can be touched, one after another.
+    const here=new Set(data.items.map(item=>item.name.toLocaleLowerCase())),fresh=!data.brought.length&&!data.low.length&&!data.usual.length,quick=[...data.low.map(item=>[item.name,item.days<=0?t('Run out'):item.days===1?t('1 day'):fill('{count} days',{count:number(item.days)})]),...(fresh?STAPLES.map(name=>[t(name),'']).filter(([name])=>!here.has(name.toLocaleLowerCase())):[]),...data.usual.filter(name=>!data.low.some(item=>item.name.toLocaleLowerCase()===name.toLocaleLowerCase())).map(name=>[name,''])];
+    chips.replaceChildren(...quick.slice(0,10).map(([name,left])=>{const chip=action('',()=>add([{name,amount:''}]),'food-chip');own(chip);chip.replaceChildren(name);if(left)chip.append(el('small',' '+left));return chip}));chips.hidden=!quick.length;$('bringUsualSay').hidden=!quick.length;$('bringUsualSay').textContent=t(fresh?'Touch what you need':'Running low, or often bought');
     acts.replaceChildren(...(many?[action('Send the list to someone',tell,'sky-secondary'),action('Let family see it',()=>openView('family'),'sky-link')]:[]));
   }
   async function tell(){

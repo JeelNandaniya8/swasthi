@@ -55,7 +55,9 @@
     const sky=$('applicationsRows');
     sky.replaceChildren(...ROWS.map(stage=>{const items=list().filter(item=>item.stage===stage);if(!items.length)return null;
       const row=el('ul',null,'kite-row '+stage);row.append(...items.map(item=>{const spot=el('li'),kite=el('button',null,'kite');kite.type='button';kite.dataset.id=item.id;kite.append(paper(item),own(el('b',item.place)),el('span',line(item)));kite.setAttribute('aria-pressed',String(item.id===chosen));kite.onclick=()=>pick(item.id);spot.append(kite);return spot}));return row}).filter(Boolean));
-    $('applicationsStage').classList.toggle('empty',!sky.children.length);strings();
+    // Before the first one, three kites wait for a string.
+    if(!list().length){const row=el('ul',null,'kite-row ready waiting');row.setAttribute('aria-hidden','true');row.append(...[0,4,1].map(id=>{const spot=el('li'),kite=el('span',null,'kite');kite.append(paper({id}));spot.append(kite);return spot}));sky.append(row)}
+    strings();
   }
   /** One string from every kite that is flying to the hand that holds it. */
   function strings(){

@@ -32,11 +32,11 @@
     $('tripsHint').textContent=!all?t('What must come along? Each thing becomes a window of the train.'):!rest?t('Every window is lit. Go without worry.'):fill('{done} of {all} are in the bag. Touch a window when a thing is packed.',{done:number(all-rest),all:number(all)});
   }
   function train(){
-    const item=find(chosen),box=$('tripsWindows'),shown=item?.things||[];$('tripsTrain').classList.toggle('empty',!shown.length);$('tripsAdd').hidden=$('tripsHint').hidden=!item;
+    const item=find(chosen),box=$('tripsWindows'),shown=item?.things||[];$('tripsTrain').classList.toggle('unfilled',!shown.length);$('tripsAdd').hidden=$('tripsHint').hidden=!item;
     box.replaceChildren(...(shown.length?shown.map(thing=>{
       const row=el('li'),pane=el('button',null,'pane'),gone=el('button','×','pane-off');pane.type=gone.type='button';pane.append(own(el('span',thing.name)));pane.setAttribute('aria-pressed',String(thing.done));pane.onclick=()=>light(item,thing,pane);
       gone.setAttribute('aria-label',t('Take off the list')+': '+thing.name);gone.onclick=async()=>{const at=shown.indexOf(thing);try{await send('/things/'+thing.id,'DELETE');item.things.splice(at,1);stale();render();(box.querySelectorAll('.pane')[Math.min(at,item.things.length-1)]||$('tripsThing')).focus()}catch(error){toast(t(error.message),'error')}};
-      row.append(pane,gone);return row}):[1,2,3].map(()=>{const row=el('li');row.setAttribute('aria-hidden','true');row.append(el('i',null,'pane'));return row})));
+      row.append(pane,gone);return row}):[1,2,3,4].map(()=>{const row=el('li');row.setAttribute('aria-hidden','true');row.append(el('i',null,'pane'));return row})));
     if(item)hint(item);
   }
   /** What is often forgotten, for these days and this home. What was taken before comes first. */
