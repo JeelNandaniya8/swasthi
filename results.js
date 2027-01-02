@@ -52,7 +52,7 @@
     const order=[...shown].sort((a,b)=>(b.id===chosen)-(a.id===chosen)||a.id-b.id);
     box.replaceChildren(...order.map(item=>{
       const at=shown.indexOf(item),button=el(items.length?'button':'div',null,'rangoli'+(item.id===chosen?' chosen':''));button.innerHTML=rangoli(item,at);if(!items.length)return button;
-      const last=item.tests.at(-1);button.type='button';button.setAttribute('aria-pressed',String(item.id===chosen));button.onclick=()=>pick(item.id);
+      const last=item.tests.at(-1);button.type='button';button.setAttribute('aria-pressed',String(item.id===chosen));button.onclick=()=>pick(item.id);button.setAttribute('aria-label',item.name);
       button.append(own(el('b',item.name)),own(el('small',!last?'':graded(item)?number(last.got):fill('{got} of {out}',{got:number(item.got),out:number(item.out_of)}))));return button;
     }));
   }

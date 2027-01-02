@@ -116,3 +116,6 @@ assert.equal(ask('library ni book kyare aapvani che')?.about,'coming');
 assert.deepEqual(ask('bank kale khulli che'),{about:'bank',day:'2027-01-02'});assert.equal(ask('બેંક આજે બંધ છે?').about,'bank');for(const text of ['bank khatu bandh karavvu che','kale bank javu che'])assert.notEqual(asked(text,now,parse)?.about,'bank',text);
 // A Hindi keyboard may leave the small dot out or put it in. Both are heard.
 for(const text of ['इस महीने कितना खर्च हुआ','इस महीने कितना ख़र्च हुआ'])assert.equal(ask(text).about,'spent',text);for(const text of ['आज 500 खर्च हुए','आज 500 ख़र्च हुए'])assert.equal(parse(text,now).kind,'spent',text);for(const text of ['5 तारीख को किराया भरना है','5 तारीख़ को किराया भरना है'])assert.equal(parse(text,now).day,'2027-01-05',text);
+// Questions with the days at either end, or asked in a shorter way.
+for(const [text,want] of [['ketla paisa vaparya aa athvadiye','spent'],['Ravi pase ketla levana che','owed'],['is tomorrow a holiday','rest'],['ghar ma shu khutyu che','runs'],['what is running out','runs'],['how was my week','felt'],['biggest expense this month','spent']])assert.equal(ask(text)?.about,want,text);
+assert.deepEqual(ask('how many days till my exam').words,[]);

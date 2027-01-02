@@ -121,3 +121,12 @@ def test_supply_limits_ownership_and_csrf(db_app):
     with c.session_transaction() as held:
         held.clear()
     assert c.get('/api/supplies').status_code == 401
+
+
+def test_what_runs_out_next_is_answered(db_app):
+    _, c, _ = db_app
+    assert c.get('/api/answer?about=runs').json['items'] == []
+    add(c)
+    rice = add(c, name='Rice', unit='kg', amount='1', used='1')
+    items = c.get('/api/answer?about=runs').json['items']
+    assert items[0] == {'title': 'Rice', 'days': 0} and rice['ends_on'] == day(0) and len(items) == 2

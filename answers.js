@@ -178,11 +178,26 @@
     if(hit=/^(?:(?:mane|mne|mujhe|મને|मुझे) )(?:kaik|kai|kuch|kuchh|કંઈક|कुछ) (?:saru|achh?u|achh?a|સારું|अच्छा) (?:kahe|kaho|ke|sambhlav\p{L}*|sunao|batao|batav\p{L}*|yaad apav\p{L}*|કહે|કહો|સંભળાવો|सुनाओ|बताओ|याद दिलाओ)$|^(?:tell|show) me something (?:good|nice|happy)$|^cheer me up$/iu.exec(line))return {about:'glad'};
     return null;
   }
+  /** Ways of asking that the rest does not know, put in the words it does. */
+  function eased(text){
+    const line=String(text).trim().replace(/[?!.।]+$/u,'').replace(/\s+/g,' ');let hit;
+    const SPAN_='(?:aa|is|gay[ae]|pichhl[ae]|આ|ગયા|इस|पिछले) (?:mahin[ae]|athvadiy[ae]|hapt[ae]|haft[ae]|varsh[ae]|saal|મહિને|અઠવાડિયે|વર્ષે|महीने|हफ़्ते|हफ्ते|साल)|aaje|aaj|gaikale|આજે|ગઈકાલે|आज';
+    // "Ketla paisa vaparya aa athvadiye", with the days at either end.
+    if(hit=new RegExp('^(?:('+SPAN_+') )?(?:me |mein |maine |મેં |मैंने )?(?:ket?l[aou]|kitn[ae]|કેટલ[\\p{M}]+|कितन[\\p{M}]+) (?:paisa|paise|rupiya|rupaye|પૈસા|રૂપિયા|पैसे|रुपये) (?:vapa?r[\\p{L}]*|kharch[\\p{L}]*|uday[ay]a|udavya|gaya|વાપર[\\p{L}\\p{M}]*|વપરા[\\p{L}\\p{M}]*|ખર્ચ[\\p{L}\\p{M}]*|ख़?र्च[\\p{L}\\p{M}]*)(?: (?:kiya|kiye|karya|thaya|hue|किए|कर्या|हुए))?(?: ('+SPAN_+'))?$','iu').exec(line))return 'how much did i spend '+(hit[1]||hit[2]||'aa mahine');
+    if(/^(?:(?:mane|mujhe|મને|मुझे) )?(?:aa|is|આ|इस) (?:athvadiy[aeu]\p{L}*|haft[ae]|અઠવાડિય[\p{M}]*|हफ़?्त[\p{M}]*) (?:mane |mujhe )?(?:kevu|kevo|kaisa|કેવું|कैसा) (?:gayu|lag\p{L}*|gaya|rahyu|raha|ગયું|લાગ્યું|રહ્યું|गया|लगा|रहा)(?: (?:che|hai))?$|^(?:mane|mujhe|મને|मुझे) (?:kevu|kaisa|કેવું|कैसा) lag(?:e|yu|ta|a) (?:che |hai )?(?:aa|is) (?:athvadiye|hafte)$|^how (?:was|has) (?:my|this) week(?: been)?$/iu.test(line))return 'how have i been lately';
+    if(/^(?:the )?(?:biggest|largest|highest|top) (?:expenses?|spend(?:ing)?|cost)(?= |$)/iu.test(line))return line.replace(/^(?:the )?(?:biggest|largest|highest|top) (?:expenses?|spend(?:ing)?|cost)/iu,'most spent');
+    if(hit=/^([\p{L}\p{M}]{2,20}(?: (?:kaka|mama|bhai|ben|uncle|aunty))?) ?(?:pase(?: ?thi)?|na|ne|પાસે(?:થી)?|ના|ને|से|के|को) (?:mare |મારે |मुझे )?(?:ket?l[aou]|kitn[ae]|કેટલા|कितने) (?:(?:paisa|paise|rupiya|પૈસા|पैसे) )?(?:levana|lene|aapvana|apvana|dene|લેવાના|આપવાના|लेने|देने)(?: (?:baki|baaki|che|chhe|hai|hain|બાકી|છે|बाकी|है|हैं))*$/iu.exec(line))return hit[1]+' ne ketla paisa aapvana che';
+    if(/^(?:is (?:it |there )?(?:a )?(tomorrow|today) (?:a )?(?:holiday|day off|off)|(?:is|are) (?:schools?|colleges?|offices?) (?:closed|off) (tomorrow|today)|(?:do i have|have i got) (?:a )?(?:holiday|day off) (tomorrow|today))$/iu.test(line))return /today/i.test(line)?'aaje raja che?':'kale raja che?';
+    if(/^how (?:many days|long)(?: are| is)?(?: left)? (?:till|until|to|for|before) (?:my |the )?(.+)$/iu.test(line)&&/exam|test|paper/iu.test(line))return line.replace(/^.*?(?:till|until|to|for|before) (?:my |the )?/iu,'')+' ne ketla divas baki che?';
+    return text;
+  }
+  const OUT=/^(?:(?:ghar|rasoda|kitchen|ઘર|રસોડા|घर|रसोई) ?(?:ma|me|mein|માં|में) )?(?:shu|su|kai|kya|શું|कया|क्या) (?:shu |su |kya |શું )?(?:khut\p{L}*|khatam|khalas|puru|khatm|ખૂટ[\p{M}\p{L}]*|ખલાસ|ખતમ|પૂરું|खत्म|ख़त्म)(?: (?:thay[uo]?|thavanu|thava|thase|aavyu|hone|hua|ho raha|ho gaya|wala|vala|થયું|થવાનું|होने|हुआ|हो गया|वाला))*(?: (?:che|chhe|hai|છે|है))?$|^what(?:'s| is| will)? (?:about to )?(?:run(?:ning|s)?|finish(?:ed|ing)?) (?:out|low)?(?: soon)?(?: at home)?$/iu;
   function asked(said,now,parse){
     let text=String(said).replace(/(?<![\p{L}])aa?j ?na (?:divas|din)(?: ?ma| ?me)?(?![\p{L}])/iu,'aaje').replace(/આજના દિવસ(?:માં|ે)?/u,'આજે').replace(/आज के दिन(?: में)?/u,'आज');
+    const before=text;text=eased(text);if(OUT.test(text.trim().replace(/[?!.।]+$/u,'')))return {about:'runs'};
     const feast=(typeof module!=='undefined'?require('./festivals.js'):window.SwasthiFestivals)?.asked(text,now.slice(0,10));if(feast)return feast;
     const now_=ofNow(text,parse?.sums);if(now_)return now_;
-    const own=(typeof module!=='undefined'?require('./everyday.js'):window.SwasthiEveryday)?.asked(said,now,parse);if(own)return own;
+    const own=(typeof module!=='undefined'?require('./everyday.js'):window.SwasthiEveryday)?.asked(text===before?said:text,now,parse);if(own)return own;
     text=text.replace(/ (che|chhe|hai|hain|છે|है|हैं) (?:ke (?:nahi|nai|nathi)|ya nahi|કે નહીં|કે નહિ|या नहीं)\s*[?.]?$/iu,' $1?');
     const kept=ofKept(text,now);if(kept)return kept;
     const score=ofMarks(text);if(score)return score;
@@ -384,6 +399,7 @@
       const far=item=>fill('{title}: {km} km on {day}.',{title:item.title,km:number(item.km),day:date(item.km_on)}),next=item=>item.km_next?[fill('Next service at {km} km',{km:number(item.km_next)})+(item.km_near?', '+fill('around {day}',{day:date(item.km_near)}):'')+'.']:[];
       return {found:true,line:far(first),more:[...next(first),...items.slice(1).map(far)]};
     }
+    if(got.about==='runs'){const ends=item=>fill(item.days<0?'{title} should have run out by now.':!item.days?'{title} runs out today.':item.days===1?'{title} runs out tomorrow.':'{title} runs out in {count} days.',{title:item.title,count:number(item.days)});return first?{found:true,line:ends(first),more:items.slice(1,5).map(ends)}:{found:true,line:t('No jar is written here yet, so there is nothing to count.'),more:[]}}
     if(got.about==='bring')return {found:true,line:first?fill(items.length===1?'1 thing to bring':'{count} things to bring',{count:number(items.length)})+'.':t('Nothing is waiting to be brought.'),more:items.slice(0,20).map(item=>[item.title,item.amount].filter(Boolean).join(', '))};
     if(got.about==='rest'){
       const day=value=>window.SaathiClock.say(value+'T00:00Z',{weekday:'long',day:'numeric',month:'long'},'UTC'),span=item=>(item.words?item.words+': ':'')+(item.from===item.until?day(item.from):fill('{from} to {until}',{from:day(item.from),until:day(item.until)})),feasts=(window.SwasthiFestivals?.ahead(window.SaathiClock.date(),1)||[]).map(item=>fill('The next festival is {name}, {day}.',{name:window.SwasthiFestivals.named(item,document.documentElement.lang||'en'),day:day(item.day)}));
