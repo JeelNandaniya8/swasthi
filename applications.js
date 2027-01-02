@@ -71,7 +71,7 @@
     const item=find(chosen),box=$('applicationsReady'),coming=item?.stage==='called'&&item.day&&item.day>=data.today;box.hidden=!coming;if(!coming)return;
     const eve=new Date(Date.parse(item.day)-864e5).toISOString().slice(0,10),on=eve<data.today?data.today:eve;
     $('applicationsSteps').replaceChildren(...['Read about {place} for ten minutes','Say aloud who you are, in one minute','Think of one hard thing you did, and how','Keep the papers and clothes ready','Look up the way, or open the call link once','Write two questions to ask them'].map(text=>{
-      const words=fill(text,{place:item.place}),button=action(words,async()=>{await api('/api/tasks',{method:'POST',body:JSON.stringify({title:words.slice(0,120),details:'',due_at:window.SaathiClock.fromInput(on+'T20:00'),priority:'medium',client_id:crypto.randomUUID()})});state.loadedSections?.delete('tasks');state.loadedSections?.delete('today');button.classList.add('kept');button.onclick=null;button.setAttribute('aria-disabled','true');toast(t('It is in your Planner for the evening before.'),'success')},'trip-idea');
+      const words=fill(text,{place:item.place}),button=action(words,async()=>{await api('/api/tasks',{method:'POST',body:JSON.stringify({title:words.slice(0,120),details:'',due_at:window.SaathiClock.fromInput(on+'T23:59'),priority:'medium',client_id:crypto.randomUUID()})});state.loadedSections?.delete('tasks');state.loadedSections?.delete('today');button.classList.add('kept');button.onclick=null;button.setAttribute('aria-disabled','true');toast(t('It is in your Planner for the evening before.'),'success')},'trip-idea');
       button.textContent=words;return button}));
   }
   function ground(){

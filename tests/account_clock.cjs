@@ -7,3 +7,6 @@ assert.match(clock.say(five,only),/^5:30.pm$/i);ctx.document.documentElement.lan
 ctx.document.documentElement.lang='hi';assert.equal(clock.say(five,both),'1 जनवरी, शाम\u00a05:30');assert.equal(clock.say('2027-01-01T20:00:00Z',only),'रात\u00a01:30');assert.equal(clock.say(five,{day:'numeric',month:'long'}),'1 जनवरी');
 console.log('PASS times in the words people use, EN/GU/HI');
 console.log('PASS account timezone, India midnight and ambiguous daylight-saving times');
+// Work with a day and no hour is due when the day ends, and no hour is made up for it.
+ctx.document.documentElement.lang='en';const whole=clock.fromInput('2027-01-18T23:59');assert.equal(clock.allDay(whole),true);assert.equal(clock.allDay('2027-01-18T14:30:00Z'),false);
+assert.equal(clock.due(whole,{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}),'18 January');assert.equal(clock.due(whole,{hour:'numeric'}),'');assert.match(clock.due('2027-01-18T14:30:00Z',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}),/8:00/);

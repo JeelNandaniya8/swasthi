@@ -11,5 +11,7 @@ function say(at,options={},timeZone=zone){
   const time=[found.dayPeriod,found.hour+(minute?':'+found.minute:'')].filter(Boolean).join('\u00a0');
   return Object.keys(day).length?whole(day)+', '+time:time;
 }
-window.SaathiClock={say,setZone(value){new Intl.DateTimeFormat('en',{timeZone:value});zone=value},zone:()=>zone,input,fromInput,date:(value=new Date())=>input(value).slice(0,10),hour:(value=new Date())=>Number(parts(value).hour),period:(value=new Date())=>{const h=Number(parts(value).hour);return h<6||h>=22?'night':h<12?'morning':h<18?'afternoon':'evening'},format:value=>say(value,{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})+' · '+zone};
+/** Work with a day and no hour is due when that day ends. Its hour is never shown, for nobody said one. */
+const allDay=at=>input(at).endsWith('T23:59'),due=(at,options={})=>{if(!allDay(at))return say(at,options);const {hour,minute,...day}=options;return Object.keys(day).length?say(at,day):''};
+window.SaathiClock={say,allDay,due,setZone(value){new Intl.DateTimeFormat('en',{timeZone:value});zone=value},zone:()=>zone,input,fromInput,date:(value=new Date())=>input(value).slice(0,10),hour:(value=new Date())=>Number(parts(value).hour),period:(value=new Date())=>{const h=Number(parts(value).hour);return h<6||h>=22?'night':h<12?'morning':h<18?'afternoon':'evening'},format:value=>say(value,{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})+' · '+zone};
 })();

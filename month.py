@@ -33,8 +33,9 @@ def gather(cur, uid, first, last, zone, today, marked=False):
             found.append({'day': day.isoformat(), 'time': at and at.strftime('%H:%M'), 'kind': kind, 'title': title, 'view': view, 'quiet': quiet, **({'id': row and row['id'], 'every': every, 'minutes': row and row.get('minutes'), 'early': row and row.get('remind_minutes')} if marked else {})})
 
     def timed(kind, row, view):
+        # Work that was given a day and no hour is due when the day ends, and has no hour to show.
         local = row['due_at'].astimezone(zone)
-        add(kind, local.date(), row['title'], view, local.time(), row=row)
+        add(kind, local.date(), row['title'], view, None if (local.hour, local.minute) == (23, 59) else local.time(), row=row)
 
     begin, end = (datetime.combine(day, time(), zone).astimezone(timezone.utc) for day in (first, last + timedelta(days=1)))
     tasks, timed_meetings, reminders, due_bills, birthdays, house, exams, lessons, called_off, ending, away, asked, closed = read_all(cur, [

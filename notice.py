@@ -6,6 +6,7 @@ from datetime import datetime, time, timedelta
 
 from meetings import kind_of
 from daily import UNSETTLED
+from personal_context import EXAM_WORDS
 from supplies import ENDS
 from together import read_all
 
@@ -17,6 +18,7 @@ SHORT = timedelta(hours=5)
 A_YEAR_OF = 20
 RUNS_LOW = 3
 STILL_HURTS = 3
+PREPARE = (4, 30)
 
 
 def missed_measure(rows, now):
@@ -39,7 +41,7 @@ def small_things(cur, uid, now, zone):
     # A night belongs to the evening it began in, from six to six.
     last_evening = datetime.combine((local - timedelta(hours=6)).date(), time(18), zone)
     gone_month = (today.replace(day=1) - timedelta(days=1)).replace(day=1)
-    moods, nights, tomorrow, measures, waiting, before, held, ahead, kept, keys, short, ending, theirs, hurting, lived, unsettled, heap = read_all(cur, [
+    moods, nights, tomorrow, measures, waiting, before, held, ahead, kept, keys, short, ending, theirs, hurting, lived, unsettled, heap, papers = read_all(cur, [
         ('SELECT mood FROM check_ins WHERE user_id=%s AND created_at>=%s ORDER BY created_at DESC,id DESC LIMIT 3', (uid, now - timedelta(days=8))),
         ('''SELECT COUNT(DISTINCT (completed_at AT TIME ZONE %s)::date) AS n FROM tasks WHERE user_id=%s AND completed AND completed_at>=%s
             AND (completed_at AT TIME ZONE %s)::time<TIME '04:00' ''', (zone.key, uid, now - timedelta(days=7), zone.key)),
@@ -79,7 +81,13 @@ def small_things(cur, uid, now, zone):
         if today.month == 1 and today.day <= 10 else ('SELECT 0 AS n', ()),
         # A month of milk or help that is over and not yet settled, said in the first ten days.
         (UNSETTLED, (uid, today.replace(day=1), gone_month, gone_month)) if today.day <= 10 else ('SELECT 0 AS id,NULL::text AS name WHERE FALSE', ()),
-        ('SELECT COUNT(*) AS n FROM tasks WHERE user_id=%s AND NOT completed AND (due_at IS NULL OR due_at<%s)', (uid, start - timedelta(days=1)))])
+        ('SELECT COUNT(*) AS n FROM tasks WHERE user_id=%s AND NOT completed AND (due_at IS NULL OR due_at<%s)', (uid, start - timedelta(days=1))),
+        # An exam written down as work or as a meeting, far enough to prepare for, with no plan for that day yet.
+        ('''SELECT title,day FROM (SELECT title,(due_at AT TIME ZONE %s)::date AS day FROM tasks t WHERE user_id=%s AND NOT completed AND due_at IS NOT NULL
+                    AND NOT EXISTS(SELECT 1 FROM exam_plan_tasks e WHERE e.task_id=t.id)
+                UNION ALL SELECT title,(starts_at AT TIME ZONE %s)::date FROM meetings WHERE user_id=%s AND repeats='once') ahead
+            WHERE day BETWEEN %s AND %s AND title ~* %s AND NOT EXISTS(SELECT 1 FROM exam_plans p WHERE p.user_id=%s AND p.exam_date=ahead.day)
+            ORDER BY day,title LIMIT 1''', (zone.key, uid, zone.key, uid, today + timedelta(days=PREPARE[0]), today + timedelta(days=PREPARE[1]), EXAM_WORDS, uid))])
     found = []
     if len(moods) == 3 and all(row['mood'] <= 2 for row in moods):
         found.append({'kind': 'heavy', 'light': True} if kept[0]['any'] else {'kind': 'heavy'})
@@ -89,6 +97,8 @@ def small_things(cur, uid, now, zone):
     for row in [row for row in ahead if kind_of(row['title'])][:1]:
         found.append({'kind': 'ready', 'id': row['id'], 'title': row['title'], 'about': kind_of(row['title']),
                       'count': (row['starts_at'].astimezone(zone).date() - today).days})
+    if papers:
+        found.append({'kind': 'exam', 'id': papers[0]['day'].isoformat(), 'title': papers[0]['title'], 'count': (papers[0]['day'] - today).days})
     if hurting:
         found.append({'kind': 'ache', 'id': hurting[0]['id'], 'title': hurting[0]['words'], 'count': (today - hurting[0]['began_on']).days + 1})
     if ending:

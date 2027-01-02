@@ -106,11 +106,16 @@
   /** Money that must last, and its last day: the end of this week or of this month. */
   function budgetOf(raw,now){
     const text=String(raw).trim().replace(/[૦-૯]/g,c=>c.charCodeAt(0)-0xAE6).replace(/[०-९]/g,c=>c.charCodeAt(0)-0x966).replace(/(\d),(?=\d{2,3})/g,'$1').replace(/[.!।]+$/u,'').replace(/\s+/g,' ');
-    const sum='(?:₹ ?|rs\\.? ?)?(\\d{2,7})(?: ?(?:₹|rs|rupees?|rupiya|rupaye|રૂપિયા|रुपये|रुपए))?',be='(?: (?:is|che|chhe|hai|rakhvu che|rakhyu|rakhvanu che|છે|રાખવું છે|है))?',own='(?:(?:my|mara|maru|maro|mera|mere|મારું|મારા|मेरा) )?',
+    const sum='(?:₹ ?|rs\\.? ?)?(\\d{2,7})(?: ?(?:₹|rs|rupees?|rupiya|rupaye|રૂપિયા|रुपये|रुपए))?',be='(?: (?:is|che|chhe|hain|hai|हैं|rakhvu che|rakhyu|rakhvanu che|છે|રાખવું છે|है))?',own='(?:(?:my|mara|maru|maro|mera|mere|મારું|મારા|मेरा) )?',
       month='(?:(?:aa|is|this|aakho|pu?ro|pura|આ|આખો|इस|पूरा) )?(?:month|mahin[aoe]|mahine|week|athvadi[yu]\\p{L}*|hafte|hafta|મહિન[\\p{M}]*|અઠવાડિય[\\p{M}]*|महीन[\\p{M}]*|हफ़्त[\\p{M}]*|हफ्त[\\p{M}]*)',of="(?: ?(?:nu|no|ni|na|ka|ki|ke|'s|’s|નું|નો|ના|का|के))?",word='(?:budget|bajet|બજેટ|बजट)';
     let hit;for(const line of [own+'(?:'+month+of+' )?'+own+word+be+' '+sum+be+'(?: (?:for |ma )?'+month+of+')?'+be,own+month+of+' '+sum+of+' '+word+be,sum+of+' '+word+'(?: (?:for )?'+month+')?'+be,
       sum+' ?(?:ma|mein|માં|में) '+month+' (?:kadh(?:vano|vo|va)|chalav(?:vano|vo|va)|nikalna|chalana|કાઢવાનો|કાઢવો|ચલાવવાનો|ચલાવવો|निकालना|चलाना)'+be,'(?:mari pase|maari pase|mere paas|i have|મારી પાસે|मेरे पास) '+sum+be+' (?:for |till the end of |until the end of )?(?:the rest of |this )?(?:the )?'+month+of+'(?: (?:ant |end )?(?:sudhi|tak|mate|ke liye|સુધી|માટે|तक|के लिए))?'+be])if(hit=new RegExp('^'+line+'$','iu').exec(text))break;
-    if(!hit)return null;
+    // "Mari pase 6000 che 31 january sudhi": the last day is named outright.
+    if(!hit){
+      const till=new RegExp('^(?:(?:mari|maari|mara) pase|mere paas|i have|મારી પાસે|मेरे पास) '+sum+'(?: (?:left|bachya|baki))?'+be+' (?:(?:and )?(?:it )?(?:must |has to )?(?:last )?(?:till|until|up to) )?(.{2,24}?)(?: (?:sudhi|tak|સુધી|तक)(?: (?:chalav[^ ]*|chalana|ચલાવ[^ ]*|चलाना|kadhva|na|ના|mate))*'+be+')?$','iu').exec(text);
+      if(!till||!/ (?:sudhi|tak|till|until|up to|સુધી|तक)(?= |$)/iu.test(text))return null;
+      const last=parse('dentist '+till[2],now);return last.day&&last.title.toLowerCase()==='dentist'&&last.day>=now.slice(0,10)?{amount:till[1],ends:last.day}:null;
+    }
     const [y,m,d]=now.slice(0,10).split('-').map(Number),week=/week|athvad|haft|અઠવાડિય|हफ़्त|हफ्त/iu.test(text),at=new Date(Date.UTC(y,m-1,d)),end=week?new Date(Date.UTC(y,m-1,d+(7-at.getUTCDay())%7)):new Date(Date.UTC(y,m,0));
     return {amount:hit[1],ends:end.toISOString().slice(0,10)};
   }
@@ -490,6 +495,13 @@
     if(/^(?:baby|babu|balak|bachch?[aou]|munno|munni|son|daughter|બાળક|બાબા|बच्चे|बेबी)(?: ne| ko|ને| को) .{2,30} (?:aapyu|aapi|aapyo|pivdavyu|khavdavyu|diya|di|pilaya|khilaya|આપ્યું|આપી|પીવડાવ્યું|ખવડાવ્યું|दिया|दी|पिलाया|खिलाया) (?:at )?\d{1,2}(?::\d\d)?(?: ?(?:vage|vagye|baje|am|pm|વાગ્યે|વાગે|बजे))$/iu.test(told))return asPage();
     const papers=/^((?:[\p{L}\p{M}]+ ){0,3}?(?:papers?|documents?|dastavej|file|passport|aadhaa?r(?: card)?|pan card|marksheet|chaa?vi|keys?|daagina|dagina|jewell?ery|sonu|પેપર|દસ્તાવેજ|ફાઇલ|ચાવી|દાગીના|પાસપોર્ટ|काग़?ज़?ात|दस्तावेज़?|चाबी|गहने)) ((?:bank|locker|kabat|tijori|drawer|almari|cupboard|bag|office|ghar|બેંક|લોકર|કબાટ|તિજોરી|बैंक|लॉकर|अलमारी|तिजोरी)(?: ?(?:na|ke) [\p{L}\p{M}]+)?)(?: ma| me| mein|માં| માં| में) (?:che|chhe|hai|hain|છે|है|हैं)$/iu.exec(told);if(papers)return {...parse('chavi kabat ma muki che',now),title:papers[1],name:papers[1],place:papers[2]+' ma',text:told};
     const again=(line,extra={})=>({...parse(line,now),...extra,text:told}),called_=(name)=>({title:name[0].toLocaleUpperCase()+name.slice(1),name:name[0].toLocaleUpperCase()+name.slice(1)});let hit_;
+    // "Dava nu reminder muko roj 9 vage": the asking is not a part of the name.
+    if(hit_=/^(.{2,80}?) ?(?:nu|no|ni|ka|ki|નું|નો|का|की) (?:reminder|alarm|રિમાઇન્ડર|અલાર્મ|रिमाइंडर|अलार्म) (?:aapj[eo]|aapo|aapi dejo|muko|mukjo|muki do|set kar(?:o|i do|jo|je| do)?|rakho|rakhjo|lagavo|laga do|laga de|dena|de dena|આપજે|આપજો|મૂકો|મૂકજો|સેટ કરો|રાખો|લગાવો|लगा दो|दे देना|देना|सेट करो|रखो)(?: (.{2,60}))?$/iu.exec(told.replace(/[.!।]+$/u,'')))return again('yaad karavje '+hit_[1]+(hit_[2]?' '+hit_[2]:''));
+    // A form, a bottle or a tank is filled. Only what is owed is a bill.
+    if(!/\d{3,}|fee|ફી|फ़?ीस|फीस|bill|બિલ|बिल/iu.test(told)&&/(?:^| )(?:forms?|pani|paani|bottles?|botal|tanki|taanki|matku|hawa|ફોર્મ|પાણી|બોટલ|ટાંકી|હવા|फॉर्म|फ़ॉर्म|पानी|बोतल|टंकी|हवा) (?:bharv[^ ]*|bharn[^ ]*|ભરવ[^ ]*|भरन[^ ]*)(?= |$)/iu.test(told)){
+      const got=again(told.replace(/bharv|bharn/iu,'karv').replace(/ભરવ/u,'કરવ').replace(/भरन/u,'करन')),back=word=>word.replace(/karv/u,/bharn/iu.test(told)?'bharn':'bharv').replace(/કરવ/u,'ભરવ').replace(/करन/u,'भरन');return {...got,title:back(got.title),name:back(got.name||got.title)}}
+    // Money or strength that is at an end is a line of the day. It is no work, and nothing to buy.
+    if(/^(?:aaje |mara |mare |mere |મારા |मेरे )?(?:paisa|paise|money|pocket money|salary|pagar|energy|patience|himmat|taakat|battery|balance|પૈસા|પગાર|શક્તિ|હિંમત|બેટરી|पैसे|पैसा|सैलरी|ताक़त|ताकत|हिम्मत|बैटरी) (?:khatam|khatm|khalas|puru|puri|pura|over|gone|finished|ખતમ|ખલાસ|પૂરા|પૂરી|खत्म|ख़त्म)(?: (?:thai|ho|થઈ|हो))?(?: (?:gay[aiou]|gai|gaye|gayi|ગયા|ગઈ|ગયું|गए|गई|गया))?(?: (?:che|hai|છે|है|हैं))?[.!।]*$/iu.test(told))return asPage();
     // "Dada pase thi 200 malya", "12500 came from the shop", "aaje 12500 no vakro thayo": money that came in, with where from.
     if(hit_=/^(?:mane |mujhe |મને |मुझे )?(?:aaje |aaj |આજે |आज )?([\p{L}\p{M} ]{2,24}?)(?: pa+se ?thi| paas ?se| se|પાસેથી| પાસેથી| से| के पास से) (\d{2,7})(?: (?:rs|rupiya|rupaye|rupees|રૂપિયા|रुपये|रुपए))? (?:malya|mila|mile|મળ્યા|मिले|मिला)$/iu.exec(told))return again(hit_[2]+' malya',called_(hit_[1]));
     if(hit_=/^(?:mane |mujhe |મને |मुझे )?(\d{2,7})(?: (?:rs|rupiya|rupaye|rupees|રૂપિયા|रुपये))? (?:malya|mile|mila|મળ્યા|मिले) ([\p{L}\p{M} ]{2,24}?)(?: pa+se ?thi| paas ?se| se|પાસેથી| પાસેથી| से)$/iu.exec(told)||/^(?:i )?(?:got|received) (\d{2,7}) from (?:the |my )?([\p{L} ]{2,24})$/iu.exec(told))return again(hit_[1]+' malya',called_(hit_[2]));
@@ -1316,7 +1328,7 @@
   function request(kind,g,title,client_id){
     const at=()=>window.SaathiClock.fromInput(g.day+'T'+g.clock);
     return {
-      task:()=>['/api/tasks',{title,details:g.long?g.text:'',due_at:g.day?window.SaathiClock.fromInput(g.day+'T'+(g.clock||'20:00')):null,priority:'medium'}],
+      task:()=>['/api/tasks',{title,details:g.long?g.text:'',due_at:g.day?window.SaathiClock.fromInput(g.day+'T'+(g.clock||'23:59')):null,priority:'medium'}],
       habit:()=>['/api/habits',{name:title,frequency:g.repeats==='weekly'||g.repeats===7?'weekly':'daily'}],
       reminder:()=>['/api/reminders',{title,note:g.long?g.text.slice(0,500):'',next_run_at:at(),recurrence:['daily','weekly'].includes(g.repeats)?g.repeats:'once',email_enabled:false}],
       meeting:()=>['/api/meetings',{title,place:'',starts_at:at(),minutes:g.minutes||60,repeats:g.repeats==='weekly'?'weekly':'once',remind_minutes:60}],

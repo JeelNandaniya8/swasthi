@@ -103,6 +103,7 @@
     if(/(?:^| )(?:kharab|khrab|band|bandh|chori|tuti|tooti|bagdi|bagadi|futi|khovai|gum|leak|late|cancel|ખરાબ|બંધ|ચોરી|તૂટી|બગડી|ખોવાઈ|ख़राब|खराब|बंद|चोरी|टूट|गुम)(?= (?:thai|thay|ho|gay|gai|થ|ગ|हो|ग))/u.test(text))return null;
     // A dream that came, a thing about to run out and milk that has run out are not work that was done.
     if(/(?:^| )(?:sapn[aou]|swapna|સપનું|सपना|thav?a+ aa?v[^ ]*|periods?|masik|maasik|hone wal[^ ]*|થવા આવ[^ ]*|होने वाल[^ ]*)(?= |$)/u.test(text))return null;
+    if(/^(?:aaje |mara |mare |mere )?(?:paisa|paise|money|pocket money|salary|pagar|energy|patience|himmat|taakat|battery|balance|પૈસા|પગાર|શક્તિ|હિંમત|બેટરી|पैसे|पैसा|सैलरी|ताक़त|ताकत|हिम्मत|बैटरी) (?:khatam|khatm|khalas|puru|puri|pura|over|gone|finished|ખતમ|ખલાસ|પૂરા|પૂરી|खत्म|ख़त्म)(?= |$)/u.test(text))return null;
     const out=ranOut(text);if(out)return out;
     // "Dikra no phone aavyo hato" is a talk that happened, whoever began it.
     const rang=/^(?:(?:aaje|aaj|today|આજે|आज) )?(.{2,40}?)(?: (?:no|nu|ka)|નો| નો| का) (?:phone|call|fon|ફોન|फ़ोन|फोन|कॉल) (?:aavyo|avyo|aavi gayo|aaya|aa gaya|આવ્યો|આવી ગયો|आया|आ गया)(?: (?:hato|tha|che|chhe|hai|હતો|છે|था|है))?$/u.exec(text)||/^(.{2,40}?) called(?: me)?(?: today)?$/u.exec(text);
@@ -167,9 +168,9 @@
     }
     if(deed.kind==='move'){
       // What was not said stays: a new day keeps the hour, and a new hour keeps the day.
-      const today=window.SaathiClock.date(),day=deed.day||item.day||today,clock=deed.clock||item.time||'20:00',at=(day,clock)=>window.SaathiClock.fromInput(day+'T'+clock);
+      const today=window.SaathiClock.date(),day=deed.day||item.day||today,clock=deed.clock||item.time||(item.of==='task'?'23:59':'20:00'),at=(day,clock)=>window.SaathiClock.fromInput(day+'T'+clock);
       if(item.of==='thing')return !deed.day?null:{now:send('/api/home/'+item.id,'PATCH',{next_on:deed.day}),undo:()=>send('/api/home/'+item.id,'PATCH',{next_on:item.day}),line:()=>fill('{title} is now on {day}.',{title:item.title,day:date(deed.day)}),more:()=>[]};
-      const path='/api/'+item.of+'s/'+item.id,as=(day,clock)=>item.of==='meeting'?{starts_at:at(day,clock)}:item.of==='task'?{due_at:day?at(day,clock):null}:{action:'update',next_run_at:at(day,clock)},when=window.SaathiClock.say(day+'T'+clock+'Z',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'},'UTC');
+      const path='/api/'+item.of+'s/'+item.id,as=(day,clock)=>item.of==='meeting'?{starts_at:at(day,clock)}:item.of==='task'?{due_at:day?at(day,clock||'23:59'):null}:{action:'update',next_run_at:at(day,clock)},when=item.of==='task'&&clock==='23:59'?date(day):window.SaathiClock.say(day+'T'+clock+'Z',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'},'UTC');
       return {now:send(path,'PATCH',as(day,clock)),undo:()=>send(path,'PATCH',as(item.day,item.time)),line:()=>fill('{title} is now on {day}.',{title:item.title,day:when}),more:()=>item.every==='weekly'?[t('Every week from then on.')]:[]};
     }
     if(deed.kind==='drank'){const many=Number(deed.amount),glasses=(text,value)=>fill(value===1?text[0]:text[1],{count:new Intl.NumberFormat(lang()+'-IN').format(value)});return {now:send('/api/water','POST',{glasses:many,name:item.title}),undo:()=>send('/api/water','POST',{glasses:-many}),line:()=>glasses(['One glass of water is written.','{count} glasses of water are written.'],many),more:got=>got.today>many?[glasses(['1 glass so far today.','{count} glasses so far today.'],got.today)]:[]}}

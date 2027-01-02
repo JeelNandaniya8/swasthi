@@ -38,7 +38,7 @@
       const base=new Date(Math.max(Date.parse(today()+'T00:00Z'),0)+days*864e5).toISOString().slice(0,10),clock=task.due_at?window.SaathiClock.input(task.due_at).slice(10):'T18:00';
       const data=await api('/api/tasks/'+task.id,{method:'PATCH',body:JSON.stringify({due_at:window.SaathiClock.fromInput(base+clock)})});state.tasks=state.tasks.map(item=>item.id===task.id?data.task:item);renderTasks();
     };
-    return row({kind:'task',id:task.id,title:task.title,strong:task.priority==='high'&&!task.completed,lines:[task.due_at&&(late&&!task.completed?format(task.due_at,{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}):when(task.due_at)),task.priority==='high'&&!task.completed&&t('Important'),task.details],
+    return row({kind:'task',id:task.id,title:task.title,strong:task.priority==='high'&&!task.completed,lines:[task.due_at&&(late&&!task.completed?window.SaathiClock.due(task.due_at,{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}):window.SaathiClock.allDay(task.due_at)?away(task.due_at)>1?when(task.due_at).split(', ').slice(0,-1).join(', '):'':when(task.due_at)),task.priority==='high'&&!task.completed&&t('Important'),task.details],
       check:task.completed?'Mark task open':'Mark task complete',pressed:task.completed,onCheck:()=>toggleTask(task),openLabel:'Edit',onOpen:()=>editTask(task),
       actions:[!task.completed&&action('Move to tomorrow',move(1)),action('Edit',()=>editTask(task)),action('Delete',()=>deleteTask(task.id))]});
   }
