@@ -23,6 +23,7 @@ import supplies
 import someday
 import cycles
 import kin
+import moves
 import daysoff
 import bring
 import water
@@ -346,6 +347,7 @@ def last(cur, uid, words, ask, now, zone):
             UNION ALL SELECT h.name,e.entry_date FROM habit_entries e JOIN habits h ON h.id=e.habit_id WHERE h.user_id=%(uid)s
             UNION ALL SELECT title,(starts_at AT TIME ZONE %(zone)s)::date FROM meetings WHERE user_id=%(uid)s AND repeats<>'weekly' AND starts_at<%(now)s
             UNION ALL SELECT TRIM(t.title||' '||e.words),e.day FROM home_events e JOIN home_things t ON t.id=e.thing_id WHERE e.user_id=%(uid)s AND e.kind IN ('done','fixed')
+            UNION ALL SELECT {moves.NAMED}||CASE WHEN kind='gym' AND what='' THEN ' (gym)' ELSE '' END,day FROM moves WHERE user_id=%(uid)s
             UNION ALL SELECT name,counted_on FROM supplies WHERE user_id=%(uid)s AND amount=filled
         ) AS things(title,day) WHERE day<=%(today)s{''.join(f' AND (title ILIKE %(like{n})s OR title ~* %(name{n})s)' for n in range(len(words)))}
         GROUP BY LOWER(title) ORDER BY 2 DESC,1 LIMIT {SHOWN}""",
@@ -383,7 +385,14 @@ def times(cur, uid, words, ask, now, zone):
     name, values = named('h.name', words)
     cur.execute(f"""SELECT h.name,COUNT(e.id) FILTER (WHERE e.entry_date>=%s) AS many,MAX(e.entry_date) AS day FROM habits h LEFT JOIN habit_entries e ON e.habit_id=h.id AND e.entry_date<=%s
         WHERE h.user_id=%s AND (h.active OR %s){name} GROUP BY h.id,h.name ORDER BY many DESC,h.id LIMIT 6""", (first, last, uid, bool(words), *values))
-    return {'items': [{'title': row['name'], 'many': row['many'], 'day': row['day'] and row['day'].isoformat()} for row in cur.fetchall()]}
+    rows = cur.fetchall()
+    if words:
+        # A habit is ticked and a walk is written down. Either way, it happened on that day.
+        name, values = named("m.name||CASE WHEN m.kind='gym' THEN ' gym' ELSE '' END", words)
+        cur.execute(f"""SELECT MIN(m.name) AS name,COUNT(DISTINCT m.day) FILTER (WHERE m.day>=%s) AS many,MAX(m.day) AS day FROM (SELECT *,{moves.NAMED} AS name FROM moves WHERE user_id=%s AND day<=%s) m
+            WHERE TRUE{name} GROUP BY LOWER(m.name) ORDER BY many DESC LIMIT 3""", (first, uid, last, *values))
+        rows += cur.fetchall()
+    return {'items': [{'title': row['name'], 'many': row['many'], 'day': row['day'] and row['day'].isoformat()} for row in rows]}
 
 
 def number(cur, uid, words, ask, now, zone):
@@ -662,7 +671,16 @@ def habits(cur, uid, words, ask, now, zone):
     return {'items': [{'title': row['name'], 'done': row['done']} for row in cur.fetchall()]}
 
 
-ANSWERS = {'did': did, 'person': person, 'habits': habits, 'week': ahead, 'cook': cook, 'study': study, 'felt': felt, 'story': story, 'fact': fact, 'wake': wake, 'listed': listed, 'kin': at_home, 'rest': rest, 'now_do': now_do, 'cycle': cycle, 'someday': one_day, 'bring': to_bring, 'care': cared, 'gift': given, 'chance': chances, 'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
+def moved(cur, uid, words, ask, now, zone):
+    """How far or how long in a stretch of days."""
+    first, last_ = day_of(ask.get('from')), day_of(ask.get('to'))
+    if not timedelta(0) <= last_ - first <= WIDEST:
+        raise ValueError('Choose a valid date.')
+    kind = ask.get('kind') if ask.get('kind') in moves.KINDS else 'all'
+    return {'kind': kind, **moves.total(cur, uid, first, last_, kind)}
+
+
+ANSWERS = {'moved': moved, 'did': did, 'person': person, 'habits': habits, 'week': ahead, 'cook': cook, 'study': study, 'felt': felt, 'story': story, 'fact': fact, 'wake': wake, 'listed': listed, 'kin': at_home, 'rest': rest, 'now_do': now_do, 'cycle': cycle, 'someday': one_day, 'bring': to_bring, 'care': cared, 'gift': given, 'chance': chances, 'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
 
 
 def register(app, b):

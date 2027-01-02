@@ -1,7 +1,7 @@
-const CACHE_NAME = "saathi-shell-6be36a8f8b";
+const CACHE_NAME = "saathi-shell-f81ce03bb1";
 const APP_SHELL = [
   "/", "/privacy", "/terms",
-  "/limitations", "/support", "/offline.html", "/account-clock.js?v=80e61a695b", "/care-words.js?v=0722655fc4", "/market.js?v=fddf3a8ba4", "/wish-words.js?v=25a917056d", "/cycle-words.js?v=5987fc03a5", "/kin-words.js?v=400f859c3b", "/day-words.js?v=153adb1497", "/places.js?v=2e74faa6d0", "/trouble.js?v=a4558288a5", "/away.js?v=5178ba4a37", "/lock.js?v=9cc9d227da", "/manifest.webmanifest",
+  "/limitations", "/support", "/offline.html", "/account-clock.js?v=80e61a695b", "/care-words.js?v=0722655fc4", "/market.js?v=fddf3a8ba4", "/wish-words.js?v=25a917056d", "/cycle-words.js?v=5987fc03a5", "/kin-words.js?v=400f859c3b", "/move-words.js?v=2a49c51a01", "/day-words.js?v=153adb1497", "/places.js?v=eb9740d4d5", "/trouble.js?v=a4558288a5", "/away.js?v=5178ba4a37", "/lock.js?v=9cc9d227da", "/manifest.webmanifest",
   "/saathi-icon.svg", "/public.css?v=674f164023", "/theme.js?v=ae5e9adea4", "/site-theme.css?v=cf8c6d5f23"
 ];
 
