@@ -35,7 +35,7 @@
   function toran(){
     const box=$('giftsLeaves'),search=$('giftsFind'),plain=asked.trim().toLocaleLowerCase(),list=data.homes.filter(home=>!plain||home.name.toLocaleLowerCase().includes(plain)),shown=all||plain?list.slice(0,200):list.slice(0,FIRST);
     search.hidden=data.homes.length<7;$('giftsNone').hidden=!plain||!!list.length;
-    box.classList.toggle('empty',!data.homes.length);
+    box.classList.toggle('unfilled',!data.homes.length);
     box.replaceChildren(...(data.homes.length?shown.map(home=>{
       const row=el('li'),button=el('button',null,'toran-leaf'),last=home.got||home.gave;button.type='button';button.append(leaf(home),own(el('b',home.name)),own(el('span',what(last))));button.setAttribute('aria-pressed',String(!!chosen&&same(home.name,chosen)));button.onclick=()=>pick(home.name);row.append(button);return row}):[1,2,3,4].map(()=>{const row=el('li');row.setAttribute('aria-hidden','true');row.append(leaf({}));return row})));
     $('giftsAll').replaceChildren(...(!all&&!plain&&list.length>FIRST?[action('Show every home',()=>{all=true;toran()},'sky-secondary')]:[]));

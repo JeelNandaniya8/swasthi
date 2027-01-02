@@ -142,7 +142,7 @@ for(const [text,who,words] of [
  ['દાદા એ મને કહ્યું હતું કે નિશાળ ચાર માઈલ દૂર હતી','દાદા','નિશાળ ચાર માઈલ દૂર હતી'],
  ['दादी ने बताया कि बचपन में गिल्ली डंडा खेलती थीं','दादी','बचपन में गिल्ली डंडा खेलती थीं'],
  ['dadi ne bataya ki bachpan mein kuan door tha','dadi','Bachpan mein kuan door tha']]){const got=parse(text,now);assert.equal(got.kind,'story',text);assert.deepEqual(got.told,{who,words},text);assert.ok(ready('story',got))}
-check('Mummy told me that the milk is over',{kind:'task'});assert.equal(parse('Mummy told me that the milk is over',now).told.who,'Mummy');
+check('Mummy told me that the milk is over',{kind:'bring'});
 for(const text of ['Doctor told me to walk daily','Sir told me that the test is tomorrow at 10 am','Call Ba tomorrow at 6 pm','Ba told me that she wants to die'])assert.equal(parse(text,now).told,null,text);
 // Spoken numbers become digits only where a time or a date needs them.
 for(const [said,shown] of [['કાલે સાંજે પાંચ વાગ્યે ડૉક્ટર','કાલે સાંજે 5 વાગ્યે ડૉક્ટર'],['સાડા દસ વાગ્યે મીટિંગ','10:30 વાગ્યે મીટિંગ'],['કાલે ૫ વાગ્યે','કાલે 5 વાગ્યે'],['कल शाम साढ़े पाँच बजे डॉक्टर','कल शाम 5:30 बजे डॉक्टर'],['कल सुबह पौने नौ बजे क्लास','कल सुबह 8:45 बजे क्लास'],['ढाई बजे फ़ोन','2:30 बजे फ़ोन'],['पंद्रह जनवरी बिजली बिल','15 जनवरी बिजली बिल'],['doctor tomorrow at half past five','doctor tomorrow at 5:30'],['Class at five','Class at 5'],['call three friends','call three friends'],['meet at one place','meet at one place'],['એક મિત્રને મળવું','એક મિત્રને મળવું']])assert.equal(spoken(said),shown);
@@ -380,3 +380,8 @@ for(const text of ['fan band karvano che','doctor ne batavvu che','homework haju
 // "Every evening" rings every evening, and not only today.
 for(const [text,clock,title] of [['Walk every evening at 6','18:00','Walk'],['take tablet every night at 9','21:00','take tablet'],['brush teeth each night at 10','22:00','brush teeth'],['हर रात 9 बजे दवा','21:00','दवा']])check(text,{kind:'reminder',repeats:'daily',clock,title});
 for(const text of ['i cry every night','every night my back hurts','roj raate radvu aave che'])check(text,{kind:'page',clock:null,repeats:null});
+// What ran out is wanted from the shop, but only when a shop sells it. A plan in a festival gets its day, a memory does not.
+for(const text of ['khand khalas','chai patti khalas','chaha ni patti puri thai','milk is over','soap finished','tel khatam'])assert.equal(parse(text,'2027-01-05T10:00').kind,'bring',text);
+for(const text of ['exam puri thai','phone ni battery khalas','paisa khalas thai gaya','bag is empty'])assert.notEqual(parse(text,'2027-01-05T10:00').kind,'bring',text);
+assert.equal(parse('ghare javu che diwali ma','2027-01-05T10:00').day,'2027-10-29');assert.equal(parse('diwali ma bov maja aavi','2027-01-05T10:00').day,null);
+{const got=parse('leave apply karvi che 12 ane 13 jan','2027-01-05T10:00');assert.equal(got.day,'2027-01-12');assert.match(got.title,/12 ane 13 jan/)}
