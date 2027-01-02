@@ -1367,9 +1367,13 @@
      "no, 6" puts the newest right. */
   const past=[],recent=()=>past[0]||null,mended=g=>{const last=recent();return chosen!==null||g.danger||g.urgent||sorting!==null||!last?null:window.SwasthiMend?.mend(input().value,Date.now()-last.at<6e5?last.one:null,window.SaathiClock.input(new Date()),parse)||null};
   const told=({kind,g})=>{const own=['learnt','move','kin','reading','sleep','note','page','good','story','ache','fact','dream','budget'].includes(kind),name=own?'':called({...g,kind}),line=detail(kind,g);return name+(name&&line?', ':'')+line};
+  const TWICE=['reminder','meeting','bill','task','habit','birthday','thing'];
   function lately(things,undo){
     if(!undo.length)return paper();
     past.unshift({at:Date.now(),undo,one:things.length===1&&undo.length===1?{...things[0].g,kind:things[0].kind}:null,words:things.map(item=>item.kind==='cycle'?t('Cycle'):told(item)).join('; '),views:[...new Set(things.map(item=>VIEWS[item.kind]))],rings:things.filter(({kind,g})=>['reminder','meeting'].includes(kind)&&g.clock&&g.day).map(({kind,g})=>({title:called({...g,kind}),day:g.day,clock:g.clock,repeats:g.repeats,early:kind==='meeting'?15:0}))});past.splice(8);paper();
+    // The same pill written twice would ring twice. It is kept first, and looked for afterwards, so nobody waits.
+    const newest=past[0],only=things.length===1&&undo.length===1&&things[0],name=only&&(only.g.named||called({...only.g,kind:only.kind}));
+    if(name&&TWICE.includes(only.kind))options.api('/api/answer?'+new URLSearchParams({about:'twins',kind:only.kind,title:name})).then(got=>{if(got?.n>0){newest.twin=true;paper()}}).catch(()=>{});
   }
   /** Something that was marked done. It says itself in the answer above, and here it can be taken back later. */
   const remember=(undo,views,words)=>{past.unshift({at:Date.now(),undo:[undo],one:null,words,views});past.splice(8);paper()};
@@ -1378,7 +1382,8 @@
     const wide=box.querySelector('details')?.open||false;box.replaceChildren();if(past.length){
       const [last,...before]=past;box.append(row(last));
       if(last.one&&['reminder','meeting','task','bill','spent','came','debt'].includes(last.one.kind)){const hint=document.createElement('small');hint.textContent=t(last.one.clock?'To change it, say “no, 6 pm”.':'To change it, say “no, 60” or “no, Friday”.');box.append(hint)}
-      if(last.rings?.length)bell(box,last.rings);
+      if(last.twin){const line=document.createElement('p'),words=document.createElement('span'),keep=document.createElement('button');line.className='capture-bell';line.setAttribute('role','status');words.textContent=t('This was here already, so now it stands here twice.');keep.type='button';keep.className='sky-link';keep.textContent=t('Keep only one');keep.onclick=()=>void takeBack(last).catch(error=>options.notify(t(error.message),'error'));line.append(words,keep);box.append(line)}
+      else if(last.rings?.length)bell(box,last.rings);
       if(before.length){const more=document.createElement('details'),head=document.createElement('summary');head.textContent=t('Before this');more.open=wide;more.append(head,...before.map(row));box.append(more)}
     }
     box.hidden=!past.length||!!input().value.trim();

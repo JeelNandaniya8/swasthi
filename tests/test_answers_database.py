@@ -410,3 +410,22 @@ def test_an_exam_kept_as_a_meeting_a_far_date_and_bills_alone(db_app):
     week = {'from': day(0), 'to': day(6)}
     assert [one['title'] for one in ask(c, 'week', kind='bill', **week)['items']] == ['Gym']
     assert len(ask(c, 'week', **week)['items']) == 4
+
+
+def test_the_same_thing_written_twice_is_noticed(db_app):
+    _, c, _ = db_app
+    later = (datetime.now(ZONE) + timedelta(days=1)).replace(hour=8, minute=0, second=0, microsecond=0)
+    def pill(at, title='BP tablet'):
+        made(c, '/api/reminders', title=title, note='', next_run_at=at.isoformat(), recurrence='daily', email_enabled=False)
+        return ask(c, 'twins', kind='reminder', title=title)['n']
+    assert pill(later) == 0
+    assert pill(later + timedelta(hours=12)) == 0
+    assert pill(later, 'bp TABLET ') == 1
+    bill = dict(amount='500', repeats='monthly', remind_days=1)
+    made(c, '/api/bills', title='Gym', due_date=later.date().isoformat(), **bill)
+    assert ask(c, 'twins', kind='bill', title='Gym')['n'] == 0
+    made(c, '/api/bills', title='gym', due_date=(later.date() + timedelta(days=3)).isoformat(), **bill)
+    assert ask(c, 'twins', kind='bill', title='Gym')['n'] == 1
+    for name in ('task', 'meeting', 'habit', 'birthday', 'thing'):
+        assert ask(c, 'twins', kind=name, title='Nothing')['n'] == 0
+    assert c.get('/api/answer?about=twins&kind=users&title=x').status_code == 400
