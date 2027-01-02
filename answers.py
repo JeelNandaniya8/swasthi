@@ -1,6 +1,7 @@
 """One question about your own life, answered from what you wrote. Plain reads of owned rows; no AI and nothing stored."""
 import re
 from datetime import date, datetime, time, timedelta, timezone
+from decimal import Decimal
 from textwrap import shorten
 
 from flask import jsonify, request
@@ -362,7 +363,33 @@ def last(cur, uid, words, ask, now, zone):
     found = [(row['title'], row['day']) for row in cur.fetchall()]
     plates = {one['id']: one for one in food.dishes(cur, uid) if one['eaten']}
     found += [(plates[number]['name'], date.fromisoformat(max(meal['on'] for meal in plates[number]['eaten']))) for number in meant(cur, {number: one['name'] for number, one in plates.items()}, words)]
+    if not found:
+        # Nothing was marked as done, but the day may hold a line about it.
+        return {'items': [], 'written': said(cur, uid, words, ask, now, zone)['items']}
     return {'items': [{'title': title, 'day': day.isoformat(), 'days': (today - day).days} for title, day in sorted(found, key=lambda one: one[1], reverse=True)[:SHOWN]]}
+
+
+def said(cur, uid, words, ask, now, zone):
+    """The newest lines that hold these words: what a report showed, the day the hair was cut. Notes may be read out, journal pages only shown."""
+    if not words:
+        raise ValueError('Ask it in another way.')
+    text, values = named('content', words)
+    notes, pages = read_all(cur, [
+        (f'SELECT content,(created_at AT TIME ZONE %s)::date AS day FROM quick_notes WHERE user_id=%s{text} ORDER BY created_at DESC,id DESC LIMIT 4', (str(zone), uid, *values)),
+        (f'SELECT content,entry_date AS day FROM journal_entries WHERE user_id=%s{text} ORDER BY entry_date DESC,id DESC LIMIT 4', (uid, *values))])
+    found = [{'title': shorten(row['content'], 160, placeholder='…'), 'day': row['day'].isoformat(), 'page': page} for page, rows in ((False, notes), (True, pages)) for row in rows]
+    return {'items': sorted(found, key=lambda one: one['day'], reverse=True)[:SHOWN]}
+
+
+def compare(cur, uid, words, ask, now, zone):
+    """This month up to today beside the last one up to the same day, paid bills with the rest."""
+    today = now.astimezone(zone).date()
+    before = (today.replace(day=1) - timedelta(days=1)).replace(day=1)
+    same = min(before + timedelta(days=today.day - 1), today.replace(day=1) - timedelta(days=1))
+    sums = {}
+    for name, first, last_ in (('now', today.replace(day=1), today), ('before', before, same)):
+        sums[name] = str(sum(Decimal(part) for part in (lambda got: (got['amount'], got['bills']))(spent(cur, uid, words, {'from': first.isoformat(), 'to': last_.isoformat()}, now, zone))))
+    return {**sums, 'until': same.isoformat()}
 
 
 def ate(cur, uid, words, ask, now, zone):
@@ -724,7 +751,7 @@ def who_has(cur, uid, words, ask, now, zone):
     return {'items': lying(cur, uid, words, 'in' if ask.get('way') == 'in' else 'out')}
 
 
-ANSWERS = {'learnt': learnt, 'doses': doses, 'pegs': who_has, 'moved': moved, 'did': did, 'person': person, 'habits': habits, 'week': ahead, 'cook': cook, 'study': study, 'felt': felt, 'story': story, 'fact': fact, 'wake': wake, 'listed': listed, 'kin': at_home, 'rest': rest, 'now_do': now_do, 'cycle': cycle, 'someday': one_day, 'bring': to_bring, 'care': cared, 'gift': given, 'chance': chances, 'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
+ANSWERS = {'said': said, 'compare': compare, 'learnt': learnt, 'doses': doses, 'pegs': who_has, 'moved': moved, 'did': did, 'person': person, 'habits': habits, 'week': ahead, 'cook': cook, 'study': study, 'felt': felt, 'story': story, 'fact': fact, 'wake': wake, 'listed': listed, 'kin': at_home, 'rest': rest, 'now_do': now_do, 'cycle': cycle, 'someday': one_day, 'bring': to_bring, 'care': cared, 'gift': given, 'chance': chances, 'trip': journey, 'marks': marks, 'ate': ate, 'daily': every_day, 'times': times, 'number': number, 'glad': glad, 'water': drank, 'last': last, 'came': came, 'where': where, 'attendance': attendance, 'saved': saved, 'done': done, 'spent': spent, 'owed': owed, 'left': left, 'talked': talked, 'coming': coming, 'day': day, 'reading': reading, 'hurt': hurt, 'past': past, 'slept': slept, 'waiting': waiting}
 
 
 def register(app, b):

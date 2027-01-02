@@ -105,3 +105,10 @@ all({about:'talked',words:[]},'mare kone phone karvo joie');check('do I have any
 for(const text of ['hu 8 kalak ungyo','slept 6 hours','mood saro che'])assert.equal(parse(text,now).kind,'page',text);
 
 for(const [text,value] of [['2 lakh na 5 taka ketla',10000],['45 hajar + 5 hajar ketla thay',50000],['5% of 2 lakh',10000]])check(text,{about:'sum',value});
+// What a report showed, what a day holds a line about, what is owed in all, and this month beside the last.
+for(const text of ['maru hemoglobin ketlu che','chelli var hemoglobin ketlu hatu','what was my last hemoglobin'])check(text,{about:'said',words:['hemoglobin']});
+check('mara par ketlu devu che',{about:'owed',words:[]});check('home loan ketli baki che',{about:'owed',words:['home','loan']});
+check('vaal kyare kapavya hata',{about:'last',words:['vaal']});check('aa mahine gas kyare badlyo',{about:'last',words:['gas']});assert.notEqual(asked('gas kyare lagavvano che',now,parse)?.about,'last');
+for(const text of ['gaya mahina karta vadhare kharch thayo','did i spend more than last month'])check(text,{about:'compare',words:[]});
+check('mane kaik saru kahe',{about:'glad'});check('su bhuli gayo chu',{about:'waiting'});check('sugar vadhe che ke ghate che',{about:'reading',kind:'sugar'});
+assert.equal(asked('kal kaun sa exam hai',now,parse).about,'day');assert.deepEqual(asked('petrol ma aa mahine ketla gaya',now,parse).words,['petrol']);
