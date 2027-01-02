@@ -73,6 +73,7 @@ for(const [text,kind] of [['period kyare aavse','next'],['when is my next period
 for(const [text,kind] of [['bore thay che',''],['what should I read','read'],['shu joi e aaje','watch'],['free time ma shu karu','']])assert.deepEqual(ask(text),{about:'someday',kind},text);
 for(const text of ['bazaar thi shu lavvanu che','what do I need to buy?','shopping list','બજારમાંથી શું લાવવાનું છે?','मुझे क्या लाना है'])assert.deepEqual(ask(text),{about:'bring'},text);
 for(const text of ['what gift should I buy for mom','chandlo ketlo aapvu'])assert.notEqual(ask(text)?.about,'gift',text);
+all({about:'coming',kind:'bill',words:[]},'kaya bill baki che','which bills are pending','કયા બિલ બાકી છે','कौन से बिल बाकी हैं');all({about:'owed',words:['ravi']},'ravi e mane ketla aapvana che');
 console.log('PASS questions: money, lending, people, days, health and sleep in English, Gujarati and Hindi');
 for(const [text,kind,name] of [['dadi nu sugar ketlu hatu?','sugar','Dadi'],['papa nu blood group shu che','blood','Papa'],['baby ni rasi kyare che?','rasi','Baby'],['dadi ni tabiyat kevi che?','all','Dadi'],['baby no janam kyare thayo','age','Baby']])assert.deepEqual(ask(text),{about:'kin',kind,words:[name]},text);
 // The small questions of a day, in all the ways they are said.

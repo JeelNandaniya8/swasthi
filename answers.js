@@ -200,6 +200,9 @@
   const OUT=/^(?:(?:ghar|rasoda|kitchen|ઘર|રસોડા|घर|रसोई) ?(?:ma|me|mein|માં|में) )?(?:shu|su|kai|kya|શું|कया|क्या) (?:shu |su |kya |શું )?(?:khut\p{L}*|khatam|khalas|puru|khatm|ખૂટ[\p{M}\p{L}]*|ખલાસ|ખતમ|પૂરું|खत्म|ख़त्म)(?: (?:thay[uo]?|thavanu|thava|thase|aavyu|hone|hua|ho raha|ho gaya|wala|vala|થયું|થવાનું|होने|हुआ|हो गया|वाला))*(?: (?:che|chhe|hai|છે|है))?$|^what(?:'s| is| will)? (?:about to )?(?:run(?:ning|s)?|finish(?:ed|ing)?) (?:out|low)?(?: soon)?(?: at home)?$/iu;
   function asked(said,now,parse){
     let text=String(said).replace(/(?<![\p{L}])aa?j ?na (?:divas|din)(?: ?ma| ?me)?(?![\p{L}])/iu,'aaje').replace(/આજના દિવસ(?:માં|ે)?/u,'આજે').replace(/आज के दिन(?: में)?/u,'आज');
+    // "Kaya bill baki che", "which bills are pending", "Ravi e mane ketla aapvana che": one question, asked another way.
+    if(/^(?:(?:mare |mara )?(?:kaya|kya|konsa|kaun ?se|kaunse|which|કયા|ક્યા|कौन ?से)(?: (?:kaya|kya|કયા))? (?:bills?|બિલ|बिल)(?: (?:bharvana|bharva|bharne|ભરવાના|भरने))?(?: (?:are|is))? ?(?:baki|baaki|pending|unpaid|left|due|બાકી|बाकी|बाक़ी)?(?: (?:che|chhe|hai|hain|છે|है|हैं))?|bills? (?:baki|baaki) (?:che|hai)|(?:pending|unpaid|due) bills?)[?.]?$/iu.test(text.trim()))return {about:'coming',kind:'bill',words:[]};
+    const owing=/^(.{2,24}?)(?: ?(?:e|એ)| ne| ने) (?:mane|mujhe|મને|मुझे) (?:ketl[aiou]|kitne|કેટલા|कितने) (?:paisa |rupiya |પૈસા |पैसे )?(?:aapvana|apvana|dene|આપવાના|देने) ?(?:baki )?(?:che|chhe|hai|hain|છે|है|हैं)?[?.]?$/iu.exec(text.trim());if(owing)return {about:'owed',words:[owing[1].toLocaleLowerCase()]};
     const before=text;text=eased(text);if(OUT.test(text.trim().replace(/[?!.।]+$/u,'')))return {about:'runs'};
     const feast=(typeof module!=='undefined'?require('./festivals.js'):window.SwasthiFestivals)?.asked(text,now.slice(0,10));if(feast)return feast;
     const now_=ofNow(text,parse?.sums);if(now_)return now_;
