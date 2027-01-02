@@ -442,6 +442,7 @@
     if((got.kind==='task'&&!got.day&&!got.clock||got.kind==='reminder'&&got.clock&&!got.repeats&&!/(?<![\p{L}\p{M}])(?:aaje|aaj|kaa?le?|today|tomorrow|tonight|parmdivse|parso|\d{1,2} ?(?:tarikh\p{L}*|jan\p{L}*)|આજે|કાલે|પરમદિવસે|आज|कल|परसों)(?![\p{L}\p{M}])/iu.test(got.text))&&!got.danger&&!got.urgent&&DOSE.test(got.text)&&/(?<![\p{L}\p{M}])(?:jam(?:ya|va|van|vana)|nasta|nashta|khana|khane|khaya|breakfast|lunch|dinner|meals?|food|જમ્યા|જમવાના|નાસ્તા|खाने|खाना|नाश्ते)(?![\p{L}\p{M}])/iu.test(got.text)&&/(?<![\p{L}\p{M}])(?:pehla|pehle|pahela|pela|pachhi|pachi|baad|before|after|પહેલાં|પહેલા|પછી|બાદ|पहले|बाद)(?![\p{L}\p{M}])/iu.test(got.text)&&!/(?:lavv|kharid|buy|order|doctor|lidhi|lidhu|khadhi|ली |\?)/iu.test(got.text))return {...got,kind:'reminder',repeats:'daily'};
     // "Kirana 1250 upi thi": how it was paid says that it was paid.
     const paid=got.kind==='task'&&!got.danger&&!got.clock&&!got.repeats&&today_&&/^(?:aaje |aaj |today |આજે |आज )?(\D{2,40}?) (?:na |no |nu |ni |માં |में )?(?:₹ ?)?(\d{1,6})(?: ?(?:rs|rupiya|rupees|રૂપિયા|रुपये))? (?:(?:by|via|on|from|through) )?(?:upi|gpay|google pay|phonepe|paytm|cash|rokda|card|યુપીઆઈ|રોકડા|यूपीआई|नकद)(?: (?:thi|ma|par|se|me|થી|માં|से|में))?(?: (?:aapya|apya|didha|karya|kary[ou]|diye|kiya|આપ્યા|કર્યા|दिए|किए))?$/iu.exec(got.text);
+    if(got.kind==='bill'&&!got.amount&&/(?:^| )(?:agreement|contract|કરાર|समझौता)(?= |$)/iu.test(got.text))return {...got,kind:'task'};
     if(paid){const title=paid[1];return {...got,kind:'spent',amount:paid[2],title,name:title}}
     // "FD 5 lakh ni 12 march 2028 pake che": a date worth keeping, years away.
     if(got.kind==='task'&&got.day&&/^(?:(?:my|mari|maru|meri|મારી) )?(?:fd|rd|nsc|ppf|kvp|fixed deposit|lic|policy|deposit|એફડી|एफडी)(?= )/iu.test(got.text)&&/(?:^| )(?:pak[ei]|pakse|pakshe|pakti|matur[a-z]+|પાકે|પાકશે|पकेगी|mature)(?= |$)/iu.test(got.text)){const title=got.text.replace(/^(?:my|mari|maru|meri|મારી) /iu,'').split(' ')[0].toLocaleUpperCase();return {...got,kind:'thing',title,name:title}}
@@ -469,6 +470,18 @@
   // "Paanch tarikhe" and "પંદર તારીખે" are the 5th and the 15th.
   const DATE_COUNT={...COUNT};for(const row of ['ek','be do','tran teen','char chaar','panch paanch','chha chhah chhe','sat saat','aath ath','nav nau','das dus','agiyar agyar gyarah','bar baar barah','ter tera terah','chaud chaudah','pandar pandrah','sol sola solah','sattar satrah','adhar athrah','ognis unnis','vis vees bees','ekvis ekvees ikkis','bavis bavees bais','trevis trevees teis','chovis chovees chaubis','pachis pachees','chhavis chhavees chhabbis','sattavis sattavees sattais','aththavis aththavees atthais','ogantris ogantrees untis','tris trees tees','ekatris ekatrees ikattis'].entries())for(const word of row[1].split(' '))DATE_COUNT[word]=row[0]+1;
   const DATE_WORD=new RegExp('(?<![\\p{L}\\p{M}])('+Object.keys(DATE_COUNT).sort((a,b)=>b.length-a.length).join('|')+')(?:mi|મી)? ?(?:tarikhe?|tarik|તારીખે?|तारीख़?)(?:(?: को| ko)(?![\\p{L}\\p{M}]))?(?![\\p{L}\\p{M}])','giu');
+  const WORK=[
+    [/^(?:i )?paid (?:to )?(?!for )(?:the |my )?(\D{2,40}?) (?:₹ ?|rs\.? ?)?(\d{2,7})(?: (?:rs|rupees|today))?$/iu,hit=>'spent '+hit[2]+' '+hit[1],'spent'],
+    [/^(?:got |received )?(?:a )?(refund|reimbursement|cashback)(?: of)? (?:₹ ?|rs\.? ?)?(\d{2,7})(?: (?:rs|rupees))?(?: (?:from|by) (.{2,30}))?$/iu,hit=>hit[2]+' came from '+(hit[3]||hit[1]),'came'],
+    [/^(?:an? |my )?(?:invoice|payment|bill)(?: of)? (?:₹ ?|rs\.? ?)?(\d{3,8}) (?:is |still )?(?:pending|due|unpaid|stuck) (?:from|with) (.{2,40})$/iu,hit=>hit[2]+' owes me '+hit[1],'debt'],
+    [/^(?:my )?((?:(?:home|personal|gold|car|bike|education) )?loan)(?: ?(?:ma|of|na|ka|is))? (\d{4,8}) (?:is )?(?:left|remaining|baki|baaki)(?: (?:che|hai))?$/iu,hit=>'i owe '+hit[1]+' '+hit[2],'debt'],
+    [/^(.*?)(?:leave|raja|chh?utti) (?:lidh[iou]|le ?li|li)(?: (?:che|chhe|hai))?(?: (.+?) (?:ni|ki|ne|ko))?$/iu,hit=>(hit[1]+' '+(hit[2]||'')).trim()+' raja che','rest'],
+    [/^((?:back|neck|shoulder|eye|knee|head|wrist|stomach|leg) ?(?:pain|ache)) (?:from|due to|because|after|while) .{3,50}$/iu,hit=>hit[1],'ache'],
+    [/^(.{3,40}?) (?:is |was |got |has been )?(?:moved|shifted|postponed|rescheduled|preponed) to (.{3,40})$/iu,hit=>hit[1]+(/meeting|appointment|interview/i.test(hit[1])?' ':' meeting ')+hit[2],'meeting'],
+    [/^(.{2,40}? (?:insurance|policy|warranty|licen[cs]e|passport|puc|subscription|pass|visa)) (.{3,20}?) (?:ko |ne )?(?:khatam|khatm|expire|poori|puri)(?: (?:ho raha|ho rahi|ho rha|thay|hoga|hogi|thase))?(?: (?:hai|che))?$/iu,hit=>hit[1]+' expires '+hit[2],'thing'],
+    [/^(.{2,30}?) (?:sathe |ke sath )?(?:1|one)[ :-]?(?:on|:)[ :-]?(?:1|one) (.{3,40})$/iu,hit=>hit[1]+' sathe meeting '+hit[2],'meeting']];
+  const NOTES=/^(?:meeting|call|lecture|class|client) (?:notes?|points|minutes|mom) ?[:\-] ?./iu;
+  function plainWork(text){if(/[?\n¶]/.test(text)||text.length>90)return null;for(const [rule,say,kind] of WORK){const hit=rule.exec(text);if(hit)return [say(hit),kind]}return null}
   const plainDays=raw=>settle(String(raw).replace(DATE_WORD,(all,word)=>DATE_COUNT[word.toLowerCase()]+' tarikhe')).replace(/(?<![\d:])(0\d:[0-5]\d)(?![\d:]| ?(?:am|pm|a\.m|p\.m))/giu,'$1 am').replace(TAKEN,'').replace(SIX,'monday to saturday').replace(SAID_DATE,(all,n,word)=>(n||NTH_DATE(word))+' tarikhe').replace(DAY_IN,'$1');
   function parse(said,now){
     // What an account holds today is a line to remember, and nothing to do.
@@ -558,6 +571,8 @@
     const road=MOVE&&!CARE.urgent(raw)&&!CARE.heavy(raw)?MOVE.said(raw,String(now).slice(0,10),words=>parse('dentist '+words,now).day):null;if(road)return {...parse('spent 10 tea',now),kind:'move',text:String(raw).replace(/\s+/g,' ').trim(),amount:null,title:road.what||'Movement',name:road.what||'Movement',day:road.day,clock:null,road};
     // "Dadi ne sugar 180 aavyu" belongs to dadi, never to one's own numbers. What cannot wait is told below first.
     const near=KIN&&!CARE.urgent(raw)&&!CARE.heavy(raw)&&!TROUBLE?.read(raw)?KIN.said(raw,now,words=>parse(words,now)):null;if(near)return {...parse('spent 10 tea',now),kind:'kin',text:String(raw).replace(/\s+/g,' ').trim(),amount:null,title:near.name,name:near.name,day:near.born||near.day,clock:null,near};
+    // How people at work say it: each line is the same as one that is already understood.
+    const again_=plainWork(String(raw).replace(/\s+/g,' ').trim().replace(/[.!।]+$/u,''));if(again_){const got=parse(again_[0],now);if(got.kind===again_[1])return {...got,text:String(raw).trim()}}
     // What someone else asked for is kept as the thing itself, without "sir e kahyu ke".
     const asked_=DAYOFF?.inner(raw);if(asked_){const got=parse(asked_,now);if(!['page','good','note','wish'].includes(got.kind)&&(got.kind!=='task'||got.day))return got}
     // "Raate 3 vage sudhi jagyo" is a night that has passed, whatever hour it names.
@@ -644,7 +659,7 @@
     const halves=line=>line.replace(HALVES,(all,edge,bit,word)=>{const hour=counted(word)??Number(word);if(!(hour>=1&&hour<=12))return all;return edge+(/^quarter to/i.test(bit)?(hour===1?12:hour-1)+':45':hour+(/^half/i.test(bit)?':30':':15')).padEnd(all.length-edge.length)});
     text=halves(spell(text));kept=halves(spell(kept));
     const has=name=>find(W[name],false)!==null,danger=CARE.heavy(original),smell=TROUBLE?.read(original)==='gas'&&!CARE.urgent(original.replace(/gas|ગેસ|गैस/giu,'-'))||TROUBLE?.read(original)==='follow'&&!CARE.urgent(original.replace(/pi+chh?[oau]|follow\p{L}*|stalk\p{L}*|પીછો|पीछा|पीछे/giu,'-')),urgent=!smell&&CARE.urgent(original),trouble=danger||urgent?null:TROUBLE?.read(original)||null;
-    const kindWord=has('note')&&/^(?:note|nondh|નોંધ|नोट)\s*[:\-]/iu.test(text)||/^(?:idea|thought|vichar|વિચાર|विचार)\s*[:\-]/iu.test(text)?'note':null;
+    const kindWord=has('note')&&/^(?:note|nondh|નોંધ|नोट)\s*[:\-]/iu.test(text)||NOTES.test(text)||/^(?:idea|thought|vichar|વિચાર|विचार)\s*[:\-]/iu.test(text)?'note':null;
     if(kindWord){find(W.note)}
     const asked=find(W.remind)!==null;
     // Money already gone is only read when a number comes with it. Then "kale" and "kal" can only mean the day before.
