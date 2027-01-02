@@ -124,6 +124,7 @@ Swasthi is not a dashboard of cards. The sky on Today follows the real hour. The
 - **Calendar.** A month of real moons. A day turns gold when something is waiting there, whether it is a task, a meeting, a bill, a birthday or an exam. One press puts the next six months into your phone’s own calendar, so it can remind you even when Swasthi is closed.
 - **Your week.** A look back without a score. Each finished thing is a star you can press, and one line about the week can go into your journal. **The whole year** is one long look: every finished thing leaves a line of light around a still star, and the picture can be kept without a single name in it.
 - **Family.** One press says "I am well" and a light comes on in the window that your family sees. Each person chooses what the other can see. A parent can let you know when the BP tablets will run out, and "I will bring it" puts it in your Planner. Invite a parent in their own language, and Swasthi opens for them in large letters. No location, no last seen, no tracking.
+- **Lay out my week.** “Maru athvadiyu goothvi de.” Things without a day are set on the days that still have room: nothing on a day of travel or an exam, nothing the evening before one, little on a Sunday. Seven landings of a stepwell go down to the water, where the rest may float. You move what you like, say yes once, and one press puts it all back.
 - **Show a paper.** A photo of a bill, a wedding card, a ticket, a timetable or a shopping list becomes lines you can correct, and each one you keep goes to its own place. Google's Gemini reads the photo and Swasthi does not store it. A medicine is never set from a photo.
 - **A month from one file.** Choose the statement your bank, Google Pay, PhonePe or Paytm gives you. Swasthi shows where the money went, leaves out what you had already written, and notices the rent and the recharge that come every month. The file is read once and let go; no AI sees it.
 - **Lent and borrowed.** Money between two people is a lamp-boat on a river, and it is wherever the money is. Say “Pizza 800 split with Ravi and Meet” and your own part is written as spent, with a boat for each friend. Swasthi can word a gentle message for you, and it never reminds anyone on its own.
@@ -181,6 +182,7 @@ There is no front-end framework and no build step, because the people it is for 
 | `app.py` and the modules beside it | Routes, validation, ownership checks, storage |
 | `dashboard.html`, `chat.html`, `sky.js`, `study-desk.css` | The signed-in places and the sky they share |
 | `migrations/` | Numbered database changes that run once, in order |
+| `arrange.py` | Offers each thing without a day one that still has room, by plain rules |
 | `photo.py` | Has one photo of a paper read, checks every field, and keeps nothing by itself |
 | `statement.py` | Reads a bank or UPI statement in memory (PDF, CSV, .xlsx) and keeps nothing by itself |
 | `desktop/`, `desk.py` | The app for Windows, Mac and Linux in Rust with Tauri, and the three minute code that lets it in through the browser |
