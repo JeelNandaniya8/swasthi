@@ -74,6 +74,8 @@ for(const [text,kind] of [['bore thay che',''],['what should I read','read'],['s
 for(const text of ['bazaar thi shu lavvanu che','what do I need to buy?','shopping list','બજારમાંથી શું લાવવાનું છે?','मुझे क्या लाना है'])assert.deepEqual(ask(text),{about:'bring'},text);
 for(const text of ['what gift should I buy for mom','chandlo ketlo aapvu'])assert.notEqual(ask(text)?.about,'gift',text);
 all({about:'coming',kind:'bill',words:[]},'kaya bill baki che','which bills are pending','કયા બિલ બાકી છે','कौन से बिल बाकी हैं');all({about:'owed',words:['ravi']},'ravi e mane ketla aapvana che');
+assert.deepEqual(ask('when is moms birthday').words,['mom']);for(const one of ['what bills are due this week','aa athvadiye kaya bill bharvana che','इस हफ़्ते कौन से बिल भरने हैं'])assert.equal(ask(one).kind,'bill',one);assert.equal(ask('what is due this week').kind,'due');
+assert.equal(ask('what is 15 percent of 2400').value,360);assert.deepEqual(ask('did i do yoga today'),{about:'did',words:['yoga']});assert.equal(ask('what meetings do i have tomorrow').about,'day');assert.equal(ask('how long till 31 march').about,'weekday');assert.equal(ask('motu kharch kayu hatu').kind,'most');
 console.log('PASS questions: money, lending, people, days, health and sleep in English, Gujarati and Hindi');
 for(const [text,kind,name] of [['dadi nu sugar ketlu hatu?','sugar','Dadi'],['papa nu blood group shu che','blood','Papa'],['baby ni rasi kyare che?','rasi','Baby'],['dadi ni tabiyat kevi che?','all','Dadi'],['baby no janam kyare thayo','age','Baby']])assert.deepEqual(ask(text),{about:'kin',kind,words:[name]},text);
 // The small questions of a day, in all the ways they are said.

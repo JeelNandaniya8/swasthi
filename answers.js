@@ -191,6 +191,7 @@
     // "Ketla paisa vaparya aa athvadiye", with the days at either end.
     if(hit=new RegExp('^(?:('+SPAN_+') )?(?:me |mein |maine |મેં |मैंने )?(?:ket?l[aou]|kitn[ae]|કેટલ[\\p{M}]+|कितन[\\p{M}]+) (?:paisa|paise|rupiya|rupaye|પૈસા|રૂપિયા|पैसे|रुपये) (?:vapa?r[\\p{L}]*|kharch[\\p{L}]*|uday[ay]a|udavya|gaya|વાપર[\\p{L}\\p{M}]*|વપરા[\\p{L}\\p{M}]*|ખર્ચ[\\p{L}\\p{M}]*|ख़?र्च[\\p{L}\\p{M}]*)(?: (?:kiya|kiye|karya|thaya|hue|किए|कर्या|हुए))?(?: ('+SPAN_+'))?$','iu').exec(line))return 'how much did i spend '+(hit[1]||hit[2]||'aa mahine');
     if(/^(?:(?:mane|mujhe|મને|मुझे) )?(?:aa|is|આ|इस) (?:athvadiy[aeu]\p{L}*|haft[ae]|અઠવાડિય[\p{M}]*|हफ़?्त[\p{M}]*) (?:mane |mujhe )?(?:kevu|kevo|kaisa|કેવું|कैसा) (?:gayu|lag\p{L}*|gaya|rahyu|raha|ગયું|લાગ્યું|રહ્યું|गया|लगा|रहा)(?: (?:che|hai))?$|^(?:mane|mujhe|મને|मुझे) (?:kevu|kaisa|કેવું|कैसा) lag(?:e|yu|ta|a) (?:che |hai )?(?:aa|is) (?:athvadiye|hafte)$|^how (?:was|has) (?:my|this) week(?: been)?$/iu.test(line))return 'how have i been lately';
+    if(/^(?:sauthi )?(?:motu|moto|motta|મોટું|મોટો|sabse bada|सबसे बड़ा) (?:kharch|kharcho|ખર્ચ|ખર્ચો|kharcha|खर्च|ख़र्च)(?= |$)/iu.test(line))return line.replace(/^.*?(?:kharcho|kharcha|kharch|ખર્ચો|ખર્ચ|खर्च|ख़र्च)/iu,'most spent');
     if(/^(?:the )?(?:biggest|largest|highest|top) (?:expenses?|spend(?:ing)?|cost)(?= |$)/iu.test(line))return line.replace(/^(?:the )?(?:biggest|largest|highest|top) (?:expenses?|spend(?:ing)?|cost)/iu,'most spent');
     if(hit=/^([\p{L}\p{M}]{2,20}(?: (?:kaka|mama|bhai|ben|uncle|aunty))?) ?(?:pase(?: ?thi)?|na|ne|પાસે(?:થી)?|ના|ને|से|के|को) (?:mare |મારે |मुझे )?(?:ket?l[aou]|kitn[ae]|કેટલા|कितने) (?:(?:paisa|paise|rupiya|પૈસા|पैसे) )?(?:levana|lene|aapvana|apvana|dene|લેવાના|આપવાના|लेने|देने)(?: (?:baki|baaki|che|chhe|hai|hain|બાકી|છે|बाकी|है|हैं))*$/iu.exec(line))return hit[1]+' ne ketla paisa aapvana che';
     if(/^(?:is (?:it |there )?(?:a )?(tomorrow|today) (?:a )?(?:holiday|day off|off)|(?:is|are) (?:schools?|colleges?|offices?) (?:closed|off) (tomorrow|today)|(?:do i have|have i got) (?:a )?(?:holiday|day off) (tomorrow|today))$/iu.test(line))return /today/i.test(line)?'aaje raja che?':'kale raja che?';
@@ -203,7 +204,12 @@
     // "Kaya bill baki che", "which bills are pending", "Ravi e mane ketla aapvana che": one question, asked another way.
     if(/^(?:(?:mare |mara )?(?:kaya|kya|konsa|kaun ?se|kaunse|which|કયા|ક્યા|कौन ?से)(?: (?:kaya|kya|કયા))? (?:bills?|બિલ|बिल)(?: (?:bharvana|bharva|bharne|ભરવાના|भरने))?(?: (?:are|is))? ?(?:baki|baaki|pending|unpaid|left|due|બાકી|बाकी|बाक़ी)?(?: (?:che|chhe|hai|hain|છે|है|हैं))?|bills? (?:baki|baaki) (?:che|hai)|(?:pending|unpaid|due) bills?)[?.]?$/iu.test(text.trim()))return {about:'coming',kind:'bill',words:[]};
     const owing=/^(.{2,24}?)(?: ?(?:e|એ)| ne| ने) (?:mane|mujhe|મને|मुझे) (?:ketl[aiou]|kitne|કેટલા|कितने) (?:paisa |rupiya |પૈસા |पैसे )?(?:aapvana|apvana|dene|આપવાના|देने) ?(?:baki )?(?:che|chhe|hai|hain|છે|है|हैं)?[?.]?$/iu.exec(text.trim());if(owing)return {about:'owed',words:[owing[1].toLocaleLowerCase()]};
-    const before=text;text=eased(text);if(OUT.test(text.trim().replace(/[?!.।]+$/u,'')))return {about:'runs'};
+    text=text.replace(/^(?:what is|what’s|what's|whats|how much is) (?=\d[\d.,]* ?(?:[+*×÷%x/-]|percent|plus|minus|times|into|divided))/iu,'').replace(/^how long (?:till|until|to|before) (?=.*\d)/iu,'how many days until ');
+    // "What meetings do I have tomorrow" and "did I do yoga today". "Meeting tomorrow" alone is something to keep.
+    const due_=/^(?:what|which|any|do i have(?: any)?) (?:meetings?|class(?:es)?|appointments?|plans?)(?: do i have| are there| is there)? ?(today|tomorrow)[?]?$/iu.exec(text.trim());if(due_)return {about:'day',from:shift(now.slice(0,10),/^tom/i.test(due_[1])?1:0)};
+    const did_=/^(?:did i (?:do|finish|complete)|have i (?:done|finished)) (?:my |the )?([\p{L}]{3,20})(?: (?:today|yet|already))?[?]?$/iu.exec(text.trim());if(did_&&!/^(?:habits?|tasks?|work|things?|anything|well|today)$/iu.test(did_[1]))return {about:'did',words:[did_[1].toLowerCase()]};
+    text=text.replace(/(?<![\p{L}])(mom|mum|mummy|dad|papa|daddy|wife|husband|brother|sister|son|daughter|friend)s(?= (?:birthday|number|phone))/giu,'$1');
+    said=text;const before=text;text=eased(text);if(OUT.test(text.trim().replace(/[?!.।]+$/u,'')))return {about:'runs'};
     const feast=(typeof module!=='undefined'?require('./festivals.js'):window.SwasthiFestivals)?.asked(text,now.slice(0,10));if(feast)return feast;
     const now_=ofNow(text,parse?.sums);if(now_)return now_;
     const own=(typeof module!=='undefined'?require('./everyday.js'):window.SwasthiEveryday)?.asked(text===before?said:text,now,parse);if(own)return own;
@@ -531,7 +537,11 @@
     hush();const mine=turn,box=document.getElementById('captureAnswer'),query=new URLSearchParams({about:ask.about});
     for(const name of ['kind','from','to'])if(ask[name])query.set(name,ask[name]);if(ask.words?.length)query.set('words',ask.words.join(' '));
     const got=['hello','festival','now','sum',...window.SwasthiEveryday?.HERE||[]].includes(ask.about)?ask:await api('/api/answer?'+query);if(mine!==turn)return true;
-    const words=told(ask,got);if(!words.found)return false;
+    const words=told(ask,got);if(!words.found&&!words.line&&!ask.words?.length)return false;
+    // Nothing found is an answer too. It is said in one line, and a search of everything stays one touch away.
+    // A place or a day may still stand in a note, so those are looked for everywhere first.
+    if(!words.found&&ask.words?.length&&['where','last','coming','said'].includes(ask.about)){const other=await api('/api/workspace/search?q='+encodeURIComponent(question)).catch(()=>({}));if(mine!==turn)return true;if(other.items?.length)return false}
+    if(!words.found&&ask.words?.length)words.line=fill(ask.about==='spent'?'{when}: nothing is written as spent on {word}.':'Nothing is written here about {word} yet.',{word:ask.words.join(' '),when:spell(ask.when)});
     // A Hindi sentence ends with its own mark.
     if(document.documentElement.lang==='hi'){const end=line=>String(line).replace(/(?<=[\u0900-\u097F])\.(?=\s|$)/gu,'।');words.line=end(words.line);words.more=words.more.map(end)}
     const node=(tag,text,name)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(name)el.className=name;return el},link=(label,run)=>{const el=node('button',label,'sky-link');el.type='button';el.onclick=run;return el};

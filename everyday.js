@@ -3,7 +3,7 @@
   /* The small questions of a day: what to cook, what to study, what this week holds, how I have been, and what Swasthi itself is.
      A question is taken only when nothing in it is left over, so a sentence that only looks like one is never caught. */
   const edge='(?![\\p{L}\\p{M}\\p{N}])',start='(?<![\\p{L}\\p{M}\\p{N}])',whole=words=>new RegExp(start+'(?:'+words+')'+edge,'gu');
-  const WHAT='what|which|shu|su|shun|kya|kai|kayi|શું|કઈ|કયા|क्या|कौन सा|कौन सी',IS='is|are|was|were|am|do|does|did|have|has|i|we|me|my|our|the|a|to|of|for|in|on|there|che|chhe|chu|chhu|hai|hain|hoon|hun|hu|mare|mane|mara|maru|maro|mari|mujhe|mujhko|muje|mera|meri|mere|maine|main|hume|ame|amare|aapde|apde|hum|ma|mein|no|nu|ni|na|ne|ko|ka|ki|ke|e|pan|please|swasthi|છે|છું|મારે|મને|મારા|મારું|મારો|મારી|મેં|હું|અમે|અમારે|આપણે|માં|નું|ની|નો|ના|ને|है|हैं|हूँ|हूं|मुझे|मेरा|मेरी|मेरे|मैं|मैंने|हमें|हम|में|का|की|के|को|ने';
+  const WHAT='what|which|shu|su|shun|kya|kaya|kayu|kai|kayi|શું|કઈ|કયા|કયું|क्या|कौन सा|कौन सी|कौन से',IS='is|are|was|were|am|do|does|did|have|has|i|we|me|my|our|the|a|to|of|for|in|on|there|che|chhe|chu|chhu|hai|hain|hoon|hun|hu|mare|mane|mara|maru|maro|mari|mujhe|mujhko|muje|mera|meri|mere|maine|main|hume|ame|amare|aapde|apde|hum|ma|mein|no|nu|ni|na|ne|ko|ka|ki|ke|e|pan|please|swasthi|છે|છું|મારે|મને|મારા|મારું|મારો|મારી|મેં|હું|અમે|અમારે|આપણે|માં|નું|ની|નો|ના|ને|है|हैं|हूँ|हूं|मुझे|मेरा|मेरी|मेरे|मैं|मैंने|हमें|हम|में|का|की|के|को|ने';
   const TODAY='today|tonight|now|aaje|aaj|aje|atyare|abhi|આજે|અત્યારે|आज|अभी',TOMORROW='tomorrow|kaa?le|kal|aavtikale|કાલે|આવતીકાલે|कल',THIS='this|aa|is|આ|इस',NEXT='next|aavta|aavti|avta|avti|aavtu|agle|આવતા|આવતી|अगले',WEEK='week|athvadi\\p{L}*|athvadu|aathvadi\\p{L}*|haft[ae]|saptah|અઠવાડિ[\\p{L}\\p{M}]*|અઠવાડ[\\p{L}\\p{M}]*|हफ़्त[\\p{L}\\p{M}]*|हफ्त[\\p{L}\\p{M}]*|सप्ताह',MONTH='month|mahin[aeo]\\p{L}*|મહિન[\\p{L}\\p{M}]*|महीन[\\p{L}\\p{M}]*';
   const DO='karvanu|karvu|karvana|karvani|karna|karni|karu|karun|karo|kariye|karie|should|shall|can|must|do|કરવાનું|કરવાના|કરું|કરવું|કરીએ|करना|करूँ|करूं|करें';
   const tidy=text=>String(text).toLocaleLowerCase().replace(/[’']s(?=\s|$)/gu,' is').replace(/[’']/gu,'').replace(/[?!.।,]+/gu,' ').replace(/\s+/g,' ').trim();
@@ -40,9 +40,9 @@
     }
     const weekly=has(line,WEEK),monthly=has(line,MONTH),stretch=weekly?WEEK:MONTH;
     if((weekly||monthly)&&!/(?:last|gay[aeiou]|pichhl|ગય|पिछल|kary[ua]|kiya|did)/u.test(line)){
-      const DUE='due|deadlines?|last date|bharvanu|bharvana|bills|ભરવાનું|भरना',look=[WHAT+'|how|kevu|kaisa|show|batav|batavo|anything|busy|coming|due|planned|kai|કેવું|બતાવ|कैसा'],fill=[THIS,NEXT,DO,DUE,WORK,'plan|plans|planned|look|like|happening|up|coming|busy|anything|not|kai|batav|batavo|show|programs?|schedule|baki|baaki|pending|jova|javanu|nu|કામ|બાકી|બાકી|બતાવ|बाकी|प्लान'].join('|');
+      const DUE='due|deadlines?|last date|bharvanu|bharvana|bills?|ભરવાનું|ભરવાના|બિલ|भरना|भरने|बिल',look=[WHAT+'|how|kevu|kaisa|show|batav|batavo|anything|busy|coming|due|planned|kai|કેવું|બતાવ|कैसा'],fill=[THIS,NEXT,DO,DUE,WORK,'plan|plans|planned|look|like|happening|up|coming|busy|anything|not|kai|batav|batavo|show|programs?|schedule|baki|baaki|pending|jova|javanu|nu|કામ|બાકી|બાકી|બતાવ|बाकी|प्लान'].join('|');
       if(only(line,[stretch,...look],fill)){
-        const ahead=has(line,NEXT),weekday=(new Date(today+'T00:00Z').getUTCDay()+6)%7,kind=has(line,DUE+'|baki|baaki|pending|બાકી|बाकी')?'due':undefined;
+        const ahead=has(line,NEXT),weekday=(new Date(today+'T00:00Z').getUTCDay()+6)%7,kind=has(line,'bills?|બિલ|बिल')?'bill':has(line,DUE+'|baki|baaki|pending|બાકી|बाकी')?'due':undefined;
         if(weekly)return {about:'week',...(kind&&{kind}),from:ahead?shift(today,7-weekday):today,to:ahead?shift(today,13-weekday):shift(today,6),when:ahead?'Next week':'These 7 days'};
         const first=new Date(today.slice(0,7)+'-01T00:00Z');if(ahead)first.setUTCMonth(first.getUTCMonth()+1);const end=new Date(first);end.setUTCMonth(end.getUTCMonth()+1,0);
         return {about:'week',...(kind&&{kind}),from:ahead?first.toISOString().slice(0,10):today,to:end.toISOString().slice(0,10),when:ahead?'Next month':'This month'};
@@ -154,10 +154,10 @@
     if(ask.about==='weekday'){const today=window.SaathiClock.date(),days=Math.round((Date.parse(ask.day)-Date.parse(today))/864e5);return {found:true,day:days>=0?ask.day:'',line:date(ask.day,ask.day.slice(0,4)!==today.slice(0,4))+'.',more:[days<0?fill('{count} days ago',{count:number(-days)}):away(days)]}}
     if(ask.about==='week'){
       const late=(got.late||[]).map(one=>one.title+': '+away(one.days)),when=t(ask.when);
-      if(!items.length)return {found:true,line:fill(ask.kind==='due'?'{when}: nothing has to be done by a date.':'{when}: nothing is planned. The days are yours.',{when}),more:late};
+      if(!items.length)return {found:true,line:fill(ask.kind==='bill'?'{when}: no bill is due.':ask.kind==='due'?'{when}: nothing has to be done by a date.':'{when}: nothing is planned. The days are yours.',{when}),more:late};
       const days=new Map();for(const one of items)days.set(one.day,[...days.get(one.day)||[],(one.time?clock(one.time)+' ':'')+(one.kind==='birthday'?fill('{title}’s birthday',{title:one.title}):one.title)]);
       const more=[...days].map(([day,titles])=>date(day)+': '+(titles.length>5?titles.slice(0,4).join(', ')+'. '+fill('And {count} more',{count:number(titles.length-4)})+'.':list(titles))),many=items.length+(got.more||0);
-      return {found:true,line:fill(many===1?'{when}: 1 thing is planned.':'{when}: {count} things are planned.',{when,count:number(many)}),more:[...late,...more.slice(0,8)]};
+      return {found:true,line:fill(ask.kind==='bill'?(many===1?'{when}: 1 bill is due.':'{when}: {count} bills are due.'):many===1?'{when}: 1 thing is planned.':'{when}: {count} things are planned.',{when,count:number(many)}),more:[...late,...more.slice(0,8)]};
     }
     if(ask.about==='cook'){
       if(!first)return {found:true,line:t('I do not know yet what is cooked in your home.'),more:[t('Write a few dishes once on the Food page. Then I can tell you every day what has not been made for long.')]};

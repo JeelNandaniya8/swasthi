@@ -392,3 +392,21 @@ def test_lines_that_hold_a_word_and_this_month_beside_the_last(db_app):
     beside = ask(c, 'compare')
     assert float(beside['now']) == 500 and float(beside['before']) == 200
     assert c.get('/api/answer?about=said').status_code == 400
+
+
+def test_an_exam_kept_as_a_meeting_a_far_date_and_bills_alone(db_app):
+    _, c, _ = db_app
+    now = datetime.now(ZONE)
+    day = lambda away: (now.date() + timedelta(days=away)).isoformat()
+    noon = (now + timedelta(days=2)).replace(hour=12, minute=0, second=0, microsecond=0).isoformat()
+    assert ask(c, 'coming', kind='exam')['items'] == []
+    for title in ('Exam fee form', 'Dentist', 'Physics exam'):
+        made(c, '/api/meetings', title=title, place='', starts_at=noon, minutes=60, repeats='once', remind_minutes=60)
+    assert [one['title'] for one in ask(c, 'coming', kind='exam')['items']] == ['Physics exam']
+    made(c, '/api/home', title='Passport', place='', next_on=day(900), every_months=None, every_days=None, remind_days=30)
+    far, = ask(c, 'coming', kind='plan', words='passport')['items']
+    assert (far['title'], far['days']) == ('Passport', 900)
+    made(c, '/api/bills', title='Gym', amount='500', due_date=day(3), repeats='once', remind_days=1)
+    week = {'from': day(0), 'to': day(6)}
+    assert [one['title'] for one in ask(c, 'week', kind='bill', **week)['items']] == ['Gym']
+    assert len(ask(c, 'week', **week)['items']) == 4
